@@ -1,0 +1,272 @@
+using System.Collections;
+using System.ComponentModel;
+using System.Runtime.CompilerServices;
+using Mitsuamia.Interop;
+
+namespace Mitsuamia;
+
+/// <summary>
+/// A node of mitsuami's tree: a widget or a window. A node is made in no tree
+/// and shows once it's added to one in a window; its children are added as a
+/// collection's (<c>new Column { title, new Button("Save") }</c>). The tree owns
+/// it: it lives, its handlers too, until it's destroyed, by <see cref="Destroy"/>,
+/// with its parent or with the app, and then <see cref="Destroyed"/> comes.
+/// </summary>
+/// <remarks>
+/// Properties read back what was last set, or what the user changed where an
+/// event reports it (a field's text, a checkbox's state); the C API has no
+/// getters. Every node raises <see cref="PropertyChanged"/>, so nodes bind as
+/// view models do. A call the library refuses throws a
+/// <see cref="MitsuamiException"/> that says why.
+/// </remarks>
+public abstract unsafe partial class Node : IEnumerable<Node>, INotifyPropertyChanged
+{
+    /// <summary>The nodes alive, by handle: events find their node here, and it
+    /// keeps them, and their handlers, alive as long as the tree has them.</summary>
+    private static readonly Dictionary<ulong, Node> Live = [];
+
+    private readonly List<Node> _children = [];
+    private MimiLayoutInfo _layout = new() { shrink = 1 };
+
+    private protected Node(MimiNode handle)
+    {
+        Handle = handle;
+        Live[handle.Value] = this;
+    }
+
+    /// <summary>The C API's handle, for <c>Mitsuamia.Interop</c> calls.</summary>
+    public MimiNode Handle { get; }
+
+    /// <summary>Whether it was destroyed: every call on it fails now.</summary>
+    public bool IsDestroyed { get; private set; }
+
+    /// <summary>The node it's in, or null while it's in no tree.</summary>
+    public Node? Parent { get; private set; }
+
+    /// <summary>The nodes in it, in order.</summary>
+    public IReadOnlyList<Node> Children => _children;
+
+    /// <summary>The window it's in, if it's in one.</summary>
+    public Window? Window
+    {
+        get
+        {
+            for (var n = this; n is not null; n = n.Parent)
+                if (n is Window w) return w;
+            return null;
+        }
+    }
+
+    public event PropertyChangedEventHandler? PropertyChanged;
+
+    /// <summary>It's gone: the last thing it hears.</summary>
+    public event Action? Destroyed;
+
+    /// <summary>The node behind a handle, if it's alive.</summary>
+    public static Node? FromHandle(MimiNode handle) => Live.GetValueOrDefault(handle.Value);
+
+    /// <summary>The node children are added to: a scroll view's content, for one.</summary>
+    private protected virtual Node ChildHost => this;
+
+    /// <summary>Adds a node last in this one, from wherever it was.</summary>
+    public void Add(Node child)
+    {
+        var host = ChildHost;
+        if (host != this) { host.Add(child); return; }
+        var handle = child.Handle;
+        Check(Mimi.mimiAppendChildren(Handle, 1, &handle));
+        child.Parent?._children.Remove(child);
+        _children.Add(child);
+        child.Parent = this;
+    }
+
+    /// <summary>Adds nodes last in this one.</summary>
+    public void Add(params ReadOnlySpan<Node> children)
+    {
+        foreach (var child in children) Add(child);
+    }
+
+    /// <summary>Puts a node at <paramref name="index"/> among this one's children.</summary>
+    public void Insert(int index, Node child)
+    {
+        var host = ChildHost;
+        if (host != this) { host.Insert(index, child); return; }
+        Check(Mimi.mimiInsertChild(Handle, child.Handle, (uint)index));
+        child.Parent?._children.Remove(child);
+        _children.Insert(Math.Min(index, _children.Count), child);
+        child.Parent = this;
+    }
+
+    /// <summary>Destroys every child.</summary>
+    public void Clear()
+    {
+        foreach (var child in ChildHost._children.ToArray()) child.Destroy();
+    }
+
+    /// <summary>Destroys it, and everything in it. It's out of the tree when this
+    /// returns; each node's <see cref="Destroyed"/> comes after.</summary>
+    public void Destroy()
+    {
+        if (IsDestroyed) return;
+        Check(Mimi.mimiDestroyNode(Handle));
+        Parent?._children.Remove(this);
+        Parent = null;
+        MarkDestroyed();
+    }
+
+    private void MarkDestroyed()
+    {
+        IsDestroyed = true;
+        foreach (var child in _children) child.MarkDestroyed();
+    }
+
+    public IEnumerator<Node> GetEnumerator() => ChildHost._children.GetEnumerator();
+
+    IEnumerator IEnumerable.GetEnumerator() => GetEnumerator();
+
+    /// <summary>Gives it the keyboard focus.</summary>
+    public void Focus() => Check(Mimi.mimiFocusNode(Handle));
+
+    /// <summary>Scrolls the scroll views it's in until it shows.</summary>
+    public void ScrollIntoView() => Check(Mimi.mimiScrollIntoView(Handle));
+
+    /// <summary>Where it was laid out, in its window's points.</summary>
+    public Rect Frame
+    {
+        get
+        {
+            MimiRect2Df frame;
+            Check(Mimi.mimiGetNodeFrame(Handle, &frame));
+            return Rect.From(frame);
+        }
+    }
+
+    /// <summary>A name for the library's messages, which then say which node.</summary>
+    public string? DebugName
+    {
+        get => _debugName;
+        set
+        {
+            fixed (byte* name = Utf8.Bytes(value)) Check(Mimi.mimiSetNodeDebugName(Handle, name));
+            _debugName = value;
+        }
+    }
+    private string? _debugName;
+
+    /// <summary>What it is to assistive technology, for a control made of others.</summary>
+    public A11yRole AccessibleRole
+    {
+        get => _accessibleRole;
+        set { Check(Mimi.mimiSetA11yRole(Handle, (MimiA11yRole)value)); Set(ref _accessibleRole, value); }
+    }
+    private A11yRole _accessibleRole;
+
+    /// <summary>The node whose text names this one to assistive technology.</summary>
+    public Node? AccessibleLabelledBy
+    {
+        get => _labelledBy;
+        set { Check(Mimi.mimiSetA11yLabelledBy(Handle, value?.Handle ?? default)); Set(ref _labelledBy, value); }
+    }
+    private Node? _labelledBy;
+
+    /// <summary>Where it comes in the keyboard's order: lower first; 0 is the platform's.</summary>
+    public int TabIndex
+    {
+        get => _tabIndex;
+        set { Check(Mimi.mimiSetTabIndex(Handle, value)); Set(ref _tabIndex, value); }
+    }
+    private int _tabIndex;
+
+    public override string ToString() => _debugName is null ? $"{GetType().Name}({Handle.Value})" : $"{GetType().Name}({_debugName})";
+
+    // ── For the generated classes ───────────────────────────────────────────
+
+    private protected static MimiNode CreateNode(MimiNodeKind kind, string? text)
+    {
+        Application.VerifyAccess();
+        MimiNode node;
+        fixed (byte* t = Utf8.Bytes(text))
+        {
+            var info = new MimiNodeCreateInfo { kind = kind, text = t };
+            Check(Mimi.mimiCreateNode(Application.Instance, &info, &node));
+        }
+        return node;
+    }
+
+    private protected static void Check(MimiResult result, [CallerMemberName] string? caller = null) =>
+        MitsuamiException.Check(result, caller);
+
+    private protected void SetText(MimiTextProperty property, string? value)
+    {
+        fixed (byte* v = Utf8.Bytes(value)) Check(Mimi.mimiSetTextProperty(Handle, property, v));
+    }
+
+    private protected void SetBool(MimiBoolProperty property, bool value) =>
+        Check(Mimi.mimiSetBoolProperty(Handle, property, value));
+
+    private protected void SetNumber(MimiNumberProperty property, double value) =>
+        Check(Mimi.mimiSetNumberProperty(Handle, property, value));
+
+    private protected void SetEnum(MimiEnumProperty property, int value) =>
+        Check(Mimi.mimiSetEnumProperty(Handle, property, value));
+
+    private protected void SetColor(MimiColorProperty property, Color value) =>
+        Check(Mimi.mimiSetColorProperty(Handle, property, value.ToNative()));
+
+    private protected void SetIndex(MimiIndexProperty property, int value) =>
+        Check(Mimi.mimiSetIndexProperty(Handle, property, value));
+
+    private protected void SetStrings(MimiStringsProperty property, IReadOnlyList<string>? values)
+    {
+        using var strings = new Utf8Array(values ?? []);
+        Check(Mimi.mimiSetStringsProperty(Handle, property, (uint)strings.Count, strings.Pointer));
+    }
+
+    /// <summary>Keeps a property's value and says it changed, if it did.</summary>
+    private protected bool Set<T>(ref T field, T value, [CallerMemberName] string? name = null)
+    {
+        if (EqualityComparer<T>.Default.Equals(field, value)) return false;
+        field = value;
+        Changed(name);
+        return true;
+    }
+
+    private protected void Changed(string? name) => PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(name));
+
+    // ── Events ──────────────────────────────────────────────────────────────
+
+    /// <summary>An event about a node, from the instance's callback, to its node.</summary>
+    internal static void Dispatch(MimiNode handle, MimiEventDataBaseHeader* e)
+    {
+        if (!Live.TryGetValue(handle.Value, out var node)) return;
+        if (e->type == MimiStructureType.MIMI_TYPE_EVENT_DATA_NODE_DESTROYED)
+        {
+            node.OnDestroyed();
+            return;
+        }
+        if (!node.DispatchCommon(e) && !node.DispatchKind(e)) node.DispatchMore(e);
+    }
+
+    /// <summary>A subclass's own events, that the generated dispatch leaves.</summary>
+    private protected virtual void DispatchMore(MimiEventDataBaseHeader* e) { }
+
+    private void OnDestroyed()
+    {
+        IsDestroyed = true;
+        if (!Live.Remove(Handle.Value)) return;
+        Parent?._children.Remove(this);
+        Parent = null;
+        _children.Clear();
+        OnDestroying();
+        Destroyed?.Invoke();
+    }
+
+    /// <summary>Lets go of what the node kept: menus' actions, a list's items.</summary>
+    private protected virtual void OnDestroying() { }
+
+    /// <summary>The app ended: every node left goes.</summary>
+    internal static void ForgetAll()
+    {
+        foreach (var node in Live.Values.ToArray()) node.OnDestroyed();
+    }
+}

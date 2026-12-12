@@ -4,9 +4,13 @@
   </Folder>
   <Folder Name="/samples/">
     <Project Path="samples/Counter.Raw/Counter.Raw.csproj" />
+    <Project Path="samples/Counter/Counter.csproj" />
   </Folder>
   <Folder Name="/src/">
     <Project Path="src/Mitsuamia.Interop/Mitsuamia.Interop.csproj" />
     <Project Path="src/Mitsuamia/Mitsuamia.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/Mitsuamia.Tests/Mitsuamia.Tests.csproj" />
   </Folder>
 </Solution>

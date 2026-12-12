@@ -6,11 +6,15 @@
     <ImplicitUsings>enable</ImplicitUsings>
     <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
     <IsAotCompatible>true</IsAotCompatible>
-    <Description>C# bindings for mitsuami: native controls on every platform</Description>
+    <GenerateDocumentationFile>true</GenerateDocumentationFile>
+    <NoWarn>$(NoWarn);CS1591</NoWarn>
+    <Description>Native controls on every platform for .NET: mitsuami in C#</Description>
   </PropertyGroup>
 
   <ItemGroup>
+    <ProjectReference Include="../Mitsuamia.Interop/Mitsuamia.Interop.csproj" />
     <None Include="buildTransitive/**" Pack="true" PackagePath="buildTransitive" />
+    <InternalsVisibleTo Include="Mitsuamia.Tests" />
   </ItemGroup>
 
 </Project>
