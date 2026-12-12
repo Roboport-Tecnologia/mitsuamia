@@ -169,14 +169,14 @@ public unsafe partial class Window
 
 
 
-public partial class Box
+public partial class Container
 {
-    /// <summary>A container with its children: <c>new Box(a, b) { Gap = Spacing.Md }</c>.</summary>
-    public Box(params ReadOnlySpan<Node> children) : this() => Add(children);
+    /// <summary>A container with its children: <c>new Container(a, b) { Gap = Spacing.Md }</c>.</summary>
+    public Container(params ReadOnlySpan<Node> children) : this() => Add(children);
 }
 
 /// <summary>A container that lays its children out down.</summary>
-public class Column : Box
+public class Column : Container
 {
     public Column() { }
 
@@ -185,7 +185,7 @@ public class Column : Box
 }
 
 /// <summary>A container that lays its children out across, by the text's direction.</summary>
-public class Row : Box
+public class Row : Container
 {
     public Row() => Direction = LayoutDirection.Row;
 
@@ -202,10 +202,10 @@ public partial class Group
 /// <summary>A view that scrolls what's added to it.</summary>
 public unsafe partial class ScrollView
 {
-    private readonly Box _content = null!;
+    private readonly Container _content = null!;
 
     public ScrollView(ScrollAxes axes = ScrollAxes.Vertical) : this(Create(axes, out var content)) =>
-        _content = new Box(content);
+        _content = new Container(content);
 
     /// <summary>A scroll view with what it scrolls.</summary>
     public ScrollView(params ReadOnlySpan<Node> children) : this() => Add(children);
@@ -221,7 +221,7 @@ public unsafe partial class ScrollView
     }
 
     /// <summary>The container that scrolls: lay out what's in it here.</summary>
-    public Box Content => _content;
+    public Container Content => _content;
 
     private protected override Node ChildHost => _content;
 

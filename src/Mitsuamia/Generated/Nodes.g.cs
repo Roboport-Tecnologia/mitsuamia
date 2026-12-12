@@ -236,7 +236,7 @@ public abstract unsafe partial class Node
         Check(Mimi.mimiGetNodeKind(handle, &kind));
         return kind switch
         {
-            MimiNodeKind.MIMI_NODE_KIND_CONTAINER => new Box(handle),
+            MimiNodeKind.MIMI_NODE_KIND_CONTAINER => new Container(handle),
             MimiNodeKind.MIMI_NODE_KIND_TEXT => new TextBlock(handle),
             MimiNodeKind.MIMI_NODE_KIND_BUTTON => new Button(handle),
             MimiNodeKind.MIMI_NODE_KIND_TOGGLE_BUTTON => new ToggleButton(handle),
@@ -283,14 +283,14 @@ public abstract unsafe partial class Node
 /// <para/>
 /// A node of kind <c>MIMI_NODE_KIND_CONTAINER</c>.
 /// </summary>
-public unsafe partial class Box : Node, IEnumerable<Node>
+public unsafe partial class Container : Node, IEnumerable<Node>
 {
     private static MimiNode Create(string? text = null) => CreateNode(MimiNodeKind.MIMI_NODE_KIND_CONTAINER, text);
 
-    /// <summary>A new Box, in no tree until it's added to one.</summary>
-    public Box() : base(Create()) { }
+    /// <summary>A new Container, in no tree until it's added to one.</summary>
+    public Container() : base(Create()) { }
 
-    internal Box(MimiNode node) : base(node) { }
+    internal Container(MimiNode node) : base(node) { }
 
     /// <summary>
     /// A container that's its window's header: on macOS a strip in the title bar, under the title, spanning the window; elsewhere the content's top.
@@ -310,7 +310,7 @@ public unsafe partial class Box : Node, IEnumerable<Node>
     private bool _isHeader = false;
 
     /// <summary><see cref="IsHeader"/>, to bind.</summary>
-    public static readonly Property<Box, bool> IsHeaderProperty = new(nameof(IsHeader), static n => n.IsHeader, static (n, v) => n.IsHeader = v);
+    public static readonly Property<Container, bool> IsHeaderProperty = new(nameof(IsHeader), static n => n.IsHeader, static (n, v) => n.IsHeader = v);
 
     /// <summary>Whether <c>MIMI_BOOL_PROPERTY_CLICKABLE</c> is set: while its event, <c>Clicked</c>, has handlers.</summary>
     private bool _isClickable;
@@ -340,7 +340,7 @@ public unsafe partial class Box : Node, IEnumerable<Node>
     private bool _isSidebarPane = false;
 
     /// <summary><see cref="IsSidebarPane"/>, to bind.</summary>
-    public static readonly Property<Box, bool> IsSidebarPaneProperty = new(nameof(IsSidebarPane), static n => n.IsSidebarPane, static (n, v) => n.IsSidebarPane = v);
+    public static readonly Property<Container, bool> IsSidebarPaneProperty = new(nameof(IsSidebarPane), static n => n.IsSidebarPane, static (n, v) => n.IsSidebarPane = v);
 
     /// <summary>
     /// A container the pointer passes through, with everything in it, to what's under it.
@@ -360,7 +360,7 @@ public unsafe partial class Box : Node, IEnumerable<Node>
     private bool _isClickThrough = false;
 
     /// <summary><see cref="IsClickThrough"/>, to bind.</summary>
-    public static readonly Property<Box, bool> IsClickThroughProperty = new(nameof(IsClickThrough), static n => n.IsClickThrough, static (n, v) => n.IsClickThrough = v);
+    public static readonly Property<Container, bool> IsClickThroughProperty = new(nameof(IsClickThrough), static n => n.IsClickThrough, static (n, v) => n.IsClickThrough = v);
 
     /// <summary>Whether <c>MIMI_BOOL_PROPERTY_REPORTS_HOVER</c> is set: while its event, <c>HoverChanged</c>, has handlers.</summary>
     private bool _isReportsHover;
@@ -400,7 +400,7 @@ public unsafe partial class Box : Node, IEnumerable<Node>
     private HeaderEdge _headerEdge = default;
 
     /// <summary><see cref="HeaderEdge"/>, to bind.</summary>
-    public static readonly Property<Box, HeaderEdge> HeaderEdgeProperty = new(nameof(HeaderEdge), static n => n.HeaderEdge, static (n, v) => n.HeaderEdge = v);
+    public static readonly Property<Container, HeaderEdge> HeaderEdgeProperty = new(nameof(HeaderEdge), static n => n.HeaderEdge, static (n, v) => n.HeaderEdge = v);
 
     /// <summary>
     /// A button, a toggle button or a container that reports clicks (<c>MIMI_BOOL_PROPERTY_CLICKABLE</c>) was clicked.

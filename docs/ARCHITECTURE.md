@@ -93,9 +93,11 @@ Application.Run("com.example.Counter", "Counter", () =>
   only `Image` has `SetPixels`. An output that's always one kind
   (`kind=`) has its class: extras' `TextArea.Area` is a `TextArea`.
 - **Names read as C#'s** (`IsEnabled`, `TextBlock`, `Button.Role`), from a
-  vocabulary in `ApiWriter.cs`. Kinds whose names apps already use are
-  renamed: `CONTAINER` is `Box` (`System.ComponentModel.Container`),
-  `LIST` is `ListView`, a drawing's path `VectorPath` (`System.IO.Path`).
+  vocabulary in `ApiWriter.cs`. A name is changed when .NET's implicit
+  usings already bring it into every file: a drawing's path is
+  `VectorPath` (`System.IO.Path`), and `LIST` is `ListView`. `Container`
+  keeps mitsuami's name, though `System.ComponentModel` has one too: a
+  file that imports both writes `using Container = Mitsuamia.Container;`.
 - **Properties read back** what was last set, or what the user changed
   where an event reports it (a field's text, a checkbox's state): the C
   API has no getters. Every node raises `PropertyChanged`, so nodes bind as

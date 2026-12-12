@@ -5,6 +5,8 @@
 using System.ComponentModel;
 using System.Runtime.CompilerServices;
 using Mitsuamia;
+// System.ComponentModel has a Container too.
+using Container = Mitsuamia.Container;
 using Mitsuamia.Interop;
 using static Mitsuamia.Interop.Mimi;
 
@@ -277,7 +279,7 @@ static partial class Tests
         yield return ("every kind made with mimiCreateNode can be made and shown", () =>
         {
             var column = new Column(
-                new Box(), new TextBlock("t"), new Button("b"), new ToggleButton("tb"), new MenuButton("mb"),
+                new Container(), new TextBlock("t"), new Button("b"), new ToggleButton("tb"), new MenuButton("mb"),
                 new SplitButton("sb"), new TextInput("ti"), new PasswordInput(), new SearchInput(), new TextArea(),
                 new CheckBox("c"), new Switch("s"), new Select { Options = ["a", "b"], SelectedIndex = 1 },
                 new RadioGroup { Options = ["x", "y"] }, new Slider { Value = 0.5 }, new NumberInput(), new ColorWell(),

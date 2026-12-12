@@ -18,7 +18,6 @@ public sealed partial class ApiWriter(Registry registry)
     /// in apps (<c>List</c>), or one its own property would repeat (<c>Text</c>).</summary>
     private static readonly Dictionary<string, string> KindNames = new()
     {
-        ["CONTAINER"] = "Box",
         ["TEXT"] = "TextBlock",
         ["CHECKBOX"] = "CheckBox",
         ["PROGRESS"] = "ProgressBar",
