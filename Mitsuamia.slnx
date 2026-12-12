@@ -1,0 +1,12 @@
+<Solution>
+  <Folder Name="/gen/">
+    <Project Path="gen/Mitsuamia.Generator/Mitsuamia.Generator.csproj" />
+  </Folder>
+  <Folder Name="/samples/">
+    <Project Path="samples/Counter.Raw/Counter.Raw.csproj" />
+  </Folder>
+  <Folder Name="/src/">
+    <Project Path="src/Mitsuamia.Interop/Mitsuamia.Interop.csproj" />
+    <Project Path="src/Mitsuamia/Mitsuamia.csproj" />
+  </Folder>
+</Solution>

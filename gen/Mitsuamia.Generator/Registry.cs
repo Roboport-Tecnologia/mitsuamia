@@ -1,0 +1,306 @@
+using System.Globalization;
+using System.Text.RegularExpressions;
+using System.Xml.Linq;
+
+namespace Mitsuamia.Generator;
+
+/// <summary>A C type as the registry writes it: a base name, its pointers, and an
+/// array size for struct members and parameters such as <c>char name[64]</c>.</summary>
+public sealed record CType(string Name, int Pointers, bool Const, string? ArraySize)
+{
+    public bool IsCString => Name == "char" && Pointers == 1 && ArraySize is null;
+    public bool IsCStringArray => Name == "char" && Pointers == 2;
+}
+
+/// <summary>A struct member, a parameter, or a function pointer's parameter.</summary>
+public sealed record Field(
+    string Name, CType Type, bool Optional, string? Len, string? Values, string? Mask,
+    string? Made, string? Comment);
+
+public sealed record EnumValue(
+    string Name, string Value, string? Comment, IReadOnlyDictionary<string, string> Attributes)
+{
+    public long Number => Value.StartsWith("0x")
+        ? long.Parse(Value[2..], NumberStyles.HexNumber)
+        : long.Parse(Value, CultureInfo.InvariantCulture);
+
+    public string? Attr(string name) => Attributes.GetValueOrDefault(name);
+
+    /// <summary>The kinds an attribute names, "all" kept as it is.</summary>
+    public string[] List(string name) =>
+        Attr(name) is { Length: > 0 } v ? v.Split(',') : [];
+}
+
+public sealed class EnumType
+{
+    public required string Name { get; init; }
+    public required bool Bitmask { get; init; }
+    public string? Comment { get; init; }
+    public List<EnumValue> Values { get; } = [];
+}
+
+public sealed class StructType
+{
+    public required string Name { get; init; }
+    public string? Comment { get; init; }
+    public bool ReturnedOnly { get; init; }
+    public string? ParentStruct { get; init; }
+    public string? StructExtends { get; init; }
+    public string[] Kinds { get; init; } = [];
+    public string[] EnabledBy { get; init; } = [];
+    public List<Field> Members { get; } = [];
+    public string? Extension { get; set; }
+
+    /// <summary>The <c>MIMI_TYPE_*</c> value its <c>type</c> member takes, if one.</summary>
+    public string? StructureType => Members.FirstOrDefault(m => m.Name == "type")?.Values;
+}
+
+public sealed record FuncPointer(string Name, CType Return, IReadOnlyList<Field> Params, string? Comment)
+{
+    public string? Extension { get; set; }
+}
+
+public sealed record Handle(string Name, string? Parent, string? Comment);
+
+public sealed record BaseType(string Name, string Underlying, string? Comment);
+
+public sealed record Bitmask(string Name, string? Bits, string? Comment);
+
+public sealed class Command
+{
+    public required string Name { get; init; }
+    public required CType Return { get; init; }
+    public List<Field> Params { get; } = [];
+    public string? Comment { get; init; }
+    public string[] SuccessCodes { get; init; } = [];
+    public string[] ErrorCodes { get; init; } = [];
+    public bool AnyThread { get; init; }
+    public string? Answer { get; init; }
+    public string? Extension { get; set; }
+}
+
+public sealed record Constant(string Name, string Value, string? Type, string? Comment);
+
+public sealed class Extension
+{
+    public required string Name { get; init; }
+    public required int Number { get; init; }
+    public List<string> Types { get; } = [];
+    public List<string> Commands { get; } = [];
+    public List<Constant> Constants { get; } = [];
+}
+
+/// <summary>
+/// mimi.xml with the extension fragments merged in, read as any binding must: a fact
+/// the registry lacks is added in mitsuami-ffi-gen, never guessed here.
+/// </summary>
+public sealed partial class Registry
+{
+    public List<BaseType> BaseTypes { get; } = [];
+    public List<Bitmask> Bitmasks { get; } = [];
+    public List<Handle> Handles { get; } = [];
+    public List<FuncPointer> FuncPointers { get; } = [];
+    public List<StructType> Structs { get; } = [];
+    public Dictionary<string, EnumType> Enums { get; } = [];
+    public List<Constant> Constants { get; } = [];
+    public List<Command> Commands { get; } = [];
+    public List<Extension> Extensions { get; } = [];
+
+    /// <summary><c>MIMI_CURRENT_API_VERSION</c>'s major, minor and patch.</summary>
+    public (int Major, int Minor, int Patch) ApiVersion { get; private set; }
+
+    /// <summary>Reads mimi.xml and every <c>mimi_*.xml</c> fragment beside it.</summary>
+    public static Registry Load(string folder)
+    {
+        var registry = new Registry();
+        registry.Read(XDocument.Load(Path.Combine(folder, "mimi.xml")), null);
+        foreach (var file in Directory.GetFiles(folder, "mimi_*.xml").Order(StringComparer.Ordinal))
+            registry.ReadFragment(XDocument.Load(file));
+        return registry;
+    }
+
+    public StructType Struct(string name) => Structs.First(s => s.Name == name);
+
+    public bool IsStruct(string name) => Structs.Any(s => s.Name == name);
+
+    public bool IsHandle(string name) => Handles.Any(h => h.Name == name);
+
+    public FuncPointer? FuncPointer(string name) => FuncPointers.FirstOrDefault(f => f.Name == name);
+
+    public Command Command(string name) => Commands.First(c => c.Name == name);
+
+    private void ReadFragment(XDocument doc)
+    {
+        var root = doc.Root!;
+        var ext = root.Element("extensions")!.Element("extension")!;
+        var extension = new Extension { Name = ext.Attribute("name")!.Value, Number = int.Parse(ext.Attribute("number")!.Value, CultureInfo.InvariantCulture) };
+        Extensions.Add(extension);
+        Read(doc, extension.Name);
+        foreach (var req in ext.Elements("require"))
+        {
+            foreach (var e in req.Elements("enum"))
+            {
+                var name = e.Attribute("name")!.Value;
+                var value = e.Attribute("value")!.Value;
+                if (e.Attribute("extends")?.Value is { } extends)
+                    Enums[extends].Values.Add(new EnumValue(name, value, Comment(e), Attributes(e)));
+                else
+                    extension.Constants.Add(new Constant(name, value, null, null));
+            }
+            extension.Types.AddRange(req.Elements("type").Select(t => t.Attribute("name")!.Value));
+            extension.Commands.AddRange(req.Elements("command").Select(c => c.Attribute("name")!.Value));
+        }
+        foreach (var s in Structs.Where(s => extension.Types.Contains(s.Name))) s.Extension = extension.Name;
+        foreach (var f in FuncPointers.Where(f => extension.Types.Contains(f.Name))) f.Extension = extension.Name;
+        foreach (var c in Commands.Where(c => extension.Commands.Contains(c.Name))) c.Extension = extension.Name;
+    }
+
+    private void Read(XDocument doc, string? extension)
+    {
+        var root = doc.Root!;
+        foreach (var t in root.Element("types")!.Elements("type"))
+        {
+            switch (t.Attribute("category")?.Value)
+            {
+                case "define" when t.Element("name")?.Value == "MIMI_CURRENT_API_VERSION":
+                    var v = VersionRegex().Match(t.Value);
+                    ApiVersion = (int.Parse(v.Groups[1].Value, CultureInfo.InvariantCulture), int.Parse(v.Groups[2].Value, CultureInfo.InvariantCulture), int.Parse(v.Groups[3].Value, CultureInfo.InvariantCulture));
+                    break;
+                case "basetype":
+                    BaseTypes.Add(new BaseType(t.Element("name")!.Value, t.Element("type")!.Value, Comment(t)));
+                    break;
+                case "bitmask":
+                    Bitmasks.Add(new Bitmask(t.Element("name")!.Value, t.Attribute("bitvalues")?.Value, Comment(t)));
+                    break;
+                case "handle":
+                    Handles.Add(new Handle(t.Element("name")!.Value, t.Attribute("parent")?.Value, Comment(t)));
+                    break;
+                case "funcpointer":
+                    FuncPointers.Add(ReadFuncPointer(t));
+                    break;
+                case "struct":
+                    var s = new StructType
+                    {
+                        Name = t.Attribute("name")!.Value,
+                        Comment = Comment(t),
+                        ReturnedOnly = t.Attribute("returnedonly")?.Value == "true",
+                        ParentStruct = t.Attribute("parentstruct")?.Value,
+                        StructExtends = t.Attribute("structextends")?.Value,
+                        Kinds = Split(t.Attribute("kinds")?.Value),
+                        EnabledBy = Split(t.Attribute("enabledby")?.Value),
+                        Extension = extension,
+                    };
+                    s.Members.AddRange(t.Elements("member").Select(ReadField));
+                    Structs.Add(s);
+                    break;
+            }
+        }
+        foreach (var e in root.Elements("enums"))
+        {
+            var name = e.Attribute("name")!.Value;
+            if (name == "API Constants")
+            {
+                foreach (var v in e.Elements("enum"))
+                    Constants.Add(new Constant(v.Attribute("name")!.Value, v.Attribute("value")!.Value, v.Attribute("type")?.Value, v.Attribute("comment")?.Value));
+                continue;
+            }
+            var type = new EnumType { Name = name, Bitmask = e.Attribute("type")?.Value == "bitmask", Comment = NonEmpty(e.Attribute("comment")?.Value) };
+            type.Values.AddRange(e.Elements("enum").Select(v => new EnumValue(v.Attribute("name")!.Value, v.Attribute("value")!.Value, NonEmpty(v.Attribute("comment")?.Value), Attributes(v))));
+            Enums[name] = type;
+        }
+        foreach (var c in root.Element("commands")!.Elements("command"))
+        {
+            var proto = c.Element("proto")!;
+            var command = new Command
+            {
+                Name = proto.Element("name")!.Value,
+                Return = new CType(proto.Element("type")!.Value, 0, false, null),
+                Comment = Comment(c),
+                SuccessCodes = Split(c.Attribute("successcodes")?.Value),
+                ErrorCodes = Split(c.Attribute("errorcodes")?.Value),
+                AnyThread = c.Attribute("thread")?.Value == "any",
+                Answer = c.Attribute("answer")?.Value,
+                Extension = extension,
+            };
+            command.Params.AddRange(c.Elements("param").Select(ReadField));
+            Commands.Add(command);
+        }
+    }
+
+    private static Dictionary<string, string> Attributes(XElement e) =>
+        e.Attributes().ToDictionary(a => a.Name.LocalName, a => a.Value);
+
+    private static string[] Split(string? list) => list is { Length: > 0 } ? list.Split(',') : [];
+
+    private static string? NonEmpty(string? s) => string.IsNullOrWhiteSpace(s) ? null : s;
+
+    private static string? Comment(XElement e) => NonEmpty(e.Element("comment")?.Value ?? e.Attribute("comment")?.Value);
+
+    /// <summary>A member or a parameter: <c>const &lt;type&gt;T&lt;/type&gt;* const* &lt;name&gt;n&lt;/name&gt;[3]</c>.</summary>
+    private static Field ReadField(XElement e)
+    {
+        var nodes = e.Nodes().Where(n => n is not XElement { Name.LocalName: "comment" }).ToList();
+        return ReadField(nodes, e);
+    }
+
+    private static Field ReadField(IReadOnlyList<XNode> nodes, XElement? e)
+    {
+        string? type = null, name = null;
+        var before = ""; var between = ""; var after = "";
+        foreach (var n in nodes)
+        {
+            var text = n switch { XText x => x.Value, XElement x => x.Value, _ => "" };
+            if (n is XElement { Name.LocalName: "type" } && type is null) type = text;
+            else if (n is XElement { Name.LocalName: "name" } && name is null) name = text;
+            else if (type is null) before += text;
+            else if (name is null) between += text;
+            else after += text;
+        }
+        var array = ArrayRegex().Match(after);
+        return new Field(
+            name!, new CType(type!, between.Count(ch => ch == '*'), before.Contains("const"), array.Success ? array.Groups[1].Value : null),
+            e?.Attribute("optional")?.Value == "true", e?.Attribute("len")?.Value, e?.Attribute("values")?.Value,
+            e?.Attribute("mask")?.Value, e?.Attribute("made")?.Value, e is null ? null : Comment(e));
+    }
+
+    /// <summary><c>typedef &lt;type&gt;R&lt;/type&gt;* (*&lt;name&gt;PFN&lt;/name&gt;)(params);</c></summary>
+    private static FuncPointer ReadFuncPointer(XElement t)
+    {
+        var nodes = t.Nodes().Where(n => n is not XElement { Name.LocalName: "comment" }).ToList();
+        var nameAt = nodes.FindIndex(n => n is XElement { Name.LocalName: "name" });
+        var returnType = ((XElement)nodes.First(n => n is XElement { Name.LocalName: "type" })).Value;
+        var returnText = string.Concat(nodes.Take(nameAt).Select(n => n is XText x ? x.Value : ""));
+        // The return's pointers are those before "(*", which itself has one.
+        var returnPointers = returnText.Count(ch => ch == '*') - 1;
+        var parameters = new List<Field>();
+        var current = new List<XNode>();
+        foreach (var n in nodes.Skip(nameAt + 1))
+        {
+            if (n is XText x)
+            {
+                var parts = x.Value.Split(',');
+                for (var i = 0; i < parts.Length; i++)
+                {
+                    if (i > 0) Flush();
+                    var part = parts[i].Replace(")(", "").Replace(");", "").Replace(")", "");
+                    if (part.Length > 0) current.Add(new XText(part));
+                }
+            }
+            else current.Add(n);
+        }
+        Flush();
+        return new FuncPointer(nodes[nameAt] is XElement ne ? ne.Value : "", new CType(returnType, returnPointers, false, null), parameters, Comment(t));
+
+        void Flush()
+        {
+            if (current.Any(n => n is XElement { Name.LocalName: "name" })) parameters.Add(ReadField(current, null));
+            current = [];
+        }
+    }
+
+    [GeneratedRegex(@"\((\d+), *(\d+), *(\d+)\)")]
+    private static partial Regex VersionRegex();
+
+    [GeneratedRegex(@"\[([A-Za-z0-9_]+)\]")]
+    private static partial Regex ArrayRegex();
+}

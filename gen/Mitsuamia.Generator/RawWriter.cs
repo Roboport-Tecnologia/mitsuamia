@@ -1,0 +1,265 @@
+using System.Globalization;
+
+namespace Mitsuamia.Generator;
+
+/// <summary>
+/// Mitsuamia.Interop: the C API one to one, under the header's own names, so its
+/// docs and C examples carry over line for line. Core functions are imported from
+/// the library; an extension's come from <c>mimiGetInstanceProcAddr</c>, as a
+/// library may not have them.
+/// </summary>
+public sealed class RawWriter(Registry registry)
+{
+    private const string Namespace = "Mitsuamia.Interop";
+
+    public Dictionary<string, string> Write() => new()
+    {
+        ["Handles.g.cs"] = Handles(),
+        ["Enums.g.cs"] = Enums(),
+        ["Constants.g.cs"] = Constants(),
+        ["Structs.g.cs"] = Structs(),
+        ["Commands.g.cs"] = Commands(),
+        ["Extensions.g.cs"] = Extensions(),
+    };
+
+    /// <summary>A C type in C#: pointers stay pointers, <c>char</c> is a UTF-8 byte, and a
+    /// function pointer type is spelled out, as C# can't name one.</summary>
+    public string Type(CType t)
+    {
+        var name = t.Name switch
+        {
+            "int32_t" => "int",
+            "uint8_t" => "byte",
+            "uint32_t" => "uint",
+            "int64_t" => "long",
+            "uint64_t" => "ulong",
+            "size_t" => "nuint",
+            "char" => "byte",
+            "float" => "float",
+            "double" => "double",
+            "void" => "void",
+            "MimiBool32" => "MimiBool32",
+            _ when registry.BaseTypes.FirstOrDefault(b => b.Name == t.Name) is { } b => Type(new CType(b.Underlying, 0, false, null)),
+            _ when registry.FuncPointer(t.Name) is { } f => FunctionPointer(f),
+            _ => t.Name,
+        };
+        return name + new string('*', t.Pointers);
+    }
+
+    public string FunctionPointer(FuncPointer f) =>
+        $"delegate* unmanaged<{string.Join(", ", f.Params.Select(p => Type(p.Type)).Append(Type(f.Return)))}>";
+
+    private string Handles()
+    {
+        var w = new Writer("mitsuami's handles.");
+        w.Line($"namespace {Namespace};");
+        foreach (var h in registry.Handles)
+        {
+            w.Line();
+            w.Doc(h.Comment, h.Parent is null ? null : $"A child of <see cref=\"{h.Parent}\"/>.");
+            w.Open($"public readonly record struct {h.Name}(ulong Value)");
+            w.Line("/// <summary>Whether it's <c>MIMI_NULL_HANDLE</c>.</summary>");
+            w.Line("public bool IsNull => Value == 0;");
+            w.Line($"public override string ToString() => $\"{h.Name}({{Value}})\";");
+            w.Close();
+        }
+        return w.ToString();
+    }
+
+    private string Enums()
+    {
+        var w = new Writer("mitsuami's enums and bitmasks.");
+        w.Line($"namespace {Namespace};");
+        foreach (var e in registry.Enums.Values)
+        {
+            w.Line();
+            if (e.Bitmask)
+            {
+                // C has the bits' enum and a 64-bit flags typedef; here they're one.
+                var flags = registry.Bitmasks.First(b => b.Bits == e.Name);
+                w.Doc(flags.Comment);
+                w.Line("[Flags]");
+                w.Open($"public enum {flags.Name} : ulong");
+                w.Line($"None = 0,");
+            }
+            else
+            {
+                w.Doc(e.Comment);
+                w.Open($"public enum {e.Name}");
+            }
+            foreach (var v in e.Values)
+            {
+                w.Doc(v.Comment);
+                w.Line($"{v.Name} = {v.Value},");
+            }
+            w.Close();
+        }
+        return w.ToString();
+    }
+
+    /// <summary>Every enum value and constant on <c>Mimi</c>, for <c>using static</c>.</summary>
+    private string Constants()
+    {
+        var w = new Writer("mitsuami's constants, for using static Mitsuamia.Interop.Mimi.");
+        w.Line("using System.Runtime.InteropServices;");
+        w.Line();
+        w.Line($"namespace {Namespace};");
+        w.Line();
+        w.Open("public static partial class Mimi");
+        var (major, minor, patch) = registry.ApiVersion;
+        w.Line($"private const uint CurrentMajor = {major}, CurrentMinor = {minor}, CurrentPatch = {patch};");
+        w.Line();
+        foreach (var c in registry.Constants)
+        {
+            w.Doc(c.Comment);
+            w.Line(c.Type switch
+            {
+                "MimiBool32" => $"public static readonly MimiBool32 {c.Name} = new({c.Value});",
+                "size_t" => $"public const int {c.Name} = {c.Value};",
+                _ => $"public const uint {c.Name} = {c.Value};",
+            });
+        }
+        foreach (var e in registry.Enums.Values)
+        {
+            var type = e.Bitmask ? registry.Bitmasks.First(b => b.Bits == e.Name).Name : e.Name;
+            foreach (var v in e.Values)
+                w.Line($"public const {type} {v.Name} = {type}.{v.Name};");
+        }
+        foreach (var x in registry.Extensions)
+        {
+            foreach (var c in x.Constants)
+            {
+                if (c.Value.StartsWith('"'))
+                {
+                    w.Line($"/// <summary>{x.Name}'s name, NUL-terminated UTF-8.</summary>");
+                    w.Line($"public static ReadOnlySpan<byte> {c.Name} => {c.Value}u8;");
+                }
+                else
+                    w.Line($"public const uint {c.Name} = {c.Value};");
+            }
+        }
+        w.Close();
+        return w.ToString();
+    }
+
+    private string Structs()
+    {
+        var w = new Writer("mitsuami's structs.");
+        w.Line("using System.Runtime.CompilerServices;");
+        w.Line("using System.Runtime.InteropServices;");
+        w.Line();
+        w.Line($"namespace {Namespace};");
+        foreach (var s in registry.Structs)
+        {
+            w.Line();
+            w.Doc(s.Comment, s.StructExtends is null ? null : $"Chained on a <see cref=\"{s.StructExtends}\"/>'s <c>next</c>.");
+            w.Line("[StructLayout(LayoutKind.Sequential)]");
+            w.Open($"public unsafe partial struct {s.Name}");
+            if (s.StructureType is { } stype)
+            {
+                w.Line($"/// <summary>A {s.Name}, its <c>type</c> filled in.</summary>");
+                w.Line($"public {s.Name}() {{ type = MimiStructureType.{stype}; }}");
+                w.Line();
+            }
+            foreach (var m in s.Members)
+            {
+                w.Doc(m.Comment);
+                if (m.Type.ArraySize is { } size)
+                {
+                    var count = Count(size);
+                    if (m.Type.Name is "char")
+                        w.Line($"public fixed byte {Names.Id(m.Name)}[{count}];");
+                    else
+                    {
+                        var buffer = $"{Names.Upper(m.Name)}Array";
+                        w.Line($"public {buffer} {Names.Id(m.Name)};");
+                        w.Line();
+                        w.Line($"[InlineArray({count})]");
+                        w.Open($"public struct {buffer}");
+                        w.Line($"private {Type(m.Type with { ArraySize = null })} _element;");
+                        w.Close();
+                    }
+                }
+                else
+                    w.Line($"public {Type(m.Type)} {Names.Id(m.Name)};");
+            }
+            w.Close();
+        }
+        return w.ToString();
+    }
+
+    private string Count(string size) =>
+        int.TryParse(size, NumberStyles.Integer, CultureInfo.InvariantCulture, out var n)
+            ? n.ToString(CultureInfo.InvariantCulture)
+            : registry.Constants.First(c => c.Name == size).Value;
+
+    private string Parameters(Command c) =>
+        string.Join(", ", c.Params.Select(p => $"{ParamType(p)} {Names.Id(p.Name)}"));
+
+    /// <summary>An array parameter (<c>char buffer[64]</c>) is a pointer.</summary>
+    private string ParamType(Field p) =>
+        p.Type.ArraySize is null ? Type(p.Type) : Type(p.Type with { ArraySize = null, Pointers = p.Type.Pointers + 1 });
+
+    private void CommandDoc(Writer w, Command c)
+    {
+        var also = new List<string>();
+        if (c.AnyThread) also.Add("Any thread may call it.");
+        if (c.Answer is not null) also.Add($"Answered by <c>{c.Answer}</c>.");
+        if (c.ErrorCodes.Length > 0) also.Add($"Fails with {string.Join(", ", c.ErrorCodes.Select(e => $"<c>{e}</c>"))}.");
+        w.Doc(c.Comment, also.Count > 0 ? string.Join(" ", also) : null);
+    }
+
+    private string Commands()
+    {
+        var w = new Writer("mitsuami's core functions.");
+        w.Line("using System.Runtime.InteropServices;");
+        w.Line();
+        w.Line($"namespace {Namespace};");
+        w.Line();
+        w.Open("public static unsafe partial class Mimi");
+        foreach (var c in registry.Commands.Where(c => c.Extension is null))
+        {
+            CommandDoc(w, c);
+            w.Line($"[LibraryImport(LibraryName, EntryPoint = \"{c.Name}\")]");
+            w.Line($"public static partial {Type(c.Return)} {c.Name}({Parameters(c)});");
+            w.Line();
+        }
+        w.Close();
+        return w.ToString();
+    }
+
+    private string Extensions()
+    {
+        var w = new Writer("mitsuami's extensions' functions, through mimiGetInstanceProcAddr.");
+        w.Line($"namespace {Namespace};");
+        w.Line();
+        w.Open("public static unsafe partial class Mimi");
+        var commands = registry.Commands.Where(c => c.Extension is not null).ToList();
+        foreach (var c in commands)
+        {
+            var pointer = $"delegate* unmanaged<{string.Join(", ", c.Params.Select(ParamType).Append(Type(c.Return)))}>";
+            var args = string.Join(", ", c.Params.Select(p => Names.Id(p.Name)));
+            w.Line($"private static {pointer} _{c.Name};");
+            w.Line();
+            CommandDoc(w, c);
+            w.Line($"/// <remarks>From <c>{c.Extension}</c>: <c>MIMI_ERROR_FUNCTION_UNSUPPORTED</c> until <see cref=\"LoadInstanceFunctions\"/> finds it.</remarks>");
+            w.Line($"public static {Type(c.Return)} {c.Name}({Parameters(c)}) =>");
+            w.Line($"    _{c.Name} is null ? MimiResult.MIMI_ERROR_FUNCTION_UNSUPPORTED : _{c.Name}({args});");
+            w.Line();
+        }
+        w.Line("/// <summary>Takes the extensions' functions from the instance: those of the extensions it");
+        w.Line("/// enabled are found, and the others stay <c>MIMI_ERROR_FUNCTION_UNSUPPORTED</c>.");
+        w.Line("/// There's one instance per process, so they're kept here.</summary>");
+        w.Open("public static void LoadInstanceFunctions(MimiInstance instance)");
+        w.Line("delegate* unmanaged<void> function;");
+        foreach (var c in commands)
+        {
+            var pointer = $"delegate* unmanaged<{string.Join(", ", c.Params.Select(ParamType).Append(Type(c.Return)))}>";
+            w.Line($"fixed (byte* name = \"{c.Name}\"u8)");
+            w.Line($"    _{c.Name} = mimiGetInstanceProcAddr(instance, name, &function) == MimiResult.MIMI_SUCCESS ? ({pointer})function : null;");
+        }
+        w.Close();
+        w.Close();
+        return w.ToString();
+    }
+}

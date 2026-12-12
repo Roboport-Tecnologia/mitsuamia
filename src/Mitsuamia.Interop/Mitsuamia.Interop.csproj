@@ -1,0 +1,15 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <IsAotCompatible>true</IsAotCompatible>
+    <GenerateDocumentationFile>true</GenerateDocumentationFile>
+    <!-- The registry documents what C programmers need, not every field. -->
+    <NoWarn>$(NoWarn);CS1591</NoWarn>
+    <Description>mitsuami's C API (mimi*) for .NET, one to one, under the header's own names</Description>
+  </PropertyGroup>
+
+</Project>
