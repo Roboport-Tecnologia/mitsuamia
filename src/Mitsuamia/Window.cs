@@ -12,7 +12,7 @@ public unsafe partial class Window
 {
     /// <summary>A window: <paramref name="size"/> is its content's, in points, and
     /// <paramref name="sizing"/> how that follows the content.</summary>
-    public Window(string title, Size size = default, WindowSizing sizing = WindowSizing.Fixed, WindowCreateFlags flags = WindowCreateFlags.None)
+    public Window(string title, Size size, WindowSizing sizing = WindowSizing.Fixed, WindowCreateFlags flags = WindowCreateFlags.None)
         : base(Create(title, size, sizing, flags))
     {
         _title = title;
@@ -37,7 +37,7 @@ public unsafe partial class Window
     }
 
     /// <summary>What it shows. Set again, the old content is destroyed. Its sidebar
-    /// and toolbar items are added beside it (<see cref="Node.Add(Node)"/>).</summary>
+    /// and toolbar items are added beside it (<see cref="Add(Node)"/>).</summary>
     public Node? Content
     {
         get => _content is { IsDestroyed: false } ? _content : null;
@@ -45,7 +45,7 @@ public unsafe partial class Window
         {
             if (value == Content) return;
             Content?.Destroy();
-            if (value is not null) Insert(0, value);
+            if (value is not null) InsertChild(0, value);
             _content = value;
             Changed(nameof(Content));
         }
@@ -225,26 +225,6 @@ public unsafe partial class ScrollView
 
     private protected override Node ChildHost => _content;
 
-    /// <summary>How far it's scrolled.</summary>
-    public Point Offset
-    {
-        get
-        {
-            MimiOffset2Df offset;
-            Check(Mimi.mimiGetScrollOffset(Handle, &offset));
-            return Point.From(offset);
-        }
-        set => Check(Mimi.mimiScrollTo(Handle, value.ToNative()));
-    }
-
-    /// <summary>The part of its content that shows.</summary>
-    public Rect VisibleRect
-    {
-        get
-        {
-            MimiRect2Df rect;
-            Check(Mimi.mimiGetVisibleRect(Handle, &rect));
-            return Rect.From(rect);
-        }
-    }
+    /// <summary>Scrolls to an offset; <see cref="ScrollOffset"/> says where it is.</summary>
+    public void ScrollTo(Point offset) => Check(Mimi.mimiScrollTo(Handle, offset.ToNative()));
 }

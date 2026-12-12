@@ -148,9 +148,7 @@ public abstract unsafe partial class Node
         SetBool(builds, builder is not null);
     }
 
-    /// <summary>The keys it takes while it or something in it has the focus: each
-    /// pressed raises <see cref="KeyPressed"/>.</summary>
-    public IReadOnlyList<Shortcut> Keys
+    private protected IReadOnlyList<Shortcut> KeysCore
     {
         get => _keys;
         set
@@ -162,14 +160,12 @@ public abstract unsafe partial class Node
     }
     private IReadOnlyList<Shortcut> _keys = [];
 
-    /// <summary>One of <see cref="Keys"/> was pressed.</summary>
-    public event Action<Shortcut>? KeyPressed;
+    // Handlers of the events the generated members of the kinds that take them add to.
+    private protected Action<Shortcut>? _keyPressed;
+    private protected Action<IReadOnlyList<string>>? _filesDropped;
+    private protected Action<bool>? _fileDropHoverChanged;
 
-    /// <summary>Takes files dropped on it: those with one of
-    /// <paramref name="extensions"/> (without the dot), any file with
-    /// <see cref="FileDropFlags.AnyFile"/>, folders with <see cref="FileDropFlags.Folders"/>.
-    /// They come as <see cref="FilesDropped"/>.</summary>
-    public void AcceptFiles(FileDropFlags flags = FileDropFlags.AnyFile, params IReadOnlyList<string> extensions)
+    private protected void AcceptFilesCore(FileDropFlags flags, IReadOnlyList<string> extensions)
     {
         using var arena = new Arena();
         var info = new MimiFileDropInfo
@@ -181,14 +177,7 @@ public abstract unsafe partial class Node
         Check(Mimi.mimiSetFileDrop(Handle, &info));
     }
 
-    /// <summary>Stops taking dropped files.</summary>
-    public void RefuseFiles() => Check(Mimi.mimiSetFileDrop(Handle, null));
-
-    /// <summary>Files were dropped on it: their paths.</summary>
-    public event Action<IReadOnlyList<string>>? FilesDropped;
-
-    /// <summary>Files it takes are dragged over it, or left.</summary>
-    public event Action<bool>? FileDropHoverChanged;
+    private protected void RefuseFilesCore() => Check(Mimi.mimiSetFileDrop(Handle, null));
 
     /// <summary>What every node hears, whatever its kind: menus, keys and drops.</summary>
     private bool DispatchCommon(MimiEventDataBaseHeader* e)
@@ -214,26 +203,24 @@ public abstract unsafe partial class Node
             case MimiStructureType.MIMI_TYPE_EVENT_DATA_KEY_PRESSED:
             {
                 var index = (int)((MimiEventDataKeyPressed*)e)->index;
-                if (index < _keys.Count) KeyPressed?.Invoke(_keys[index]);
+                if (index < _keys.Count) _keyPressed?.Invoke(_keys[index]);
                 return true;
             }
             case MimiStructureType.MIMI_TYPE_EVENT_DATA_FILES_DROPPED:
             {
                 var dropped = (MimiEventDataFilesDropped*)e;
-                FilesDropped?.Invoke(Utf8.Read(dropped->paths, dropped->pathCount));
+                _filesDropped?.Invoke(Utf8.Read(dropped->paths, dropped->pathCount));
                 return true;
             }
             case MimiStructureType.MIMI_TYPE_EVENT_DATA_FILE_DROP_HOVER_CHANGED:
-                FileDropHoverChanged?.Invoke(((MimiEventDataFileDropHoverChanged*)e)->hovering);
+                _fileDropHoverChanged?.Invoke(((MimiEventDataFileDropHoverChanged*)e)->hovering);
                 return true;
             default:
                 return false;
         }
     }
 
-    /// <summary>Sets an image's pixels, or an icon's: premultiplied RGBA, row by row,
-    /// <paramref name="scale"/> pixels to the point.</summary>
-    public void SetPixels(int width, int height, ReadOnlySpan<byte> rgba, float scale = 1, int rowPitch = 0)
+    private protected void SetPixelsCore(int width, int height, ReadOnlySpan<byte> rgba, float scale = 1, int rowPitch = 0)
     {
         fixed (byte* data = rgba)
         {
@@ -249,9 +236,7 @@ public abstract unsafe partial class Node
         }
     }
 
-    /// <summary>Shows an SVG path as its icon, in the platform's text colour:
-    /// <paramref name="viewBox"/> is the path's own box.</summary>
-    public void SetVectorIcon(string pathData, Rect viewBox)
+    private protected void SetVectorIconCore(string pathData, Rect viewBox)
     {
         var box = viewBox.ToNative();
         fixed (byte* p = Utf8.Bytes(pathData)) Check(Mimi.mimiSetVectorIcon(Handle, p, &box));

@@ -31,6 +31,26 @@ Application.Run(new ApplicationOptions { Id = "br.com.roboport.mitsuamia.Tests",
     Application.Exit();
 });
 
+// A run ends its app with it, so a second runs in the same process.
+var again = false;
+try
+{
+    Application.Run("br.com.roboport.mitsuamia.Tests2", "Tests again", () =>
+    {
+        var window = new Window("Again", new(200, 100)) { Content = new DrawnView(new(20, 20), (canvas, size) => { }) { AccessibleName = "d" } };
+        again = true;
+        Application.Exit();
+    });
+    passed++;
+    Console.WriteLine("ok    a second app runs after the first");
+}
+catch (Exception e)
+{
+    failures++;
+    Console.WriteLine($"FAIL  a second app runs after the first: {e}");
+}
+if (!again) { failures++; Console.WriteLine("FAIL  the second app wasn't ready"); }
+
 Console.WriteLine($"{passed} passed, {failures} failed");
 return failures == 0 ? 0 : 1;
 
@@ -248,6 +268,8 @@ static partial class Tests
             var scroll = new ScrollView(text);
             window.Content = scroll;
             Expect.Equal(scroll.Content, text.Parent);
+            Expect.Equal(0f, scroll.ScrollOffset.Y);
+            scroll.ScrollTo(new Point(0, 0));
             Expect.Equal([text], scroll.ToArray());
             return Task.CompletedTask;
         });
@@ -312,6 +334,8 @@ static partial class Tests
             window.Content = tree;
             tree.Expand(["r"]);
             Expect.True(asked.Contains("ra"), "the opened row's children were read");
+            tree.SetLoading("ra", true);
+            tree.SetLoading("ra", false);
             await After.Turn(() => { });
         });
 
@@ -338,7 +362,9 @@ static partial class Tests
             Expect.Equal("hi", area.Value);
             area.Value = "bye";
             area.Placeholder = "Commit message";
-            Expect.True(area.Area is Mitsuamia.TextArea, $"its text area is adopted as one ({area.Area.GetType().Name})");
+            // The registry says its area is a text area (kind=): typed, and adopted as one.
+            Mitsuamia.TextArea inner = area.Area;
+            inner.IsReadOnly = false;
             var field = new TextInput("name");
             var withError = new Mitsuamia.Extras.FieldWithError(field, field);
             withError.Error = "Required";

@@ -1,4 +1,3 @@
-using System.Collections;
 using System.ComponentModel;
 using System.Runtime.CompilerServices;
 using Mitsuamia.Interop;
@@ -7,8 +6,8 @@ namespace Mitsuamia;
 
 /// <summary>
 /// A node of mitsuami's tree: a widget or a window. A node is made in no tree
-/// and shows once it's added to one in a window; its children are added as a
-/// collection's (<c>new Column { title, new Button("Save") }</c>). The tree owns
+/// and shows once it's added to one in a window. Kinds that hold children take
+/// them as a collection does (<c>column.Add(button)</c>, <c>new Column(a, b)</c>). The tree owns
 /// it: it lives, its handlers too, until it's destroyed, by <see cref="Destroy"/>,
 /// with its parent or with the app, and then <see cref="Destroyed"/> comes.
 /// </summary>
@@ -19,7 +18,7 @@ namespace Mitsuamia;
 /// view models do. A call the library refuses throws a
 /// <see cref="MitsuamiException"/> that says why.
 /// </remarks>
-public abstract unsafe partial class Node : IEnumerable<Node>, INotifyPropertyChanged
+public abstract unsafe partial class Node : INotifyPropertyChanged
 {
     /// <summary>The nodes alive, by handle: events find their node here, and it
     /// keeps them, and their handlers, alive as long as the tree has them.</summary>
@@ -68,11 +67,12 @@ public abstract unsafe partial class Node : IEnumerable<Node>, INotifyPropertyCh
     /// <summary>The node children are added to: a scroll view's content, for one.</summary>
     private protected virtual Node ChildHost => this;
 
-    /// <summary>Adds a node last in this one, from wherever it was.</summary>
-    public void Add(Node child)
+    // Children, for the kinds that hold them (the generated Add, Insert, Clear).
+
+    private protected void AddChild(Node child)
     {
         var host = ChildHost;
-        if (host != this) { host.Add(child); return; }
+        if (host != this) { host.AddChild(child); return; }
         var handle = child.Handle;
         Check(Mimi.mimiAppendChildren(Handle, 1, &handle));
         child.Parent?._children.Remove(child);
@@ -80,25 +80,17 @@ public abstract unsafe partial class Node : IEnumerable<Node>, INotifyPropertyCh
         child.Parent = this;
     }
 
-    /// <summary>Adds nodes last in this one.</summary>
-    public void Add(params ReadOnlySpan<Node> children)
-    {
-        foreach (var child in children) Add(child);
-    }
-
-    /// <summary>Puts a node at <paramref name="index"/> among this one's children.</summary>
-    public void Insert(int index, Node child)
+    private protected void InsertChild(int index, Node child)
     {
         var host = ChildHost;
-        if (host != this) { host.Insert(index, child); return; }
+        if (host != this) { host.InsertChild(index, child); return; }
         Check(Mimi.mimiInsertChild(Handle, child.Handle, (uint)index));
         child.Parent?._children.Remove(child);
         _children.Insert(Math.Min(index, _children.Count), child);
         child.Parent = this;
     }
 
-    /// <summary>Destroys every child.</summary>
-    public void Clear()
+    private protected void ClearChildren()
     {
         foreach (var child in ChildHost._children.ToArray()) child.Destroy();
     }
@@ -120,9 +112,27 @@ public abstract unsafe partial class Node : IEnumerable<Node>, INotifyPropertyCh
         foreach (var child in _children) child.MarkDestroyed();
     }
 
-    public IEnumerator<Node> GetEnumerator() => ChildHost._children.GetEnumerator();
+    private protected IEnumerator<Node> EnumerateChildren() => ChildHost._children.GetEnumerator();
 
-    IEnumerator IEnumerable.GetEnumerator() => GetEnumerator();
+    private protected Point ScrollOffsetCore
+    {
+        get
+        {
+            MimiOffset2Df offset;
+            Check(Mimi.mimiGetScrollOffset(Handle, &offset));
+            return Point.From(offset);
+        }
+    }
+
+    private protected Rect VisibleRectCore
+    {
+        get
+        {
+            MimiRect2Df rect;
+            Check(Mimi.mimiGetVisibleRect(Handle, &rect));
+            return Rect.From(rect);
+        }
+    }
 
     /// <summary>Gives it the keyboard focus.</summary>
     public void Focus() => Check(Mimi.mimiFocusNode(Handle));

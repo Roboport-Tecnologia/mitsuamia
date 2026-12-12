@@ -15,7 +15,14 @@ public sealed record CType(string Name, int Pointers, bool Const, string? ArrayS
 /// <summary>A struct member, a parameter, or a function pointer's parameter.</summary>
 public sealed record Field(
     string Name, CType Type, bool Optional, string? Len, string? Values, string? Mask,
-    string? Made, string? Comment);
+    string? Made, string? Comment)
+{
+    /// <summary>For a node parameter: the kinds it takes (<c>all</c>: any node).</summary>
+    public string[] Kinds { get; init; } = [];
+
+    /// <summary>For a node output: the one kind it always is.</summary>
+    public string? Kind { get; init; }
+}
 
 public sealed record EnumValue(
     string Name, string Value, string? Comment, IReadOnlyDictionary<string, string> Attributes)
@@ -260,7 +267,11 @@ public sealed partial class Registry
         return new Field(
             name!, new CType(type!, between.Count(ch => ch == '*'), before.Contains("const"), array.Success ? array.Groups[1].Value : null),
             e?.Attribute("optional")?.Value == "true", e?.Attribute("len")?.Value, e?.Attribute("values")?.Value,
-            e?.Attribute("mask")?.Value, e?.Attribute("made")?.Value, e is null ? null : Comment(e));
+            e?.Attribute("mask")?.Value, e?.Attribute("made")?.Value, e is null ? null : Comment(e))
+        {
+            Kinds = Split(e?.Attribute("kinds")?.Value),
+            Kind = e?.Attribute("kind")?.Value,
+        };
     }
 
     /// <summary><c>typedef &lt;type&gt;R&lt;/type&gt;* (*&lt;name&gt;PFN&lt;/name&gt;)(params);</c></summary>

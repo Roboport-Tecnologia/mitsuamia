@@ -18,7 +18,7 @@ public sealed unsafe class TextArea : Node
     public TextArea(string? placeholder = null, string? value = null)
         : base(Create(placeholder, value, out var made))
     {
-        Area = Adopt(made[0]);
+        Area = (Mitsuamia.TextArea)Adopt(made[0]);
         _placeholder = placeholder ?? "";
         _value = value ?? "";
     }
@@ -48,7 +48,7 @@ public sealed unsafe class TextArea : Node
     }
 
     /// <summary>Its <c>area</c>, made with it: set what only it takes there.</summary>
-    public Node Area { get; }
+    public Mitsuamia.TextArea Area { get; }
 
     /// <summary>
     /// Sets a text area's text, which the user then edits: the hint shows while it's empty. <c>column</c> is the one <c>mimiCreateTextAreaROP</c> made.

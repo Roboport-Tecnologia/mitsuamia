@@ -84,6 +84,14 @@ Application.Run("com.example.Counter", "Counter", () =>
   its mask's bit). Containers take their children as arguments:
   `new Column(a, b) { Gap = Spacing.Md }` (C# can't mix a collection
   initialiser with properties).
+- **Hand-written members go where the registry says.** What's more than
+  a property (children, keys, file drops, pixels, vector icons, scroll
+  offsets) is written once in `Node`, and the generator puts its public
+  members on the classes of the kinds its call takes (`kinds=` on the
+  call's node parameter, `FeatureMembers` in `ApiWriter.cs`): only the
+  eight kinds that hold children have `Add` and collection initialisers,
+  only `Image` has `SetPixels`. An output that's always one kind
+  (`kind=`) has its class: extras' `TextArea.Area` is a `TextArea`.
 - **Names read as C#'s** (`IsEnabled`, `TextBlock`, `Button.Role`), from a
   vocabulary in `ApiWriter.cs`. Kinds whose names apps already use are
   renamed: `CONTAINER` is `Box` (`System.ComponentModel.Container`),
@@ -145,16 +153,14 @@ Application.Run("com.example.Counter", "Counter", () =>
 
 ### 2.3 What the registry doesn't say yet
 
-Found while generating these layers (2026-12-12), for mitsuami-ffi-gen:
+Found while generating these layers (2026-12-12), for mitsuami-ffi-gen.
+Which kinds a call takes and makes, found then too, came with mitsuami
+c-api `608b48d`.
 
 - **Defaults.** A property's value before it's set isn't a fact: a
   getter starts at false, 0 or empty. A few bool properties say "unless
   set false" in their comment, which the generator reads for now
   (`ENABLED`, `RESIZABLE`, `LINE_WRAP`, `SCROLL_BARS`, `INPUT_METHOD`).
-- **Which kinds hold children.** `Node.Add` is on every node, and the
-  library refuses a child a kind can't hold (a sidebar outside a window).
-- **The kinds of a create call's other outputs** (`mimiCreateTextAreaROP`'s
-  `area` is a text area): the class asks the node its kind at run time.
 - **The header's inline helpers** (`mimiLengthSpacing`…) aren't listed.
 - `MimiEventDataRequestFinished`'s comment "Which kind of request it was"
   is on `outcome`; it's `requestType`'s.

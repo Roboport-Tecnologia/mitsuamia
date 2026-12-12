@@ -261,6 +261,7 @@ public sealed partial class ApiWriter(Registry registry)
         w.Line();
         w.Open("public abstract unsafe partial class Node");
         Members(w, common, _props.Where(p => p.Kinds.Contains("all")).ToList(), _events.Where(e => e.Kinds.Contains("all") || EnabledEverywhere(e)).ToList(), root: true);
+        Features(w, "all");
         w.Close();
 
         // A node the library made, as its kind's class.
@@ -286,7 +287,8 @@ public sealed partial class ApiWriter(Registry registry)
             var events = _events.Where(e => !e.Kinds.Contains("all") && (e.Kinds.Contains(kind.Name) || Enables(e, kind))).ToList();
             w.Line();
             w.Doc(kind.Comment, $"A node of kind <c>{kind.Name}</c>.");
-            w.Open($"public unsafe partial class {kind.Class} : Node");
+            var holds = FeatureKinds("mimiAppendChildren").Contains(kind.Name);
+            w.Open($"public unsafe partial class {kind.Class} : Node{(holds ? ", IEnumerable<Node>" : "")}");
             if (kind.Create == "mimiCreateNode")
             {
                 w.Line($"private static MimiNode Create(string? text = null) => CreateNode(MimiNodeKind.{kind.Name}, text);");
@@ -306,6 +308,7 @@ public sealed partial class ApiWriter(Registry registry)
             w.Line($"internal {kind.Class}(MimiNode node) : base(node) {{ }}");
             w.Line();
             Members(w, kind, props, events, root: false);
+            Features(w, kind.Name);
             w.Close();
         }
         return w.ToString();
@@ -605,6 +608,99 @@ public sealed partial class ApiWriter(Registry registry)
         return w.ToString();
     }
 
+    // ── Features ────────────────────────────────────────────────────────────
+
+    /// <summary>
+    /// Hand-written members whose kinds are the registry's: each is put on the
+    /// classes of the kinds its call takes (<c>kinds=</c> on its node parameter),
+    /// so, as with properties, one on a kind that doesn't take it doesn't
+    /// compile. What they do is <c>Node</c>'s, in the hand-written half.
+    /// </summary>
+    private static readonly Dictionary<string, string[]> FeatureMembers = new()
+    {
+        ["mimiAppendChildren"] =
+        [
+            "/// <summary>Adds a node last in this one, from wherever it was.</summary>",
+            "public void Add(Node child) => AddChild(child);",
+            "",
+            "/// <summary>Adds nodes last in this one.</summary>",
+            "public void Add(params ReadOnlySpan<Node> children) { foreach (var child in children) AddChild(child); }",
+            "",
+            "/// <summary>Puts a node at <paramref name=\"index\"/> among this one's children.</summary>",
+            "public void Insert(int index, Node child) => InsertChild(index, child);",
+            "",
+            "/// <summary>Destroys every child.</summary>",
+            "public void Clear() => ClearChildren();",
+            "",
+            "public IEnumerator<Node> GetEnumerator() => EnumerateChildren();",
+            "",
+            "System.Collections.IEnumerator System.Collections.IEnumerable.GetEnumerator() => EnumerateChildren();",
+        ],
+        ["mimiSetKeys"] =
+        [
+            "/// <summary>The keys it takes while it or something in it has the focus: each",
+            "/// pressed raises <see cref=\"KeyPressed\"/>.</summary>",
+            "public IReadOnlyList<Shortcut> Keys { get => KeysCore; set => KeysCore = value; }",
+            "",
+            "/// <summary>One of <see cref=\"Keys\"/> was pressed.</summary>",
+            "public event Action<Shortcut>? KeyPressed { add => _keyPressed += value; remove => _keyPressed -= value; }",
+        ],
+        ["mimiSetFileDrop"] =
+        [
+            "/// <summary>Takes files dropped on it: those with one of <paramref name=\"extensions\"/>",
+            "/// (without the dot), any file with <see cref=\"FileDropFlags.AnyFile\"/>, folders with",
+            "/// <see cref=\"FileDropFlags.Folders\"/>. They come as <see cref=\"FilesDropped\"/>.</summary>",
+            "public void AcceptFiles(FileDropFlags flags = FileDropFlags.AnyFile, params IReadOnlyList<string> extensions) => AcceptFilesCore(flags, extensions);",
+            "",
+            "/// <summary>Stops taking dropped files.</summary>",
+            "public void RefuseFiles() => RefuseFilesCore();",
+            "",
+            "/// <summary>Files were dropped on it: their paths.</summary>",
+            "public event Action<IReadOnlyList<string>>? FilesDropped { add => _filesDropped += value; remove => _filesDropped -= value; }",
+            "",
+            "/// <summary>Files it takes are dragged over it, or left.</summary>",
+            "public event Action<bool>? FileDropHoverChanged { add => _fileDropHoverChanged += value; remove => _fileDropHoverChanged -= value; }",
+        ],
+        ["mimiSetImagePixels"] =
+        [
+            "/// <summary>Shows pixels: premultiplied RGBA, row by row, <paramref name=\"scale\"/>",
+            "/// pixels to the point.</summary>",
+            "public void SetPixels(int width, int height, ReadOnlySpan<byte> rgba, float scale = 1, int rowPitch = 0) => SetPixelsCore(width, height, rgba, scale, rowPitch);",
+        ],
+        ["mimiSetVectorIcon"] =
+        [
+            "/// <summary>Shows an SVG path as its icon, in the platform's text colour:",
+            "/// <paramref name=\"viewBox\"/> is the path's own box.</summary>",
+            "public void SetVectorIcon(string pathData, Rect viewBox) => SetVectorIconCore(pathData, viewBox);",
+        ],
+        ["mimiGetScrollOffset"] =
+        [
+            "/// <summary>How far it's scrolled.</summary>",
+            "public Point ScrollOffset => ScrollOffsetCore;",
+        ],
+        ["mimiGetVisibleRect"] =
+        [
+            "/// <summary>The part of it that shows, in its own points: all of it unless a",
+            "/// scroll view it's in, or its window, cuts it.</summary>",
+            "public Rect VisibleRect => VisibleRectCore;",
+        ],
+    };
+
+    private string[] FeatureKinds(string command) => registry.Command(command).Params[0].Kinds;
+
+    private void Features(Writer w, string kind)
+    {
+        foreach (var (command, members) in FeatureMembers)
+        {
+            var kinds = FeatureKinds(command);
+            if (kinds.Length == 0) throw new InvalidOperationException($"{command}: the registry says no kinds");
+            if (kind == "all" ? !kinds.Contains("all") : kinds.Contains("all") || !kinds.Contains(kind)) continue;
+            w.Line($"// {command}");
+            foreach (var line in members) w.Line(line);
+            w.Line();
+        }
+    }
+
     // ── Extensions ──────────────────────────────────────────────────────────
 
     /// <summary>
@@ -661,7 +757,7 @@ public sealed partial class ApiWriter(Registry registry)
         w.Line($"    : base(Create({string.Join(", ", ordered.Select(m => Names.Id(m.Name)))}, out var made))");
         w.Line("{");
         for (var i = 1; i < outputs.Count; i++)
-            w.Line($"    {Names.Upper(outputs[i].Name)} = Adopt(made[{i - 1}]);");
+            w.Line($"    {Names.Upper(outputs[i].Name)} = {(OutputClass(outputs[i]) is { } c ? $"({c})" : "")}Adopt(made[{i - 1}]);");
         foreach (var m in inputs.Where(m => m.Type.IsCString))
             if (setters.Any(c => SetterName(c, cls) == Names.Upper(m.Name)))
                 w.Line($"    _{m.Name} = {Names.Id(m.Name)} ?? \"\";");
@@ -692,7 +788,7 @@ public sealed partial class ApiWriter(Registry registry)
         for (var i = 1; i < outputs.Count; i++)
         {
             w.Line($"/// <summary>Its <c>{outputs[i].Name}</c>, made with it: set what only it takes there.</summary>");
-            w.Line($"public Node {Names.Upper(outputs[i].Name)} {{ get; }}");
+            w.Line($"public {OutputClass(outputs[i]) ?? "Node"} {Names.Upper(outputs[i].Name)} {{ get; }}");
             w.Line();
         }
         foreach (var c in setters)
@@ -720,6 +816,10 @@ public sealed partial class ApiWriter(Registry registry)
         }
         w.Close();
     }
+
+    /// <summary>The class of an output that's always one kind (<c>kind=</c>), with its namespace.</summary>
+    private string? OutputClass(Field output) =>
+        output.Kind is { } k && _kinds.FirstOrDefault(x => x.Name == k) is { } kind ? $"{Namespace}.{kind.Class}" : null;
 
     /// <summary><c>mimiSetTextAreaValueROP</c> on a <c>TextArea</c>: <c>Value</c>; the
     /// words its class's name starts with go.</summary>

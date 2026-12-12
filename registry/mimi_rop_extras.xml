@@ -29,8 +29,8 @@
             <proto><type>MimiResult</type> <name>mimiCreateTextAreaROP</name></proto>
             <param><type>MimiInstance</type> <name>instance</name></param>
             <param>const <type>MimiTextAreaCreateInfoROP</type>* <name>createInfo</name></param>
-            <param><type>MimiNode</type>* <name>column</name></param>
-            <param><type>MimiNode</type>* <name>area</name></param>
+            <param kind="MIMI_NODE_KIND_CONTAINER"><type>MimiNode</type>* <name>column</name></param>
+            <param kind="MIMI_NODE_KIND_TEXT_AREA"><type>MimiNode</type>* <name>area</name></param>
             <comment>Makes a text area with a placeholder on every platform, as `TextAreaWithPlaceholder`: `*column`, sized and placed as any node, holding `*area`, the platform's text area, which grows to fill it. Set the text area's other properties (its accessible name, lines, read only) on `*area`, and its text and placeholder with `mimiSetTextAreaValueROP` and `mimiSetTextAreaPlaceholderROP`, so the hint follows them.
 
 `createInfo` points to a valid `MimiTextAreaCreateInfoROP`; `column` and `area` are valid for writes.</comment>
@@ -55,7 +55,7 @@
             <proto><type>MimiResult</type> <name>mimiCreateFieldWithErrorROP</name></proto>
             <param><type>MimiInstance</type> <name>instance</name></param>
             <param>const <type>MimiFieldWithErrorCreateInfoROP</type>* <name>createInfo</name></param>
-            <param><type>MimiNode</type>* <name>column</name></param>
+            <param kind="MIMI_NODE_KIND_CONTAINER"><type>MimiNode</type>* <name>column</name></param>
             <comment>Makes a field with its error message under it, as `FieldWithError`: `*column`, sized and placed as any node, holding `content` and the message, shown while there's an error, which marks `field` too. Set it with `mimiSetFieldErrorROP`.
 
 `createInfo` points to a valid `MimiFieldWithErrorCreateInfoROP`; `column` is valid for a write.</comment>

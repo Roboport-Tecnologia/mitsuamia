@@ -218,6 +218,11 @@ public abstract unsafe partial class Node
                 return false;
         }
     }
+    // mimiGetVisibleRect
+    /// <summary>The part of it that shows, in its own points: all of it unless a
+    /// scroll view it's in, or its window, cuts it.</summary>
+    public Rect VisibleRect => VisibleRectCore;
+
 }
 
 public abstract unsafe partial class Node
@@ -278,7 +283,7 @@ public abstract unsafe partial class Node
 /// <para/>
 /// A node of kind <c>MIMI_NODE_KIND_CONTAINER</c>.
 /// </summary>
-public unsafe partial class Box : Node
+public unsafe partial class Box : Node, IEnumerable<Node>
 {
     private static MimiNode Create(string? text = null) => CreateNode(MimiNodeKind.MIMI_NODE_KIND_CONTAINER, text);
 
@@ -503,6 +508,46 @@ public unsafe partial class Box : Node
                 return base.DispatchKind(e);
         }
     }
+    // mimiAppendChildren
+    /// <summary>Adds a node last in this one, from wherever it was.</summary>
+    public void Add(Node child) => AddChild(child);
+
+    /// <summary>Adds nodes last in this one.</summary>
+    public void Add(params ReadOnlySpan<Node> children) { foreach (var child in children) AddChild(child); }
+
+    /// <summary>Puts a node at <paramref name="index"/> among this one's children.</summary>
+    public void Insert(int index, Node child) => InsertChild(index, child);
+
+    /// <summary>Destroys every child.</summary>
+    public void Clear() => ClearChildren();
+
+    public IEnumerator<Node> GetEnumerator() => EnumerateChildren();
+
+    System.Collections.IEnumerator System.Collections.IEnumerable.GetEnumerator() => EnumerateChildren();
+
+    // mimiSetKeys
+    /// <summary>The keys it takes while it or something in it has the focus: each
+    /// pressed raises <see cref="KeyPressed"/>.</summary>
+    public IReadOnlyList<Shortcut> Keys { get => KeysCore; set => KeysCore = value; }
+
+    /// <summary>One of <see cref="Keys"/> was pressed.</summary>
+    public event Action<Shortcut>? KeyPressed { add => _keyPressed += value; remove => _keyPressed -= value; }
+
+    // mimiSetFileDrop
+    /// <summary>Takes files dropped on it: those with one of <paramref name="extensions"/>
+    /// (without the dot), any file with <see cref="FileDropFlags.AnyFile"/>, folders with
+    /// <see cref="FileDropFlags.Folders"/>. They come as <see cref="FilesDropped"/>.</summary>
+    public void AcceptFiles(FileDropFlags flags = FileDropFlags.AnyFile, params IReadOnlyList<string> extensions) => AcceptFilesCore(flags, extensions);
+
+    /// <summary>Stops taking dropped files.</summary>
+    public void RefuseFiles() => RefuseFilesCore();
+
+    /// <summary>Files were dropped on it: their paths.</summary>
+    public event Action<IReadOnlyList<string>>? FilesDropped { add => _filesDropped += value; remove => _filesDropped -= value; }
+
+    /// <summary>Files it takes are dragged over it, or left.</summary>
+    public event Action<bool>? FileDropHoverChanged { add => _fileDropHoverChanged += value; remove => _fileDropHoverChanged -= value; }
+
 }
 
 /// <summary>
@@ -935,6 +980,11 @@ public unsafe partial class Button : Node
                 return base.DispatchKind(e);
         }
     }
+    // mimiSetVectorIcon
+    /// <summary>Shows an SVG path as its icon, in the platform's text colour:
+    /// <paramref name="viewBox"/> is the path's own box.</summary>
+    public void SetVectorIcon(string pathData, Rect viewBox) => SetVectorIconCore(pathData, viewBox);
+
 }
 
 /// <summary>
@@ -1183,6 +1233,11 @@ public unsafe partial class ToggleButton : Node
                 return base.DispatchKind(e);
         }
     }
+    // mimiSetVectorIcon
+    /// <summary>Shows an SVG path as its icon, in the platform's text colour:
+    /// <paramref name="viewBox"/> is the path's own box.</summary>
+    public void SetVectorIcon(string pathData, Rect viewBox) => SetVectorIconCore(pathData, viewBox);
+
 }
 
 /// <summary>
@@ -1327,6 +1382,11 @@ public unsafe partial class MenuButton : Node
                 return base.DispatchKind(e);
         }
     }
+    // mimiSetVectorIcon
+    /// <summary>Shows an SVG path as its icon, in the platform's text colour:
+    /// <paramref name="viewBox"/> is the path's own box.</summary>
+    public void SetVectorIcon(string pathData, Rect viewBox) => SetVectorIconCore(pathData, viewBox);
+
 }
 
 /// <summary>
@@ -1515,6 +1575,11 @@ public unsafe partial class SplitButton : Node
                 return base.DispatchKind(e);
         }
     }
+    // mimiSetVectorIcon
+    /// <summary>Shows an SVG path as its icon, in the platform's text colour:
+    /// <paramref name="viewBox"/> is the path's own box.</summary>
+    public void SetVectorIcon(string pathData, Rect viewBox) => SetVectorIconCore(pathData, viewBox);
+
 }
 
 /// <summary>
@@ -1735,6 +1800,14 @@ public unsafe partial class TextInput : Node
                 return base.DispatchKind(e);
         }
     }
+    // mimiSetKeys
+    /// <summary>The keys it takes while it or something in it has the focus: each
+    /// pressed raises <see cref="KeyPressed"/>.</summary>
+    public IReadOnlyList<Shortcut> Keys { get => KeysCore; set => KeysCore = value; }
+
+    /// <summary>One of <see cref="Keys"/> was pressed.</summary>
+    public event Action<Shortcut>? KeyPressed { add => _keyPressed += value; remove => _keyPressed -= value; }
+
 }
 
 /// <summary>
@@ -2133,6 +2206,14 @@ public unsafe partial class SearchInput : Node
                 return base.DispatchKind(e);
         }
     }
+    // mimiSetKeys
+    /// <summary>The keys it takes while it or something in it has the focus: each
+    /// pressed raises <see cref="KeyPressed"/>.</summary>
+    public IReadOnlyList<Shortcut> Keys { get => KeysCore; set => KeysCore = value; }
+
+    /// <summary>One of <see cref="Keys"/> was pressed.</summary>
+    public event Action<Shortcut>? KeyPressed { add => _keyPressed += value; remove => _keyPressed -= value; }
+
 }
 
 /// <summary>
@@ -3656,6 +3737,11 @@ public unsafe partial class Image : Node
                 return base.DispatchKind(e);
         }
     }
+    // mimiSetImagePixels
+    /// <summary>Shows pixels: premultiplied RGBA, row by row, <paramref name="scale"/>
+    /// pixels to the point.</summary>
+    public void SetPixels(int width, int height, ReadOnlySpan<byte> rgba, float scale = 1, int rowPitch = 0) => SetPixelsCore(width, height, rgba, scale, rowPitch);
+
 }
 
 /// <summary>
@@ -3782,6 +3868,11 @@ public unsafe partial class SymbolIcon : Node
                 return base.DispatchKind(e);
         }
     }
+    // mimiSetVectorIcon
+    /// <summary>Shows an SVG path as its icon, in the platform's text colour:
+    /// <paramref name="viewBox"/> is the path's own box.</summary>
+    public void SetVectorIcon(string pathData, Rect viewBox) => SetVectorIconCore(pathData, viewBox);
+
 }
 
 /// <summary>
@@ -3935,7 +4026,7 @@ public unsafe partial class FileIcon : Node
 /// <para/>
 /// A node of kind <c>MIMI_NODE_KIND_GROUP</c>.
 /// </summary>
-public unsafe partial class Group : Node
+public unsafe partial class Group : Node, IEnumerable<Node>
 {
     private static MimiNode Create(string? text = null) => CreateNode(MimiNodeKind.MIMI_NODE_KIND_GROUP, text);
 
@@ -4103,6 +4194,46 @@ public unsafe partial class Group : Node
                 return base.DispatchKind(e);
         }
     }
+    // mimiAppendChildren
+    /// <summary>Adds a node last in this one, from wherever it was.</summary>
+    public void Add(Node child) => AddChild(child);
+
+    /// <summary>Adds nodes last in this one.</summary>
+    public void Add(params ReadOnlySpan<Node> children) { foreach (var child in children) AddChild(child); }
+
+    /// <summary>Puts a node at <paramref name="index"/> among this one's children.</summary>
+    public void Insert(int index, Node child) => InsertChild(index, child);
+
+    /// <summary>Destroys every child.</summary>
+    public void Clear() => ClearChildren();
+
+    public IEnumerator<Node> GetEnumerator() => EnumerateChildren();
+
+    System.Collections.IEnumerator System.Collections.IEnumerable.GetEnumerator() => EnumerateChildren();
+
+    // mimiSetKeys
+    /// <summary>The keys it takes while it or something in it has the focus: each
+    /// pressed raises <see cref="KeyPressed"/>.</summary>
+    public IReadOnlyList<Shortcut> Keys { get => KeysCore; set => KeysCore = value; }
+
+    /// <summary>One of <see cref="Keys"/> was pressed.</summary>
+    public event Action<Shortcut>? KeyPressed { add => _keyPressed += value; remove => _keyPressed -= value; }
+
+    // mimiSetFileDrop
+    /// <summary>Takes files dropped on it: those with one of <paramref name="extensions"/>
+    /// (without the dot), any file with <see cref="FileDropFlags.AnyFile"/>, folders with
+    /// <see cref="FileDropFlags.Folders"/>. They come as <see cref="FilesDropped"/>.</summary>
+    public void AcceptFiles(FileDropFlags flags = FileDropFlags.AnyFile, params IReadOnlyList<string> extensions) => AcceptFilesCore(flags, extensions);
+
+    /// <summary>Stops taking dropped files.</summary>
+    public void RefuseFiles() => RefuseFilesCore();
+
+    /// <summary>Files were dropped on it: their paths.</summary>
+    public event Action<IReadOnlyList<string>>? FilesDropped { add => _filesDropped += value; remove => _filesDropped -= value; }
+
+    /// <summary>Files it takes are dragged over it, or left.</summary>
+    public event Action<bool>? FileDropHoverChanged { add => _fileDropHoverChanged += value; remove => _fileDropHoverChanged -= value; }
+
 }
 
 /// <summary>
@@ -4110,7 +4241,7 @@ public unsafe partial class Group : Node
 /// <para/>
 /// A node of kind <c>MIMI_NODE_KIND_SPLIT</c>.
 /// </summary>
-public unsafe partial class SplitView : Node
+public unsafe partial class SplitView : Node, IEnumerable<Node>
 {
     private static MimiNode Create(string? text = null) => CreateNode(MimiNodeKind.MIMI_NODE_KIND_SPLIT, text);
 
@@ -4206,6 +4337,23 @@ public unsafe partial class SplitView : Node
                 return base.DispatchKind(e);
         }
     }
+    // mimiAppendChildren
+    /// <summary>Adds a node last in this one, from wherever it was.</summary>
+    public void Add(Node child) => AddChild(child);
+
+    /// <summary>Adds nodes last in this one.</summary>
+    public void Add(params ReadOnlySpan<Node> children) { foreach (var child in children) AddChild(child); }
+
+    /// <summary>Puts a node at <paramref name="index"/> among this one's children.</summary>
+    public void Insert(int index, Node child) => InsertChild(index, child);
+
+    /// <summary>Destroys every child.</summary>
+    public void Clear() => ClearChildren();
+
+    public IEnumerator<Node> GetEnumerator() => EnumerateChildren();
+
+    System.Collections.IEnumerator System.Collections.IEnumerable.GetEnumerator() => EnumerateChildren();
+
 }
 
 /// <summary>
@@ -4213,7 +4361,7 @@ public unsafe partial class SplitView : Node
 /// <para/>
 /// A node of kind <c>MIMI_NODE_KIND_TABS</c>.
 /// </summary>
-public unsafe partial class TabView : Node
+public unsafe partial class TabView : Node, IEnumerable<Node>
 {
     private static MimiNode Create(string? text = null) => CreateNode(MimiNodeKind.MIMI_NODE_KIND_TABS, text);
 
@@ -4349,6 +4497,23 @@ public unsafe partial class TabView : Node
                 return base.DispatchKind(e);
         }
     }
+    // mimiAppendChildren
+    /// <summary>Adds a node last in this one, from wherever it was.</summary>
+    public void Add(Node child) => AddChild(child);
+
+    /// <summary>Adds nodes last in this one.</summary>
+    public void Add(params ReadOnlySpan<Node> children) { foreach (var child in children) AddChild(child); }
+
+    /// <summary>Puts a node at <paramref name="index"/> among this one's children.</summary>
+    public void Insert(int index, Node child) => InsertChild(index, child);
+
+    /// <summary>Destroys every child.</summary>
+    public void Clear() => ClearChildren();
+
+    public IEnumerator<Node> GetEnumerator() => EnumerateChildren();
+
+    System.Collections.IEnumerator System.Collections.IEnumerable.GetEnumerator() => EnumerateChildren();
+
 }
 
 /// <summary>
@@ -4594,7 +4759,7 @@ public unsafe partial class DocumentTabs : Node
 /// <para/>
 /// A node of kind <c>MIMI_NODE_KIND_POPOVER</c>.
 /// </summary>
-public unsafe partial class Popover : Node
+public unsafe partial class Popover : Node, IEnumerable<Node>
 {
     private static MimiNode Create(string? text = null) => CreateNode(MimiNodeKind.MIMI_NODE_KIND_POPOVER, text);
 
@@ -4670,6 +4835,23 @@ public unsafe partial class Popover : Node
                 return base.DispatchKind(e);
         }
     }
+    // mimiAppendChildren
+    /// <summary>Adds a node last in this one, from wherever it was.</summary>
+    public void Add(Node child) => AddChild(child);
+
+    /// <summary>Adds nodes last in this one.</summary>
+    public void Add(params ReadOnlySpan<Node> children) { foreach (var child in children) AddChild(child); }
+
+    /// <summary>Puts a node at <paramref name="index"/> among this one's children.</summary>
+    public void Insert(int index, Node child) => InsertChild(index, child);
+
+    /// <summary>Destroys every child.</summary>
+    public void Clear() => ClearChildren();
+
+    public IEnumerator<Node> GetEnumerator() => EnumerateChildren();
+
+    System.Collections.IEnumerator System.Collections.IEnumerable.GetEnumerator() => EnumerateChildren();
+
 }
 
 /// <summary>
@@ -4677,7 +4859,7 @@ public unsafe partial class Popover : Node
 /// <para/>
 /// A node of kind <c>MIMI_NODE_KIND_TOOLBAR_ITEM</c>.
 /// </summary>
-public unsafe partial class ToolbarItem : Node
+public unsafe partial class ToolbarItem : Node, IEnumerable<Node>
 {
     private static MimiNode Create(string? text = null) => CreateNode(MimiNodeKind.MIMI_NODE_KIND_TOOLBAR_ITEM, text);
 
@@ -4713,6 +4895,23 @@ public unsafe partial class ToolbarItem : Node
                 return base.DispatchKind(e);
         }
     }
+    // mimiAppendChildren
+    /// <summary>Adds a node last in this one, from wherever it was.</summary>
+    public void Add(Node child) => AddChild(child);
+
+    /// <summary>Adds nodes last in this one.</summary>
+    public void Add(params ReadOnlySpan<Node> children) { foreach (var child in children) AddChild(child); }
+
+    /// <summary>Puts a node at <paramref name="index"/> among this one's children.</summary>
+    public void Insert(int index, Node child) => InsertChild(index, child);
+
+    /// <summary>Destroys every child.</summary>
+    public void Clear() => ClearChildren();
+
+    public IEnumerator<Node> GetEnumerator() => EnumerateChildren();
+
+    System.Collections.IEnumerator System.Collections.IEnumerable.GetEnumerator() => EnumerateChildren();
+
 }
 
 /// <summary>
@@ -5337,7 +5536,7 @@ public unsafe partial class GpuSurface : Node
 /// <para/>
 /// A node of kind <c>MIMI_NODE_KIND_WINDOW</c>.
 /// </summary>
-public unsafe partial class Window : Node
+public unsafe partial class Window : Node, IEnumerable<Node>
 {
     internal Window(MimiNode node) : base(node) { }
 
@@ -5547,6 +5746,23 @@ public unsafe partial class Window : Node
                 return base.DispatchKind(e);
         }
     }
+    // mimiAppendChildren
+    /// <summary>Adds a node last in this one, from wherever it was.</summary>
+    public void Add(Node child) => AddChild(child);
+
+    /// <summary>Adds nodes last in this one.</summary>
+    public void Add(params ReadOnlySpan<Node> children) { foreach (var child in children) AddChild(child); }
+
+    /// <summary>Puts a node at <paramref name="index"/> among this one's children.</summary>
+    public void Insert(int index, Node child) => InsertChild(index, child);
+
+    /// <summary>Destroys every child.</summary>
+    public void Clear() => ClearChildren();
+
+    public IEnumerator<Node> GetEnumerator() => EnumerateChildren();
+
+    System.Collections.IEnumerator System.Collections.IEnumerable.GetEnumerator() => EnumerateChildren();
+
 }
 
 /// <summary>
@@ -5554,7 +5770,7 @@ public unsafe partial class Window : Node
 /// <para/>
 /// A node of kind <c>MIMI_NODE_KIND_SCROLL_VIEW</c>.
 /// </summary>
-public unsafe partial class ScrollView : Node
+public unsafe partial class ScrollView : Node, IEnumerable<Node>
 {
     internal ScrollView(MimiNode node) : base(node) { }
 
@@ -5624,6 +5840,27 @@ public unsafe partial class ScrollView : Node
                 return base.DispatchKind(e);
         }
     }
+    // mimiAppendChildren
+    /// <summary>Adds a node last in this one, from wherever it was.</summary>
+    public void Add(Node child) => AddChild(child);
+
+    /// <summary>Adds nodes last in this one.</summary>
+    public void Add(params ReadOnlySpan<Node> children) { foreach (var child in children) AddChild(child); }
+
+    /// <summary>Puts a node at <paramref name="index"/> among this one's children.</summary>
+    public void Insert(int index, Node child) => InsertChild(index, child);
+
+    /// <summary>Destroys every child.</summary>
+    public void Clear() => ClearChildren();
+
+    public IEnumerator<Node> GetEnumerator() => EnumerateChildren();
+
+    System.Collections.IEnumerator System.Collections.IEnumerable.GetEnumerator() => EnumerateChildren();
+
+    // mimiGetScrollOffset
+    /// <summary>How far it's scrolled.</summary>
+    public Point ScrollOffset => ScrollOffsetCore;
+
 }
 
 /// <summary>
@@ -5719,6 +5956,18 @@ public unsafe partial class ListView : Node
                 return base.DispatchKind(e);
         }
     }
+    // mimiSetKeys
+    /// <summary>The keys it takes while it or something in it has the focus: each
+    /// pressed raises <see cref="KeyPressed"/>.</summary>
+    public IReadOnlyList<Shortcut> Keys { get => KeysCore; set => KeysCore = value; }
+
+    /// <summary>One of <see cref="Keys"/> was pressed.</summary>
+    public event Action<Shortcut>? KeyPressed { add => _keyPressed += value; remove => _keyPressed -= value; }
+
+    // mimiGetScrollOffset
+    /// <summary>How far it's scrolled.</summary>
+    public Point ScrollOffset => ScrollOffsetCore;
+
 }
 
 /// <summary>
@@ -5814,6 +6063,18 @@ public unsafe partial class TableView : Node
                 return base.DispatchKind(e);
         }
     }
+    // mimiSetKeys
+    /// <summary>The keys it takes while it or something in it has the focus: each
+    /// pressed raises <see cref="KeyPressed"/>.</summary>
+    public IReadOnlyList<Shortcut> Keys { get => KeysCore; set => KeysCore = value; }
+
+    /// <summary>One of <see cref="Keys"/> was pressed.</summary>
+    public event Action<Shortcut>? KeyPressed { add => _keyPressed += value; remove => _keyPressed -= value; }
+
+    // mimiGetScrollOffset
+    /// <summary>How far it's scrolled.</summary>
+    public Point ScrollOffset => ScrollOffsetCore;
+
 }
 
 /// <summary>
@@ -5909,6 +6170,14 @@ public unsafe partial class TreeView : Node
                 return base.DispatchKind(e);
         }
     }
+    // mimiSetKeys
+    /// <summary>The keys it takes while it or something in it has the focus: each
+    /// pressed raises <see cref="KeyPressed"/>.</summary>
+    public IReadOnlyList<Shortcut> Keys { get => KeysCore; set => KeysCore = value; }
+
+    /// <summary>One of <see cref="Keys"/> was pressed.</summary>
+    public event Action<Shortcut>? KeyPressed { add => _keyPressed += value; remove => _keyPressed -= value; }
+
 }
 
 /// <summary>

@@ -407,6 +407,11 @@ public sealed unsafe class TreeView<T> : TreeView, RowViews.IRowView where T : n
         if (_children(item) is { } children) SetChildren(key, children);
     }
 
+    /// <summary>Says an item's children are being read (a folder on a network share):
+    /// after half a second the platform shows its spinner there. Set it back once
+    /// <see cref="Refresh"/> has them.</summary>
+    public void SetLoading(T item, bool loading) => Check(Mimi.mimiSetTreeRowLoading(Handle, _keys.Key(item), loading));
+
     /// <summary>Opens these items, closing the others.</summary>
     public void Expand(IEnumerable<T> items)
     {
