@@ -26,7 +26,7 @@ public sealed class Writer
 
     public void Open(string line)
     {
-        Line(line);
+        if (line.Length > 0) Line(line);
         Line("{");
         _indent++;
     }

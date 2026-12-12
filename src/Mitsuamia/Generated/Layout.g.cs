@@ -252,7 +252,6 @@ public abstract unsafe partial class Node
         var columns = Track.ToNative(_gridColumns);
         fixed (MimiTrack* r = rows)
         fixed (MimiTrack* c = columns)
-
         {
             info.gridRowCount = (uint)rows.Length;
             info.gridRows = r;

@@ -169,13 +169,14 @@ public abstract unsafe partial class Node : IEnumerable<Node>, INotifyPropertyCh
     }
     private Node? _labelledBy;
 
-    /// <summary>Where it comes in the keyboard's order: lower first; 0 is the platform's.</summary>
+    /// <summary>Moves it ahead in the Tab order: nodes with an index come first, lowest
+    /// first, then the rest in tree order; -1 puts it back among them.</summary>
     public int TabIndex
     {
         get => _tabIndex;
         set { Check(Mimi.mimiSetTabIndex(Handle, value)); Set(ref _tabIndex, value); }
     }
-    private int _tabIndex;
+    private int _tabIndex = -1;
 
     public override string ToString() => _debugName is null ? $"{GetType().Name}({Handle.Value})" : $"{GetType().Name}({_debugName})";
 

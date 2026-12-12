@@ -34,7 +34,7 @@ Application.Run(new ApplicationOptions { Id = "br.com.roboport.mitsuamia.Tests",
 Console.WriteLine($"{passed} passed, {failures} failed");
 return failures == 0 ? 0 : 1;
 
-static class Tests
+static partial class Tests
 {
     public static IEnumerable<(string, Func<Task>)> All(Window window)
     {
@@ -273,12 +273,121 @@ static class Tests
             return Task.CompletedTask;
         });
 
+        yield return ("a list builds the rows it shows, from its items", async () =>
+        {
+            var built = new List<string>();
+            var items = new System.Collections.ObjectModel.ObservableCollection<string>(["one", "two", "three"]);
+            var list = new ListView<string>(item => { built.Add(item); return new TextBlock(item); }) { Items = items, Height = 200 };
+            window.Content = list;
+            await Until(() => built.Count >= 3, "rows built");
+            Expect.Equal(["one", "three", "two"], built.Order().ToArray());
+            items.Add("four");
+            await Until(() => built.Contains("four"), "an added item's row built");
+            list.SelectedItem = "two";
+            Expect.Equal("two", list.SelectedItem);
+        });
+
+        yield return ("a table builds each column's cells", async () =>
+        {
+            var cells = new List<(string, int)>();
+            var table = new TableView<string>(
+                new TableColumn<string>("Name", item => { cells.Add((item, 0)); return new TextBlock(item); }) { Flags = TableColumnFlags.Expand },
+                new TableColumn<string>("Length", item => { cells.Add((item, 1)); return new TextBlock(item.Length.ToString()); }) { Width = 60, Flags = TableColumnFlags.Sortable })
+            { Items = ["a", "bb"], Height = 200 };
+            window.Content = table;
+            await Until(() => cells.Count >= 4, "cells built");
+            table.SetSort(1, SortOrder.Descending);
+            table.SetColumnTitle(0, "File");
+        });
+
+        yield return ("a tree reads children as it opens", async () =>
+        {
+            var asked = new List<string>();
+            var tree = new TreeView<string>(item => new TextBlock(item), item =>
+            {
+                asked.Add(item);
+                return item.Length < 3 ? [item + "a", item + "b"] : null;
+            })
+            { Roots = ["r"], Height = 200 };
+            window.Content = tree;
+            tree.Expand(["r"]);
+            Expect.True(asked.Contains("ra"), "the opened row's children were read");
+            await After.Turn(() => { });
+        });
+
+        yield return ("a drawn view draws on its canvas", async () =>
+        {
+            var frames = 0;
+            var drawn = new DrawnView(new(100, 50), (canvas, size) =>
+            {
+                frames++;
+                canvas.FillRect(new Rect(0, 0, size.Width, size.Height), SemanticColor.Accent, cornerRadius: 4);
+                canvas.StrokeEllipse(new Rect(10, 10, 30, 30), Color.FromHex("#336699"), 2);
+                canvas.FillPath(new VectorPath().MoveTo(0, 0).LineTo(20, 0).LineTo(10, 15).Close(), Color.FromRgb(200, 0, 0));
+            }) { AccessibleName = "chart" };
+            window.Content = drawn;
+            await Until(() => frames > 0, "a frame drawn");
+            var before = frames;
+            drawn.Redraw();
+            await Until(() => frames > before, "redrawn");
+        });
+
+        yield return ("extras' controls are classes, their setters properties", () =>
+        {
+            var area = new Mitsuamia.Extras.TextArea(placeholder: "Message", value: "hi");
+            Expect.Equal("hi", area.Value);
+            area.Value = "bye";
+            area.Placeholder = "Commit message";
+            Expect.True(area.Area is Mitsuamia.TextArea, $"its text area is adopted as one ({area.Area.GetType().Name})");
+            var field = new TextInput("name");
+            var withError = new Mitsuamia.Extras.FieldWithError(field, field);
+            withError.Error = "Required";
+            window.Content = new Column(area, withError);
+            return Task.CompletedTask;
+        });
+
+        yield return ("a sidebar takes its sections", () =>
+        {
+            var sidebar = new Sidebar
+            {
+                Sections = [new SidebarSection("Places", new SidebarItem("Home", "house"), new SidebarItem("Trash"))],
+                SelectedIndex = 1,
+            };
+            window.Add(sidebar);
+            window.Content = new TextBlock("content");
+            Expect.Equal(2, window.Children.Count);
+            sidebar.Destroy();
+            return Task.CompletedTask;
+        });
+
+        yield return ("translations format with their arguments", () =>
+        {
+            Translations.SetLocales(new Dictionary<string, string>
+            {
+                ["en"] = "greeting = Hello, { $name }!\nfiles = { $count ->\n    [one] One file\n   *[other] { $count } files\n}\n",
+            });
+            Expect.Equal("Hello, \u2068Ada\u2069!", Translations.Translate("greeting", ("name", "Ada")));
+            Expect.True(Translations.Translate("files", ("count", 3)).Contains('3'), "a number argument");
+            return Task.CompletedTask;
+        });
+
         yield return ("extensions are listed", () =>
         {
             Expect.True(Application.Extensions.Any(e => e.Name == "MIMI_ROP_extras"), "extras is in libmitsuami");
             Expect.Equal(1, Application.ApiVersion.Major);
             return Task.CompletedTask;
         });
+    }
+}
+
+static partial class Tests
+{
+    /// <summary>Lets the loop turn until <paramref name="condition"/> holds, for what the
+    /// platform does as it lays out and draws.</summary>
+    static async Task Until(Func<bool> condition, string what)
+    {
+        for (var i = 0; i < 200 && !condition(); i++) await Task.Delay(10);
+        Expect.True(condition(), what);
     }
 }
 

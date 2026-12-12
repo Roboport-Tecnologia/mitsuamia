@@ -1,0 +1,506 @@
+using System.Collections.Specialized;
+using System.Runtime.InteropServices;
+using Mitsuamia.Interop;
+
+namespace Mitsuamia;
+
+/// <summary>
+/// The keys of a list's, table's or tree's items. The C API's rows are keys; here
+/// they're the app's items, each given a key the first time it's shown and keeping
+/// it while it stays, so a row whose item stays keeps its nodes.
+/// </summary>
+internal sealed class RowKeys<T> where T : notnull
+{
+    private readonly Dictionary<T, ulong> _keys = [];
+    private readonly Dictionary<ulong, T> _items = [];
+    private ulong _next;
+
+    public ulong Key(T item)
+    {
+        if (!_keys.TryGetValue(item, out var key))
+        {
+            key = ++_next;
+            _keys[item] = key;
+            _items[key] = item;
+        }
+        return key;
+    }
+
+    public bool TryGetItem(ulong key, out T item) => _items.TryGetValue(key, out item!);
+
+    public T Item(ulong key) => _items[key];
+
+    public IReadOnlyList<T> Items(ReadOnlySpan<ulong> keys)
+    {
+        var items = new List<T>(keys.Length);
+        foreach (var key in keys)
+            if (_items.TryGetValue(key, out var item)) items.Add(item);
+        return items;
+    }
+
+    /// <summary>Forgets the items not in <paramref name="keep"/>.</summary>
+    public void Keep(HashSet<ulong> keep)
+    {
+        foreach (var key in _items.Keys.Where(k => !keep.Contains(k)).ToArray())
+        {
+            _keys.Remove(_items[key]);
+            _items.Remove(key);
+        }
+    }
+}
+
+/// <summary>What a list, a table and a tree share: typed items over keys, their
+/// selection, and building their rows as the platform shows them.</summary>
+internal static unsafe class RowViews
+{
+    internal interface IRowView
+    {
+        void BuildRow(MimiNode row, ulong key, uint column);
+    }
+
+    [UnmanagedCallersOnly]
+    public static void BuildRow(MimiNode view, MimiNode row, ulong key, void* userData) => Build(view, row, key, 0);
+
+    [UnmanagedCallersOnly]
+    public static void BuildCell(MimiNode table, MimiNode cell, ulong key, uint column, void* userData) => Build(table, cell, key, column);
+
+    private static void Build(MimiNode view, MimiNode row, ulong key, uint column)
+    {
+        try
+        {
+            if (Node.FromHandle(view) is IRowView rows) rows.BuildRow(row, key, column);
+        }
+        catch (Exception e)
+        {
+            Application.Fail(e);
+        }
+    }
+
+    /// <summary>Puts a row's content, made by the app's template, in the row the
+    /// library made for it. The library destroys both when the row goes.</summary>
+    public static void Fill(MimiNode row, Node content)
+    {
+        var handle = content.Handle;
+        MitsuamiException.Check(Mimi.mimiAppendChildren(row, 1, &handle), "mimiAppendChildren");
+    }
+
+    public static void SetSelection(MimiNode view, ReadOnlySpan<ulong> keys)
+    {
+        fixed (ulong* k = keys)
+            MitsuamiException.Check(Mimi.mimiSetRowSelection(view, (uint)keys.Length, k), "mimiSetRowSelection");
+    }
+
+    /// <summary>Watches a collection for changes, which may come on any thread.</summary>
+    public static void Watch<T>(IReadOnlyList<T>? old, IReadOnlyList<T> items, NotifyCollectionChangedEventHandler handler)
+    {
+        if (old is INotifyCollectionChanged o) o.CollectionChanged -= handler;
+        if (items is INotifyCollectionChanged n) n.CollectionChanged += handler;
+    }
+}
+
+/// <summary>
+/// The platform's list of <typeparamref name="T"/>: it scrolls, recycles and draws
+/// its rows, and makes each with <c>template</c> only as it shows it. Its items are
+/// any list; an <see cref="System.Collections.ObjectModel.ObservableCollection{T}"/> is
+/// followed as it changes.
+/// </summary>
+public sealed unsafe class ListView<T> : ListView, RowViews.IRowView where T : notnull
+{
+    private readonly Func<T, Node> _template;
+    private readonly RowKeys<T> _keys = new();
+    private IReadOnlyList<T> _items = [];
+
+    public ListView(Func<T, Node> template, RowMoveFlags moves = RowMoveFlags.None) : base(Create(moves)) => _template = template;
+
+    private static MimiNode Create(RowMoveFlags moves)
+    {
+        Application.VerifyAccess();
+        var info = new MimiListCreateInfo { moveFlags = (MimiRowMoveFlags)moves, pfnBuildRow = &RowViews.BuildRow };
+        MimiNode list;
+        Check(Mimi.mimiCreateList(Application.Instance, &info, &list));
+        return list;
+    }
+
+    /// <summary>Its items, in order.</summary>
+    public IReadOnlyList<T> Items
+    {
+        get => _items;
+        set
+        {
+            RowViews.Watch(_items, value, OnItemsChanged);
+            _items = value;
+            SyncRows();
+        }
+    }
+
+    /// <summary>The items selected: by the user, or set here.</summary>
+    public IReadOnlyList<T> SelectedItems
+    {
+        get => _selected;
+        set
+        {
+            RowViews.SetSelection(Handle, value.Select(_keys.Key).ToArray());
+            _selected = value;
+            Changed(nameof(SelectedItems));
+            Changed(nameof(SelectedItem));
+        }
+    }
+    private IReadOnlyList<T> _selected = [];
+
+    /// <summary>The first item selected, or none.</summary>
+    public T? SelectedItem
+    {
+        get => _selected.Count > 0 ? _selected[0] : default;
+        set => SelectedItems = value is null ? [] : [value];
+    }
+
+    /// <summary>The user changed the selection.</summary>
+    public event Action<IReadOnlyList<T>>? SelectionChanged;
+
+    /// <summary>The user activated an item: a double-click, or Return.</summary>
+    public event Action<T>? ItemActivated;
+
+    /// <summary>The user dragged items (with <c>moves</c>) and dropped them: onto
+    /// an item, or before or after it. Nothing moved: move them in
+    /// <see cref="Items"/>.</summary>
+    public event Action<IReadOnlyList<T>, RowDrop, T?>? ItemsMoved;
+
+    /// <summary>Scrolls until the item shows.</summary>
+    public void ScrollTo(T item) => Check(Mimi.mimiScrollToRow(Handle, _keys.Key(item)));
+
+    /// <summary>What dragging items out of the app carries: the file each stands for.</summary>
+    public void SetDragFiles(IEnumerable<(T Item, string Path)> files)
+    {
+        var list = files.ToList();
+        var keys = list.Select(f => _keys.Key(f.Item)).ToArray();
+        using var paths = new Utf8Array(list.Select(f => f.Path).ToArray());
+        fixed (ulong* k = keys) Check(Mimi.mimiSetRowFiles(Handle, (uint)keys.Length, k, paths.Pointer));
+    }
+
+    void RowViews.IRowView.BuildRow(MimiNode row, ulong key, uint column)
+    {
+        if (_keys.TryGetItem(key, out var item)) RowViews.Fill(row, _template(item));
+    }
+
+    private void OnItemsChanged(object? sender, NotifyCollectionChangedEventArgs e)
+    {
+        if (Application.IsUiThread) SyncRows();
+        else Application.Post(SyncRows);
+    }
+
+    private void SyncRows()
+    {
+        if (IsDestroyed) return;
+        var keys = _items.Select(_keys.Key).ToArray();
+        fixed (ulong* k = keys) Check(Mimi.mimiSetRows(Handle, (uint)keys.Length, k));
+        _keys.Keep([.. keys]);
+    }
+
+    private protected override void DispatchMore(MimiEventDataBaseHeader* e)
+    {
+        switch (e->type)
+        {
+            case MimiStructureType.MIMI_TYPE_EVENT_DATA_ROW_SELECTION_CHANGED:
+            {
+                var changed = (MimiEventDataRowSelectionChanged*)e;
+                _selected = _keys.Items(new ReadOnlySpan<ulong>(changed->rows, (int)changed->rowCount));
+                Changed(nameof(SelectedItems));
+                Changed(nameof(SelectedItem));
+                SelectionChanged?.Invoke(_selected);
+                break;
+            }
+            case MimiStructureType.MIMI_TYPE_EVENT_DATA_ROW_ACTIVATED:
+                if (_keys.TryGetItem(((MimiEventDataRowActivated*)e)->row, out var item)) ItemActivated?.Invoke(item);
+                break;
+            case MimiStructureType.MIMI_TYPE_EVENT_DATA_ROWS_MOVED:
+            {
+                var moved = (MimiEventDataRowsMoved*)e;
+                _keys.TryGetItem(moved->targetRow, out var target);
+                ItemsMoved?.Invoke(_keys.Items(new ReadOnlySpan<ulong>(moved->rows, (int)moved->rowCount)), (RowDrop)moved->drop, target);
+                break;
+            }
+        }
+    }
+
+    private protected override void OnDestroying() => RowViews.Watch<T>(_items, [], OnItemsChanged);
+}
+
+/// <summary>A table's column: its title, and the template of its cells.</summary>
+public sealed record TableColumn<T>(string Title, Func<T, Node> Cell)
+{
+    /// <summary>Its width, in points; 0: the platform's.</summary>
+    public float Width { get; init; }
+    public TableColumnFlags Flags { get; init; }
+}
+
+/// <summary>
+/// The platform's table of <typeparamref name="T"/>, with a header over its columns;
+/// each column's template makes a cell only as its row shows. Sorting is the app's:
+/// <see cref="SortChanged"/> says how the user asked, and the app sorts
+/// <see cref="Items"/>.
+/// </summary>
+public sealed unsafe class TableView<T> : TableView, RowViews.IRowView where T : notnull
+{
+    private readonly IReadOnlyList<TableColumn<T>> _columns;
+    private readonly RowKeys<T> _keys = new();
+    private IReadOnlyList<T> _items = [];
+
+    public TableView(params IReadOnlyList<TableColumn<T>> columns) : base(Create(columns)) => _columns = columns;
+
+    private static MimiNode Create(IReadOnlyList<TableColumn<T>> columns)
+    {
+        Application.VerifyAccess();
+        using var arena = new Arena();
+        var native = arena.Array<MimiTableColumn>(columns.Count);
+        for (var i = 0; i < columns.Count; i++)
+            native[i] = new MimiTableColumn { title = arena.String(columns[i].Title), width = columns[i].Width, flags = (MimiTableColumnFlags)columns[i].Flags };
+        var info = new MimiTableCreateInfo { columnCount = (uint)columns.Count, columns = native, pfnBuildCell = &RowViews.BuildCell };
+        MimiNode table;
+        Check(Mimi.mimiCreateTable(Application.Instance, &info, &table));
+        return table;
+    }
+
+    public IReadOnlyList<TableColumn<T>> Columns => _columns;
+
+    /// <summary>Its items, in order: the rows.</summary>
+    public IReadOnlyList<T> Items
+    {
+        get => _items;
+        set
+        {
+            RowViews.Watch(_items, value, OnItemsChanged);
+            _items = value;
+            SyncRows();
+        }
+    }
+
+    public IReadOnlyList<T> SelectedItems
+    {
+        get => _selected;
+        set
+        {
+            RowViews.SetSelection(Handle, value.Select(_keys.Key).ToArray());
+            _selected = value;
+            Changed(nameof(SelectedItems));
+            Changed(nameof(SelectedItem));
+        }
+    }
+    private IReadOnlyList<T> _selected = [];
+
+    public T? SelectedItem
+    {
+        get => _selected.Count > 0 ? _selected[0] : default;
+        set => SelectedItems = value is null ? [] : [value];
+    }
+
+    public event Action<IReadOnlyList<T>>? SelectionChanged;
+
+    public event Action<T>? ItemActivated;
+
+    /// <summary>The user sorted by a sortable column (its index), or the other way.</summary>
+    public event Action<int, SortOrder>? SortChanged;
+
+    /// <summary>Shows it sorted by a column, without sorting anything.</summary>
+    public void SetSort(int column, SortOrder order) => Check(Mimi.mimiSetTableSort(Handle, (uint)column, (MimiSortOrder)order));
+
+    /// <summary>Changes a column's title.</summary>
+    public void SetColumnTitle(int column, string title)
+    {
+        fixed (byte* t = Utf8.Bytes(title)) Check(Mimi.mimiSetTableColumnTitle(Handle, (uint)column, t));
+    }
+
+    public void ScrollTo(T item) => Check(Mimi.mimiScrollToRow(Handle, _keys.Key(item)));
+
+    void RowViews.IRowView.BuildRow(MimiNode cell, ulong key, uint column)
+    {
+        if (_keys.TryGetItem(key, out var item) && column < _columns.Count) RowViews.Fill(cell, _columns[(int)column].Cell(item));
+    }
+
+    private void OnItemsChanged(object? sender, NotifyCollectionChangedEventArgs e)
+    {
+        if (Application.IsUiThread) SyncRows();
+        else Application.Post(SyncRows);
+    }
+
+    private void SyncRows()
+    {
+        if (IsDestroyed) return;
+        var keys = _items.Select(_keys.Key).ToArray();
+        fixed (ulong* k = keys) Check(Mimi.mimiSetRows(Handle, (uint)keys.Length, k));
+        _keys.Keep([.. keys]);
+    }
+
+    private protected override void DispatchMore(MimiEventDataBaseHeader* e)
+    {
+        switch (e->type)
+        {
+            case MimiStructureType.MIMI_TYPE_EVENT_DATA_ROW_SELECTION_CHANGED:
+            {
+                var changed = (MimiEventDataRowSelectionChanged*)e;
+                _selected = _keys.Items(new ReadOnlySpan<ulong>(changed->rows, (int)changed->rowCount));
+                Changed(nameof(SelectedItems));
+                Changed(nameof(SelectedItem));
+                SelectionChanged?.Invoke(_selected);
+                break;
+            }
+            case MimiStructureType.MIMI_TYPE_EVENT_DATA_ROW_ACTIVATED:
+                if (_keys.TryGetItem(((MimiEventDataRowActivated*)e)->row, out var item)) ItemActivated?.Invoke(item);
+                break;
+            case MimiStructureType.MIMI_TYPE_EVENT_DATA_TABLE_SORT_CHANGED:
+            {
+                var sort = (MimiEventDataTableSortChanged*)e;
+                SortChanged?.Invoke((int)sort->column, (SortOrder)sort->order);
+                break;
+            }
+        }
+    }
+
+    private protected override void OnDestroying() => RowViews.Watch<T>(_items, [], OnItemsChanged);
+}
+
+/// <summary>
+/// The platform's tree of <typeparamref name="T"/>. <c>children</c> gives an item's
+/// children, read when the user first opens it, or null for an item that never
+/// opens (a file); return a lazy sequence, as it's asked of each item shown.
+/// </summary>
+public sealed unsafe class TreeView<T> : TreeView, RowViews.IRowView where T : notnull
+{
+    private readonly Func<T, Node> _template;
+    private readonly Func<T, IEnumerable<T>?> _children;
+    private readonly RowKeys<T> _keys = new();
+    private readonly HashSet<ulong> _read = [];
+    private IReadOnlyList<T> _roots = [];
+
+    public TreeView(Func<T, Node> template, Func<T, IEnumerable<T>?> children, RowMoveFlags moves = RowMoveFlags.None)
+        : base(Create(moves))
+    {
+        _template = template;
+        _children = children;
+    }
+
+    private static MimiNode Create(RowMoveFlags moves)
+    {
+        Application.VerifyAccess();
+        var info = new MimiTreeCreateInfo { moveFlags = (MimiRowMoveFlags)moves, pfnBuildRow = &RowViews.BuildRow };
+        MimiNode tree;
+        Check(Mimi.mimiCreateTree(Application.Instance, &info, &tree));
+        return tree;
+    }
+
+    /// <summary>Its top items.</summary>
+    public IReadOnlyList<T> Roots
+    {
+        get => _roots;
+        set
+        {
+            _roots = value;
+            _read.Clear();
+            var items = Items(value);
+            fixed (MimiTreeItem* i = items) Check(Mimi.mimiSetTreeRoots(Handle, (uint)items.Length, i));
+        }
+    }
+
+    /// <summary>Reads an item's children again, as when it changed.</summary>
+    public void Refresh(T item)
+    {
+        var key = _keys.Key(item);
+        if (_children(item) is { } children) SetChildren(key, children);
+    }
+
+    /// <summary>Opens these items, closing the others.</summary>
+    public void Expand(IEnumerable<T> items)
+    {
+        var keys = items.Select(_keys.Key).ToArray();
+        foreach (var key in keys) EnsureRead(key);
+        fixed (ulong* k = keys) Check(Mimi.mimiSetTreeExpanded(Handle, (uint)keys.Length, k));
+    }
+
+    public IReadOnlyList<T> SelectedItems
+    {
+        get => _selected;
+        set
+        {
+            RowViews.SetSelection(Handle, value.Select(_keys.Key).ToArray());
+            _selected = value;
+            Changed(nameof(SelectedItems));
+            Changed(nameof(SelectedItem));
+        }
+    }
+    private IReadOnlyList<T> _selected = [];
+
+    public T? SelectedItem
+    {
+        get => _selected.Count > 0 ? _selected[0] : default;
+        set => SelectedItems = value is null ? [] : [value];
+    }
+
+    public event Action<IReadOnlyList<T>>? SelectionChanged;
+
+    public event Action<T>? ItemActivated;
+
+    /// <summary>The user opened an item, or closed it.</summary>
+    public event Action<T, bool>? ExpandedChanged;
+
+    /// <summary>The user dragged items and dropped them onto, before or after another.</summary>
+    public event Action<IReadOnlyList<T>, RowDrop, T?>? ItemsMoved;
+
+    public void ScrollTo(T item) => Check(Mimi.mimiScrollToRow(Handle, _keys.Key(item)));
+
+    private MimiTreeItem[] Items(IEnumerable<T> items) =>
+        items.Select(item => new MimiTreeItem
+        {
+            key = _keys.Key(item),
+            flags = _children(item) is null ? 0 : MimiTreeItemFlags.MIMI_TREE_ITEM_OPENS_BIT,
+        }).ToArray();
+
+    private void EnsureRead(ulong key)
+    {
+        if (_read.Contains(key) || !_keys.TryGetItem(key, out var item)) return;
+        if (_children(item) is { } children) SetChildren(key, children);
+    }
+
+    private void SetChildren(ulong key, IEnumerable<T> children)
+    {
+        var items = Items(children);
+        fixed (MimiTreeItem* i = items) Check(Mimi.mimiSetTreeChildren(Handle, key, (uint)items.Length, i));
+        _read.Add(key);
+    }
+
+    void RowViews.IRowView.BuildRow(MimiNode row, ulong key, uint column)
+    {
+        if (_keys.TryGetItem(key, out var item)) RowViews.Fill(row, _template(item));
+    }
+
+    private protected override void DispatchMore(MimiEventDataBaseHeader* e)
+    {
+        switch (e->type)
+        {
+            case MimiStructureType.MIMI_TYPE_EVENT_DATA_TREE_ROW_EXPANDED_CHANGED:
+            {
+                var changed = (MimiEventDataTreeRowExpandedChanged*)e;
+                if (changed->expanded) EnsureRead(changed->row);
+                if (_keys.TryGetItem(changed->row, out var item)) ExpandedChanged?.Invoke(item, changed->expanded);
+                break;
+            }
+            case MimiStructureType.MIMI_TYPE_EVENT_DATA_ROW_SELECTION_CHANGED:
+            {
+                var selection = (MimiEventDataRowSelectionChanged*)e;
+                _selected = _keys.Items(new ReadOnlySpan<ulong>(selection->rows, (int)selection->rowCount));
+                Changed(nameof(SelectedItems));
+                Changed(nameof(SelectedItem));
+                SelectionChanged?.Invoke(_selected);
+                break;
+            }
+            case MimiStructureType.MIMI_TYPE_EVENT_DATA_ROW_ACTIVATED:
+                if (_keys.TryGetItem(((MimiEventDataRowActivated*)e)->row, out var activated)) ItemActivated?.Invoke(activated);
+                break;
+            case MimiStructureType.MIMI_TYPE_EVENT_DATA_ROWS_MOVED:
+            {
+                var moved = (MimiEventDataRowsMoved*)e;
+                _keys.TryGetItem(moved->targetRow, out var target);
+                ItemsMoved?.Invoke(_keys.Items(new ReadOnlySpan<ulong>(moved->rows, (int)moved->rowCount)), (RowDrop)moved->drop, target);
+                break;
+            }
+        }
+    }
+}

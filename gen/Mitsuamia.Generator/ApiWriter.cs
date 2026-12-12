@@ -127,6 +127,7 @@ public sealed partial class ApiWriter(Registry registry)
             ["Enums.g.cs"] = Enums(),
             ["Nodes.g.cs"] = Nodes(),
             ["Layout.g.cs"] = Layout(),
+            ["Extensions.g.cs"] = Extensions(),
         };
     }
 
@@ -262,6 +263,23 @@ public sealed partial class ApiWriter(Registry registry)
         Members(w, common, _props.Where(p => p.Kinds.Contains("all")).ToList(), _events.Where(e => e.Kinds.Contains("all") || EnabledEverywhere(e)).ToList(), root: true);
         w.Close();
 
+        // A node the library made, as its kind's class.
+        w.Line();
+        w.Open("public abstract unsafe partial class Node");
+        w.Line("/// <summary>The node behind a handle, made for it if C# has none yet: a node the");
+        w.Line("/// library made (a scroll view's content, an extension's part), as its kind's class.</summary>");
+        w.Open("public static Node Adopt(MimiNode handle)");
+        w.Line("if (FromHandle(handle) is { } node) return node;");
+        w.Line("MimiNodeKind kind;");
+        w.Line("Check(Mimi.mimiGetNodeKind(handle, &kind));");
+        w.Open("return kind switch");
+        foreach (var kind in _kinds)
+            w.Line($"MimiNodeKind.{kind.Name} => new {kind.Class}(handle),");
+        w.Line("_ => new ForeignNode(handle),");
+        w.Close("};");
+        w.Close();
+        w.Close();
+
         foreach (var kind in _kinds)
         {
             var props = _props.Where(p => !p.Kinds.Contains("all") && p.Kinds.Contains(kind.Name) && !Hidden(p, kind)).ToList();
@@ -393,10 +411,27 @@ public sealed partial class ApiWriter(Registry registry)
         w.Line();
     }
 
+    /// <summary>An event's name in a class: without the kind's own word
+    /// (<c>WindowResized</c> is a window's <c>Resized</c>).</summary>
+    private static readonly Dictionary<string, string> EventPrefixes = new()
+    {
+        ["Window"] = "Window",
+        ["GpuSurface"] = "Surface",
+        ["Sidebar"] = "Sidebar",
+        ["DrawnView"] = "Drawn",
+    };
+
+    private static readonly Dictionary<string, string> EventNames = new()
+    {
+        ["NodeResized"] = "SizeChanged",
+        // Not Action, which would hide the delegate type in the class.
+        ["DrawnAction"] = "AccessibilityAction",
+        ["DrawnPointer"] = "Pointer",
+    };
+
     private string MemberEventName(Kind kind, Event e) =>
-        kind.Class == "Window" && e.Name.StartsWith("Window", StringComparison.Ordinal) ? e.Name["Window".Length..]
-        : kind.Class == "GpuSurface" && e.Name.StartsWith("Surface", StringComparison.Ordinal) ? e.Name["Surface".Length..]
-        : e.Name == "NodeResized" ? "SizeChanged"
+        EventNames.TryGetValue(e.Name, out var renamed) ? renamed
+        : EventPrefixes.TryGetValue(kind.Class, out var prefix) && e.Name.StartsWith(prefix, StringComparison.Ordinal) ? e.Name[prefix.Length..]
         : e.Name;
 
     private void EventMember(Writer w, Kind kind, Event e)
@@ -569,6 +604,156 @@ public sealed partial class ApiWriter(Registry registry)
         w.Close();
         return w.ToString();
     }
+
+    // ── Extensions ──────────────────────────────────────────────────────────
+
+    /// <summary>
+    /// A class per call that makes an extension's control, in a namespace per
+    /// extension (<c>MIMI_ROP_extras</c>: <c>Mitsuamia.Extras</c>): its create info's
+    /// fields as the constructor's, its other outputs as properties, and the calls
+    /// the registry says take its node (<c>made</c>) as setters. Controls made with
+    /// a callback (a platform's native view) are left to hand-written classes.
+    /// </summary>
+    private string Extensions()
+    {
+        var w = new Writer("Classes for extensions' controls.");
+        w.Line("using Mitsuamia.Interop;");
+        foreach (var x in registry.Extensions)
+        {
+            var creates = registry.Commands.Where(c => c.Extension == x.Name && IsPlainCreate(c)).ToList();
+            if (creates.Count == 0) continue;
+            var ns = Names.Pascal(x.Name[(x.Name.IndexOf('_', 5) + 1)..]);
+            w.Line();
+            w.Line($"namespace {Namespace}.{ns}");
+            w.Line("{");
+            foreach (var create in creates) ExtensionClass(w, x, create);
+            w.Line("}");
+        }
+        return w.ToString();
+    }
+
+    /// <summary>A call that makes nodes from a create info without callbacks.</summary>
+    private bool IsPlainCreate(Command c) =>
+        c.Name.StartsWith("mimiCreate", StringComparison.Ordinal)
+        && c.Params.Count >= 3 && c.Params[0].Type.Name == "MimiInstance"
+        && c.Params[1].Type.Pointers == 1 && registry.IsStruct(c.Params[1].Type.Name)
+        && c.Params.Skip(2).All(p => p.Type is { Name: "MimiNode", Pointers: 1 })
+        && registry.Struct(c.Params[1].Type.Name).Members.All(m => registry.FuncPointer(m.Type.Name) is null);
+
+    private static string Bare(string name, string extensionTag) =>
+        name.EndsWith(extensionTag, StringComparison.Ordinal) ? name[..^extensionTag.Length] : name;
+
+    private void ExtensionClass(Writer w, Extension x, Command create)
+    {
+        var tag = registry.Extensions.Count > 0 ? "ROP" : "";
+        var cls = Bare(create.Name["mimiCreate".Length..], tag);
+        var info = registry.Struct(create.Params[1].Type.Name);
+        var inputs = info.Members.Where(m => m.Name is not ("type" or "next" or "parent") && !m.Name.EndsWith("serData", StringComparison.Ordinal)).ToList();
+        var outputs = create.Params.Skip(2).ToList();
+        var setters = registry.Commands.Where(c => c.Params.FirstOrDefault()?.Made == $"{create.Name}.{outputs[0].Name}" && c.Params.Count == 2).ToList();
+
+        w.Doc(info.Comment, $"From <c>{x.Name}</c>, which the app enables (<c>ApplicationOptions.Extensions</c>).");
+        w.Open($"public sealed unsafe class {cls} : Node");
+        // The constructor: required fields first, then the optional ones.
+        var ordered = inputs.OrderBy(m => m.Optional).ToList();
+        var parameters = ordered.Select(m => $"{InputType(m)} {Names.Id(m.Name)}{(m.Optional ? " = null" : "")}");
+        w.Line($"public {cls}({string.Join(", ", parameters)})");
+        w.Line($"    : base(Create({string.Join(", ", ordered.Select(m => Names.Id(m.Name)))}, out var made))");
+        w.Line("{");
+        for (var i = 1; i < outputs.Count; i++)
+            w.Line($"    {Names.Upper(outputs[i].Name)} = Adopt(made[{i - 1}]);");
+        foreach (var m in inputs.Where(m => m.Type.IsCString))
+            if (setters.Any(c => SetterName(c, cls) == Names.Upper(m.Name)))
+                w.Line($"    _{m.Name} = {Names.Id(m.Name)} ?? \"\";");
+        w.Line("}");
+        w.Line();
+        w.Open($"private static MimiNode Create({string.Join(", ", ordered.Select(m => $"{InputType(m)} {Names.Id(m.Name)}"))}, out MimiNode[] made)");
+        w.Line("Application.VerifyAccess();");
+        foreach (var m in inputs.Where(m => m.Type.IsCString))
+            w.Line($"var {m.Name}Bytes = Utf8.Bytes({Names.Id(m.Name)});");
+        foreach (var m in inputs.Where(m => m.Type.IsCString))
+            w.Line($"fixed (byte* {m.Name}Pointer = {m.Name}Bytes)");
+        w.Open("");
+        w.Line($"var info = new {info.Name}");
+        w.Line("{");
+        foreach (var m in inputs)
+            w.Line($"    {Names.Id(m.Name)} = {InputValue(m)},");
+        w.Line("};");
+        foreach (var o in outputs) w.Line($"MimiNode {o.Name};");
+        w.Line($"var result = Mimi.{create.Name}(Application.Instance, &info, {string.Join(", ", outputs.Select(o => "&" + o.Name))});");
+        w.Line("if (result == MimiResult.MIMI_ERROR_FUNCTION_UNSUPPORTED)");
+        w.Line($"    throw new InvalidOperationException(\"{cls} is {x.Name}'s: enable it in ApplicationOptions.Extensions.\");");
+        w.Line($"Check(result, \"{create.Name}\");");
+        w.Line($"made = [{string.Join(", ", outputs.Skip(1).Select(o => o.Name))}];");
+        w.Line($"return {outputs[0].Name};");
+        w.Close();
+        w.Close();
+        w.Line();
+        for (var i = 1; i < outputs.Count; i++)
+        {
+            w.Line($"/// <summary>Its <c>{outputs[i].Name}</c>, made with it: set what only it takes there.</summary>");
+            w.Line($"public Node {Names.Upper(outputs[i].Name)} {{ get; }}");
+            w.Line();
+        }
+        foreach (var c in setters)
+        {
+            var name = SetterName(c, cls);
+            var value = c.Params[1];
+            var field = "_" + Names.Lower(name);
+            w.Doc(c.Comment);
+            if (value.Type.IsCString)
+            {
+                w.Open($"public string {name}");
+                w.Line($"get => {field};");
+                w.Open("set");
+                w.Line($"fixed (byte* v = Utf8.Bytes(value)) Check(Mimi.{c.Name}(Handle, v), \"{c.Name}\");");
+                w.Line($"Set(ref {field}, value);");
+                w.Close();
+                w.Close();
+                w.Line($"private string {field} = \"\";");
+            }
+            else
+            {
+                w.Line($"public void Set{name}({InputType(value)} value) => Check(Mimi.{c.Name}(Handle, {InputValue(value with { Name = "value" })}), \"{c.Name}\");");
+            }
+            w.Line();
+        }
+        w.Close();
+    }
+
+    /// <summary><c>mimiSetTextAreaValueROP</c> on a <c>TextArea</c>: <c>Value</c>; the
+    /// words its class's name starts with go.</summary>
+    private static string SetterName(Command c, string cls)
+    {
+        var name = Bare(c.Name["mimiSet".Length..], "ROP");
+        var words = Words().Matches(name).Select(m => m.Value).ToList();
+        var classWords = Words().Matches(cls).Select(m => m.Value).ToList();
+        var i = 0;
+        while (i < words.Count - 1 && i < classWords.Count && words[i] == classWords[i]) i++;
+        return string.Concat(words.Skip(i));
+    }
+
+    private string InputType(Field m) => m.Type switch
+    {
+        { IsCString: true } => m.Optional ? "string?" : "string",
+        { Name: "MimiNode", Pointers: 0 } => m.Optional ? "Node?" : "Node",
+        { Name: "MimiBool32" } => m.Optional ? "bool?" : "bool",
+        { Name: "float" } => "float",
+        { Name: "uint32_t" } => "int",
+        _ => throw new InvalidOperationException($"{m.Name}: {m.Type.Name}"),
+    };
+
+    private static string InputValue(Field m) => m.Type switch
+    {
+        { IsCString: true } => $"{m.Name}Pointer",
+        { Name: "MimiNode", Pointers: 0 } => m.Optional ? $"{Names.Id(m.Name)}?.Handle ?? default" : $"{Names.Id(m.Name)}.Handle",
+        { Name: "MimiBool32" } => m.Optional ? $"{Names.Id(m.Name)} ?? false" : Names.Id(m.Name),
+        { Name: "uint32_t" } => $"(uint){Names.Id(m.Name)}",
+        _ => Names.Id(m.Name),
+    };
+
+    [GeneratedRegex("[A-Z][a-z0-9]*")]
+    private static partial Regex Words();
 
     [GeneratedRegex(@"\bunless set false\b")]
     private static partial Regex UnlessFalse();

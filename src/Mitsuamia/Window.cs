@@ -36,18 +36,21 @@ public unsafe partial class Window
         return window;
     }
 
-    /// <summary>What it shows: its one child, replaced when set.</summary>
+    /// <summary>What it shows. Set again, the old content is destroyed. Its sidebar
+    /// and toolbar items are added beside it (<see cref="Node.Add(Node)"/>).</summary>
     public Node? Content
     {
-        get => Children.Count > 0 ? Children[0] : null;
+        get => _content is { IsDestroyed: false } ? _content : null;
         set
         {
             if (value == Content) return;
-            Clear();
-            if (value is not null) Add(value);
+            Content?.Destroy();
+            if (value is not null) Insert(0, value);
+            _content = value;
             Changed(nameof(Content));
         }
     }
+    private Node? _content;
 
     /// <summary>The user asked to close it: set <c>Cancel</c> to keep it open
     /// (to ask about unsaved work first, then <see cref="Close"/>).</summary>

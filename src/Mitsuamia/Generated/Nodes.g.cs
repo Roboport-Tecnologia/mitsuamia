@@ -220,6 +220,59 @@ public abstract unsafe partial class Node
     }
 }
 
+public abstract unsafe partial class Node
+{
+    /// <summary>The node behind a handle, made for it if C# has none yet: a node the
+    /// library made (a scroll view's content, an extension's part), as its kind's class.</summary>
+    public static Node Adopt(MimiNode handle)
+    {
+        if (FromHandle(handle) is { } node) return node;
+        MimiNodeKind kind;
+        Check(Mimi.mimiGetNodeKind(handle, &kind));
+        return kind switch
+        {
+            MimiNodeKind.MIMI_NODE_KIND_CONTAINER => new Box(handle),
+            MimiNodeKind.MIMI_NODE_KIND_TEXT => new TextBlock(handle),
+            MimiNodeKind.MIMI_NODE_KIND_BUTTON => new Button(handle),
+            MimiNodeKind.MIMI_NODE_KIND_TOGGLE_BUTTON => new ToggleButton(handle),
+            MimiNodeKind.MIMI_NODE_KIND_MENU_BUTTON => new MenuButton(handle),
+            MimiNodeKind.MIMI_NODE_KIND_SPLIT_BUTTON => new SplitButton(handle),
+            MimiNodeKind.MIMI_NODE_KIND_TEXT_INPUT => new TextInput(handle),
+            MimiNodeKind.MIMI_NODE_KIND_PASSWORD_INPUT => new PasswordInput(handle),
+            MimiNodeKind.MIMI_NODE_KIND_SEARCH_INPUT => new SearchInput(handle),
+            MimiNodeKind.MIMI_NODE_KIND_TEXT_AREA => new TextArea(handle),
+            MimiNodeKind.MIMI_NODE_KIND_CHECKBOX => new CheckBox(handle),
+            MimiNodeKind.MIMI_NODE_KIND_SWITCH => new Switch(handle),
+            MimiNodeKind.MIMI_NODE_KIND_SELECT => new Select(handle),
+            MimiNodeKind.MIMI_NODE_KIND_RADIO_GROUP => new RadioGroup(handle),
+            MimiNodeKind.MIMI_NODE_KIND_SLIDER => new Slider(handle),
+            MimiNodeKind.MIMI_NODE_KIND_NUMBER_INPUT => new NumberInput(handle),
+            MimiNodeKind.MIMI_NODE_KIND_COLOR_WELL => new ColorWell(handle),
+            MimiNodeKind.MIMI_NODE_KIND_PROGRESS => new ProgressBar(handle),
+            MimiNodeKind.MIMI_NODE_KIND_SPINNER => new Spinner(handle),
+            MimiNodeKind.MIMI_NODE_KIND_SEPARATOR => new Separator(handle),
+            MimiNodeKind.MIMI_NODE_KIND_IMAGE => new Image(handle),
+            MimiNodeKind.MIMI_NODE_KIND_ICON => new SymbolIcon(handle),
+            MimiNodeKind.MIMI_NODE_KIND_FILE_ICON => new FileIcon(handle),
+            MimiNodeKind.MIMI_NODE_KIND_GROUP => new Group(handle),
+            MimiNodeKind.MIMI_NODE_KIND_SPLIT => new SplitView(handle),
+            MimiNodeKind.MIMI_NODE_KIND_TABS => new TabView(handle),
+            MimiNodeKind.MIMI_NODE_KIND_DOCUMENT_TABS => new DocumentTabs(handle),
+            MimiNodeKind.MIMI_NODE_KIND_POPOVER => new Popover(handle),
+            MimiNodeKind.MIMI_NODE_KIND_TOOLBAR_ITEM => new ToolbarItem(handle),
+            MimiNodeKind.MIMI_NODE_KIND_SIDEBAR => new Sidebar(handle),
+            MimiNodeKind.MIMI_NODE_KIND_GPU_SURFACE => new GpuSurface(handle),
+            MimiNodeKind.MIMI_NODE_KIND_WINDOW => new Window(handle),
+            MimiNodeKind.MIMI_NODE_KIND_SCROLL_VIEW => new ScrollView(handle),
+            MimiNodeKind.MIMI_NODE_KIND_LIST => new ListView(handle),
+            MimiNodeKind.MIMI_NODE_KIND_TABLE => new TableView(handle),
+            MimiNodeKind.MIMI_NODE_KIND_TREE => new TreeView(handle),
+            MimiNodeKind.MIMI_NODE_KIND_DRAWN => new DrawnView(handle),
+            _ => new ForeignNode(handle),
+        };
+    }
+}
+
 /// <summary>
 /// A box that lays out its children: a column unless its layout says otherwise.
 /// <para/>
@@ -4745,24 +4798,24 @@ public unsafe partial class Sidebar : Node
     /// <para/>
     /// Its handlers take <c>shown</c>.
     /// </summary>
-    public event Action<bool>? SidebarShownChanged
+    public event Action<bool>? ShownChanged
     {
-        add => _sidebarShownChanged += value;
-        remove => _sidebarShownChanged -= value;
+        add => _shownChanged += value;
+        remove => _shownChanged -= value;
     }
-    private Action<bool>? _sidebarShownChanged;
+    private Action<bool>? _shownChanged;
 
     /// <summary>
     /// The user activated a sidebar's item (a double-click, or Return) where the platform's sidebars have it: <c>index</c> counts its items across its sections. Choosing one is <c>MIMI_TYPE_EVENT_DATA_SELECTION_CHANGED</c>.
     /// <para/>
     /// Its handlers take <c>index</c>.
     /// </summary>
-    public event Action<int>? SidebarItemActivated
+    public event Action<int>? ItemActivated
     {
-        add => _sidebarItemActivated += value;
-        remove => _sidebarItemActivated -= value;
+        add => _itemActivated += value;
+        remove => _itemActivated -= value;
     }
-    private Action<int>? _sidebarItemActivated;
+    private Action<int>? _itemActivated;
 
     private protected override bool DispatchKind(MimiEventDataBaseHeader* e)
     {
@@ -4788,14 +4841,14 @@ public unsafe partial class Sidebar : Node
                 var ev = (MimiEventDataSidebarShownChanged*)e;
                 var a0 = (bool)ev->shown;
                 Set(ref _isSidebarShown, a0, nameof(IsSidebarShown));
-                _sidebarShownChanged?.Invoke(a0);
+                _shownChanged?.Invoke(a0);
                 return true;
             }
             case MimiStructureType.MIMI_TYPE_EVENT_DATA_SIDEBAR_ITEM_ACTIVATED:
             {
                 var ev = (MimiEventDataSidebarItemActivated*)e;
                 var a0 = (int)ev->index;
-                _sidebarItemActivated?.Invoke(a0);
+                _itemActivated?.Invoke(a0);
                 return true;
             }
             default:
@@ -5872,24 +5925,24 @@ public unsafe partial class DrawnView : Node
     /// <para/>
     /// Its handlers take <c>kind</c>, <c>position</c>.
     /// </summary>
-    public event Action<PointerKind, Point>? DrawnPointer
+    public event Action<PointerKind, Point>? Pointer
     {
-        add => _drawnPointer += value;
-        remove => _drawnPointer -= value;
+        add => _pointer += value;
+        remove => _pointer -= value;
     }
-    private Action<PointerKind, Point>? _drawnPointer;
+    private Action<PointerKind, Point>? _pointer;
 
     /// <summary>
     /// Assistive technology asked a drawn widget for one of the actions it takes: <c>value</c> is the text for <c>MIMI_DRAWN_ACTION_SET_VALUE</c>, NULL otherwise, and lives until the callback returns.
     /// <para/>
     /// Its handlers take <c>action</c>, <c>value</c>.
     /// </summary>
-    public event Action<DrawnAction, string>? DrawnAction
+    public event Action<DrawnAction, string>? AccessibilityAction
     {
-        add => _drawnAction += value;
-        remove => _drawnAction -= value;
+        add => _accessibilityAction += value;
+        remove => _accessibilityAction -= value;
     }
-    private Action<DrawnAction, string>? _drawnAction;
+    private Action<DrawnAction, string>? _accessibilityAction;
 
     /// <summary>
     /// The node took the keyboard focus, or lost it.
@@ -5912,7 +5965,7 @@ public unsafe partial class DrawnView : Node
                 var ev = (MimiEventDataDrawnPointer*)e;
                 var a0 = (PointerKind)ev->kind;
                 var a1 = Point.From(ev->position);
-                _drawnPointer?.Invoke(a0, a1);
+                _pointer?.Invoke(a0, a1);
                 return true;
             }
             case MimiStructureType.MIMI_TYPE_EVENT_DATA_DRAWN_ACTION:
@@ -5920,7 +5973,7 @@ public unsafe partial class DrawnView : Node
                 var ev = (MimiEventDataDrawnAction*)e;
                 var a0 = (DrawnAction)ev->action;
                 var a1 = Utf8.Read(ev->value);
-                _drawnAction?.Invoke(a0, a1);
+                _accessibilityAction?.Invoke(a0, a1);
                 return true;
             }
             case MimiStructureType.MIMI_TYPE_EVENT_DATA_FOCUS_CHANGED:
