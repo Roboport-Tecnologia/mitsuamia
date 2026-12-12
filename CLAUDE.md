@@ -1,17 +1,27 @@
 # mitsuamia
 
-C# bindings for mitsuami. Three repositories work together:
+C# bindings for mitsuami. The repositories it works with:
 
-- `../rust-ui-toolkit` (`mitsuami`): native always wins. It exports its core
-  and built-in widgets over a C ABI.
+- `../mitsuami`: native always wins. Its C API (`mimi*`) is mitsuami-ffi,
+  designed in `crates/mitsuami-ffi/DESIGN.md`, with its registry.
 - `../mitsuami-extras`: widgets some platforms have no native control for,
-  with a C ABI of their own.
-- This one: the C# layer over both, the MVVM bridge, and the XAML converter.
+  an extension of the C API (`MIMI_ROP_extras`).
+- `../libmitsuami`: the C API as one shared library, with its C and C++
+  wrappers, generated from the registry as this project's layers are.
+- This one: `Mitsuamia.Interop` (the C API one to one), `Mitsuamia` (the
+  ergonomic layer, with the MVVM bridge), and later the XAML converter.
 
 The port of SourceGit (`../sourcegit`, branch `mitsuami`, `upstream` is
-sourcegit-scm's) is the stress test that drives all three.
+sourcegit-scm's) is the stress test that drives all of them.
 `docs/ARCHITECTURE.md` has the design, the survey of SourceGit and the plan.
 
-Follow mitsuami's `CLAUDE.md` for conventions: short, plain sentences that
-say why; imperative commit subjects; generally useful findings go in the
-docs.
+## Rules
+
+- `*.g.cs` files are generated (`gen/Mitsuamia.Generator`): change the
+  generator, never them. A fact the registry lacks goes in mitsuami-ffi-gen,
+  not in a guess here; list it in `docs/ARCHITECTURE.md` §2.3 meanwhile.
+- After changing either layer, run `tests/run.sh` with `MITSUAMI_LIBRARY`
+  set. It needs `gtk4-broadwayd`.
+- Follow mitsuami's `CLAUDE.md` for conventions: short, plain sentences that
+  say why; imperative commit subjects; generally useful findings go in the
+  docs.

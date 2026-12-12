@@ -4,19 +4,58 @@ C# bindings for [mitsuami](https://github.com/Roboport-Tecnologia/mitsuami):
 apps written in .NET, shown with each platform's own controls. AppKit on
 macOS, WinUI 3 on Windows, and GTK 4 or Kirigami on Linux.
 
+Two layers, both generated from mitsuami's registry:
+
+- **Mitsuamia.Interop**: libmitsuami's C API (`mimi*`) one to one, under the
+  header's own names.
+- **Mitsuamia**: what apps write. A class per kind of control, C# events,
+  requests as tasks, and bindings to view models.
+
+```csharp
+using Mitsuamia;
+
+Application.Run("com.example.Counter", "Counter", () =>
+{
+    var clicks = 0;
+    var label = new TextBlock("Not clicked yet");
+    var button = new Button("Click me");
+    button.Clicked += () => label.Text = $"Clicked {++clicks} times";
+
+    _ = new Window("Counter", new(320, 0), WindowSizing.FitContentHeight)
+    {
+        Content = new Column(label, button) { Gap = Spacing.Md, Padding = Spacing.Lg },
+    };
+});
+```
+
 Avalonia and WPF apps keep their view models; only their views change.
 The first app ported is [SourceGit](https://github.com/Roboport-Tecnologia/sourcegit)
-(its `mitsuami` branch).
-
-A proof of concept so far: `docs/ARCHITECTURE.md` has the plan.
+(its `mitsuami` branch). `docs/ARCHITECTURE.md` has the design.
 
 ## Trying it
 
-Build the C ABI from mitsuami-extras, whose library has mitsuami's in it and
-whose manifest pins the mitsuami release, point `MITSUAMI_FFI` at it, and run
-a sample:
+Build [libmitsuami](https://github.com/Roboport-Tecnologia/libmitsuami), point
+`MITSUAMI_LIBRARY` at it (or install it), and run a sample:
 
 ```sh
-cargo build -p mitsuami-extras-ffi --manifest-path ../mitsuami-extras/Cargo.toml
-MITSUAMI_FFI=../mitsuami-extras/target/debug/libmitsuami_extras_ffi.dylib dotnet run --project samples/Clone
+MITSUAMI_LIBRARY=../libmitsuami/target/release/libmitsuami.so dotnet run --project samples/Counter
 ```
+
+`samples/Counter.Raw` is the same counter on Mitsuamia.Interop alone, and
+`samples/Clone` a form on a CommunityToolkit.Mvvm view model.
+
+## Generating and testing
+
+```sh
+scripts/update-registry.sh ../libmitsuami/target/release/share/mitsuami/registry
+MITSUAMI_LIBRARY=... tests/run.sh
+```
+
+The first copies the registry and regenerates the `*.g.cs` files. The
+second checks they're fresh, builds everything without warnings, and runs
+the tests on a private Broadway display (`gtk4-broadwayd`), so nothing
+opens on the desktop.
+
+## License
+
+MIT or Apache-2.0, at your option.

@@ -16,54 +16,148 @@
 ```
  C# app (view models, models)          e.g. SourceGit
  ─────────────────────────────
- mitsuamia (C#)                        controls as classes, MVVM bridge,
-                                       dispatcher, handles
+ Mitsuamia                             a class per kind, events, tasks,
+                                       bindings, the app's thread
  ─────────────────────────────
- C ABI      mitsuami        mitsuami-extras
+ Mitsuamia.Interop                     mimi*, one to one
  ─────────────────────────────
- mitsuami core and backends (Rust)
+ libmitsuami (C API)                   mitsuami's core, the platforms'
+                                       extensions, mitsuami-extras
 ```
 
-- **The C ABI is data-driven,** over the core's node tree: create a node of a
-  kind, set a prop, insert and remove children, subscribe to events, run the
-  app, post to the UI thread. mitsuami's builder API (typestate generics,
-  closures, `view!`) can't cross a C ABI, so it isn't bound. Each repository
-  exports its own: mitsuami its core and widgets, mitsuami-extras its
-  widgets.
-- **The C# layer** is hand-written: a class per widget with properties and
-  events, a `Window`, and the app.
-- **The MVVM bridge** binds `INotifyPropertyChanged` properties to props and
-  `ICommand`s to events, so view models (CommunityToolkit.Mvvm's included)
-  work unchanged.
-- **Threading:** mitsuami's `run` takes the main thread (AppKit needs it; a
-  .NET `Main` runs on it). A `SynchronizationContext` posts to mitsuami's
-  loop, so `await` resumes on the UI thread.
-- **Handles:** Rust nodes are disposed with their scope, C# objects when the
-  GC collects them, so handles carry a generation and a stale one fails
-  cleanly. Panics are caught at the boundary, and so are exceptions in
-  callbacks.
-- **Custom widgets drawn in C#:** `DrawnWidget` is mitsuami's drawn tier
-  (its §7.3) with the drawing in C#: the core lays it out and keeps its
-  semantics (a role, a value, the accessibility actions it takes), calls
-  back to draw it in the platform's colours (rectangles, ellipses, icon
-  paths) after layout, and hands it the primary button's presses and
-  assistive technology's actions. Its state is the app's, so it says when
-  to draw again. For what no platform's controls can show, as SourceGit's
-  commit graph; anything the platform's controls can make (a row of toggle
-  buttons, as SourceGit's bookmark picker is) is made of them.
-- **Escape hatches:** a raw native handle is wrapped with each platform's
-  .NET bindings (C#/WinRT for WinUI, the .NET macOS bindings, Gir.Core for
-  GTK).
-- **Packaging:** a NuGet package with a native library per runtime
-  identifier; Linux has two, GTK and Kirigami.
+Both layers are generated from mitsuami's registry, as libmitsuami's C
+helpers and `mitsuami.hpp` are: `gen/Mitsuamia.Generator` reads the copy
+in `registry/` (`scripts/update-registry.sh` takes it from a libmitsuami
+build) and writes the `*.g.cs` files, which are committed.
+`tests/run.sh` fails when they're stale. A fact the registry lacks is
+added in mitsuami-ffi-gen, not guessed here (§2.3).
+
+### 2.1 Mitsuamia.Interop
+
+The C API one to one, under the header's own names: `using static
+Mitsuamia.Interop.Mimi;` and `mimiCreateNode(instance, &info, &node)`
+reads as it does in C, so mitsuami-ffi's docs and C examples carry over
+line for line. `samples/Counter.Raw` is mitsuami's `counter.c` on it.
+
+- Handles are `readonly record struct`s over a `ulong`, so each is its own
+  type and passes as C's pointer does.
+- Structs are blittable. `new MimiWindowCreateInfo { ... }` fills its
+  `type` (`default` doesn't). Function pointers are `delegate* unmanaged`,
+  as C# can't name a function pointer type.
+- C's enums keep their values' names (`MimiNodeKind.MIMI_NODE_KIND_BUTTON`,
+  and `MIMI_NODE_KIND_BUTTON` on `Mimi`); a bitmask's bits and its 64-bit
+  flags are one `[Flags]` enum.
+- The core's functions are `LibraryImport`s of `mitsuami`, which the
+  resolver finds as `MITSUAMI_LIBRARY` names it, else the library of this
+  API's major (`libmitsuami.so.1`, `libmitsuami.1.dylib`, `mitsuami.dll`).
+  An extension's come from `mimiGetInstanceProcAddr` through
+  `LoadInstanceFunctions(instance)`; until then, and for an extension not
+  enabled, they return `MIMI_ERROR_FUNCTION_UNSUPPORTED`.
+- The header's inline helpers (`mimiLengthSpacing`, `mimiEdgesAll`…) and
+  macros (`MIMI_MAKE_VERSION`, `MIMI_SUCCEEDED`…) are written by hand: the
+  registry doesn't list the helpers.
+
+### 2.2 Mitsuamia
+
+What people write. `samples/Counter` is the counter on it;
+`samples/Clone` a form on a CommunityToolkit.Mvvm view model.
+
+```csharp
+Application.Run("com.example.Counter", "Counter", () =>
+{
+    var clicks = 0;
+    var label = new TextBlock("Not clicked yet");
+    var button = new Button("Click me");
+    button.Clicked += () => label.Text = $"Clicked {++clicks} times";
+
+    _ = new Window("Counter", new(320, 0), WindowSizing.FitContentHeight)
+    {
+        Content = new Column(label, button) { Gap = Spacing.Md, Padding = Spacing.Lg },
+    };
+});
+```
+
+- **A class per kind,** generated: that kind's properties (each property's
+  kinds are the registry's) and its events, so a property its kind
+  doesn't take doesn't compile. What every kind takes is on `Node`, the
+  layout included (a property per `MimiLayoutInfo` member, each setting
+  its mask's bit). Containers take their children as arguments:
+  `new Column(a, b) { Gap = Spacing.Md }` (C# can't mix a collection
+  initialiser with properties).
+- **Names read as C#'s** (`IsEnabled`, `TextBlock`, `Button.Role`), from a
+  vocabulary in `ApiWriter.cs`. Kinds whose names apps already use are
+  renamed: `CONTAINER` is `Box` (`System.ComponentModel.Container`),
+  `LIST` is `ListView`, a drawing's path `VectorPath` (`System.IO.Path`).
+- **Properties read back** what was last set, or what the user changed
+  where an event reports it (a field's text, a checkbox's state): the C
+  API has no getters. Every node raises `PropertyChanged`, so nodes bind as
+  view models do.
+- **Events are C# events** taking the event's fields
+  (`TextChanged += text => ...`). One that a property turns on (a box's
+  `Clicked`, `MIMI_BOOL_PROPERTY_CLICKABLE`) sets it while it has handlers.
+- **The tree owns nodes.** A node lives, its handlers too, until it's
+  destroyed: by `Destroy()`, with its parent, or with the app. Nodes are
+  found by handle in a table that holds them until `NODE_DESTROYED`: the C
+  API fixes `userData` at creation, before the C# object exists. A node
+  destroyed by the app leaves the tree as the call returns; its
+  `Destroyed` comes on the next turn, as `NODE_DESTROYED` does.
+- **Errors throw.** A refused call throws `MitsuamiException`, whose
+  message is the one the debug messenger gave for it, with its id
+  (`MessageId`) and result. Warnings go to `Application.Message`, or
+  standard error.
+- **Requests are tasks.** `await window.AlertAsync(...)`,
+  `Dialogs.OpenFileAsync`, `Clipboard.GetTextAsync`, `Launcher.OpenAsync`,
+  `window.CaptureAsync`: each request's `userData` is a
+  `TaskCompletionSource` in a `GCHandle`, and `mimiGetEventRequest` finds
+  it from any answer, so there's no case per answer type. Cancelling the
+  token calls `mimiCancelRequest`; a dialog the user cancels answers null,
+  anything else cancelled cancels the task.
+- **Threads.** `Application.Run` takes the main thread (on Windows a
+  single-threaded apartment of its own, as WinUI needs). A
+  `SynchronizationContext` posts through `mimiPostEvent`, so `await`
+  resumes on the app's thread; `Application.Post` and `InvokeAsync` get
+  there from any other. Handlers' exceptions go to
+  `Application.UnhandledException`, or end the app and `Run` throws them.
+- **Rows are items.** `ListView<T>`, `TableView<T>` and `TreeView<T>` take
+  items and a template per row (or cell), which the platform asks for as
+  it shows them; each item gets a key while it stays, so its row keeps its
+  nodes. An `ObservableCollection` is followed. A tree's children are read
+  when the user first opens an item.
+- **Bindings** (`Binding.cs`): `field.Bind(TextInput.TextProperty, vm,
+  () => vm.Url, v => vm.Url = v)`. The view model's property is named by
+  the getter's own source (`CallerArgumentExpression`), so there are no
+  strings and no reflection, and it's AOT-safe. Buttons take an `ICommand`,
+  disabled while it can't execute. A binding ends with its node.
+- **Extensions' controls** get a class per create call, generated, in a
+  namespace per extension: `Mitsuamia.Extras.TextArea`, whose
+  `mimiSetTextAreaValueROP` (`made=` its node) is its `Value`. Controls
+  made with a callback (a platform's native view) are made through
+  `Mitsuamia.Interop` and adopted (`new ForeignNode(handle)`).
+- **Drawn views:** `new DrawnView(size, (canvas, size) => ...)` draws with
+  the canvas' rectangles, ellipses and paths, in the platform's colours.
 - **macOS's current controls need the current SDK.** AppKit gives an app
   macOS 26's controls only if its executable was linked against the 26
-  SDK; .NET's prebuilt app host is linked against 15.5, so SourceGit first
-  showed macOS 15's controls. `buildTransitive/Mitsuamia.targets` marks the
-  app host after each build and publish as linked against the installed
-  SDK (`vtool`) and signs it again ad hoc. NativeAOT links the executable
-  with the installed SDK, so it needs nothing. Checked by eye on macOS 26
-  (2026-10-21): the marked SourceGit shows macOS 26's controls.
+  SDK; .NET's prebuilt app host is linked against 15.5.
+  `buildTransitive/Mitsuamia.targets` marks the app host after each build
+  and publish as linked against the installed SDK (`vtool`) and signs it
+  again ad hoc. NativeAOT links the executable with the installed SDK, so
+  it needs nothing. Checked by eye on macOS 26 (2026-10-21).
+
+### 2.3 What the registry doesn't say yet
+
+Found while generating these layers (2026-12-12), for mitsuami-ffi-gen:
+
+- **Defaults.** A property's value before it's set isn't a fact: a
+  getter starts at false, 0 or empty. A few bool properties say "unless
+  set false" in their comment, which the generator reads for now
+  (`ENABLED`, `RESIZABLE`, `LINE_WRAP`, `SCROLL_BARS`, `INPUT_METHOD`).
+- **Which kinds hold children.** `Node.Add` is on every node, and the
+  library refuses a child a kind can't hold (a sidebar outside a window).
+- **The kinds of a create call's other outputs** (`mimiCreateTextAreaROP`'s
+  `area` is a text area): the class asks the node its kind at run time.
+- **The header's inline helpers** (`mimiLengthSpacing`…) aren't listed.
+- `MimiEventDataRequestFinished`'s comment "Which kind of request it was"
+  is on `outcome`; it's `requestType`'s.
 
 ## 3. The XAML converter
 
@@ -250,12 +344,7 @@ releases can still be merged. Surveyed at `cb11d687` (v2026.22):
 4. **Diffs, blame and conflicts:** the code view, the largest single piece.
 5. **The remaining popups and windows,** the converter making the first pass.
 
-**The C ABI sits on the core.** mitsuami's widgets are thin wrappers over
-the core's `Element` (a kind, props, style, handlers, children), and the
-core keeps `Changed` events' values itself (`absorb`, in `ui/pipeline.rs`).
-The ABI drives `Ui` directly: `create(kind, props)`, `set_prop`,
-`update_style`, `append_child`, `on_event`, `destroy`, and a window's
-`create_window`. What's more than props gets entry points of its own:
-lists' and tables' rows (asked for as they scroll), menus, tabs, and
-mitsuami's reactive `Show` and `For`, which C# replaces with its own
-collection changes.
+**The port moves to the new layers.** Everything above in the plan was
+built on the old ABI (`mitsuami_*`) and the hand-written C# layer over it,
+both gone since 2026-12-12. SourceGit's port is rewritten on `Mitsuamia`;
+what it found about the platforms stands.

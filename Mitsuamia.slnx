@@ -3,6 +3,7 @@
     <Project Path="gen/Mitsuamia.Generator/Mitsuamia.Generator.csproj" />
   </Folder>
   <Folder Name="/samples/">
+    <Project Path="samples/Clone/Clone.csproj" />
     <Project Path="samples/Counter.Raw/Counter.Raw.csproj" />
     <Project Path="samples/Counter/Counter.csproj" />
   </Folder>
