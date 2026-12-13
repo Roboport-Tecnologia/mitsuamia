@@ -146,7 +146,10 @@ Application.Run("com.example.Counter", "Counter", () =>
 - **Rows are items.** `ListView<T>`, `TableView<T>` and `TreeView<T>` take
   items and a template per row (or cell), which the platform asks for as
   it shows them; each item gets a key while it stays, so its row keeps its
-  nodes. An `ObservableCollection` is followed: its adds and removes cross
+  nodes. Items are the same by their equality, or by the view's
+  `ItemComparer` (`KeyComparer.By(c => c.Sha)`): a refresh's new object for
+  the same commit keeps its row and the selection, which then gives the
+  newest object. An `ObservableCollection` is followed: its adds and removes cross
   alone (`mimiInsertRows`, `mimiRemoveRows`), as a log or a chat grows,
   and anything else sets every row again. A tree's children are read when
   the user first opens an item.

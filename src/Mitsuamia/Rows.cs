@@ -7,27 +7,42 @@ namespace Mitsuamia;
 /// <summary>
 /// The keys of a list's, table's or tree's items. The C API's rows are keys; here
 /// they're the app's items, each given a key the first time it's shown and keeping
-/// it while it stays, so a row whose item stays keeps its nodes.
+/// it while it stays, so a row whose item stays keeps its nodes. Items are the same
+/// by <c>comparer</c>: a new object for the same thing (a commit by its SHA) keeps
+/// the row, and the key gives the newest object from then on.
 /// </summary>
-internal sealed class RowKeys<T>
+internal sealed class RowKeys<T>(IEqualityComparer<T>? comparer)
     where T : notnull
 {
-    private readonly Dictionary<T, ulong> _keys = [];
+    private readonly Dictionary<T, ulong> _keys = new(comparer);
     private readonly Dictionary<ulong, T> _items = [];
     private ulong _next;
 
     public ulong Key(T item)
     {
-        if (!_keys.TryGetValue(item, out var key))
+        if (_keys.TryGetValue(item, out var key))
         {
-            key = ++_next;
-            _keys[item] = key;
             _items[key] = item;
+            return key;
         }
+        key = ++_next;
+        _keys[item] = key;
+        _items[key] = item;
         return key;
     }
 
     public bool TryGetItem(ulong key, out T item) => _items.TryGetValue(key, out item!);
+
+    /// <summary>The items that still have rows, each as its newest object: a selection
+    /// after the items were set again.</summary>
+    public IReadOnlyList<T> Current(IReadOnlyList<T> items)
+    {
+        var current = new List<T>(items.Count);
+        foreach (var item in items)
+            if (_keys.TryGetValue(item, out var key) && _items.TryGetValue(key, out var newest))
+                current.Add(newest);
+        return current;
+    }
 
     public T Item(ulong key) => _items[key];
 
@@ -123,13 +138,13 @@ internal static unsafe class RowViews
 /// cross alone (<c>mimiInsertRows</c>, <c>mimiRemoveRows</c>), as a log or a chat
 /// grows, and anything else sets them all again.
 /// </summary>
-internal sealed unsafe class RowList<T>(Node view) : IDisposable
+internal sealed unsafe class RowList<T>(Node view, IEqualityComparer<T>? comparer) : IDisposable
     where T : notnull
 {
     private readonly HashSet<ulong> _shown = [];
     private IReadOnlyList<T> _items = [];
 
-    public RowKeys<T> Keys { get; } = new();
+    public RowKeys<T> Keys { get; } = new(comparer);
 
     public IReadOnlyList<T> Items
     {
@@ -227,8 +242,13 @@ public sealed unsafe class ListView<T> : ListView, RowViews.IRowView
 {
     private readonly Func<T, Node> _template;
     private RowList<T>? _rowList;
-    private RowList<T> Rows => _rowList ??= new(this);
+    private RowList<T> Rows => _rowList ??= new(this, ItemComparer);
     private RowKeys<T> _keys => Rows.Keys;
+
+    /// <summary>Which items are the same row; the items' own equality without one.
+    /// Set it as the view is made, before its items: <c>KeyComparer.By(c =&gt; c.SHA)</c>
+    /// keeps a commit's row, its selection with it, when a refresh gives a new object.</summary>
+    public IEqualityComparer<T>? ItemComparer { get; init; }
 
     public ListView(Func<T, Node> template, RowMoveFlags moves = RowMoveFlags.None)
         : base(Create(moves)) => _template = template;
@@ -250,7 +270,11 @@ public sealed unsafe class ListView<T> : ListView, RowViews.IRowView
     public IReadOnlyList<T> Items
     {
         get => Rows.Items;
-        set => Rows.Items = value;
+        set
+        {
+            Rows.Items = value;
+            _selected = _keys.Current(_selected);
+        }
     }
 
     /// <summary>The items selected: by the user, or set here.</summary>
@@ -360,8 +384,13 @@ public sealed unsafe class TableView<T> : TableView, RowViews.IRowView
 {
     private readonly IReadOnlyList<TableColumn<T>> _columns;
     private RowList<T>? _rowList;
-    private RowList<T> Rows => _rowList ??= new(this);
+    private RowList<T> Rows => _rowList ??= new(this, ItemComparer);
     private RowKeys<T> _keys => Rows.Keys;
+
+    /// <summary>Which items are the same row; the items' own equality without one.
+    /// Set it as the view is made, before its items: <c>KeyComparer.By(c =&gt; c.SHA)</c>
+    /// keeps a commit's row, its selection with it, when a refresh gives a new object.</summary>
+    public IEqualityComparer<T>? ItemComparer { get; init; }
 
     public TableView(params IReadOnlyList<TableColumn<T>> columns)
         : base(Create(columns)) => _columns = columns;
@@ -395,7 +424,11 @@ public sealed unsafe class TableView<T> : TableView, RowViews.IRowView
     public IReadOnlyList<T> Items
     {
         get => Rows.Items;
-        set => Rows.Items = value;
+        set
+        {
+            Rows.Items = value;
+            _selected = _keys.Current(_selected);
+        }
     }
 
     public IReadOnlyList<T> SelectedItems
@@ -484,9 +517,15 @@ public sealed unsafe class TreeView<T> : TreeView, RowViews.IRowView
 {
     private readonly Func<T, Node> _template;
     private readonly Func<T, IEnumerable<T>?> _children;
-    private readonly RowKeys<T> _keys = new();
+    private RowKeys<T>? _rowKeys;
+    private RowKeys<T> _keys => _rowKeys ??= new(ItemComparer);
     private readonly HashSet<ulong> _read = [];
     private IReadOnlyList<T> _roots = [];
+
+    /// <summary>Which items are the same row; the items' own equality without one.
+    /// Set it as the view is made, before its items: <c>KeyComparer.By(c =&gt; c.SHA)</c>
+    /// keeps a commit's row, its selection with it, when a refresh gives a new object.</summary>
+    public IEqualityComparer<T>? ItemComparer { get; init; }
 
     public TreeView(
         Func<T, Node> template,
@@ -523,6 +562,7 @@ public sealed unsafe class TreeView<T> : TreeView, RowViews.IRowView
             var items = Items(value);
             fixed (MimiTreeItem* i = items)
                 Check(Mimi.mimiSetTreeRoots(Handle, (uint)items.Length, i));
+            _selected = _keys.Current(_selected);
         }
     }
 
@@ -653,4 +693,22 @@ public sealed unsafe class TreeView<T> : TreeView, RowViews.IRowView
             }
         }
     }
+}
+
+/// <summary>An <see cref="IEqualityComparer{T}"/> by a key of each item, for a row
+/// view's <c>ItemComparer</c>.</summary>
+public static class KeyComparer
+{
+    /// <summary>Items are equal when their keys are: <c>KeyComparer.By((Commit c) =&gt; c.SHA)</c>.</summary>
+    public static IEqualityComparer<T> By<T, TKey>(Func<T, TKey> key) =>
+        EqualityComparer<T>.Create(
+            (a, b) =>
+                ReferenceEquals(a, b)
+                || (
+                    a is not null
+                    && b is not null
+                    && EqualityComparer<TKey>.Default.Equals(key(a), key(b))
+                ),
+            item => item is null ? 0 : key(item)?.GetHashCode() ?? 0
+        );
 }

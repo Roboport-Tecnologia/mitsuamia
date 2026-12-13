@@ -441,6 +441,35 @@ static partial class Tests
             await After.Turn(() => { });
         });
 
+        yield return ("an item comparer keeps a row for a new object of the same item", async () =>
+        {
+            var built = new List<string>();
+            var list = new ListView<Commit>(c =>
+            {
+                built.Add(c.Sha);
+                return new TextBlock(c.Subject);
+            })
+            {
+                ItemComparer = KeyComparer.By((Commit c) => c.Sha),
+                Items = [new("a", "first"), new("b", "second")],
+                Height = 200,
+            };
+            window.Content = list;
+            await Until(() => built.Count >= 2, "rows built");
+            list.SelectedItem = list.Items[1];
+            // A refresh: new objects, the same commits by their SHA, and one more.
+            list.Items = [new("a", "first"), new("b", "second, reworded"), new("c", "third")];
+            await Until(() => built.Contains("c"), "the new commit's row built");
+            Expect.Equal(3, built.Count);
+            Expect.True(
+                ReferenceEquals(list.Items[1], list.SelectedItem),
+                "the selection is the newest object"
+            );
+            // An item that went leaves the selection.
+            list.Items = [new("a", "first")];
+            Expect.Equal(0, list.SelectedItems.Count);
+        });
+
         yield return ("a table builds each column's cells", async () =>
         {
             var cells = new List<(string, int)>();
@@ -776,3 +805,5 @@ static class Expect
         throw new ExpectationException($"expected {typeof(T).Name}");
     }
 }
+
+sealed record Commit(string Sha, string Subject);
