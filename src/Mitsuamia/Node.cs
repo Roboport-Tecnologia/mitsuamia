@@ -380,6 +380,8 @@ public abstract unsafe partial class Node : INotifyPropertyChanged
         Parent = null;
         _children.Clear();
         OnDestroying();
+        // Its tweak isn't called once it's gone.
+        ForgetTweak();
         Destroyed?.Invoke();
     }
 

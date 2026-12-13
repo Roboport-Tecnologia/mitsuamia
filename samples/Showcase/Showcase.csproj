@@ -1,0 +1,20 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net10.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <!-- The platform options call the toolkit's own functions. -->
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <!-- CA1859: a page's parts are nodes; which class each is, a column or a
+         grid, is no promise the page makes. -->
+    <NoWarn>$(NoWarn);CA1859</NoWarn>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="../../src/Mitsuamia/Mitsuamia.csproj" />
+  </ItemGroup>
+
+  <!-- What mitsuamia's package brings in on its own (buildTransitive). -->
+  <Import Project="../../src/Mitsuamia/buildTransitive/Mitsuamia.targets" />
+</Project>
