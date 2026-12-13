@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <registry>
-    <comment>mitsuami's C API registry, laid out as OpenXR's xr.xml. Generated from the crate's Rust source by mitsuami-ffi-gen: don't edit. A command with thread="any" may be called from any thread; the others only on the instance's. Every MimiResult a command can return is in its successcodes or errorcodes. A property says the node kinds that take it in kinds, and a node event the kinds that send it by themselves, and in enabledby the properties or commands that turn it on for any node that takes them (all: every kind). A node kind says the command that makes it in create, and the text property its create info's text sets in text. An enum property says the enum its values are in enum, and a member of a struct with a mask the bit of it that applies the member in mask. A command's node parameter that only one create call makes says that call and its output in made (mimiCreateTextAreaROP.column), as does an event about a node only the nodes that call makes send, and a command that makes a request the structure type of the event that answers it in answer. A string with path="true" (a parameter, a member, or the value a text property takes) is a path in the platform's own encoding, not necessarily UTF-8: on Unix its bytes, on Windows WTF-8. A create call's node output made as another output's child says that output in parent; a create info's node that the call moves into an output says the output in reparents; a setter's value that's a property of a node its create call made, which the user may change after, says the output and the property in mirrors (area.MIMI_TEXT_PROPERTY_TEXT). A property value says its value before any set in default, as does a member of a struct with a mask (a length as UNIT,value, the unit alone for MIMI_LENGTH_UNIT_AUTO; edges as one length, every side's; a grid placement as start,span; an array of tracks, "", as none). An event's member that carries a property's new value, as the user changed it, says the property in reports. A struct's menu items say in target the MimiMenuTarget their choices come with.</comment>
+    <comment>mitsuami's C API registry, laid out as OpenXR's xr.xml. Generated from the crate's Rust source by mitsuami-ffi-gen: don't edit. A command with thread="any" may be called from any thread; the others only on the instance's. Every MimiResult a command can return is in its successcodes or errorcodes. A property says the node kinds that take it in kinds, and a node event the kinds that send it by themselves, and in enabledby the properties or commands that turn it on for any node that takes them (all: every kind). A node kind says the command that makes it in create, and the text property its create info's text sets in text. An enum property says the enum its values are in enum, and a member of a struct with a mask the bit of it that applies the member in mask. A command's node parameter that only one create call makes says that call and its output in made (mimiCreateTextAreaROP.column), as does an event about a node only the nodes that call makes send, and a command that makes a request the structure type of the event that answers it in answer. A string with path="true" (a parameter, a member, or the value a text property takes) is a path in the platform's own encoding, not necessarily UTF-8: on Unix its bytes, on Windows WTF-8. A create call's node output made as another output's child says that output in parent; a create info's node that the call moves into an output says the output in reparents; a setter's value that's a property of a node its create call made, which the user may change after, says the output and the property in mirrors (area.MIMI_TEXT_PROPERTY_TEXT). A property value says its value before any set in default, as does a member of a struct with a mask (a length as UNIT,value, the unit alone for MIMI_LENGTH_UNIT_AUTO; edges as one length, every side's; a grid placement as start,span; an array of tracks, "", as none). An event's member that carries a property's new value, as the user changed it, says the property in reports. A struct's menu items say in target the MimiMenuTarget their choices come with. A setter's parameter says in default the value before any set.</comment>
     <tags>
         <tag name="BTV" author="bemtvi" contact="https://github.com/bemtvi"/>
         <tag name="ROP" author="Roboport" contact="https://github.com/Roboport-Tecnologia/mitsuami"/>
@@ -1098,7 +1098,7 @@
             <member><type>MimiWindowCreateFlags</type> <name>flags</name></member>
             <member optional="true"><type>void</type>* <name>userData</name><comment>Given back in its events.</comment></member>
             <member optional="true" len="null-terminated">const <type>char</type>* <name>title</name></member>
-            <member><type>MimiExtent2Df</type> <name>size</name><comment>Its content's size, in points, as `sizing` says.</comment></member>
+            <member><type>MimiExtent2Df</type> <name>size</name><comment>Its content's size, in points, as `sizing` says. A width of 0 is 480, Rust's `Window`'s; a height of 0 is the content's, unless the size is fixed. Left zero, with `sizing`, the window is 480 wide and as tall as its content, as Rust's is.</comment></member>
             <member><type>MimiWindowSizing</type> <name>sizing</name></member>
         </type>
     </types>
@@ -1817,8 +1817,8 @@
         <enum value="305" name="MIMI_TYPE_EVENT_DATA_INSTANCE_ENDED" comment=""/>
     </enums>
     <enums name="MimiWindowSizing" type="enum" comment="How a window's size follows its content.">
-        <enum value="0" name="MIMI_WINDOW_SIZING_FIXED" comment="`size` is its content's size; the user may resize it."/>
-        <enum value="1" name="MIMI_WINDOW_SIZING_FIT_CONTENT_HEIGHT" comment="`size.width` wide, and as tall as its content when it shows."/>
+        <enum value="0" name="MIMI_WINDOW_SIZING_FIT_CONTENT_HEIGHT" comment="`size.width` wide, and as tall as its content when it shows: the default, as Rust's `Window` is."/>
+        <enum value="1" name="MIMI_WINDOW_SIZING_FIXED" comment="`size` is its content's size; the user may resize it."/>
         <enum value="2" name="MIMI_WINDOW_SIZING_FOLLOW_CONTENT_HEIGHT" comment="`size.width` wide, and as tall as its content, always, as a dialog."/>
         <enum value="3" name="MIMI_WINDOW_SIZING_FOLLOW_CONTENT_HEIGHT_UNTIL_RESIZED" comment="As `FOLLOW_CONTENT_HEIGHT` until the user resizes it."/>
         <enum value="4" name="MIMI_WINDOW_SIZING_SCREEN_FRACTION" comment="`size` is a fraction (0 to 1) of the screen's work area."/>
@@ -2327,11 +2327,11 @@
         </command>
         <command successcodes="MIMI_SUCCESS" errorcodes="MIMI_ERROR_VALIDATION_FAILURE,MIMI_ERROR_HANDLE_INVALID,MIMI_ERROR_WRONG_THREAD,MIMI_ERROR_CALL_ORDER_INVALID,MIMI_ERROR_RUNTIME_FAILURE">
             <proto><type>MimiResult</type> <name>mimiSetNumberRange</name></proto>
-            <param kinds="all"><type>MimiNode</type> <name>node</name></param>
-            <param><type>double</type> <name>min</name></param>
-            <param><type>double</type> <name>max</name></param>
-            <param><type>double</type> <name>step</name></param>
-            <comment>A slider's or number field's range, and its step (0: the platform's). Set it before its value, which it clamps.</comment>
+            <param kinds="MIMI_NODE_KIND_SLIDER,MIMI_NODE_KIND_NUMBER_INPUT"><type>MimiNode</type> <name>node</name></param>
+            <param default="0"><type>double</type> <name>min</name></param>
+            <param default="100"><type>double</type> <name>max</name></param>
+            <param default="0"><type>double</type> <name>step</name></param>
+            <comment>A slider's or number field's range, and its step (0: the platform's). Set it before its value: the platform clamps the value it shows into the new range, and sends no `NUMBER_CHANGED` for it, as for any change the app makes. An app (or a binding) keeping the value clamps its own copy too, or sets the value again after.</comment>
         </command>
         <command successcodes="MIMI_SUCCESS" errorcodes="MIMI_ERROR_VALIDATION_FAILURE,MIMI_ERROR_HANDLE_INVALID,MIMI_ERROR_WRONG_THREAD,MIMI_ERROR_CALL_ORDER_INVALID,MIMI_ERROR_RUNTIME_FAILURE">
             <proto><type>MimiResult</type> <name>mimiSetEnumProperty</name></proto>

@@ -993,14 +993,14 @@ public enum SortOrder
 public enum WindowSizing
 {
     /// <summary>
-    /// <c>size</c> is its content's size; the user may resize it.
+    /// <c>size.width</c> wide, and as tall as its content when it shows: the default, as Rust's <c>Window</c> is.
     /// </summary>
-    Fixed = 0,
+    FitContentHeight = 0,
 
     /// <summary>
-    /// <c>size.width</c> wide, and as tall as its content when it shows.
+    /// <c>size</c> is its content's size; the user may resize it.
     /// </summary>
-    FitContentHeight = 1,
+    Fixed = 1,
 
     /// <summary>
     /// <c>size.width</c> wide, and as tall as its content, always, as a dialog.
@@ -1476,7 +1476,7 @@ public enum A11yActionROP
     FocusRop = 1000011402,
 
     /// <summary>
-    /// Replace a field's text, choose an option or a tab by its text, move a slider or a number to a number, or set a colour (<c>#rrggbb</c>): <c>value</c>.
+    /// Replace a field's text, choose an option or a tab by its text, move a slider or a number to a number, or set a colour (<c>#rrggbb</c>): <c>value</c>. A radio group's options, a sidebar's items and document tabs aren't nodes: a query by role and text (<c>MIMI_A11Y_ROLE_RADIO_BUTTON</c>, <c>…_LIST_ITEM</c>, <c>…_TAB</c>) finds their group, sidebar or strip, which this chooses one on by its text, as the Rust test kit's <c>click</c> does.
     /// </summary>
     SetValueRop = 1000011403,
 
@@ -1509,15 +1509,24 @@ public enum A11yActionROP
     CloseTabRop = 1000011411,
 
     /// <summary>
-    /// Choose the item with id <c>index</c> of the node's context menu, or of a menu or split button's menu, without the menu opening.
+    /// Choose the item with id <c>index</c> of the node's context menu, without the menu opening. On a sidebar, its own (<c>MIMI_MENU_TARGET_CONTEXT_MENU</c>).
     /// </summary>
     ContextMenuItemRop = 1000011412,
+
+    /// <summary>
+    /// Choose the item with id <c>index</c> of a menu button's or split button's menu (<c>MIMI_MENU_TARGET_BUTTON_MENU</c>), without the menu opening.
+    /// </summary>
     MenuItemRop = 1000011413,
 
     /// <summary>
     /// Choose a search field's suggestion <c>index</c>.
     /// </summary>
     ChooseSuggestionRop = 1000011414,
+
+    /// <summary>
+    /// Choose the item with id <c>index</c> in one of a sidebar's items' menus (<c>MIMI_MENU_TARGET_SIDEBAR_ITEM</c>; ids are unique across its items), on the sidebar, without the menu opening. Version 3.
+    /// </summary>
+    SidebarItemMenuItemRop = 1000011415,
 }
 
 /// <summary>

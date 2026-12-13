@@ -824,6 +824,17 @@ static partial class Tests
             }
         );
 
+        yield return ("a range clamps the value it reads back", () =>
+        {
+            var input = new NumberInput();
+            window.Content = input;
+            input.SetRange(0, 100);
+            input.Value = 50;
+            input.SetRange(0, 10);
+            Expect.Equal(10.0, input.Value);
+            return Task.CompletedTask;
+        });
+
         yield return ("the toolkit is the library's", () =>
         {
             // The tests run on GTK (Broadway).

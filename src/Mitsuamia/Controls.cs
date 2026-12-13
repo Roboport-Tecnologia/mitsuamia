@@ -5,17 +5,23 @@ namespace Mitsuamia;
 public unsafe partial class Slider
 {
     /// <summary>Its range, and its step (0: the platform's). Set it before its value,
-    /// which it clamps.</summary>
-    public void SetRange(double min, double max, double step = 0) =>
+    /// which it clamps, without <see cref="NumberChanged"/>.</summary>
+    public void SetRange(double min, double max, double step = 0)
+    {
         Check(Mimi.mimiSetNumberRange(Handle, min, max, step));
+        Set(ref _value, Math.Clamp(_value, min, max), nameof(Value));
+    }
 }
 
 public unsafe partial class NumberInput
 {
     /// <summary>Its range, and its step (0: the platform's). Set it before its value,
-    /// which it clamps.</summary>
-    public void SetRange(double min, double max, double step = 0) =>
+    /// which it clamps, without <see cref="NumberChanged"/>.</summary>
+    public void SetRange(double min, double max, double step = 0)
+    {
         Check(Mimi.mimiSetNumberRange(Handle, min, max, step));
+        Set(ref _value, Math.Clamp(_value, min, max), nameof(Value));
+    }
 }
 
 public unsafe partial class SearchInput

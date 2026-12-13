@@ -2779,7 +2779,7 @@ public unsafe partial struct MimiWindowCreateInfo
     public byte* title;
 
     /// <summary>
-    /// Its content's size, in points, as <c>sizing</c> says.
+    /// Its content's size, in points, as <c>sizing</c> says. A width of 0 is 480, Rust's <c>Window</c>'s; a height of 0 is the content's, unless the size is fixed. Left zero, with <c>sizing</c>, the window is 480 wide and as tall as its content, as Rust's is.
     /// </summary>
     public MimiExtent2Df size;
     public MimiWindowSizing sizing;

@@ -630,7 +630,7 @@ public static unsafe partial class Mimi
     );
 
     /// <summary>
-    /// A slider's or number field's range, and its step (0: the platform's). Set it before its value, which it clamps.
+    /// A slider's or number field's range, and its step (0: the platform's). Set it before its value: the platform clamps the value it shows into the new range, and sends no <c>NUMBER_CHANGED</c> for it, as for any change the app makes. An app (or a binding) keeping the value clamps its own copy too, or sets the value again after.
     /// <para/>
     /// Fails with <c>MIMI_ERROR_VALIDATION_FAILURE</c>, <c>MIMI_ERROR_HANDLE_INVALID</c>, <c>MIMI_ERROR_WRONG_THREAD</c>, <c>MIMI_ERROR_CALL_ORDER_INVALID</c>, <c>MIMI_ERROR_RUNTIME_FAILURE</c>.
     /// </summary>

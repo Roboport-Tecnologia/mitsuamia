@@ -922,10 +922,10 @@ public static partial class Mimi
         MimiStructureType.MIMI_TYPE_XCB_SURFACE_ROP;
     public const MimiStructureType MIMI_TYPE_XLIB_SURFACE_ROP =
         MimiStructureType.MIMI_TYPE_XLIB_SURFACE_ROP;
-    public const MimiWindowSizing MIMI_WINDOW_SIZING_FIXED =
-        MimiWindowSizing.MIMI_WINDOW_SIZING_FIXED;
     public const MimiWindowSizing MIMI_WINDOW_SIZING_FIT_CONTENT_HEIGHT =
         MimiWindowSizing.MIMI_WINDOW_SIZING_FIT_CONTENT_HEIGHT;
+    public const MimiWindowSizing MIMI_WINDOW_SIZING_FIXED =
+        MimiWindowSizing.MIMI_WINDOW_SIZING_FIXED;
     public const MimiWindowSizing MIMI_WINDOW_SIZING_FOLLOW_CONTENT_HEIGHT =
         MimiWindowSizing.MIMI_WINDOW_SIZING_FOLLOW_CONTENT_HEIGHT;
     public const MimiWindowSizing MIMI_WINDOW_SIZING_FOLLOW_CONTENT_HEIGHT_UNTIL_RESIZED =
@@ -1067,6 +1067,8 @@ public static partial class Mimi
         MimiA11yActionROP.MIMI_A11Y_ACTION_MENU_ITEM_ROP;
     public const MimiA11yActionROP MIMI_A11Y_ACTION_CHOOSE_SUGGESTION_ROP =
         MimiA11yActionROP.MIMI_A11Y_ACTION_CHOOSE_SUGGESTION_ROP;
+    public const MimiA11yActionROP MIMI_A11Y_ACTION_SIDEBAR_ITEM_MENU_ITEM_ROP =
+        MimiA11yActionROP.MIMI_A11Y_ACTION_SIDEBAR_ITEM_MENU_ITEM_ROP;
     public const MimiNodeQueryKindROP MIMI_NODE_QUERY_KIND_ROLE_ROP =
         MimiNodeQueryKindROP.MIMI_NODE_QUERY_KIND_ROLE_ROP;
     public const MimiNodeQueryKindROP MIMI_NODE_QUERY_KIND_TEXT_ROP =
@@ -1159,7 +1161,7 @@ public static partial class Mimi
 
     /// <summary>MIMI_ROP_qt_native's name, NUL-terminated UTF-8.</summary>
     public static ReadOnlySpan<byte> MIMI_ROP_QT_NATIVE_EXTENSION_NAME => "MIMI_ROP_qt_native"u8;
-    public const uint MIMI_ROP_testing_SPEC_VERSION = 2;
+    public const uint MIMI_ROP_testing_SPEC_VERSION = 3;
 
     /// <summary>MIMI_ROP_testing's name, NUL-terminated UTF-8.</summary>
     public static ReadOnlySpan<byte> MIMI_ROP_TESTING_EXTENSION_NAME => "MIMI_ROP_testing"u8;
