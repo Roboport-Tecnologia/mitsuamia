@@ -293,6 +293,53 @@ public abstract unsafe partial class Node : INotifyPropertyChanged
             node.DispatchMore(e);
     }
 
+    /// <summary>What every node hears, whatever its kind: menus, keys and drops.</summary>
+    private bool DispatchCommon(MimiEventDataBaseHeader* e)
+    {
+        switch (e->type)
+        {
+            case MimiStructureType.MIMI_TYPE_EVENT_DATA_MENU_ITEM_CHOSEN:
+            {
+                var chosen = (MimiEventDataMenuItemChosen*)e;
+                if (
+                    _menuActions
+                        ?.GetValueOrDefault(chosen->menu)
+                        ?.GetValueOrDefault(chosen->itemId) is
+                    { } action
+                )
+                    action();
+                else
+                    Menus.Chosen(chosen);
+                return true;
+            }
+            case MimiStructureType.MIMI_TYPE_EVENT_DATA_MENU_OPENING:
+            {
+                var opening = (MimiEventDataMenuOpening*)e;
+                if (_menuBuilders?.GetValueOrDefault(opening->menu) is { } build)
+                    SetMenu(opening->menu, build());
+                return true;
+            }
+            case MimiStructureType.MIMI_TYPE_EVENT_DATA_KEY_PRESSED:
+            {
+                var index = (int)((MimiEventDataKeyPressed*)e)->index;
+                if (index < _keys.Count)
+                    _keyPressed?.Invoke(_keys[index]);
+                return true;
+            }
+            case MimiStructureType.MIMI_TYPE_EVENT_DATA_FILES_DROPPED:
+            {
+                var dropped = (MimiEventDataFilesDropped*)e;
+                _filesDropped?.Invoke(Utf8.Read(dropped->paths, dropped->pathCount));
+                return true;
+            }
+            case MimiStructureType.MIMI_TYPE_EVENT_DATA_FILE_DROP_HOVER_CHANGED:
+                _fileDropHoverChanged?.Invoke(((MimiEventDataFileDropHoverChanged*)e)->hovering);
+                return true;
+            default:
+                return false;
+        }
+    }
+
     /// <summary>A subclass's own events, that the generated dispatch leaves.</summary>
     private protected virtual void DispatchMore(MimiEventDataBaseHeader* e) { }
 
