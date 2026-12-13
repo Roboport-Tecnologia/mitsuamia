@@ -8,7 +8,6 @@
 //   divider is a plain line.
 
 using Mitsuamia;
-using Mitsuamia.Interop;
 
 namespace Showcase;
 
@@ -74,7 +73,7 @@ internal static class SeparatorPage
                 when tweaked.SetNativeTweak(
                     NativeToolkit.Qt,
                     // Kirigami.Separator.Weight.Light.
-                    separator => QtInt(separator, "weight", 0)
+                    separator => Ui.QtInt(separator, "weight", 0)
                 ) => "Kirigami: the light weight, as inside lists and cards.",
             NativeToolkit.WinUI => "WinUI: none; Fluent's divider is a plain line.",
             _ => Ui.NotHere,
@@ -87,16 +86,5 @@ internal static class SeparatorPage
             tweaked,
             Ui.Caption(about)
         );
-    }
-
-    /// <summary>Sets a QML int property on a node's Qt object, as
-    /// <see cref="Ui.QtReal"/> does a real.</summary>
-    private static unsafe void QtInt(nint qobject, string name, int value)
-    {
-        fixed (byte* n = Utf8.Bytes(name))
-            MitsuamiException.ThrowIfFailed(
-                Mimi.mimiSetQtIntPropertyROP((void*)qobject, n, value),
-                "mimiSetQtIntPropertyROP"
-            );
     }
 }

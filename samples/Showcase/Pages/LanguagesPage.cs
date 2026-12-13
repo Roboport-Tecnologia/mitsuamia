@@ -52,10 +52,8 @@ internal static class LanguagesPage
         var select = new Select();
         select.SelectionChanged += index =>
         {
-            if (index > 0)
-                Application.Language = Languages[index - 1].Tag;
-            // Waits for: Application.Language taking null, mimiSetLanguage's
-            // NULL, to go back to the user's languages for "System".
+            // "System": the user's languages again.
+            Application.Language = index > 0 ? Languages[index - 1].Tag : null;
         };
 
         // Messages: a greeting by name, and the plurals.
@@ -147,8 +145,7 @@ internal static class LanguagesPage
         {
             Application.LanguageChanged -= Changed;
             Application.MenuBar = [];
-            // Waits for: Application.Language taking null, to give the app back
-            // its user's languages.
+            Application.Language = null;
             Translations.SetLocales(new Dictionary<string, string>());
         };
         return page;

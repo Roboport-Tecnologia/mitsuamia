@@ -14,7 +14,6 @@
 
 using System.Globalization;
 using Mitsuamia;
-using Mitsuamia.Interop;
 
 namespace Showcase;
 
@@ -175,7 +174,7 @@ internal static unsafe class TextInputPage
                 "GTK: an entry can show icons at either end; this one a search icon.",
             NativeToolkit.Qt
                 when tweaked.SetNativeTweak(NativeToolkit.Qt, item =>
-                    QtInt(item, "maximumLength", 8)
+                    Ui.QtInt(item, "maximumLength", 8)
                 ) => "Qt Quick: maximumLength stops the field at 8 characters: type to see.",
             NativeToolkit.WinUI
                 when tweaked.SetNativeTweak(NativeToolkit.WinUI, element =>
@@ -203,16 +202,5 @@ internal static unsafe class TextInputPage
                 fixed (byte* icon = "system-search-symbolic"u8)
                     ((delegate* unmanaged[Cdecl]<nint, int, byte*, void>)setIcon)(entry, 0, icon);
             });
-    }
-
-    /// <summary>Sets a QML int property on a node's Qt object, as
-    /// <see cref="Ui.QtReal"/> sets a number.</summary>
-    private static void QtInt(nint qobject, string name, int value)
-    {
-        fixed (byte* n = Utf8.Bytes(name))
-            MitsuamiException.ThrowIfFailed(
-                Mimi.mimiSetQtIntPropertyROP((void*)qobject, n, value),
-                "mimiSetQtIntPropertyROP"
-            );
     }
 }

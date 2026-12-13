@@ -75,10 +75,6 @@ internal static class IconPage
     private const string Floppy = "M2 2H18L22 6V22H2Z M6 4V9H16V4Z M6 13V20H18V13Z";
 
     /// <summary>The floppy's own bounds, which the Rust page's view box is.</summary>
-    // Waits for: SetVectorIcon taking no view box (mimiSetVectorIcon's NULL,
-    // which fits the path's own bounds): these are the floppy's, written out.
-    private static readonly Rect FloppyBox = new(2, 2, 20, 20);
-
     private static readonly (string Title, string Path, Kind Kind)[] Library =
     [
         ("Total Annihilation (1997)", "~/Downloads/Total_Annihilation_1997.iso", Kind.Iso),
@@ -160,9 +156,9 @@ internal static class IconPage
             TextColor = SemanticColor.Accent,
             IconSize = 32,
         };
-        floppy.SetVectorIcon(Floppy, FloppyBox);
+        floppy.SetVectorIcon(Floppy);
         var insert = new Button("Insert");
-        insert.SetVectorIcon(Floppy, FloppyBox);
+        insert.SetVectorIcon(Floppy);
         var fd = new Group(
             "Floppy drive",
             new Row(

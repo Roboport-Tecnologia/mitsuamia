@@ -8,7 +8,6 @@
 //   wheelEnabled, WinUI's compact spin buttons.
 
 using Mitsuamia;
-using Mitsuamia.Interop;
 
 namespace Showcase;
 
@@ -121,7 +120,7 @@ internal static unsafe class NumberInputPage
                 "GTK: a vertical spin button puts its buttons above and below the number.",
             NativeToolkit.Qt
                 when tweaked.SetNativeTweak(NativeToolkit.Qt, item =>
-                    QtBool(item, "wheelEnabled", true)
+                    Ui.QtBool(item, "wheelEnabled", true)
                 ) =>
                 "Qt Quick: wheelEnabled lets the mouse wheel change the number under the pointer.",
             NativeToolkit.WinUI
@@ -147,16 +146,5 @@ internal static unsafe class NumberInputPage
             ObjC.SendPointer(sub, "setBezelStyle:", 1);
             return;
         }
-    }
-
-    /// <summary>Sets a QML bool property on a node's Qt object, as
-    /// <see cref="Ui.QtReal"/> sets a number.</summary>
-    private static void QtBool(nint qobject, string name, bool value)
-    {
-        fixed (byte* n = Utf8.Bytes(name))
-            MitsuamiException.ThrowIfFailed(
-                Mimi.mimiSetQtBoolPropertyROP((void*)qobject, n, value),
-                "mimiSetQtBoolPropertyROP"
-            );
     }
 }

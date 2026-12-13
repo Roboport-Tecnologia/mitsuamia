@@ -119,13 +119,20 @@ internal static unsafe class Ui
 
     // ── GTK, found in the process: the showcase doesn't build against it ───
 
-    /// <summary>One of GTK's functions, or 0 where GTK isn't in the process.</summary>
-    public static nint GtkFunction(string name) =>
-        OperatingSystem.IsLinux()
-        && NativeLibrary.TryLoad("libgtk-4.so.1", out var gtk)
-        && NativeLibrary.TryGetExport(gtk, name, out var function)
-            ? function
-            : 0;
+    /// <summary>One of GTK's functions, or libadwaita's, or 0 where they aren't in the
+    /// process.</summary>
+    public static nint GtkFunction(string name)
+    {
+        if (!OperatingSystem.IsLinux())
+            return 0;
+        foreach (var library in new[] { "libgtk-4.so.1", "libadwaita-1.so.0" })
+            if (
+                NativeLibrary.TryLoad(library, out var handle)
+                && NativeLibrary.TryGetExport(handle, name, out var function)
+            )
+                return function;
+        return 0;
+    }
 
     /// <summary>Adds a CSS class to a node's widget: GTK's style classes.</summary>
     public static bool GtkAddClass(Node node, string cssClass) =>
@@ -153,6 +160,47 @@ internal static unsafe class Ui
             MitsuamiException.ThrowIfFailed(
                 Mimi.mimiSetQtRealPropertyROP((void*)qobject, n, value),
                 "mimiSetQtRealPropertyROP"
+            );
+    }
+
+    /// <summary>Sets a QML bool property on a node's Qt object.</summary>
+    public static void QtBool(nint qobject, string name, bool value)
+    {
+        fixed (byte* n = Utf8.Bytes(name))
+            MitsuamiException.ThrowIfFailed(
+                Mimi.mimiSetQtBoolPropertyROP((void*)qobject, n, value),
+                "mimiSetQtBoolPropertyROP"
+            );
+    }
+
+    /// <summary>Sets a QML int property on a node's Qt object.</summary>
+    public static void QtInt(nint qobject, string name, int value)
+    {
+        fixed (byte* n = Utf8.Bytes(name))
+            MitsuamiException.ThrowIfFailed(
+                Mimi.mimiSetQtIntPropertyROP((void*)qobject, n, value),
+                "mimiSetQtIntPropertyROP"
+            );
+    }
+
+    /// <summary>Sets a QML string property on a node's Qt object.</summary>
+    public static void QtString(nint qobject, string name, string value)
+    {
+        fixed (byte* n = Utf8.Bytes(name))
+        fixed (byte* v = Utf8.Bytes(value))
+            MitsuamiException.ThrowIfFailed(
+                Mimi.mimiSetQtStringPropertyROP((void*)qobject, n, v),
+                "mimiSetQtStringPropertyROP"
+            );
+    }
+
+    /// <summary>Merges XAML resources into a node's element's own.</summary>
+    public static void WinUiMergeResources(nint element, string xaml)
+    {
+        fixed (byte* x = Utf8.Bytes(xaml))
+            MitsuamiException.ThrowIfFailed(
+                Mimi.mimiMergeWinUiResourcesROP((void*)element, x),
+                "mimiMergeWinUiResourcesROP"
             );
     }
 

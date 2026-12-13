@@ -7,8 +7,7 @@
 // - "Notes (no file)" has no file, so it doesn't drag.
 // - Dragging isn't reachable from the keyboard or a screen reader, so Copy
 //   Paths puts the selection's paths on the clipboard, as another way out.
-// The table's rows don't drag out yet: TableView has no SetDragFiles, as
-// ListView has. The Rust example's folder is "mitsuami drag example" in the
+// The Rust example's folder is "mitsuami drag example" in the
 // user's cache folder on Linux; the showcase's is a new temporary folder of
 // its own each time the page shows (made private to the user, so no one
 // plants links in it), and it goes with the page.
@@ -102,8 +101,7 @@ internal static class FileDragPage
             Height = 170,
             Items = items,
         };
-        // Waits for: TableView<T>.SetDragFiles, as ListView<T> has (mimiSetRowFiles
-        // takes tables and trees too).
+        table.SetDragFiles(dragged);
 
         var page = Ui.Page(
             new TextBlock($"In {folder}") { TextColor = SemanticColor.SecondaryLabel },

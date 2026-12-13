@@ -15,12 +15,8 @@
 // - a raw platform setting, on a second table of eight files, through the
 //   platform's native tweak: GTK's column separators, AppKit's and Qt
 //   Quick's alternating rows, WinUI's SingleSelectionFollowsFocus off.
-//
-// Left out: the lane is 1 rem square, where Rust rounds the platform's body
-// font size, which Mitsuamia doesn't give yet.
 
 using Mitsuamia;
-using Mitsuamia.Interop;
 
 namespace Showcase;
 
@@ -92,10 +88,9 @@ internal static class TablePage
             canvas.FillEllipse(new Rect(x - d / 2, size.Height / 2 - d / 2, d, d), dot);
         })
         {
-            // Waits for: the platform's metrics (its body font size, which
-            // Rust rounds for the lane's side); 1 rem is that size unrounded.
-            MinWidth = Length.Rem(1),
-            MinHeight = Length.Rem(1),
+            // As tall as a line of body text, and as wide.
+            MinWidth = MathF.Round(Application.Metrics.BodySize),
+            MinHeight = MathF.Round(Application.Metrics.BodySize),
             Grow = 1,
             AlignSelf = Align.Stretch,
             AccessibleRole = A11yRole.Image,
@@ -291,7 +286,7 @@ internal static class TablePage
                 "GTK: show-column-separators draws a line between columns.",
             NativeToolkit.Qt
                 when table.SetNativeTweak(NativeToolkit.Qt, view =>
-                    QtBool(view, "alternatingRows", true)
+                    Ui.QtBool(view, "alternatingRows", true)
                 ) => "Qt Quick: alternatingRows stripes the rows.",
             NativeToolkit.WinUI
                 when table.SetNativeTweak(NativeToolkit.WinUI, view =>
@@ -301,16 +296,5 @@ internal static class TablePage
             _ => Ui.NotHere,
         };
         return Ui.Section("A platform option", table, Ui.Caption(about));
-    }
-
-    /// <summary>Sets a boolean QML property on a node's Qt object, as
-    /// <see cref="Ui.QtReal"/> sets a real one.</summary>
-    private static unsafe void QtBool(nint qobject, string name, bool value)
-    {
-        fixed (byte* n = Utf8.Bytes(name))
-            MitsuamiException.ThrowIfFailed(
-                Mimi.mimiSetQtBoolPropertyROP((void*)qobject, n, value),
-                "mimiSetQtBoolPropertyROP"
-            );
     }
 }

@@ -7,7 +7,6 @@
 //   Quick, WinUI's corner radius.
 
 using Mitsuamia;
-using Mitsuamia.Interop;
 
 namespace Showcase;
 
@@ -99,8 +98,9 @@ internal static unsafe class ColorWellPage
             NativeToolkit.Gtk when DialogTitle(tweaked, "Pick a Highlight") =>
                 "GTK: the colour dialog takes the app's title.",
             NativeToolkit.Qt
-                when tweaked.SetNativeTweak(NativeToolkit.Qt, item => QtBool(item, "flat", true)) =>
-                "Qt Quick: a flat button shows only its swatch until the pointer is over it.",
+                when tweaked.SetNativeTweak(NativeToolkit.Qt, item =>
+                    Ui.QtBool(item, "flat", true)
+                ) => "Qt Quick: a flat button shows only its swatch until the pointer is over it.",
             NativeToolkit.WinUI
                 when tweaked.SetNativeTweak(NativeToolkit.WinUI, element =>
                     Ui.WinUiProperty(element, "CornerRadius", "16")
@@ -123,16 +123,5 @@ internal static unsafe class ColorWellPage
                 fixed (byte* t = Utf8.Bytes(title))
                     ((delegate* unmanaged[Cdecl]<nint, byte*, void>)setTitle)(dialog, t);
             });
-    }
-
-    /// <summary>Sets a QML bool property on a node's Qt object, as
-    /// <see cref="Ui.QtReal"/> sets a number.</summary>
-    private static void QtBool(nint qobject, string name, bool value)
-    {
-        fixed (byte* n = Utf8.Bytes(name))
-            MitsuamiException.ThrowIfFailed(
-                Mimi.mimiSetQtBoolPropertyROP((void*)qobject, n, value),
-                "mimiSetQtBoolPropertyROP"
-            );
     }
 }

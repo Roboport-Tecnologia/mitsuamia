@@ -12,7 +12,6 @@
 //   AppKit's continuous spell checking, Qt Quick's wrapMode, WinUI's Header.
 
 using Mitsuamia;
-using Mitsuamia.Interop;
 
 namespace Showcase;
 
@@ -246,7 +245,7 @@ internal static class TextAreaPage
                 when tweaked.SetNativeTweak(
                     NativeToolkit.Qt,
                     // TextEdit.WrapAnywhere.
-                    item => QtInt(item, "wrapMode", 3)
+                    item => Ui.QtInt(item, "wrapMode", 3)
                 ) =>
                 "Qt Quick: wrapMode WrapAnywhere breaks lines anywhere, even inside a word, instead of between words.",
             NativeToolkit.WinUI
@@ -257,16 +256,5 @@ internal static class TextAreaPage
             _ => Ui.NotHere,
         };
         return Ui.Section("A platform option", plain, tweaked, Ui.Caption(about));
-    }
-
-    /// <summary>Sets a QML int property on a node's Qt object, as
-    /// <see cref="Ui.QtReal"/> does a real.</summary>
-    private static unsafe void QtInt(nint qobject, string name, int value)
-    {
-        fixed (byte* n = Utf8.Bytes(name))
-            MitsuamiException.ThrowIfFailed(
-                Mimi.mimiSetQtIntPropertyROP((void*)qobject, n, value),
-                "mimiSetQtIntPropertyROP"
-            );
     }
 }

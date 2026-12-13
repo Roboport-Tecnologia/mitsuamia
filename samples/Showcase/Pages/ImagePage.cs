@@ -11,7 +11,6 @@
 // page writes its built-in copy out instead.
 
 using Mitsuamia;
-using Mitsuamia.Interop;
 
 namespace Showcase;
 
@@ -133,7 +132,7 @@ internal static class ImagePage
                 "GTK: content-fit cover fills the frame, cropping what doesn't fit.",
             NativeToolkit.Qt
                 when tweaked.SetNativeTweak(NativeToolkit.Qt, item =>
-                    QtBool(item, "smooth", false)
+                    Ui.QtBool(item, "smooth", false)
                 ) => "Qt Quick: smooth off scales it pixel by pixel, sharp edges and all.",
             NativeToolkit.WinUI
                 when tweaked.SetNativeTweak(NativeToolkit.WinUI, image =>
@@ -142,16 +141,5 @@ internal static class ImagePage
             _ => Ui.NotHere,
         };
         return Ui.Section("A platform option", tweaked, Ui.Caption(about));
-    }
-
-    /// <summary>Sets a QML bool property on a node's Qt object, as
-    /// <see cref="Ui.QtReal"/> does a real.</summary>
-    private static unsafe void QtBool(nint qobject, string name, bool value)
-    {
-        fixed (byte* n = Utf8.Bytes(name))
-            MitsuamiException.ThrowIfFailed(
-                Mimi.mimiSetQtBoolPropertyROP((void*)qobject, n, value),
-                "mimiSetQtBoolPropertyROP"
-            );
     }
 }

@@ -9,7 +9,6 @@
 //   box, WinUI's Header.
 
 using Mitsuamia;
-using Mitsuamia.Interop;
 
 namespace Showcase;
 
@@ -119,8 +118,9 @@ internal static unsafe class SelectPage
             NativeToolkit.Gtk when Ui.GtkSetInt(tweaked, "gtk_drop_down_set_enable_search", 1) =>
                 "GTK: enable-search puts a search entry in the pop-up: open it to see.",
             NativeToolkit.Qt
-                when tweaked.SetNativeTweak(NativeToolkit.Qt, item => QtBool(item, "flat", true)) =>
-                "Qt Quick: flat draws the combo box without a frame until hovered.",
+                when tweaked.SetNativeTweak(NativeToolkit.Qt, item =>
+                    Ui.QtBool(item, "flat", true)
+                ) => "Qt Quick: flat draws the combo box without a frame until hovered.",
             NativeToolkit.WinUI
                 when tweaked.SetNativeTweak(NativeToolkit.WinUI, element =>
                     Ui.WinUiProperty(element, "Header", "Size")
@@ -139,16 +139,5 @@ internal static unsafe class SelectPage
             new Row(plain, tweaked) { Gap = Spacing.Lg, AlignItems = Align.Center },
             Ui.Caption(about)
         );
-    }
-
-    /// <summary>Sets a QML bool property on a node's Qt object, as
-    /// <see cref="Ui.QtReal"/> sets a number.</summary>
-    private static void QtBool(nint qobject, string name, bool value)
-    {
-        fixed (byte* n = Utf8.Bytes(name))
-            MitsuamiException.ThrowIfFailed(
-                Mimi.mimiSetQtBoolPropertyROP((void*)qobject, n, value),
-                "mimiSetQtBoolPropertyROP"
-            );
     }
 }

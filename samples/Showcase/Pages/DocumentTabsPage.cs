@@ -20,7 +20,6 @@
 //   as Rust makes them again. Colours are each platform's own.
 
 using Mitsuamia;
-using Mitsuamia.Interop;
 using TextArea = Mitsuamia.TextArea;
 
 namespace Showcase;
@@ -223,18 +222,8 @@ internal static class DocumentTabsPage
         {
             if (view == merged)
                 return;
-            WinUiMergeResources(view, colours);
+            Ui.WinUiMergeResources(view, colours);
             merged = view;
         });
-    }
-
-    /// <summary>Merges a XAML resource dictionary into an element's resources.</summary>
-    private static unsafe void WinUiMergeResources(nint element, string xaml)
-    {
-        fixed (byte* x = Utf8.Bytes(xaml))
-            MitsuamiException.ThrowIfFailed(
-                Mimi.mimiMergeWinUiResourcesROP((void*)element, x),
-                "mimiMergeWinUiResourcesROP"
-            );
     }
 }

@@ -8,7 +8,6 @@
 //   Qt Quick's column, WinUI's Header.
 
 using Mitsuamia;
-using Mitsuamia.Interop;
 
 namespace Showcase;
 
@@ -118,8 +117,9 @@ internal static unsafe class RadioGroupPage
             NativeToolkit.Gtk when Ui.GtkSetInt(tweaked, "gtk_orientable_set_orientation", 0) =>
                 "GTK: a horizontal box puts the buttons side by side.",
             NativeToolkit.Qt
-                when tweaked.SetNativeTweak(NativeToolkit.Qt, item => QtInt(item, "spacing", 0)) =>
-                "Qt Quick: the column's spacing, here none.",
+                when tweaked.SetNativeTweak(NativeToolkit.Qt, item =>
+                    Ui.QtInt(item, "spacing", 0)
+                ) => "Qt Quick: the column's spacing, here none.",
             NativeToolkit.WinUI
                 when tweaked.SetNativeTweak(NativeToolkit.WinUI, element =>
                     Ui.WinUiProperty(element, "Header", "Size")
@@ -138,16 +138,5 @@ internal static unsafe class RadioGroupPage
             new Row(plain, tweaked) { Gap = Spacing.Xl, AlignItems = Align.Start },
             Ui.Caption(about)
         );
-    }
-
-    /// <summary>Sets a QML int property on a node's Qt object, as
-    /// <see cref="Ui.QtReal"/> sets a number.</summary>
-    private static void QtInt(nint qobject, string name, int value)
-    {
-        fixed (byte* n = Utf8.Bytes(name))
-            MitsuamiException.ThrowIfFailed(
-                Mimi.mimiSetQtIntPropertyROP((void*)qobject, n, value),
-                "mimiSetQtIntPropertyROP"
-            );
     }
 }

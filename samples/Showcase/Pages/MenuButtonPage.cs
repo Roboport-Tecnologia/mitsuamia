@@ -13,7 +13,6 @@
 //   WinUI's corner radius.
 
 using Mitsuamia;
-using Mitsuamia.Interop;
 
 namespace Showcase;
 
@@ -152,8 +151,9 @@ internal static unsafe class MenuButtonPage
             NativeToolkit.Gtk when Ui.GtkSetInt(tweaked, "gtk_menu_button_set_direction", 0) =>
                 "GTK: direction up opens the popover above the button, and turns its arrow.",
             NativeToolkit.Qt
-                when tweaked.SetNativeTweak(NativeToolkit.Qt, item => QtBool(item, "flat", true)) =>
-                "Qt Quick: flat draws the button without a frame until hovered.",
+                when tweaked.SetNativeTweak(NativeToolkit.Qt, item =>
+                    Ui.QtBool(item, "flat", true)
+                ) => "Qt Quick: flat draws the button without a frame until hovered.",
             NativeToolkit.WinUI
                 when tweaked.SetNativeTweak(NativeToolkit.WinUI, element =>
                     Ui.WinUiProperty(element, "CornerRadius", "16")
@@ -169,16 +169,5 @@ internal static unsafe class MenuButtonPage
             },
             Ui.Caption(about)
         );
-    }
-
-    /// <summary>Sets a QML bool property on a node's Qt object, as
-    /// <see cref="Ui.QtReal"/> sets a number.</summary>
-    private static void QtBool(nint qobject, string name, bool value)
-    {
-        fixed (byte* n = Utf8.Bytes(name))
-            MitsuamiException.ThrowIfFailed(
-                Mimi.mimiSetQtBoolPropertyROP((void*)qobject, n, value),
-                "mimiSetQtBoolPropertyROP"
-            );
     }
 }

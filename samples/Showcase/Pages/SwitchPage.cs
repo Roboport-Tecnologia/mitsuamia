@@ -10,7 +10,6 @@
 
 using System.Runtime.InteropServices;
 using Mitsuamia;
-using Mitsuamia.Interop;
 
 namespace Showcase;
 
@@ -97,7 +96,7 @@ internal static unsafe class SwitchPage
                 "GTK: state-set delays the switch's state by a second after it's flipped, as GNOME shows a setting that takes time to apply.",
             NativeToolkit.Qt
                 when tweaked.SetNativeTweak(NativeToolkit.Qt, item =>
-                    QtString(item, "text", "Tweaked")
+                    Ui.QtString(item, "text", "Tweaked")
                 ) => "Qt Quick: a Switch draws its own text beside the track.",
             NativeToolkit.WinUI when tweaked.SetNativeTweak(NativeToolkit.WinUI, element =>
                 {
@@ -115,18 +114,6 @@ internal static unsafe class SwitchPage
         {
             Gap = Spacing.Sm,
         };
-    }
-
-    /// <summary>Sets a QML string property on a node's Qt object, as
-    /// <see cref="Ui.QtReal"/> sets a number.</summary>
-    private static void QtString(nint qobject, string name, string value)
-    {
-        fixed (byte* n = Utf8.Bytes(name))
-        fixed (byte* v = Utf8.Bytes(value))
-            MitsuamiException.ThrowIfFailed(
-                Mimi.mimiSetQtStringPropertyROP((void*)qobject, n, v),
-                "mimiSetQtStringPropertyROP"
-            );
     }
 
     // ── GTK's state-set, through GTK's and GLib's functions in the process ──

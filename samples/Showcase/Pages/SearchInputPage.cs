@@ -15,7 +15,6 @@
 //   is its own.
 
 using Mitsuamia;
-using Mitsuamia.Interop;
 
 namespace Showcase;
 
@@ -229,7 +228,7 @@ internal static class SearchInputPage
                 "GTK: search-delay waits a second after typing stops before it searches, not 150 ms.",
             NativeToolkit.Qt
                 when tweaked.SetNativeTweak(NativeToolkit.Qt, item =>
-                    QtBool(item, "delaySearch", true)
+                    Ui.QtBool(item, "delaySearch", true)
                 ) =>
                 "Kirigami: delaySearch waits 2 seconds after typing stops before it searches, for slow searches.",
             NativeToolkit.WinUI
@@ -240,16 +239,5 @@ internal static class SearchInputPage
             _ => Ui.NotHere,
         };
         return Ui.Section("A platform option", plain, tweaked, searches, Ui.Caption(about));
-    }
-
-    /// <summary>Sets a QML bool property on a node's Qt object, as
-    /// <see cref="Ui.QtReal"/> does a real.</summary>
-    private static unsafe void QtBool(nint qobject, string name, bool value)
-    {
-        fixed (byte* n = Utf8.Bytes(name))
-            MitsuamiException.ThrowIfFailed(
-                Mimi.mimiSetQtBoolPropertyROP((void*)qobject, n, value),
-                "mimiSetQtBoolPropertyROP"
-            );
     }
 }

@@ -9,7 +9,6 @@
 //   CharacterSpacing.
 
 using Mitsuamia;
-using Mitsuamia.Interop;
 
 namespace Showcase;
 
@@ -202,7 +201,7 @@ internal static unsafe class TextPage
                 when tweaked.SetNativeTweak(
                     NativeToolkit.Qt,
                     // Text.MarkdownText.
-                    item => QtInt(item, "textFormat", 3)
+                    item => Ui.QtInt(item, "textFormat", 3)
                 ) => "Qt Quick: textFormat MarkdownText renders the text as Markdown.",
             NativeToolkit.WinUI
                 when tweaked.SetNativeTweak(NativeToolkit.WinUI, element =>
@@ -243,16 +242,5 @@ internal static unsafe class TextPage
                 ((delegate* unmanaged[Cdecl]<nint, nint, void>)setAttributes)(label, attributes);
                 ((delegate* unmanaged[Cdecl]<nint, void>)unref)(attributes);
             });
-    }
-
-    /// <summary>Sets a QML int or enum property on a node's Qt object, as
-    /// <see cref="Ui.QtReal"/> sets a number.</summary>
-    private static void QtInt(nint qobject, string name, int value)
-    {
-        fixed (byte* n = Utf8.Bytes(name))
-            MitsuamiException.ThrowIfFailed(
-                Mimi.mimiSetQtIntPropertyROP((void*)qobject, n, value),
-                "mimiSetQtIntPropertyROP"
-            );
     }
 }

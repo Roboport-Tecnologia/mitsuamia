@@ -13,7 +13,6 @@
 
 using System.Runtime.InteropServices;
 using Mitsuamia;
-using Mitsuamia.Interop;
 
 namespace Showcase;
 
@@ -117,11 +116,12 @@ internal static unsafe class SplitButtonPage
                         ObjC.SendPointer(control, "setStyle:", 1);
                 }) => "AppKit: the unified style, one segment whose menu opens when it's held down.",
             // GTK_ARROW_UP, on libadwaita's AdwSplitButton.
-            NativeToolkit.Gtk when AdwSetInt(tweaked, "adw_split_button_set_direction", 0) =>
+            NativeToolkit.Gtk when Ui.GtkSetInt(tweaked, "adw_split_button_set_direction", 0) =>
                 "GTK: direction up opens the popover above the button, and turns its arrow.",
             NativeToolkit.Qt
-                when tweaked.SetNativeTweak(NativeToolkit.Qt, item => QtBool(item, "flat", true)) =>
-                "Qt Quick: flat draws the buttons without a frame until hovered.",
+                when tweaked.SetNativeTweak(NativeToolkit.Qt, item =>
+                    Ui.QtBool(item, "flat", true)
+                ) => "Qt Quick: flat draws the buttons without a frame until hovered.",
             NativeToolkit.WinUI
                 when tweaked.SetNativeTweak(NativeToolkit.WinUI, element =>
                     Ui.WinUiProperty(element, "CornerRadius", "16")
@@ -133,27 +133,5 @@ internal static unsafe class SplitButtonPage
             new Row(Split("Plain"), tweaked) { Gap = Spacing.Lg, AlignItems = Align.Center },
             Ui.Caption(about)
         );
-    }
-
-    /// <summary>libadwaita's <c>function(widget, value)</c>, as
-    /// <see cref="Ui.GtkSetInt"/> calls GTK's: libadwaita is a library of its own,
-    /// found in the process.</summary>
-    private static bool AdwSetInt(Node node, string function, int value) =>
-        OperatingSystem.IsLinux()
-        && NativeLibrary.TryLoad("libadwaita-1.so.0", out var adw)
-        && NativeLibrary.TryGetExport(adw, function, out var set)
-        && node.SetNativeTweak(NativeToolkit.Gtk, widget =>
-            ((delegate* unmanaged[Cdecl]<nint, int, void>)set)(widget, value)
-        );
-
-    /// <summary>Sets a QML bool property on a node's Qt object, as
-    /// <see cref="Ui.QtReal"/> sets a number.</summary>
-    private static void QtBool(nint qobject, string name, bool value)
-    {
-        fixed (byte* n = Utf8.Bytes(name))
-            MitsuamiException.ThrowIfFailed(
-                Mimi.mimiSetQtBoolPropertyROP((void*)qobject, n, value),
-                "mimiSetQtBoolPropertyROP"
-            );
     }
 }

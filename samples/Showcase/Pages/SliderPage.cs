@@ -10,7 +10,6 @@
 //   marks.
 
 using Mitsuamia;
-using Mitsuamia.Interop;
 
 namespace Showcase;
 
@@ -154,7 +153,7 @@ internal static unsafe class SliderPage
                 when tweaked.SetNativeTweak(
                     NativeToolkit.Qt,
                     // Slider.SnapAlways.
-                    item => QtInt(item, "snapMode", 1)
+                    item => Ui.QtInt(item, "snapMode", 1)
                 ) =>
                 "Qt Quick: snapMode SnapAlways makes the handle jump from step to step while dragged.",
             NativeToolkit.WinUI when tweaked.SetNativeTweak(NativeToolkit.WinUI, element =>
@@ -165,16 +164,5 @@ internal static unsafe class SliderPage
             _ => Ui.NotHere,
         };
         return Ui.Section("A platform option", Ui.Row(tweaked, value), Ui.Caption(about));
-    }
-
-    /// <summary>Sets a QML int or enum property on a node's Qt object, as
-    /// <see cref="Ui.QtReal"/> sets a number.</summary>
-    private static void QtInt(nint qobject, string name, int value)
-    {
-        fixed (byte* n = Utf8.Bytes(name))
-            MitsuamiException.ThrowIfFailed(
-                Mimi.mimiSetQtIntPropertyROP((void*)qobject, n, value),
-                "mimiSetQtIntPropertyROP"
-            );
     }
 }

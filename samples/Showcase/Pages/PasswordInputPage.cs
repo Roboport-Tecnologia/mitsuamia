@@ -9,7 +9,6 @@
 //   WinUI's PasswordChar.
 
 using Mitsuamia;
-using Mitsuamia.Interop;
 
 namespace Showcase;
 
@@ -95,7 +94,7 @@ internal static unsafe class PasswordInputPage
                 "GTK: show-peek-icon adds the eye button that shows the password.",
             NativeToolkit.Qt
                 when tweaked.SetNativeTweak(NativeToolkit.Qt, item =>
-                    QtBool(item, "showPassword", true)
+                    Ui.QtBool(item, "showPassword", true)
                 ) =>
                 "Kirigami: showPassword starts with the password shown; the eye button hides it.",
             NativeToolkit.WinUI
@@ -119,16 +118,5 @@ internal static unsafe class PasswordInputPage
         if (cell != 0 && ObjC.IsKindOf(cell, "NSSecureTextFieldCell"))
             // NO.
             ObjC.SendPointer(cell, "setEchosBullets:", 0);
-    }
-
-    /// <summary>Sets a QML bool property on a node's Qt object, as
-    /// <see cref="Ui.QtReal"/> sets a number.</summary>
-    private static void QtBool(nint qobject, string name, bool value)
-    {
-        fixed (byte* n = Utf8.Bytes(name))
-            MitsuamiException.ThrowIfFailed(
-                Mimi.mimiSetQtBoolPropertyROP((void*)qobject, n, value),
-                "mimiSetQtBoolPropertyROP"
-            );
     }
 }

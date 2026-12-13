@@ -9,7 +9,6 @@
 //   AppKit's title at the bottom, Qt Quick's flat, WinUI's square corners.
 
 using Mitsuamia;
-using Mitsuamia.Interop;
 
 namespace Showcase;
 
@@ -59,7 +58,7 @@ internal static class GroupPage
             NativeToolkit.Gtk when Ui.GtkAddClass(option, "activatable") =>
                 "GTK: the activatable class highlights the card under the pointer.",
             NativeToolkit.Qt
-                when option.SetNativeTweak(NativeToolkit.Qt, box => QtBool(box, "flat", true)) =>
+                when option.SetNativeTweak(NativeToolkit.Qt, box => Ui.QtBool(box, "flat", true)) =>
                 "Qt Quick: flat draws the group box without its frame.",
             NativeToolkit.WinUI
                 when option.SetNativeTweak(NativeToolkit.WinUI, card =>
@@ -86,16 +85,5 @@ internal static class GroupPage
         var page = Ui.Page(show, cd, machine, option);
         page.Gap = Spacing.Lg;
         return page;
-    }
-
-    /// <summary>Sets a QML bool property on a node's Qt object, as
-    /// <see cref="Ui.QtReal"/> does a real.</summary>
-    private static unsafe void QtBool(nint qobject, string name, bool value)
-    {
-        fixed (byte* n = Utf8.Bytes(name))
-            MitsuamiException.ThrowIfFailed(
-                Mimi.mimiSetQtBoolPropertyROP((void*)qobject, n, value),
-                "mimiSetQtBoolPropertyROP"
-            );
     }
 }

@@ -10,7 +10,6 @@
 
 using System.Collections.ObjectModel;
 using Mitsuamia;
-using Mitsuamia.Interop;
 
 namespace Showcase;
 
@@ -144,7 +143,7 @@ internal static class ListPage
                 "GTK: show-separators draws a line between rows.",
             NativeToolkit.Qt
                 when list.SetNativeTweak(NativeToolkit.Qt, view =>
-                    QtBool(view, "keyNavigationWraps", true)
+                    Ui.QtBool(view, "keyNavigationWraps", true)
                 ) =>
                 "Qt Quick: keyNavigationWraps moves from the last row to the first with the arrow keys, and back.",
             NativeToolkit.WinUI
@@ -155,16 +154,5 @@ internal static class ListPage
             _ => Ui.NotHere,
         };
         return Ui.Section("A platform option", list, Ui.Caption(about));
-    }
-
-    /// <summary>Sets a boolean QML property on a node's Qt object, as
-    /// <see cref="Ui.QtReal"/> sets a real one.</summary>
-    private static unsafe void QtBool(nint qobject, string name, bool value)
-    {
-        fixed (byte* n = Utf8.Bytes(name))
-            MitsuamiException.ThrowIfFailed(
-                Mimi.mimiSetQtBoolPropertyROP((void*)qobject, n, value),
-                "mimiSetQtBoolPropertyROP"
-            );
     }
 }
