@@ -53,6 +53,14 @@ line for line. `samples/Counter.Raw` is mitsuami's `counter.c` on it.
   An extension's come from `mimiGetInstanceProcAddr` through
   `LoadInstanceFunctions(instance)`; until then, and for an extension not
   enabled, they return `MIMI_ERROR_FUNCTION_UNSUPPORTED`.
+- **libmitsuami's extensions** are all here: the platforms' native and
+  surface ones, mitsuami-extras' (`MIMI_ROP_extras`) and
+  `MIMI_ROP_testing`, which finds nodes by their accessible names, reads
+  their accessibility state and text, and acts on them through the
+  platform's input and accessibility. `Mitsuamia` has no class for
+  testing's: it makes no node, so its calls stay these. A fragment names
+  its own enums' values in `require` without a value, as references; the
+  generator skips them and reads the values with their enum.
 - **An app's extensions.** An extension Mitsuamia.Interop doesn't have
   (bemtvi's editor) gets its raw layer in the app's own project, from its
   registry fragment, by `mitsuamia-gen` (the generator as a dotnet tool,
@@ -96,7 +104,9 @@ Application.Run("com.example.Counter", "Counter", () =>
   kinds are the registry's) and its events, so a property its kind
   doesn't take doesn't compile. What every kind takes is on `Node`, the
   layout included (a property per `MimiLayoutInfo` member, each setting
-  its mask's bit). Containers take their children as arguments:
+  its mask's bit). A grid's child is placed as CSS places it:
+  `GridColumn = 2` is a line, `GridPlacement.Spanning(2, 3)` a line and a
+  span. Containers take their children as arguments:
   `new Column(a, b) { Gap = Spacing.Md }` (C# can't mix a collection
   initialiser with properties).
 - **Hand-written members go where the registry says.** What's more than
@@ -263,9 +273,8 @@ releases can still be merged. Surveyed at `cb11d687` (v2026.22):
   The first to come through: `TextAreaWithPlaceholder` (2026-10-24), for
   the commit, tag, stash and rebase messages, whose placeholder Qt's and
   XAML's text areas show and AppKit's and GTK's don't (extras lays a hint
-  over them). It's extras' first C ABI (`mitsuami-extras-ffi`), one
-  library with mitsuami's, which mitsuamia loads in its place
-  (`MITSUAMI_FFI`); its class is in `Extras.cs`.
+  over them). It's now extras' C API extension (`MIMI_ROP_extras`), in
+  libmitsuami, and its class is `Mitsuamia.Extras.TextArea`.
 - **The code view is an embedded bemtvi** (`../nxvim`), for diffs, blame,
   the merge conflict editor and the commit message, on every platform.
   `bemtvi-gui` already runs on mitsuami (a `GpuSurface` painted with wgpu);

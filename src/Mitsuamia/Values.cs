@@ -85,8 +85,6 @@ public readonly record struct Edges(Length Top, Length End, Length Bottom, Lengt
         new(Length.From(e.top), Length.From(e.end), Length.From(e.bottom), Length.From(e.start));
 }
 
-/// <summary>A grid's row or column: between its least and its most. A single
-/// length is both.</summary>
 /// <summary>Where a grid's child goes along one axis, as CSS's <c>grid-row</c> and
 /// <c>grid-column</c>: from line <paramref name="Start"/> (1 is the first; a negative one
 /// counts from the end; 0: where the grid's flow puts it), across <paramref name="Span"/>
@@ -106,6 +104,8 @@ public readonly record struct GridPlacement(int Start, uint Span = 1)
         new(placement.start, placement.span);
 }
 
+/// <summary>A grid's row or column: between its least and its most. A single
+/// length is both.</summary>
 public readonly record struct Track(Length Min, Length Max)
 {
     public static implicit operator Track(Length length) => new(length, length);

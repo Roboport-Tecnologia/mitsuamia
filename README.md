@@ -91,8 +91,8 @@ MITSUAMI_LIBRARY=... tests/run.sh
 The first copies the registry and regenerates the `*.g.cs` files. The
 second checks they're fresh and that the code is formatted
 (`dotnet csharpier format .` formats it), builds everything without
-warnings, the .NET analyzers' included, and runs the tests on a private Broadway display (`gtk4-broadwayd`), so nothing
-opens on the desktop.
+warnings, the .NET analyzers' included, and runs the tests on a private
+Broadway display (`gtk4-broadwayd`), so nothing opens on the desktop.
 
 ## License
 
