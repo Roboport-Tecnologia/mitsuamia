@@ -1616,6 +1616,8 @@ public enum MimiStructureType
     MIMI_TYPE_FIELD_WITH_ERROR_CREATE_INFO_ROP = 1000000002,
     MIMI_TYPE_GTK_VIEW_CREATE_INFO_ROP = 1000001001,
     MIMI_TYPE_QT_VIEW_CREATE_INFO_ROP = 1000004001,
+    MIMI_TYPE_NODE_QUERY_ROP = 1000011001,
+    MIMI_TYPE_A11Y_STATE_ROP = 1000011002,
     MIMI_TYPE_WAYLAND_SURFACE_ROP = 1000005001,
     MIMI_TYPE_WIN32_SURFACE_ROP = 1000009001,
     MIMI_TYPE_WIN_UI_VIEW_CREATE_INFO_ROP = 1000003001,
@@ -2028,6 +2030,74 @@ public enum MimiA11yActionROP
     /// Choose a search field's suggestion <c>index</c>.
     /// </summary>
     MIMI_A11Y_ACTION_CHOOSE_SUGGESTION_ROP = 1000011414,
+}
+
+/// <summary>
+/// How <c>MimiNodeQueryROP</c> finds nodes, as the Rust test kit's queries do: by what users and assistive technology perceive.
+/// </summary>
+public enum MimiNodeQueryKindROP
+{
+    /// <summary>
+    /// A role (<c>role</c>), and, unless <c>text</c> is NULL, the exact name.
+    /// </summary>
+    MIMI_NODE_QUERY_KIND_ROLE_ROP = 1000011421,
+
+    /// <summary>
+    /// Visible text (<c>text</c>): a text, a heading, or a control's caption.
+    /// </summary>
+    MIMI_NODE_QUERY_KIND_TEXT_ROP = 1000011422,
+
+    /// <summary>
+    /// The name assistive technology reads (<c>text</c>), of anything but a text: for form fields.
+    /// </summary>
+    MIMI_NODE_QUERY_KIND_LABEL_ROP = 1000011423,
+
+    /// <summary>
+    /// The last resort: a test id the app set (<c>text</c>).
+    /// </summary>
+    MIMI_NODE_QUERY_KIND_TEST_ID_ROP = 1000011424,
+}
+
+/// <summary>
+/// Which of a node's texts <c>mimiGetA11yTextROP</c> reads.
+/// </summary>
+public enum MimiA11yTextROP
+{
+    /// <summary>
+    /// Its name: a button's label, a field's accessible label, a text's text.
+    /// </summary>
+    MIMI_A11Y_TEXT_NAME_ROP = 1000011431,
+
+    /// <summary>
+    /// Its description: a tooltip, a field's error.
+    /// </summary>
+    MIMI_A11Y_TEXT_DESCRIPTION_ROP = 1000011432,
+
+    /// <summary>
+    /// Its value: a field's text, a slider's number, a choice's option.
+    /// </summary>
+    MIMI_A11Y_TEXT_VALUE_ROP = 1000011433,
+}
+
+/// <summary>
+/// Where files dragged from the file manager are, for <c>mimiDragFilesROP</c>.
+/// </summary>
+public enum MimiFileDragROP
+{
+    /// <summary>
+    /// They come over the node.
+    /// </summary>
+    MIMI_FILE_DRAG_ENTER_ROP = 1000011441,
+
+    /// <summary>
+    /// They leave it without being dropped.
+    /// </summary>
+    MIMI_FILE_DRAG_LEAVE_ROP = 1000011442,
+
+    /// <summary>
+    /// They're dropped on it, having come over it first, as a real drop.
+    /// </summary>
+    MIMI_FILE_DRAG_DROP_ROP = 1000011443,
 }
 
 /// <summary>

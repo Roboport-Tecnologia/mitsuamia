@@ -2900,6 +2900,65 @@ public unsafe partial struct MimiQtViewCreateInfoROP
 }
 
 /// <summary>
+/// What <c>mimiQueryNodesROP</c> looks for.
+/// </summary>
+[StructLayout(LayoutKind.Sequential)]
+public unsafe partial struct MimiNodeQueryROP
+{
+    /// <summary>A MimiNodeQueryROP, its <c>type</c> filled in.</summary>
+    public MimiNodeQueryROP()
+    {
+        type = MimiStructureType.MIMI_TYPE_NODE_QUERY_ROP;
+    }
+
+    public MimiStructureType type;
+    public void* next;
+    public MimiNodeQueryKindROP kind;
+
+    /// <summary>
+    /// For <c>MIMI_NODE_QUERY_KIND_ROLE_ROP</c>; else ignored.
+    /// </summary>
+    public MimiA11yRole role;
+
+    /// <summary>
+    /// The text, name or test id; NULL for a role's any name.
+    /// </summary>
+    public byte* text;
+}
+
+/// <summary>
+/// What assistive technology reads of a node, but its text (<c>mimiGetA11yTextROP</c>).
+/// </summary>
+[StructLayout(LayoutKind.Sequential)]
+public unsafe partial struct MimiA11yStateROP
+{
+    /// <summary>A MimiA11yStateROP, its <c>type</c> filled in.</summary>
+    public MimiA11yStateROP()
+    {
+        type = MimiStructureType.MIMI_TYPE_A11Y_STATE_ROP;
+    }
+
+    public MimiStructureType type;
+    public void* next;
+    public uint flags;
+
+    /// <summary>
+    /// What it reads out as; <c>MIMI_A11Y_ROLE_NONE</c> when not shown.
+    /// </summary>
+    public MimiA11yRole role;
+
+    /// <summary>
+    /// A tree's item: how deep, 1 at the top; else 0.
+    /// </summary>
+    public uint level;
+
+    /// <summary>
+    /// Where it is, in its window's coordinates.
+    /// </summary>
+    public MimiRect2Df frame;
+}
+
+/// <summary>
 /// A surface's Wayland handles: valid while the <c>MimiSurface</c> is acquired.
 /// </summary>
 [StructLayout(LayoutKind.Sequential)]

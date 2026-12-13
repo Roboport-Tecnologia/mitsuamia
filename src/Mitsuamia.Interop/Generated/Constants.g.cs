@@ -30,6 +30,60 @@ public static partial class Mimi
     public const int MIMI_MAX_KEY_CODE_STRING_SIZE = 32;
     public static readonly MimiBool32 MIMI_TRUE = new(1);
     public static readonly MimiBool32 MIMI_FALSE = new(0);
+
+    /// <summary>
+    /// It's in what assistive technology reads: shown, not hidden. Without it, the rest is empty.
+    /// </summary>
+    public const uint MIMI_A11Y_STATE_SHOWN_BIT_ROP = 0x1;
+    public const uint MIMI_A11Y_STATE_ENABLED_BIT_ROP = 0x2;
+
+    /// <summary>
+    /// It has the keyboard focus, as the platform says.
+    /// </summary>
+    public const uint MIMI_A11Y_STATE_FOCUSED_BIT_ROP = 0x4;
+
+    /// <summary>
+    /// It checks (a checkbox, a switch, a toggle button): <c>CHECKED</c> says how.
+    /// </summary>
+    public const uint MIMI_A11Y_STATE_CHECKABLE_BIT_ROP = 0x8;
+    public const uint MIMI_A11Y_STATE_CHECKED_BIT_ROP = 0x10;
+
+    /// <summary>
+    /// A checkbox in the mixed state, whatever <c>CHECKED</c> says.
+    /// </summary>
+    public const uint MIMI_A11Y_STATE_MIXED_BIT_ROP = 0x20;
+
+    /// <summary>
+    /// A row, which <c>SELECTED</c> says is selected or not.
+    /// </summary>
+    public const uint MIMI_A11Y_STATE_SELECTABLE_BIT_ROP = 0x40;
+    public const uint MIMI_A11Y_STATE_SELECTED_BIT_ROP = 0x80;
+
+    /// <summary>
+    /// A tree's item that opens, which <c>EXPANDED</c> says is open or not.
+    /// </summary>
+    public const uint MIMI_A11Y_STATE_EXPANDABLE_BIT_ROP = 0x100;
+    public const uint MIMI_A11Y_STATE_EXPANDED_BIT_ROP = 0x200;
+
+    /// <summary>
+    /// A text field shown but not editable.
+    /// </summary>
+    public const uint MIMI_A11Y_STATE_READ_ONLY_BIT_ROP = 0x400;
+
+    /// <summary>
+    /// A text field that hides its text, which isn't its value.
+    /// </summary>
+    public const uint MIMI_A11Y_STATE_PASSWORD_BIT_ROP = 0x800;
+
+    /// <summary>
+    /// A text field with an error, which is its description.
+    /// </summary>
+    public const uint MIMI_A11Y_STATE_INVALID_BIT_ROP = 0x1000;
+
+    /// <summary>
+    /// A tree's item whose children are being read.
+    /// </summary>
+    public const uint MIMI_A11Y_STATE_BUSY_BIT_ROP = 0x2000;
     public const MimiDrawnAction MIMI_DRAWN_ACTION_ACTIVATE =
         MimiDrawnAction.MIMI_DRAWN_ACTION_ACTIVATE;
     public const MimiDrawnAction MIMI_DRAWN_ACTION_INCREMENT =
@@ -900,6 +954,10 @@ public static partial class Mimi
         MimiStructureType.MIMI_TYPE_GTK_VIEW_CREATE_INFO_ROP;
     public const MimiStructureType MIMI_TYPE_QT_VIEW_CREATE_INFO_ROP =
         MimiStructureType.MIMI_TYPE_QT_VIEW_CREATE_INFO_ROP;
+    public const MimiStructureType MIMI_TYPE_NODE_QUERY_ROP =
+        MimiStructureType.MIMI_TYPE_NODE_QUERY_ROP;
+    public const MimiStructureType MIMI_TYPE_A11Y_STATE_ROP =
+        MimiStructureType.MIMI_TYPE_A11Y_STATE_ROP;
     public const MimiStructureType MIMI_TYPE_WAYLAND_SURFACE_ROP =
         MimiStructureType.MIMI_TYPE_WAYLAND_SURFACE_ROP;
     public const MimiStructureType MIMI_TYPE_WIN32_SURFACE_ROP =
@@ -1055,6 +1113,24 @@ public static partial class Mimi
         MimiA11yActionROP.MIMI_A11Y_ACTION_MENU_ITEM_ROP;
     public const MimiA11yActionROP MIMI_A11Y_ACTION_CHOOSE_SUGGESTION_ROP =
         MimiA11yActionROP.MIMI_A11Y_ACTION_CHOOSE_SUGGESTION_ROP;
+    public const MimiNodeQueryKindROP MIMI_NODE_QUERY_KIND_ROLE_ROP =
+        MimiNodeQueryKindROP.MIMI_NODE_QUERY_KIND_ROLE_ROP;
+    public const MimiNodeQueryKindROP MIMI_NODE_QUERY_KIND_TEXT_ROP =
+        MimiNodeQueryKindROP.MIMI_NODE_QUERY_KIND_TEXT_ROP;
+    public const MimiNodeQueryKindROP MIMI_NODE_QUERY_KIND_LABEL_ROP =
+        MimiNodeQueryKindROP.MIMI_NODE_QUERY_KIND_LABEL_ROP;
+    public const MimiNodeQueryKindROP MIMI_NODE_QUERY_KIND_TEST_ID_ROP =
+        MimiNodeQueryKindROP.MIMI_NODE_QUERY_KIND_TEST_ID_ROP;
+    public const MimiA11yTextROP MIMI_A11Y_TEXT_NAME_ROP = MimiA11yTextROP.MIMI_A11Y_TEXT_NAME_ROP;
+    public const MimiA11yTextROP MIMI_A11Y_TEXT_DESCRIPTION_ROP =
+        MimiA11yTextROP.MIMI_A11Y_TEXT_DESCRIPTION_ROP;
+    public const MimiA11yTextROP MIMI_A11Y_TEXT_VALUE_ROP =
+        MimiA11yTextROP.MIMI_A11Y_TEXT_VALUE_ROP;
+    public const MimiFileDragROP MIMI_FILE_DRAG_ENTER_ROP =
+        MimiFileDragROP.MIMI_FILE_DRAG_ENTER_ROP;
+    public const MimiFileDragROP MIMI_FILE_DRAG_LEAVE_ROP =
+        MimiFileDragROP.MIMI_FILE_DRAG_LEAVE_ROP;
+    public const MimiFileDragROP MIMI_FILE_DRAG_DROP_ROP = MimiFileDragROP.MIMI_FILE_DRAG_DROP_ROP;
     public const MimiMenuBarPlaceROP MIMI_MENU_BAR_PLACE_BELOW_TITLE_BAR_ROP =
         MimiMenuBarPlaceROP.MIMI_MENU_BAR_PLACE_BELOW_TITLE_BAR_ROP;
     public const MimiMenuBarPlaceROP MIMI_MENU_BAR_PLACE_IN_TITLE_BAR_ROP =
@@ -1101,7 +1177,7 @@ public static partial class Mimi
 
     /// <summary>MIMI_ROP_qt_native's name, NUL-terminated UTF-8.</summary>
     public static ReadOnlySpan<byte> MIMI_ROP_QT_NATIVE_EXTENSION_NAME => "MIMI_ROP_qt_native"u8;
-    public const uint MIMI_ROP_testing_SPEC_VERSION = 1;
+    public const uint MIMI_ROP_testing_SPEC_VERSION = 2;
 
     /// <summary>MIMI_ROP_testing's name, NUL-terminated UTF-8.</summary>
     public static ReadOnlySpan<byte> MIMI_ROP_TESTING_EXTENSION_NAME => "MIMI_ROP_testing"u8;

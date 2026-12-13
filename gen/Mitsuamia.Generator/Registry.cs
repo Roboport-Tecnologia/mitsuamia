@@ -195,7 +195,10 @@ internal sealed partial class Registry
             foreach (var e in req.Elements("enum"))
             {
                 var name = e.Attribute("name")!.Value;
-                var value = e.Attribute("value")!.Value;
+                // A value named without one is a reference to one of the
+                // extension's own enums', read with them.
+                if (e.Attribute("value")?.Value is not { } value)
+                    continue;
                 if (e.Attribute("extends")?.Value is { } extends)
                     Enums[extends]
                         .Values.Add(

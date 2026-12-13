@@ -443,6 +443,212 @@ public static unsafe partial class Mimi
             : _mimiRequestWindowCloseROP(window);
 
     private static delegate* unmanaged<
+        MimiNode,
+        MimiNodeQueryROP*,
+        uint,
+        uint*,
+        MimiNode*,
+        MimiResult> _mimiQueryNodesROP;
+
+    /// <summary>
+    /// The nodes in <c>window</c> that <c>query</c> finds, in reading order, by the two-call idiom: as the Rust test kit's <c>get_by_role</c>, <c>get_by_text</c>, <c>get_by_label</c> and <c>get_by_test_id</c> find them.
+    /// <para/>
+    /// <c>query</c> points to a <c>MimiNodeQueryROP</c>; <c>nodeCountOutput</c> is valid for a write; <c>nodes</c> holds <c>nodeCapacityInput</c> handles.
+    /// <para/>
+    /// Fails with <c>MIMI_ERROR_VALIDATION_FAILURE</c>, <c>MIMI_ERROR_HANDLE_INVALID</c>, <c>MIMI_ERROR_WRONG_THREAD</c>, <c>MIMI_ERROR_CALL_ORDER_INVALID</c>, <c>MIMI_ERROR_RUNTIME_FAILURE</c>, <c>MIMI_ERROR_FUNCTION_UNSUPPORTED</c>, <c>MIMI_ERROR_SIZE_INSUFFICIENT</c>.
+    /// </summary>
+    /// <remarks>From <c>MIMI_ROP_testing</c>: <c>MIMI_ERROR_FUNCTION_UNSUPPORTED</c> until <see cref="LoadInstanceFunctions"/> finds it.</remarks>
+    public static MimiResult mimiQueryNodesROP(
+        MimiNode window,
+        MimiNodeQueryROP* query,
+        uint nodeCapacityInput,
+        uint* nodeCountOutput,
+        MimiNode* nodes
+    ) =>
+        _mimiQueryNodesROP is null
+            ? MimiResult.MIMI_ERROR_FUNCTION_UNSUPPORTED
+            : _mimiQueryNodesROP(window, query, nodeCapacityInput, nodeCountOutput, nodes);
+
+    private static delegate* unmanaged<
+        MimiNode,
+        MimiA11yStateROP*,
+        MimiResult> _mimiGetA11yStateROP;
+
+    /// <summary>
+    /// What assistive technology reads of a node, its text aside: its role, whether it's shown, enabled, focused, checked, selected, open, and where. A node it doesn't read (hidden, or on a page not shown) has only its focus.
+    /// <para/>
+    /// <c>state</c> points to a <c>MimiA11yStateROP</c>, its <c>type</c> set.
+    /// <para/>
+    /// Fails with <c>MIMI_ERROR_VALIDATION_FAILURE</c>, <c>MIMI_ERROR_HANDLE_INVALID</c>, <c>MIMI_ERROR_WRONG_THREAD</c>, <c>MIMI_ERROR_CALL_ORDER_INVALID</c>, <c>MIMI_ERROR_RUNTIME_FAILURE</c>, <c>MIMI_ERROR_FUNCTION_UNSUPPORTED</c>.
+    /// </summary>
+    /// <remarks>From <c>MIMI_ROP_testing</c>: <c>MIMI_ERROR_FUNCTION_UNSUPPORTED</c> until <see cref="LoadInstanceFunctions"/> finds it.</remarks>
+    public static MimiResult mimiGetA11yStateROP(MimiNode node, MimiA11yStateROP* state) =>
+        _mimiGetA11yStateROP is null
+            ? MimiResult.MIMI_ERROR_FUNCTION_UNSUPPORTED
+            : _mimiGetA11yStateROP(node, state);
+
+    private static delegate* unmanaged<
+        MimiNode,
+        MimiA11yTextROP,
+        uint,
+        uint*,
+        byte*,
+        MimiResult> _mimiGetA11yTextROP;
+
+    /// <summary>
+    /// One of a node's texts, as assistive technology reads it, by the two-call idiom: empty when it has none, or isn't shown.
+    /// <para/>
+    /// <c>textCountOutput</c> is valid for a write; <c>text</c> holds <c>textCapacityInput</c> bytes.
+    /// <para/>
+    /// Fails with <c>MIMI_ERROR_VALIDATION_FAILURE</c>, <c>MIMI_ERROR_HANDLE_INVALID</c>, <c>MIMI_ERROR_WRONG_THREAD</c>, <c>MIMI_ERROR_CALL_ORDER_INVALID</c>, <c>MIMI_ERROR_RUNTIME_FAILURE</c>, <c>MIMI_ERROR_FUNCTION_UNSUPPORTED</c>, <c>MIMI_ERROR_SIZE_INSUFFICIENT</c>.
+    /// </summary>
+    /// <remarks>From <c>MIMI_ROP_testing</c>: <c>MIMI_ERROR_FUNCTION_UNSUPPORTED</c> until <see cref="LoadInstanceFunctions"/> finds it.</remarks>
+    public static MimiResult mimiGetA11yTextROP(
+        MimiNode node,
+        MimiA11yTextROP which,
+        uint textCapacityInput,
+        uint* textCountOutput,
+        byte* text
+    ) =>
+        _mimiGetA11yTextROP is null
+            ? MimiResult.MIMI_ERROR_FUNCTION_UNSUPPORTED
+            : _mimiGetA11yTextROP(node, which, textCapacityInput, textCountOutput, text);
+
+    private static delegate* unmanaged<MimiNode, MimiShortcut*, MimiResult> _mimiPressKeyROP;
+
+    /// <summary>
+    /// Presses a key and releases it on a node, with the modifiers <c>key</c> holds, as the keyboard does: the focused control takes it, or the node's keys (<c>mimiSetKeys</c>) where it doesn't use it.
+    /// <para/>
+    /// <c>key</c> points to a <c>MimiShortcut</c>.
+    /// <para/>
+    /// Fails with <c>MIMI_ERROR_VALIDATION_FAILURE</c>, <c>MIMI_ERROR_HANDLE_INVALID</c>, <c>MIMI_ERROR_WRONG_THREAD</c>, <c>MIMI_ERROR_CALL_ORDER_INVALID</c>, <c>MIMI_ERROR_RUNTIME_FAILURE</c>, <c>MIMI_ERROR_FUNCTION_UNSUPPORTED</c>, <c>MIMI_ERROR_FEATURE_UNSUPPORTED</c>.
+    /// </summary>
+    /// <remarks>From <c>MIMI_ROP_testing</c>: <c>MIMI_ERROR_FUNCTION_UNSUPPORTED</c> until <see cref="LoadInstanceFunctions"/> finds it.</remarks>
+    public static MimiResult mimiPressKeyROP(MimiNode node, MimiShortcut* key) =>
+        _mimiPressKeyROP is null
+            ? MimiResult.MIMI_ERROR_FUNCTION_UNSUPPORTED
+            : _mimiPressKeyROP(node, key);
+
+    private static delegate* unmanaged<MimiNode, byte*, MimiResult> _mimiTypeTextROP;
+
+    /// <summary>
+    /// Types <c>text</c> into a node a key at a time, as the keyboard does: each character a key pressed.
+    /// <para/>
+    /// <c>text</c> is a NUL-terminated string.
+    /// <para/>
+    /// Fails with <c>MIMI_ERROR_VALIDATION_FAILURE</c>, <c>MIMI_ERROR_HANDLE_INVALID</c>, <c>MIMI_ERROR_WRONG_THREAD</c>, <c>MIMI_ERROR_CALL_ORDER_INVALID</c>, <c>MIMI_ERROR_RUNTIME_FAILURE</c>, <c>MIMI_ERROR_FUNCTION_UNSUPPORTED</c>, <c>MIMI_ERROR_FEATURE_UNSUPPORTED</c>.
+    /// </summary>
+    /// <remarks>From <c>MIMI_ROP_testing</c>: <c>MIMI_ERROR_FUNCTION_UNSUPPORTED</c> until <see cref="LoadInstanceFunctions"/> finds it.</remarks>
+    public static MimiResult mimiTypeTextROP(MimiNode node, byte* text) =>
+        _mimiTypeTextROP is null
+            ? MimiResult.MIMI_ERROR_FUNCTION_UNSUPPORTED
+            : _mimiTypeTextROP(node, text);
+
+    private static delegate* unmanaged<MimiNode, float, float, MimiResult> _mimiScrollByROP;
+
+    /// <summary>
+    /// Scrolls a scroll view, list, table or tree as the wheel or trackpad does, by <c>dx</c> and <c>dy</c> points (positive: towards the content's end).
+    /// <para/>
+    /// Fails with <c>MIMI_ERROR_VALIDATION_FAILURE</c>, <c>MIMI_ERROR_HANDLE_INVALID</c>, <c>MIMI_ERROR_WRONG_THREAD</c>, <c>MIMI_ERROR_CALL_ORDER_INVALID</c>, <c>MIMI_ERROR_RUNTIME_FAILURE</c>, <c>MIMI_ERROR_FUNCTION_UNSUPPORTED</c>, <c>MIMI_ERROR_FEATURE_UNSUPPORTED</c>.
+    /// </summary>
+    /// <remarks>From <c>MIMI_ROP_testing</c>: <c>MIMI_ERROR_FUNCTION_UNSUPPORTED</c> until <see cref="LoadInstanceFunctions"/> finds it.</remarks>
+    public static MimiResult mimiScrollByROP(MimiNode node, float dx, float dy) =>
+        _mimiScrollByROP is null
+            ? MimiResult.MIMI_ERROR_FUNCTION_UNSUPPORTED
+            : _mimiScrollByROP(node, dx, dy);
+
+    private static delegate* unmanaged<MimiNode, MimiBool32, MimiResult> _mimiSetPointerOverROP;
+
+    /// <summary>
+    /// The pointer comes over a node that reports hover, or leaves it, through the platform's own hover handling. A real pointer over a node is over those around it too: send each, outermost first as it comes in, innermost first as it leaves.
+    /// <para/>
+    /// Fails with <c>MIMI_ERROR_VALIDATION_FAILURE</c>, <c>MIMI_ERROR_HANDLE_INVALID</c>, <c>MIMI_ERROR_WRONG_THREAD</c>, <c>MIMI_ERROR_CALL_ORDER_INVALID</c>, <c>MIMI_ERROR_RUNTIME_FAILURE</c>, <c>MIMI_ERROR_FUNCTION_UNSUPPORTED</c>, <c>MIMI_ERROR_FEATURE_UNSUPPORTED</c>.
+    /// </summary>
+    /// <remarks>From <c>MIMI_ROP_testing</c>: <c>MIMI_ERROR_FUNCTION_UNSUPPORTED</c> until <see cref="LoadInstanceFunctions"/> finds it.</remarks>
+    public static MimiResult mimiSetPointerOverROP(MimiNode node, MimiBool32 over) =>
+        _mimiSetPointerOverROP is null
+            ? MimiResult.MIMI_ERROR_FUNCTION_UNSUPPORTED
+            : _mimiSetPointerOverROP(node, over);
+
+    private static delegate* unmanaged<MimiNode, float, float, MimiResult> _mimiClickAtROP;
+
+    /// <summary>
+    /// Clicks the primary button at a point in a drawn node, in its own coordinates: where pointer handling is the app's. Other controls take <c>MIMI_A11Y_ACTION_ACTIVATE_ROP</c>.
+    /// <para/>
+    /// Fails with <c>MIMI_ERROR_VALIDATION_FAILURE</c>, <c>MIMI_ERROR_HANDLE_INVALID</c>, <c>MIMI_ERROR_WRONG_THREAD</c>, <c>MIMI_ERROR_CALL_ORDER_INVALID</c>, <c>MIMI_ERROR_RUNTIME_FAILURE</c>, <c>MIMI_ERROR_FUNCTION_UNSUPPORTED</c>, <c>MIMI_ERROR_FEATURE_UNSUPPORTED</c>.
+    /// </summary>
+    /// <remarks>From <c>MIMI_ROP_testing</c>: <c>MIMI_ERROR_FUNCTION_UNSUPPORTED</c> until <see cref="LoadInstanceFunctions"/> finds it.</remarks>
+    public static MimiResult mimiClickAtROP(MimiNode node, float x, float y) =>
+        _mimiClickAtROP is null
+            ? MimiResult.MIMI_ERROR_FUNCTION_UNSUPPORTED
+            : _mimiClickAtROP(node, x, y);
+
+    private static delegate* unmanaged<MimiNode, MimiResult> _mimiDoubleClickROP;
+
+    /// <summary>
+    /// Double-clicks a node that reports double clicks, through the platform's own handling.
+    /// <para/>
+    /// Fails with <c>MIMI_ERROR_VALIDATION_FAILURE</c>, <c>MIMI_ERROR_HANDLE_INVALID</c>, <c>MIMI_ERROR_WRONG_THREAD</c>, <c>MIMI_ERROR_CALL_ORDER_INVALID</c>, <c>MIMI_ERROR_RUNTIME_FAILURE</c>, <c>MIMI_ERROR_FUNCTION_UNSUPPORTED</c>, <c>MIMI_ERROR_FEATURE_UNSUPPORTED</c>.
+    /// </summary>
+    /// <remarks>From <c>MIMI_ROP_testing</c>: <c>MIMI_ERROR_FUNCTION_UNSUPPORTED</c> until <see cref="LoadInstanceFunctions"/> finds it.</remarks>
+    public static MimiResult mimiDoubleClickROP(MimiNode node) =>
+        _mimiDoubleClickROP is null
+            ? MimiResult.MIMI_ERROR_FUNCTION_UNSUPPORTED
+            : _mimiDoubleClickROP(node);
+
+    private static delegate* unmanaged<
+        MimiNode,
+        MimiFileDragROP,
+        uint,
+        byte**,
+        MimiResult> _mimiDragFilesROP;
+
+    /// <summary>
+    /// Files dragged from the file manager come over a node that takes them (<c>mimiSetFileDrop</c>), leave it, or are dropped on it, through the platform's own drag handling. <c>paths</c> (<c>pathCount</c> of them) are ignored as they leave.
+    /// <para/>
+    /// <c>paths</c> holds <c>pathCount</c> NUL-terminated paths.
+    /// <para/>
+    /// Fails with <c>MIMI_ERROR_VALIDATION_FAILURE</c>, <c>MIMI_ERROR_HANDLE_INVALID</c>, <c>MIMI_ERROR_WRONG_THREAD</c>, <c>MIMI_ERROR_CALL_ORDER_INVALID</c>, <c>MIMI_ERROR_RUNTIME_FAILURE</c>, <c>MIMI_ERROR_FUNCTION_UNSUPPORTED</c>, <c>MIMI_ERROR_FEATURE_UNSUPPORTED</c>.
+    /// </summary>
+    /// <remarks>From <c>MIMI_ROP_testing</c>: <c>MIMI_ERROR_FUNCTION_UNSUPPORTED</c> until <see cref="LoadInstanceFunctions"/> finds it.</remarks>
+    public static MimiResult mimiDragFilesROP(
+        MimiNode node,
+        MimiFileDragROP drag,
+        uint pathCount,
+        byte** paths
+    ) =>
+        _mimiDragFilesROP is null
+            ? MimiResult.MIMI_ERROR_FUNCTION_UNSUPPORTED
+            : _mimiDragFilesROP(node, drag, pathCount, paths);
+
+    private static delegate* unmanaged<
+        MimiNode,
+        uint,
+        ulong*,
+        MimiRowDrop,
+        ulong,
+        MimiResult> _mimiMoveRowsROP;
+
+    /// <summary>
+    /// Drags rows of a list, table or tree that moves them (<c>MimiRowMoveFlags</c>) within it and drops them onto a row, before one, or at the end (<c>targetRow</c> ignored), through its own drop handling: the app hears <c>MIMI_TYPE_EVENT_DATA_ROWS_MOVED</c> where the platform takes the drop. Nothing starts a real drag.
+    /// <para/>
+    /// <c>rows</c> holds <c>rowCount</c> keys.
+    /// <para/>
+    /// Fails with <c>MIMI_ERROR_VALIDATION_FAILURE</c>, <c>MIMI_ERROR_HANDLE_INVALID</c>, <c>MIMI_ERROR_WRONG_THREAD</c>, <c>MIMI_ERROR_CALL_ORDER_INVALID</c>, <c>MIMI_ERROR_RUNTIME_FAILURE</c>, <c>MIMI_ERROR_FUNCTION_UNSUPPORTED</c>, <c>MIMI_ERROR_FEATURE_UNSUPPORTED</c>.
+    /// </summary>
+    /// <remarks>From <c>MIMI_ROP_testing</c>: <c>MIMI_ERROR_FUNCTION_UNSUPPORTED</c> until <see cref="LoadInstanceFunctions"/> finds it.</remarks>
+    public static MimiResult mimiMoveRowsROP(
+        MimiNode node,
+        uint rowCount,
+        ulong* rows,
+        MimiRowDrop drop,
+        ulong targetRow
+    ) =>
+        _mimiMoveRowsROP is null
+            ? MimiResult.MIMI_ERROR_FUNCTION_UNSUPPORTED
+            : _mimiMoveRowsROP(node, rowCount, rows, drop, targetRow);
+
+    private static delegate* unmanaged<
         MimiSurface,
         MimiWaylandSurfaceROP*,
         MimiResult> _mimiGetWaylandSurfaceROP;
@@ -855,6 +1061,95 @@ public static unsafe partial class Mimi
                 !instance.IsNull
                 && mimiGetInstanceProcAddr(instance, name, &function) == MimiResult.MIMI_SUCCESS
                     ? (delegate* unmanaged<MimiNode, MimiResult>)function
+                    : null;
+        fixed (byte* name = "mimiQueryNodesROP"u8)
+            _mimiQueryNodesROP =
+                !instance.IsNull
+                && mimiGetInstanceProcAddr(instance, name, &function) == MimiResult.MIMI_SUCCESS
+                    ? (delegate* unmanaged<
+                        MimiNode,
+                        MimiNodeQueryROP*,
+                        uint,
+                        uint*,
+                        MimiNode*,
+                        MimiResult>)function
+                    : null;
+        fixed (byte* name = "mimiGetA11yStateROP"u8)
+            _mimiGetA11yStateROP =
+                !instance.IsNull
+                && mimiGetInstanceProcAddr(instance, name, &function) == MimiResult.MIMI_SUCCESS
+                    ? (delegate* unmanaged<MimiNode, MimiA11yStateROP*, MimiResult>)function
+                    : null;
+        fixed (byte* name = "mimiGetA11yTextROP"u8)
+            _mimiGetA11yTextROP =
+                !instance.IsNull
+                && mimiGetInstanceProcAddr(instance, name, &function) == MimiResult.MIMI_SUCCESS
+                    ? (delegate* unmanaged<
+                        MimiNode,
+                        MimiA11yTextROP,
+                        uint,
+                        uint*,
+                        byte*,
+                        MimiResult>)function
+                    : null;
+        fixed (byte* name = "mimiPressKeyROP"u8)
+            _mimiPressKeyROP =
+                !instance.IsNull
+                && mimiGetInstanceProcAddr(instance, name, &function) == MimiResult.MIMI_SUCCESS
+                    ? (delegate* unmanaged<MimiNode, MimiShortcut*, MimiResult>)function
+                    : null;
+        fixed (byte* name = "mimiTypeTextROP"u8)
+            _mimiTypeTextROP =
+                !instance.IsNull
+                && mimiGetInstanceProcAddr(instance, name, &function) == MimiResult.MIMI_SUCCESS
+                    ? (delegate* unmanaged<MimiNode, byte*, MimiResult>)function
+                    : null;
+        fixed (byte* name = "mimiScrollByROP"u8)
+            _mimiScrollByROP =
+                !instance.IsNull
+                && mimiGetInstanceProcAddr(instance, name, &function) == MimiResult.MIMI_SUCCESS
+                    ? (delegate* unmanaged<MimiNode, float, float, MimiResult>)function
+                    : null;
+        fixed (byte* name = "mimiSetPointerOverROP"u8)
+            _mimiSetPointerOverROP =
+                !instance.IsNull
+                && mimiGetInstanceProcAddr(instance, name, &function) == MimiResult.MIMI_SUCCESS
+                    ? (delegate* unmanaged<MimiNode, MimiBool32, MimiResult>)function
+                    : null;
+        fixed (byte* name = "mimiClickAtROP"u8)
+            _mimiClickAtROP =
+                !instance.IsNull
+                && mimiGetInstanceProcAddr(instance, name, &function) == MimiResult.MIMI_SUCCESS
+                    ? (delegate* unmanaged<MimiNode, float, float, MimiResult>)function
+                    : null;
+        fixed (byte* name = "mimiDoubleClickROP"u8)
+            _mimiDoubleClickROP =
+                !instance.IsNull
+                && mimiGetInstanceProcAddr(instance, name, &function) == MimiResult.MIMI_SUCCESS
+                    ? (delegate* unmanaged<MimiNode, MimiResult>)function
+                    : null;
+        fixed (byte* name = "mimiDragFilesROP"u8)
+            _mimiDragFilesROP =
+                !instance.IsNull
+                && mimiGetInstanceProcAddr(instance, name, &function) == MimiResult.MIMI_SUCCESS
+                    ? (delegate* unmanaged<
+                        MimiNode,
+                        MimiFileDragROP,
+                        uint,
+                        byte**,
+                        MimiResult>)function
+                    : null;
+        fixed (byte* name = "mimiMoveRowsROP"u8)
+            _mimiMoveRowsROP =
+                !instance.IsNull
+                && mimiGetInstanceProcAddr(instance, name, &function) == MimiResult.MIMI_SUCCESS
+                    ? (delegate* unmanaged<
+                        MimiNode,
+                        uint,
+                        ulong*,
+                        MimiRowDrop,
+                        ulong,
+                        MimiResult>)function
                     : null;
         fixed (byte* name = "mimiGetWaylandSurfaceROP"u8)
             _mimiGetWaylandSurfaceROP =

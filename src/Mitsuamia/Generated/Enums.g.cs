@@ -1364,6 +1364,74 @@ public enum A11yActionROP
 }
 
 /// <summary>
+/// How <c>MimiNodeQueryROP</c> finds nodes, as the Rust test kit's queries do: by what users and assistive technology perceive.
+/// </summary>
+public enum NodeQueryKindROP
+{
+    /// <summary>
+    /// A role (<c>role</c>), and, unless <c>text</c> is NULL, the exact name.
+    /// </summary>
+    RoleRop = 1000011421,
+
+    /// <summary>
+    /// Visible text (<c>text</c>): a text, a heading, or a control's caption.
+    /// </summary>
+    TextRop = 1000011422,
+
+    /// <summary>
+    /// The name assistive technology reads (<c>text</c>), of anything but a text: for form fields.
+    /// </summary>
+    LabelRop = 1000011423,
+
+    /// <summary>
+    /// The last resort: a test id the app set (<c>text</c>).
+    /// </summary>
+    TestIdRop = 1000011424,
+}
+
+/// <summary>
+/// Which of a node's texts <c>mimiGetA11yTextROP</c> reads.
+/// </summary>
+public enum A11yTextROP
+{
+    /// <summary>
+    /// Its name: a button's label, a field's accessible label, a text's text.
+    /// </summary>
+    NameRop = 1000011431,
+
+    /// <summary>
+    /// Its description: a tooltip, a field's error.
+    /// </summary>
+    DescriptionRop = 1000011432,
+
+    /// <summary>
+    /// Its value: a field's text, a slider's number, a choice's option.
+    /// </summary>
+    ValueRop = 1000011433,
+}
+
+/// <summary>
+/// Where files dragged from the file manager are, for <c>mimiDragFilesROP</c>.
+/// </summary>
+public enum FileDragROP
+{
+    /// <summary>
+    /// They come over the node.
+    /// </summary>
+    EnterRop = 1000011441,
+
+    /// <summary>
+    /// They leave it without being dropped.
+    /// </summary>
+    LeaveRop = 1000011442,
+
+    /// <summary>
+    /// They're dropped on it, having come over it first, as a real drop.
+    /// </summary>
+    DropRop = 1000011443,
+}
+
+/// <summary>
 /// Where the app's windows put the menu bar <c>mimiSetMenuBar</c> gives them, as <c>mitsuami::winui::MenuBarPlace</c>. Its values are in the extension's thousand, as all its values are.
 /// </summary>
 public enum MenuBarPlaceROP
