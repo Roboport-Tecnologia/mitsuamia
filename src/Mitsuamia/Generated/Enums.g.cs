@@ -1029,6 +1029,15 @@ public enum DrawnActionFlags : ulong
 }
 
 /// <summary>
+/// <c>MimiDrawnCreateInfo</c>'s flags: none yet.
+/// </summary>
+[Flags]
+public enum DrawnCreateFlags : ulong
+{
+    None = 0,
+}
+
+/// <summary>
 /// How the instance starts.
 /// </summary>
 [Flags]
@@ -1142,6 +1151,15 @@ public enum LayoutFlags : ulong
 }
 
 /// <summary>
+/// <c>MimiTrayInfo</c>'s flags: none yet.
+/// </summary>
+[Flags]
+public enum TrayFlags : ulong
+{
+    None = 0,
+}
+
+/// <summary>
 /// What a node takes dropped on it.
 /// </summary>
 [Flags]
@@ -1154,6 +1172,24 @@ public enum FileDropFlags : ulong
     /// Any file, whatever its extension.
     /// </summary>
     AnyFile = 0x2,
+}
+
+/// <summary>
+/// <c>MimiNodeCreateInfo</c>'s flags: none yet.
+/// </summary>
+[Flags]
+public enum NodeCreateFlags : ulong
+{
+    None = 0,
+}
+
+/// <summary>
+/// <c>MimiScrollViewCreateInfo</c>'s flags: none yet.
+/// </summary>
+[Flags]
+public enum ScrollViewCreateFlags : ulong
+{
+    None = 0,
 }
 
 /// <summary>
@@ -1177,6 +1213,15 @@ public enum ShortcutModifierFlags : ulong
 }
 
 /// <summary>
+/// <c>MimiAlertInfo</c>'s flags: none yet.
+/// </summary>
+[Flags]
+public enum AlertFlags : ulong
+{
+    None = 0,
+}
+
+/// <summary>
 /// How an open dialog asks.
 /// </summary>
 [Flags]
@@ -1193,6 +1238,42 @@ public enum OpenFileDialogFlags : ulong
     /// More than one.
     /// </summary>
     Multiple = 0x2,
+}
+
+/// <summary>
+/// <c>MimiSaveFileDialogInfo</c>'s flags: none yet.
+/// </summary>
+[Flags]
+public enum SaveFileDialogFlags : ulong
+{
+    None = 0,
+}
+
+/// <summary>
+/// <c>MimiLaunchInfo</c>'s flags: none yet.
+/// </summary>
+[Flags]
+public enum LaunchFlags : ulong
+{
+    None = 0,
+}
+
+/// <summary>
+/// <c>MimiTrashInfo</c>'s flags: none yet.
+/// </summary>
+[Flags]
+public enum TrashFlags : ulong
+{
+    None = 0,
+}
+
+/// <summary>
+/// <c>MimiNotificationInfo</c>'s flags: none yet.
+/// </summary>
+[Flags]
+public enum NotificationFlags : ulong
+{
+    None = 0,
 }
 
 /// <summary>
@@ -1305,6 +1386,51 @@ public enum WindowCreateFlags : ulong
     /// The window goes as soon as the user asks to close it, instead of staying until the app destroys it.
     /// </summary>
     DestroyOnClose = 0x1,
+}
+
+/// <summary>
+/// <c>MimiAppKitViewCreateInfoROP</c>'s flags: none yet.
+/// </summary>
+[Flags]
+public enum AppKitViewCreateFlagsROP : ulong
+{
+    None = 0,
+}
+
+/// <summary>
+/// <c>MimiTextAreaCreateInfoROP</c>'s flags: none yet.
+/// </summary>
+[Flags]
+public enum TextAreaCreateFlagsROP : ulong
+{
+    None = 0,
+}
+
+/// <summary>
+/// <c>MimiFieldWithErrorCreateInfoROP</c>'s flags: none yet.
+/// </summary>
+[Flags]
+public enum FieldWithErrorCreateFlagsROP : ulong
+{
+    None = 0,
+}
+
+/// <summary>
+/// <c>MimiGtkViewCreateInfoROP</c>'s flags: none yet.
+/// </summary>
+[Flags]
+public enum GtkViewCreateFlagsROP : ulong
+{
+    None = 0,
+}
+
+/// <summary>
+/// <c>MimiQtViewCreateInfoROP</c>'s flags: none yet.
+/// </summary>
+[Flags]
+public enum QtViewCreateFlagsROP : ulong
+{
+    None = 0,
 }
 
 /// <summary>
@@ -1565,4 +1691,13 @@ public enum FullScreenMenuBarROP
     /// Shown over the content while the pointer is at the screen's top edge, as macOS shows its menu bar in full screen.
     /// </summary>
     AtTopEdgeRop = 1000003432,
+}
+
+/// <summary>
+/// <c>MimiWinUiViewCreateInfoROP</c>'s flags: none yet.
+/// </summary>
+[Flags]
+public enum WinUiViewCreateFlagsROP : ulong
+{
+    None = 0,
 }

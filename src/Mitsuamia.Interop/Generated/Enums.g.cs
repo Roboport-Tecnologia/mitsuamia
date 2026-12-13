@@ -1544,6 +1544,7 @@ public enum MimiStructureType
     MIMI_TYPE_TREE_ITEM = 38,
     MIMI_TYPE_TREE_CREATE_INFO = 39,
     MIMI_TYPE_DRAWN_CREATE_INFO = 40,
+    MIMI_TYPE_PLATFORM_METRICS = 41,
     MIMI_TYPE_ALERT_BUTTON = 30,
     MIMI_TYPE_FILE_FILTER = 31,
     MIMI_TYPE_EVENT_DATA_INSTANCE_READY = 100,
@@ -1698,6 +1699,15 @@ public enum MimiDrawnActionFlags : ulong
 }
 
 /// <summary>
+/// <c>MimiDrawnCreateInfo</c>'s flags: none yet.
+/// </summary>
+[Flags]
+public enum MimiDrawnCreateFlags : ulong
+{
+    None = 0,
+}
+
+/// <summary>
 /// How the instance starts.
 /// </summary>
 [Flags]
@@ -1811,6 +1821,15 @@ public enum MimiLayoutFlags : ulong
 }
 
 /// <summary>
+/// <c>MimiTrayInfo</c>'s flags: none yet.
+/// </summary>
+[Flags]
+public enum MimiTrayFlags : ulong
+{
+    None = 0,
+}
+
+/// <summary>
 /// What a node takes dropped on it.
 /// </summary>
 [Flags]
@@ -1823,6 +1842,24 @@ public enum MimiFileDropFlags : ulong
     /// Any file, whatever its extension.
     /// </summary>
     MIMI_FILE_DROP_ANY_FILE_BIT = 0x2,
+}
+
+/// <summary>
+/// <c>MimiNodeCreateInfo</c>'s flags: none yet.
+/// </summary>
+[Flags]
+public enum MimiNodeCreateFlags : ulong
+{
+    None = 0,
+}
+
+/// <summary>
+/// <c>MimiScrollViewCreateInfo</c>'s flags: none yet.
+/// </summary>
+[Flags]
+public enum MimiScrollViewCreateFlags : ulong
+{
+    None = 0,
 }
 
 /// <summary>
@@ -1846,6 +1883,15 @@ public enum MimiShortcutModifierFlags : ulong
 }
 
 /// <summary>
+/// <c>MimiAlertInfo</c>'s flags: none yet.
+/// </summary>
+[Flags]
+public enum MimiAlertFlags : ulong
+{
+    None = 0,
+}
+
+/// <summary>
 /// How an open dialog asks.
 /// </summary>
 [Flags]
@@ -1862,6 +1908,42 @@ public enum MimiOpenFileDialogFlags : ulong
     /// More than one.
     /// </summary>
     MIMI_OPEN_FILE_DIALOG_MULTIPLE_BIT = 0x2,
+}
+
+/// <summary>
+/// <c>MimiSaveFileDialogInfo</c>'s flags: none yet.
+/// </summary>
+[Flags]
+public enum MimiSaveFileDialogFlags : ulong
+{
+    None = 0,
+}
+
+/// <summary>
+/// <c>MimiLaunchInfo</c>'s flags: none yet.
+/// </summary>
+[Flags]
+public enum MimiLaunchFlags : ulong
+{
+    None = 0,
+}
+
+/// <summary>
+/// <c>MimiTrashInfo</c>'s flags: none yet.
+/// </summary>
+[Flags]
+public enum MimiTrashFlags : ulong
+{
+    None = 0,
+}
+
+/// <summary>
+/// <c>MimiNotificationInfo</c>'s flags: none yet.
+/// </summary>
+[Flags]
+public enum MimiNotificationFlags : ulong
+{
+    None = 0,
 }
 
 /// <summary>
@@ -1974,6 +2056,51 @@ public enum MimiWindowCreateFlags : ulong
     /// The window goes as soon as the user asks to close it, instead of staying until the app destroys it.
     /// </summary>
     MIMI_WINDOW_CREATE_DESTROY_ON_CLOSE_BIT = 0x1,
+}
+
+/// <summary>
+/// <c>MimiAppKitViewCreateInfoROP</c>'s flags: none yet.
+/// </summary>
+[Flags]
+public enum MimiAppKitViewCreateFlagsROP : ulong
+{
+    None = 0,
+}
+
+/// <summary>
+/// <c>MimiTextAreaCreateInfoROP</c>'s flags: none yet.
+/// </summary>
+[Flags]
+public enum MimiTextAreaCreateFlagsROP : ulong
+{
+    None = 0,
+}
+
+/// <summary>
+/// <c>MimiFieldWithErrorCreateInfoROP</c>'s flags: none yet.
+/// </summary>
+[Flags]
+public enum MimiFieldWithErrorCreateFlagsROP : ulong
+{
+    None = 0,
+}
+
+/// <summary>
+/// <c>MimiGtkViewCreateInfoROP</c>'s flags: none yet.
+/// </summary>
+[Flags]
+public enum MimiGtkViewCreateFlagsROP : ulong
+{
+    None = 0,
+}
+
+/// <summary>
+/// <c>MimiQtViewCreateInfoROP</c>'s flags: none yet.
+/// </summary>
+[Flags]
+public enum MimiQtViewCreateFlagsROP : ulong
+{
+    None = 0,
 }
 
 /// <summary>
@@ -2234,4 +2361,13 @@ public enum MimiFullScreenMenuBarROP
     /// Shown over the content while the pointer is at the screen's top edge, as macOS shows its menu bar in full screen.
     /// </summary>
     MIMI_FULL_SCREEN_MENU_BAR_AT_TOP_EDGE_ROP = 1000003432,
+}
+
+/// <summary>
+/// <c>MimiWinUiViewCreateInfoROP</c>'s flags: none yet.
+/// </summary>
+[Flags]
+public enum MimiWinUiViewCreateFlagsROP : ulong
+{
+    None = 0,
 }

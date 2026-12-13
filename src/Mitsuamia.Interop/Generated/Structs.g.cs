@@ -33,6 +33,11 @@ public unsafe partial struct MimiDrawnCreateInfo
 
     public MimiStructureType type;
     public void* next;
+
+    /// <summary>
+    /// Reserved: 0.
+    /// </summary>
+    public MimiDrawnCreateFlags flags;
     public MimiNode parent;
 
     /// <summary>
@@ -1646,6 +1651,11 @@ public unsafe partial struct MimiTrayInfo
 
     public MimiStructureType type;
     public void* next;
+
+    /// <summary>
+    /// Reserved: 0.
+    /// </summary>
+    public MimiTrayFlags flags;
     public byte* title;
 
     /// <summary>
@@ -1695,6 +1705,11 @@ public unsafe partial struct MimiNodeCreateInfo
 
     public MimiStructureType type;
     public void* next;
+
+    /// <summary>
+    /// Reserved: 0.
+    /// </summary>
+    public MimiNodeCreateFlags flags;
     public MimiNodeKind kind;
 
     /// <summary>
@@ -1727,6 +1742,11 @@ public unsafe partial struct MimiScrollViewCreateInfo
 
     public MimiStructureType type;
     public void* next;
+
+    /// <summary>
+    /// Reserved: 0.
+    /// </summary>
+    public MimiScrollViewCreateFlags flags;
     public MimiScrollAxes axes;
 
     /// <summary>
@@ -1758,11 +1778,19 @@ public unsafe partial struct MimiInsets
 }
 
 /// <summary>
-/// What the platform sizes and shows things by now, as the Rust API's widgets read it: for what the app draws or lays out itself to match (a drawn widget as tall as a line of body text). Font sizes are in points, the scale in pixels to a point.
+/// What the platform sizes and shows things by now, as the Rust API's widgets read it: for what the app draws or lays out itself to match (a drawn widget as tall as a line of body text). Font sizes are in points, the scale in pixels to a point. The app sets <c>type</c>; what's chained on <c>next</c> is filled in too, as metrics come.
 /// </summary>
 [StructLayout(LayoutKind.Sequential)]
 public unsafe partial struct MimiPlatformMetrics
 {
+    /// <summary>A MimiPlatformMetrics, its <c>type</c> filled in.</summary>
+    public MimiPlatformMetrics()
+    {
+        type = MimiStructureType.MIMI_TYPE_PLATFORM_METRICS;
+    }
+
+    public MimiStructureType type;
+    public void* next;
     public float scaleFactor;
 
     /// <summary>
@@ -1820,6 +1848,11 @@ public unsafe partial struct MimiAlertInfo
 
     public MimiStructureType type;
     public void* next;
+
+    /// <summary>
+    /// Reserved: 0.
+    /// </summary>
+    public MimiAlertFlags flags;
 
     /// <summary>
     /// The window it shows on; <c>MIMI_NULL_HANDLE</c>: the focused one.
@@ -1905,6 +1938,11 @@ public unsafe partial struct MimiSaveFileDialogInfo
 
     public MimiStructureType type;
     public void* next;
+
+    /// <summary>
+    /// Reserved: 0.
+    /// </summary>
+    public MimiSaveFileDialogFlags flags;
     public MimiNode window;
     public void* userData;
     public byte* title;
@@ -1940,6 +1978,11 @@ public unsafe partial struct MimiLaunchInfo
 
     public MimiStructureType type;
     public void* next;
+
+    /// <summary>
+    /// Reserved: 0.
+    /// </summary>
+    public MimiLaunchFlags flags;
     public MimiNode window;
     public void* userData;
     public MimiLaunchTarget targetType;
@@ -1960,6 +2003,11 @@ public unsafe partial struct MimiTrashInfo
 
     public MimiStructureType type;
     public void* next;
+
+    /// <summary>
+    /// Reserved: 0.
+    /// </summary>
+    public MimiTrashFlags flags;
     public MimiNode window;
     public void* userData;
     public uint pathCount;
@@ -1984,6 +2032,11 @@ public unsafe partial struct MimiNotificationInfo
 
     public MimiStructureType type;
     public void* next;
+
+    /// <summary>
+    /// Reserved: 0.
+    /// </summary>
+    public MimiNotificationFlags flags;
     public void* userData;
 
     /// <summary>
@@ -2746,6 +2799,11 @@ public unsafe partial struct MimiAppKitViewCreateInfoROP
 
     public MimiStructureType type;
     public void* next;
+
+    /// <summary>
+    /// Reserved: 0.
+    /// </summary>
+    public MimiAppKitViewCreateFlagsROP flags;
     public MimiNode parent;
 
     /// <summary>
@@ -2796,6 +2854,11 @@ public unsafe partial struct MimiTextAreaCreateInfoROP
     public void* next;
 
     /// <summary>
+    /// Reserved: 0.
+    /// </summary>
+    public MimiTextAreaCreateFlagsROP flags;
+
+    /// <summary>
     /// The node the column is appended to as it's made; <c>MIMI_NULL_HANDLE</c>: in no tree yet.
     /// </summary>
     public MimiNode parent;
@@ -2835,6 +2898,11 @@ public unsafe partial struct MimiFieldWithErrorCreateInfoROP
 
     public MimiStructureType type;
     public void* next;
+
+    /// <summary>
+    /// Reserved: 0.
+    /// </summary>
+    public MimiFieldWithErrorCreateFlagsROP flags;
     public MimiNode parent;
 
     /// <summary>
@@ -2867,6 +2935,11 @@ public unsafe partial struct MimiGtkViewCreateInfoROP
 
     public MimiStructureType type;
     public void* next;
+
+    /// <summary>
+    /// Reserved: 0.
+    /// </summary>
+    public MimiGtkViewCreateFlagsROP flags;
     public MimiNode parent;
 
     /// <summary>
@@ -2894,6 +2967,11 @@ public unsafe partial struct MimiQtViewCreateInfoROP
 
     public MimiStructureType type;
     public void* next;
+
+    /// <summary>
+    /// Reserved: 0.
+    /// </summary>
+    public MimiQtViewCreateFlagsROP flags;
     public MimiNode parent;
 
     /// <summary>
@@ -3032,6 +3110,11 @@ public unsafe partial struct MimiWinUiViewCreateInfoROP
 
     public MimiStructureType type;
     public void* next;
+
+    /// <summary>
+    /// Reserved: 0.
+    /// </summary>
+    public MimiWinUiViewCreateFlagsROP flags;
     public MimiNode parent;
 
     /// <summary>

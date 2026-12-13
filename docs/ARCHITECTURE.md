@@ -195,7 +195,8 @@ Application.Run("com.example.Counter", "Counter", () =>
   mirrors its `Area`'s text (`mirrors=`), so it reads the user's edits
   there and raises `PropertyChanged` for them. What the call makes inside
   its node (`parent=`) and moves into it (`reparents=`) are its children,
-  as `Children` and `Destroy` see them. Controls
+  as `Children` and `Destroy` see them. A create info's flags with no bits
+  yet ("Reserved: 0") are no input; they become one when a bit comes. Controls
   made with a callback (a platform's native view) are made through
   `Mitsuamia.Interop` and adopted (`new ForeignNode(handle)`).
 - **Drawn views:** `new DrawnView(size, (canvas, size) => ...)` draws with

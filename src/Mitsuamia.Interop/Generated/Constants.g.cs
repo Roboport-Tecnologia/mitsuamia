@@ -757,6 +757,8 @@ public static partial class Mimi
         MimiStructureType.MIMI_TYPE_TREE_CREATE_INFO;
     public const MimiStructureType MIMI_TYPE_DRAWN_CREATE_INFO =
         MimiStructureType.MIMI_TYPE_DRAWN_CREATE_INFO;
+    public const MimiStructureType MIMI_TYPE_PLATFORM_METRICS =
+        MimiStructureType.MIMI_TYPE_PLATFORM_METRICS;
     public const MimiStructureType MIMI_TYPE_ALERT_BUTTON =
         MimiStructureType.MIMI_TYPE_ALERT_BUTTON;
     public const MimiStructureType MIMI_TYPE_FILE_FILTER = MimiStructureType.MIMI_TYPE_FILE_FILTER;

@@ -12,6 +12,24 @@ using Mitsuamia.Interop;
 namespace Mitsuamia.Tests.AdHoc;
 
 /// <summary>
+/// <c>MimiTextAreaCreateInfoROP</c>'s flags: none yet.
+/// </summary>
+[Flags]
+public enum MimiTextAreaCreateFlagsROP : ulong
+{
+    None = 0,
+}
+
+/// <summary>
+/// <c>MimiFieldWithErrorCreateInfoROP</c>'s flags: none yet.
+/// </summary>
+[Flags]
+public enum MimiFieldWithErrorCreateFlagsROP : ulong
+{
+    None = 0,
+}
+
+/// <summary>
 /// What <c>mimiCreateTextAreaROP</c> makes: a text area with a placeholder on every platform, in a column it fills.
 /// </summary>
 [StructLayout(LayoutKind.Sequential)]
@@ -25,6 +43,11 @@ public unsafe partial struct MimiTextAreaCreateInfoROP
 
     public MimiStructureType type;
     public void* next;
+
+    /// <summary>
+    /// Reserved: 0.
+    /// </summary>
+    public MimiTextAreaCreateFlagsROP flags;
 
     /// <summary>
     /// The node the column is appended to as it's made; <c>MIMI_NULL_HANDLE</c>: in no tree yet.
@@ -66,6 +89,11 @@ public unsafe partial struct MimiFieldWithErrorCreateInfoROP
 
     public MimiStructureType type;
     public void* next;
+
+    /// <summary>
+    /// Reserved: 0.
+    /// </summary>
+    public MimiFieldWithErrorCreateFlagsROP flags;
     public MimiNode parent;
 
     /// <summary>

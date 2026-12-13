@@ -1008,6 +1008,7 @@ internal sealed partial class ApiWriter(Registry registry)
             .Members.Where(m =>
                 m.Name is not ("type" or "next" or "parent")
                 && !m.Name.EndsWith("serData", StringComparison.Ordinal)
+                && !Reserved(m)
             )
             .ToList();
         var outputs = create.Params.Skip(2).ToList();
@@ -1168,6 +1169,11 @@ internal sealed partial class ApiWriter(Registry registry)
             Members(w, new Kind("", cls, "", null, null), [], events, root: false);
         w.Close();
     }
+
+    /// <summary>Flags with no bits yet ("Reserved: 0"): nothing to give, so no input.</summary>
+    private bool Reserved(Field m) =>
+        registry.Bitmasks.FirstOrDefault(b => b.Name == m.Type.Name) is { Bits: var bits }
+        && (bits is null || !registry.Enums.TryGetValue(bits, out var e) || e.Values.Count == 0);
 
     /// <summary>An extension's vendor tag: <c>MIMI_ROP_extras</c>'s is <c>ROP</c>.</summary>
     private static string Tag(Extension x) => x.Name.Split('_')[1];
