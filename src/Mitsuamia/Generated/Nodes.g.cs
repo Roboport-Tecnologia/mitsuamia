@@ -1914,6 +1914,22 @@ public unsafe partial class MenuButton : Node
     /// sets); null fits the path's own bounds.</summary>
     public void SetVectorIcon(string pathData, Rect? viewBox = null) =>
         SetVectorIconCore(pathData, viewBox);
+
+    /// <summary>
+    /// A menu button's or split button's menu.
+    /// <para/>
+    /// <c>MIMI_MENU_TARGET_BUTTON_MENU</c>.
+    /// </summary>
+    public IReadOnlyList<MenuEntry> Menu
+    {
+        get => _menu;
+        set
+        {
+            SetMenu(MimiMenuTarget.MIMI_MENU_TARGET_BUTTON_MENU, value);
+            _menu = value;
+        }
+    }
+    private IReadOnlyList<MenuEntry> _menu = [];
 }
 
 /// <summary>
@@ -2216,6 +2232,22 @@ public unsafe partial class SplitButton : Node
     /// sets); null fits the path's own bounds.</summary>
     public void SetVectorIcon(string pathData, Rect? viewBox = null) =>
         SetVectorIconCore(pathData, viewBox);
+
+    /// <summary>
+    /// A menu button's or split button's menu.
+    /// <para/>
+    /// <c>MIMI_MENU_TARGET_BUTTON_MENU</c>.
+    /// </summary>
+    public IReadOnlyList<MenuEntry> Menu
+    {
+        get => _menu;
+        set
+        {
+            SetMenu(MimiMenuTarget.MIMI_MENU_TARGET_BUTTON_MENU, value);
+            _menu = value;
+        }
+    }
+    private IReadOnlyList<MenuEntry> _menu = [];
 }
 
 /// <summary>

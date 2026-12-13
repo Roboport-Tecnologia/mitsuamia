@@ -224,20 +224,11 @@ public abstract unsafe partial class Node
     }
 }
 
+// Menu buttons' and split buttons' Menu is generated, from
+// MIMI_MENU_TARGET_BUTTON_MENU's kinds.
+
 public partial class MenuButton
 {
-    /// <summary>The menu it opens.</summary>
-    public IReadOnlyList<MenuEntry> Menu
-    {
-        get => _menu;
-        set
-        {
-            SetMenu(MimiMenuTarget.MIMI_MENU_TARGET_BUTTON_MENU, value);
-            _menu = value;
-        }
-    }
-    private IReadOnlyList<MenuEntry> _menu = [];
-
     /// <summary>Builds its menu each time it opens. Null: <see cref="Menu"/> is shown.</summary>
     public Func<IReadOnlyList<MenuEntry>>? MenuBuilder
     {
@@ -253,21 +244,6 @@ public partial class MenuButton
         }
     }
     private Func<IReadOnlyList<MenuEntry>>? _menuBuilder;
-}
-
-public partial class SplitButton
-{
-    /// <summary>The menu its arrow opens; its button raises <see cref="Clicked"/>.</summary>
-    public IReadOnlyList<MenuEntry> Menu
-    {
-        get => _menu;
-        set
-        {
-            SetMenu(MimiMenuTarget.MIMI_MENU_TARGET_BUTTON_MENU, value);
-            _menu = value;
-        }
-    }
-    private IReadOnlyList<MenuEntry> _menu = [];
 }
 
 /// <summary>The app's icon in the system's tray or status area, with its menu.</summary>

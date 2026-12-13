@@ -976,6 +976,41 @@ internal sealed partial class ApiWriter(Registry registry)
                 w.Line(line);
             w.Line();
         }
+        if (kind != "all")
+            MenuTargets(w, kind);
+    }
+
+    /// <summary>The member a menu target is on the kinds that take it (its <c>kinds=</c>);
+    /// null where it's written by hand (every node's context menu, with its builder).
+    /// A target set by a call of its own (the menu bar's) takes no kind.</summary>
+    private static readonly Dictionary<string, string?> MenuTargetMembers = new()
+    {
+        ["MIMI_MENU_TARGET_CONTEXT_MENU"] = null,
+        ["MIMI_MENU_TARGET_BUTTON_MENU"] = "Menu",
+    };
+
+    private void MenuTargets(Writer w, string kind)
+    {
+        foreach (var v in registry.Enums["MimiMenuTarget"].Values)
+        {
+            var kinds = v.List("kinds");
+            if (!kinds.Contains(kind) && !kinds.Contains("all"))
+                continue;
+            if (!MenuTargetMembers.TryGetValue(v.Name, out var name))
+                throw new InvalidOperationException(
+                    $"{v.Name} is taken by {kind}: name its member in MenuTargetMembers"
+                );
+            if (name is null || kinds.Contains("all"))
+                continue;
+            var field = "_" + Names.Lower(name);
+            w.Doc(v.Comment, $"<c>{v.Name}</c>.");
+            w.Open($"public IReadOnlyList<MenuEntry> {name}");
+            w.Line($"get => {field};");
+            w.Line($"set {{ SetMenu(MimiMenuTarget.{v.Name}, value); {field} = value; }}");
+            w.Close();
+            w.Line($"private IReadOnlyList<MenuEntry> {field} = [];");
+            w.Line();
+        }
     }
 
     // ── Extensions ──────────────────────────────────────────────────────────
