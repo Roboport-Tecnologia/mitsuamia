@@ -4,9 +4,21 @@
     <TargetFramework>net10.0</TargetFramework>
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
-    <IsPackable>false</IsPackable>
+    <!-- mitsuamia-gen: apps generate their extensions' raw layer with it. -->
+    <PackAsTool>true</PackAsTool>
+    <ToolCommandName>mitsuamia-gen</ToolCommandName>
+    <PackageId>Mitsuamia.Generator</PackageId>
+    <Description>Generates the raw C# layer of mitsuami extensions Mitsuamia.Interop doesn't have, from their registry fragments</Description>
   </PropertyGroup>
   <ItemGroup>
     <PackageReference Include="CSharpier.Core" Version="1.4.2" />
+  </ItemGroup>
+  <ItemGroup>
+    <!-- The core's registry, Mitsuamia.Interop's, which the tool carries. -->
+    <None
+      Include="../../registry/*.xml"
+      Link="registry/%(Filename)%(Extension)"
+      CopyToOutputDirectory="PreserveNewest"
+    />
   </ItemGroup>
 </Project>

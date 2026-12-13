@@ -399,13 +399,15 @@ public static unsafe partial class Mimi
 
     /// <summary>Takes the extensions' functions from the instance: those of the extensions it
     /// enabled are found, and the others stay <c>MIMI_ERROR_FUNCTION_UNSUPPORTED</c>.
-    /// There's one instance per process, so they're kept here.</summary>
+    /// There's one instance per process, so they're kept here. Loaders registered
+    /// with <see cref="RegisterInstanceFunctionLoader"/> run too.</summary>
     public static void LoadInstanceFunctions(MimiInstance instance)
     {
         delegate* unmanaged<void> function;
         fixed (byte* name = "mimiSetAppKitTweakROP"u8)
             _mimiSetAppKitTweakROP =
-                mimiGetInstanceProcAddr(instance, name, &function) == MimiResult.MIMI_SUCCESS
+                !instance.IsNull
+                && mimiGetInstanceProcAddr(instance, name, &function) == MimiResult.MIMI_SUCCESS
                     ? (delegate* unmanaged<
                         MimiNode,
                         delegate* unmanaged<MimiNode, void*, void*, void>,
@@ -414,7 +416,8 @@ public static unsafe partial class Mimi
                     : null;
         fixed (byte* name = "mimiCreateAppKitViewROP"u8)
             _mimiCreateAppKitViewROP =
-                mimiGetInstanceProcAddr(instance, name, &function) == MimiResult.MIMI_SUCCESS
+                !instance.IsNull
+                && mimiGetInstanceProcAddr(instance, name, &function) == MimiResult.MIMI_SUCCESS
                     ? (delegate* unmanaged<
                         MimiInstance,
                         MimiAppKitViewCreateInfoROP*,
@@ -423,12 +426,14 @@ public static unsafe partial class Mimi
                     : null;
         fixed (byte* name = "mimiGetAppKitSurfaceROP"u8)
             _mimiGetAppKitSurfaceROP =
-                mimiGetInstanceProcAddr(instance, name, &function) == MimiResult.MIMI_SUCCESS
+                !instance.IsNull
+                && mimiGetInstanceProcAddr(instance, name, &function) == MimiResult.MIMI_SUCCESS
                     ? (delegate* unmanaged<MimiSurface, MimiAppKitSurfaceROP*, MimiResult>)function
                     : null;
         fixed (byte* name = "mimiCreateTextAreaROP"u8)
             _mimiCreateTextAreaROP =
-                mimiGetInstanceProcAddr(instance, name, &function) == MimiResult.MIMI_SUCCESS
+                !instance.IsNull
+                && mimiGetInstanceProcAddr(instance, name, &function) == MimiResult.MIMI_SUCCESS
                     ? (delegate* unmanaged<
                         MimiInstance,
                         MimiTextAreaCreateInfoROP*,
@@ -438,17 +443,20 @@ public static unsafe partial class Mimi
                     : null;
         fixed (byte* name = "mimiSetTextAreaValueROP"u8)
             _mimiSetTextAreaValueROP =
-                mimiGetInstanceProcAddr(instance, name, &function) == MimiResult.MIMI_SUCCESS
+                !instance.IsNull
+                && mimiGetInstanceProcAddr(instance, name, &function) == MimiResult.MIMI_SUCCESS
                     ? (delegate* unmanaged<MimiNode, byte*, MimiResult>)function
                     : null;
         fixed (byte* name = "mimiSetTextAreaPlaceholderROP"u8)
             _mimiSetTextAreaPlaceholderROP =
-                mimiGetInstanceProcAddr(instance, name, &function) == MimiResult.MIMI_SUCCESS
+                !instance.IsNull
+                && mimiGetInstanceProcAddr(instance, name, &function) == MimiResult.MIMI_SUCCESS
                     ? (delegate* unmanaged<MimiNode, byte*, MimiResult>)function
                     : null;
         fixed (byte* name = "mimiCreateFieldWithErrorROP"u8)
             _mimiCreateFieldWithErrorROP =
-                mimiGetInstanceProcAddr(instance, name, &function) == MimiResult.MIMI_SUCCESS
+                !instance.IsNull
+                && mimiGetInstanceProcAddr(instance, name, &function) == MimiResult.MIMI_SUCCESS
                     ? (delegate* unmanaged<
                         MimiInstance,
                         MimiFieldWithErrorCreateInfoROP*,
@@ -457,12 +465,14 @@ public static unsafe partial class Mimi
                     : null;
         fixed (byte* name = "mimiSetFieldErrorROP"u8)
             _mimiSetFieldErrorROP =
-                mimiGetInstanceProcAddr(instance, name, &function) == MimiResult.MIMI_SUCCESS
+                !instance.IsNull
+                && mimiGetInstanceProcAddr(instance, name, &function) == MimiResult.MIMI_SUCCESS
                     ? (delegate* unmanaged<MimiNode, byte*, MimiResult>)function
                     : null;
         fixed (byte* name = "mimiSetGtkTweakROP"u8)
             _mimiSetGtkTweakROP =
-                mimiGetInstanceProcAddr(instance, name, &function) == MimiResult.MIMI_SUCCESS
+                !instance.IsNull
+                && mimiGetInstanceProcAddr(instance, name, &function) == MimiResult.MIMI_SUCCESS
                     ? (delegate* unmanaged<
                         MimiNode,
                         delegate* unmanaged<MimiNode, void*, void*, void>,
@@ -471,7 +481,8 @@ public static unsafe partial class Mimi
                     : null;
         fixed (byte* name = "mimiCreateGtkViewROP"u8)
             _mimiCreateGtkViewROP =
-                mimiGetInstanceProcAddr(instance, name, &function) == MimiResult.MIMI_SUCCESS
+                !instance.IsNull
+                && mimiGetInstanceProcAddr(instance, name, &function) == MimiResult.MIMI_SUCCESS
                     ? (delegate* unmanaged<
                         MimiInstance,
                         MimiGtkViewCreateInfoROP*,
@@ -480,7 +491,8 @@ public static unsafe partial class Mimi
                     : null;
         fixed (byte* name = "mimiSetQtTweakROP"u8)
             _mimiSetQtTweakROP =
-                mimiGetInstanceProcAddr(instance, name, &function) == MimiResult.MIMI_SUCCESS
+                !instance.IsNull
+                && mimiGetInstanceProcAddr(instance, name, &function) == MimiResult.MIMI_SUCCESS
                     ? (delegate* unmanaged<
                         MimiNode,
                         delegate* unmanaged<MimiNode, void*, void*, void>,
@@ -489,7 +501,8 @@ public static unsafe partial class Mimi
                     : null;
         fixed (byte* name = "mimiCreateQtViewROP"u8)
             _mimiCreateQtViewROP =
-                mimiGetInstanceProcAddr(instance, name, &function) == MimiResult.MIMI_SUCCESS
+                !instance.IsNull
+                && mimiGetInstanceProcAddr(instance, name, &function) == MimiResult.MIMI_SUCCESS
                     ? (delegate* unmanaged<
                         MimiInstance,
                         MimiQtViewCreateInfoROP*,
@@ -498,22 +511,26 @@ public static unsafe partial class Mimi
                     : null;
         fixed (byte* name = "mimiLoadQmlROP"u8)
             _mimiLoadQmlROP =
-                mimiGetInstanceProcAddr(instance, name, &function) == MimiResult.MIMI_SUCCESS
+                !instance.IsNull
+                && mimiGetInstanceProcAddr(instance, name, &function) == MimiResult.MIMI_SUCCESS
                     ? (delegate* unmanaged<MimiInstance, byte*, void**, MimiResult>)function
                     : null;
         fixed (byte* name = "mimiGetWaylandSurfaceROP"u8)
             _mimiGetWaylandSurfaceROP =
-                mimiGetInstanceProcAddr(instance, name, &function) == MimiResult.MIMI_SUCCESS
+                !instance.IsNull
+                && mimiGetInstanceProcAddr(instance, name, &function) == MimiResult.MIMI_SUCCESS
                     ? (delegate* unmanaged<MimiSurface, MimiWaylandSurfaceROP*, MimiResult>)function
                     : null;
         fixed (byte* name = "mimiGetWin32SurfaceROP"u8)
             _mimiGetWin32SurfaceROP =
-                mimiGetInstanceProcAddr(instance, name, &function) == MimiResult.MIMI_SUCCESS
+                !instance.IsNull
+                && mimiGetInstanceProcAddr(instance, name, &function) == MimiResult.MIMI_SUCCESS
                     ? (delegate* unmanaged<MimiSurface, MimiWin32SurfaceROP*, MimiResult>)function
                     : null;
         fixed (byte* name = "mimiSetWinUiTweakROP"u8)
             _mimiSetWinUiTweakROP =
-                mimiGetInstanceProcAddr(instance, name, &function) == MimiResult.MIMI_SUCCESS
+                !instance.IsNull
+                && mimiGetInstanceProcAddr(instance, name, &function) == MimiResult.MIMI_SUCCESS
                     ? (delegate* unmanaged<
                         MimiNode,
                         delegate* unmanaged<MimiNode, void*, void*, void>,
@@ -522,7 +539,8 @@ public static unsafe partial class Mimi
                     : null;
         fixed (byte* name = "mimiCreateWinUiViewROP"u8)
             _mimiCreateWinUiViewROP =
-                mimiGetInstanceProcAddr(instance, name, &function) == MimiResult.MIMI_SUCCESS
+                !instance.IsNull
+                && mimiGetInstanceProcAddr(instance, name, &function) == MimiResult.MIMI_SUCCESS
                     ? (delegate* unmanaged<
                         MimiInstance,
                         MimiWinUiViewCreateInfoROP*,
@@ -531,13 +549,16 @@ public static unsafe partial class Mimi
                     : null;
         fixed (byte* name = "mimiGetXcbSurfaceROP"u8)
             _mimiGetXcbSurfaceROP =
-                mimiGetInstanceProcAddr(instance, name, &function) == MimiResult.MIMI_SUCCESS
+                !instance.IsNull
+                && mimiGetInstanceProcAddr(instance, name, &function) == MimiResult.MIMI_SUCCESS
                     ? (delegate* unmanaged<MimiSurface, MimiXcbSurfaceROP*, MimiResult>)function
                     : null;
         fixed (byte* name = "mimiGetXlibSurfaceROP"u8)
             _mimiGetXlibSurfaceROP =
-                mimiGetInstanceProcAddr(instance, name, &function) == MimiResult.MIMI_SUCCESS
+                !instance.IsNull
+                && mimiGetInstanceProcAddr(instance, name, &function) == MimiResult.MIMI_SUCCESS
                     ? (delegate* unmanaged<MimiSurface, MimiXlibSurfaceROP*, MimiResult>)function
                     : null;
+        RunInstanceFunctionLoaders(instance);
     }
 }

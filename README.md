@@ -44,6 +44,30 @@ MITSUAMI_LIBRARY=../libmitsuami/target/release/libmitsuami.so dotnet run --proje
 `samples/Counter.Raw` is the same counter on Mitsuamia.Interop alone, and
 `samples/Clone` a form on a CommunityToolkit.Mvvm view model.
 
+## Extensions Mitsuamia.Interop doesn't have
+
+An app that uses an extension of mitsuami's C API that isn't libmitsuami's
+(bemtvi's editor, say) generates its raw layer itself, from the
+extension's registry fragment, with `mitsuamia-gen`:
+
+```sh
+dotnet tool install Mitsuamia.Generator    # the version of the Mitsuamia.Interop it references
+dotnet mitsuamia-gen mimi_btv_editor.xml --namespace SourceGit.Native --out Native
+```
+
+It writes `Native/MimiBtvEditor.g.cs`: the extension's types, and a class
+with its functions and constants (`using static SourceGit.Native.MimiBtvEditor;`
+and they read as in C). The values it adds to the core's enums are typed
+constants there (`MIMI_TYPE_EDITOR_CREATE_INFO_BTV`), as the compiled enums
+can't take new members. Its functions load with the core's as the instance
+starts, through `Mimi.RegisterInstanceFunctionLoader`, which the class calls
+as its assembly loads: enable the extension (`ApplicationOptions.Extensions`)
+and they're there. `--check` fails if the file is stale. Commit the output,
+as this repository does its own.
+
+The tool carries the core's registry, Mitsuamia.Interop's, so only the
+extension's fragment is given.
+
 ## Generating and testing
 
 ```sh

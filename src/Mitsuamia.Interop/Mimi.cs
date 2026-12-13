@@ -69,6 +69,36 @@ public static unsafe partial class Mimi
             start = length,
         };
 
+    private static readonly List<Action<MimiInstance>> Loaders = [];
+    private static MimiInstance _loaded;
+
+    /// <summary>
+    /// Has <see cref="LoadInstanceFunctions"/> run <paramref name="load"/> too: how the
+    /// bindings an app generates for an extension Mitsuamia.Interop doesn't have
+    /// (mitsuamia-gen) take their functions with the core's. If an instance's functions
+    /// are loaded already, it runs now.
+    /// </summary>
+    public static void RegisterInstanceFunctionLoader(Action<MimiInstance> load)
+    {
+        ArgumentNullException.ThrowIfNull(load);
+        lock (Loaders)
+        {
+            Loaders.Add(load);
+            if (!_loaded.IsNull)
+                load(_loaded);
+        }
+    }
+
+    private static void RunInstanceFunctionLoaders(MimiInstance instance)
+    {
+        lock (Loaders)
+        {
+            _loaded = instance;
+            foreach (var load in Loaders)
+                load(instance);
+        }
+    }
+
     static Mimi()
     {
         NativeLibrary.SetDllImportResolver(typeof(Mimi).Assembly, Resolve);

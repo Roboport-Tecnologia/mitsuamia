@@ -20,6 +20,10 @@ sourcegit-scm's) is the stress test that drives all of them.
 - `*.g.cs` files are generated (`gen/Mitsuamia.Generator`): change the
   generator, never them. A fact the registry lacks goes in mitsuami-ffi-gen,
   not in a guess here; list it in `docs/ARCHITECTURE.md` §2.3 meanwhile.
+- The generator is also `mitsuamia-gen`, the dotnet tool apps generate their
+  extensions' raw layer with. Its app mode (fragments given) must keep
+  writing code that compiles against the Mitsuamia.Interop of the same
+  version: the tests' `Generated/MimiRopExtras.g.cs` checks it.
 - After changing either layer, run `tests/run.sh` with `MITSUAMI_LIBRARY`
   set. It needs `gtk4-broadwayd`.
 - Format with `dotnet csharpier format .` (CSharpier, pinned in

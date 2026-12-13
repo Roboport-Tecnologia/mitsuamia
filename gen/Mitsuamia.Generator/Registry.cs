@@ -48,6 +48,9 @@ internal sealed record EnumValue(
 
     public string? Attr(string name) => Attributes.GetValueOrDefault(name);
 
+    /// <summary>The extension that adds it to an enum of another's (<c>extends=</c>).</summary>
+    public string? Extension { get; init; }
+
     /// <summary>The kinds an attribute names, "all" kept as it is.</summary>
     public string[] List(string name) => Attr(name) is { Length: > 0 } v ? v.Split(',') : [];
 }
@@ -139,15 +142,31 @@ internal sealed partial class Registry
     /// <summary><c>MIMI_CURRENT_API_VERSION</c>'s major, minor and patch.</summary>
     public (int Major, int Minor, int Patch) ApiVersion { get; private set; }
 
-    /// <summary>Reads mimi.xml and every <c>mimi_*.xml</c> fragment beside it.</summary>
-    public static Registry Load(string folder)
+    /// <summary>Reads mimi.xml and every <c>mimi_*.xml</c> fragment beside it, then
+    /// <paramref name="more"/>: fragments of extensions it may not have.</summary>
+    public static Registry Load(string folder, IEnumerable<string>? more = null)
     {
         var registry = new Registry();
         registry.Read(XDocument.Load(Path.Combine(folder, "mimi.xml")), null);
         foreach (var file in Directory.GetFiles(folder, "mimi_*.xml").Order(StringComparer.Ordinal))
             registry.ReadFragment(XDocument.Load(file));
+        foreach (var file in more ?? [])
+        {
+            var doc = XDocument.Load(file);
+            // One it has already, as Mitsuamia.Interop does, is read once.
+            if (registry.Extensions.All(x => x.Name != ExtensionName(doc)))
+                registry.ReadFragment(doc);
+        }
         return registry;
     }
+
+    /// <summary>The name of the extension a fragment is.</summary>
+    public static string ExtensionName(XDocument fragment) =>
+        fragment.Root!.Element("extensions")!.Element("extension")!.Attribute("name")!.Value;
+
+    /// <summary>The extension a type is of, or null for the core's.</summary>
+    public string? OwnerOf(string type) =>
+        Extensions.FirstOrDefault(x => x.Types.Contains(type))?.Name;
 
     public StructType Struct(string name) => Structs.First(s => s.Name == name);
 
@@ -179,7 +198,12 @@ internal sealed partial class Registry
                 var value = e.Attribute("value")!.Value;
                 if (e.Attribute("extends")?.Value is { } extends)
                     Enums[extends]
-                        .Values.Add(new EnumValue(name, value, Comment(e), Attributes(e)));
+                        .Values.Add(
+                            new EnumValue(name, value, Comment(e), Attributes(e))
+                            {
+                                Extension = extension.Name,
+                            }
+                        );
                 else
                     extension.Constants.Add(new Constant(name, value, null, null));
             }

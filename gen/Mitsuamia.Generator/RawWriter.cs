@@ -56,17 +56,20 @@ internal sealed class RawWriter(Registry registry)
     {
         var w = new Writer("mitsuami's handles.");
         w.Line($"namespace {Namespace};");
-        foreach (var h in registry.Handles)
-        {
-            w.Line();
-            w.Doc(h.Comment, h.Parent is null ? null : $"A child of <see cref=\"{h.Parent}\"/>.");
-            w.Open($"public readonly record struct {h.Name}(ulong Value)");
-            w.Line("/// <summary>Whether it's <c>MIMI_NULL_HANDLE</c>.</summary>");
-            w.Line("public bool IsNull => Value == 0;");
-            w.Line($"public override string ToString() => $\"{h.Name}({{Value}})\";");
-            w.Close();
-        }
+        foreach (var h in registry.Handles.Where(h => registry.OwnerOf(h.Name) is null))
+            Handle(w, h);
         return w.ToString();
+    }
+
+    private static void Handle(Writer w, Handle h)
+    {
+        w.Line();
+        w.Doc(h.Comment, h.Parent is null ? null : $"A child of <see cref=\"{h.Parent}\"/>.");
+        w.Open($"public readonly record struct {h.Name}(ulong Value)");
+        w.Line("/// <summary>Whether it's <c>MIMI_NULL_HANDLE</c>.</summary>");
+        w.Line("public bool IsNull => Value == 0;");
+        w.Line($"public override string ToString() => $\"{h.Name}({{Value}})\";");
+        w.Close();
     }
 
     private string Enums()
@@ -74,6 +77,12 @@ internal sealed class RawWriter(Registry registry)
         var w = new Writer("mitsuami's enums and bitmasks.");
         w.Line($"namespace {Namespace};");
         foreach (var e in registry.Enums.Values)
+            Enum(w, e);
+        return w.ToString();
+    }
+
+    private void Enum(Writer w, EnumType e)
+    {
         {
             w.Line();
             if (e.Bitmask)
@@ -97,7 +106,6 @@ internal sealed class RawWriter(Registry registry)
             }
             w.Close();
         }
-        return w.ToString();
     }
 
     /// <summary>Every enum value and constant on <c>Mimi</c>, for <c>using static</c>.</summary>
@@ -156,7 +164,15 @@ internal sealed class RawWriter(Registry registry)
         w.Line("using System.Runtime.InteropServices;");
         w.Line();
         w.Line($"namespace {Namespace};");
-        foreach (var s in registry.Structs)
+        foreach (var st in registry.Structs)
+            Struct(w, st, null);
+        return w.ToString();
+    }
+
+    /// <summary>A struct; <paramref name="cls"/> holds the structure types an app's
+    /// extension adds, which the compiled enum doesn't have.</summary>
+    private void Struct(Writer w, StructType s, string? cls)
+    {
         {
             w.Line();
             w.Doc(
@@ -170,7 +186,14 @@ internal sealed class RawWriter(Registry registry)
             if (s.StructureType is { } stype)
             {
                 w.Line($"/// <summary>A {s.Name}, its <c>type</c> filled in.</summary>");
-                w.Line($"public {s.Name}() {{ type = MimiStructureType.{stype}; }}");
+                var owner =
+                    cls is not null
+                    && registry
+                        .Enums["MimiStructureType"]
+                        .Values.Any(v => v.Name == stype && v.Extension == s.Extension)
+                        ? cls
+                        : "MimiStructureType";
+                w.Line($"public {s.Name}() {{ type = {owner}.{stype}; }}");
                 w.Line();
             }
             foreach (var m in s.Members)
@@ -197,7 +220,6 @@ internal sealed class RawWriter(Registry registry)
             }
             w.Close();
         }
-        return w.ToString();
     }
 
     private string Count(string size) =>
@@ -275,7 +297,8 @@ internal sealed class RawWriter(Registry registry)
         w.Line(
             "/// enabled are found, and the others stay <c>MIMI_ERROR_FUNCTION_UNSUPPORTED</c>."
         );
-        w.Line("/// There's one instance per process, so they're kept here.</summary>");
+        w.Line("/// There's one instance per process, so they're kept here. Loaders registered");
+        w.Line("/// with <see cref=\"RegisterInstanceFunctionLoader\"/> run too.</summary>");
         w.Open("public static void LoadInstanceFunctions(MimiInstance instance)");
         w.Line("delegate* unmanaged<void> function;");
         foreach (var c in commands)
@@ -284,11 +307,134 @@ internal sealed class RawWriter(Registry registry)
                 $"delegate* unmanaged<{string.Join(", ", c.Params.Select(ParamType).Append(Type(c.Return)))}>";
             w.Line($"fixed (byte* name = \"{c.Name}\"u8)");
             w.Line(
-                $"    _{c.Name} = mimiGetInstanceProcAddr(instance, name, &function) == MimiResult.MIMI_SUCCESS ? ({pointer})function : null;"
+                $"    _{c.Name} = !instance.IsNull && mimiGetInstanceProcAddr(instance, name, &function) == MimiResult.MIMI_SUCCESS ? ({pointer})function : null;"
             );
         }
+        w.Line("RunInstanceFunctionLoaders(instance);");
         w.Close();
         w.Close();
         return w.ToString();
+    }
+
+    // ── An app's extensions ─────────────────────────────────────────────────
+
+    /// <summary>
+    /// The raw layer of extensions <c>Mitsuamia.Interop</c> doesn't have, for an app to
+    /// generate in its own namespace: a file per extension, its types beside a static
+    /// class with its functions, its constants and the values it adds to the core's
+    /// enums. Those enums are compiled already, so the values are typed constants
+    /// (<c>(MimiStructureType)1000010001</c>), which compare and switch as members do.
+    /// The class registers its loader as its assembly loads, so the instance's
+    /// <c>LoadInstanceFunctions</c> finds its functions too.
+    /// </summary>
+    public Dictionary<string, string> WriteExtensions(IEnumerable<string> extensions, string ns) =>
+        extensions.ToDictionary(x => $"{ClassName(x)}.g.cs", x => ExtensionFile(x, ns));
+
+    /// <summary><c>MIMI_BTV_editor</c>: <c>MimiBtvEditor</c>.</summary>
+    public static string ClassName(string extension) => "Mimi" + Names.Pascal(extension[5..]);
+
+    private string ExtensionFile(string name, string ns)
+    {
+        var x = registry.Extensions.First(e => e.Name == name);
+        var cls = ClassName(name);
+        var (major, minor, _) = registry.ApiVersion;
+        var w = new Writer(
+            $"{name}, for Mitsuamia.Interop on mitsuami's C API {major}.{minor} (mitsuamia-gen)."
+        );
+        w.Line("using System.Runtime.CompilerServices;");
+        w.Line("using System.Runtime.InteropServices;");
+        w.Line("using Mitsuamia.Interop;");
+        w.Line();
+        w.Line($"namespace {ns};");
+
+        var owned = registry
+            .Enums.Values.Where(e =>
+                registry.OwnerOf(EnumTypeName(e)) == name || registry.OwnerOf(e.Name) == name
+            )
+            .ToList();
+        foreach (var e in owned)
+            Enum(w, e);
+        foreach (var h in registry.Handles.Where(h => registry.OwnerOf(h.Name) == name))
+            Handle(w, h);
+        foreach (var st in registry.Structs.Where(st => st.Extension == name))
+            Struct(w, st, cls);
+
+        w.Line();
+        w.Doc(
+            $"<c>{name}</c>: its functions, from <c>mimiGetInstanceProcAddr</c>, and its constants. <c>using static {ns}.{cls};</c> and they read as in C."
+        );
+        w.Open($"public static unsafe partial class {cls}");
+        foreach (var c in x.Constants)
+        {
+            if (c.Value.StartsWith('"'))
+            {
+                w.Line($"/// <summary>{name}'s name, NUL-terminated UTF-8.</summary>");
+                w.Line($"public static ReadOnlySpan<byte> {c.Name} => {c.Value}u8;");
+            }
+            else
+                w.Line($"public const uint {c.Name} = {c.Value};");
+        }
+        // What it adds to others' enums, the core's above all.
+        foreach (var e in registry.Enums.Values.Where(e => !owned.Contains(e)))
+        foreach (var v in e.Values.Where(v => v.Extension == name))
+        {
+            w.Doc(v.Comment);
+            w.Line($"public const {EnumTypeName(e)} {v.Name} = ({EnumTypeName(e)}){v.Value};");
+        }
+        // Its own enums' values too, for using static.
+        foreach (var e in owned)
+        foreach (var v in e.Values)
+            w.Line($"public const {EnumTypeName(e)} {v.Name} = {EnumTypeName(e)}.{v.Name};");
+        w.Line();
+
+        var commands = registry.Commands.Where(c => c.Extension == name).ToList();
+        foreach (var c in commands)
+            ExtensionCommand(w, c, cls);
+        w.Line(
+            "/// <summary>Takes its functions from the instance: found if the instance enabled it,"
+        );
+        w.Line("/// and <c>MIMI_ERROR_FUNCTION_UNSUPPORTED</c> otherwise.</summary>");
+        w.Open("public static void LoadInstanceFunctions(MimiInstance instance)");
+        w.Line("delegate* unmanaged<void> function;");
+        foreach (var c in commands)
+        {
+            w.Line($"fixed (byte* name = \"{c.Name}\"u8)");
+            w.Line(
+                $"    _{c.Name} = !instance.IsNull && Mimi.mimiGetInstanceProcAddr(instance, name, &function) == MimiResult.MIMI_SUCCESS ? ({CommandPointer(c)})function : null;"
+            );
+        }
+        w.Close();
+        w.Line();
+        w.Line(
+            "/// <summary>Loads its functions with the core's, as its assembly loads.</summary>"
+        );
+        w.Line("[ModuleInitializer]");
+        w.Line(
+            "internal static void Register() => Mimi.RegisterInstanceFunctionLoader(LoadInstanceFunctions);"
+        );
+        w.Close();
+        return w.ToString();
+    }
+
+    private string EnumTypeName(EnumType e) =>
+        e.Bitmask ? registry.Bitmasks.First(b => b.Bits == e.Name).Name : e.Name;
+
+    private string CommandPointer(Command c) =>
+        $"delegate* unmanaged<{string.Join(", ", c.Params.Select(ParamType).Append(Type(c.Return)))}>";
+
+    private void ExtensionCommand(Writer w, Command c, string cls)
+    {
+        var args = string.Join(", ", c.Params.Select(p => Names.Id(p.Name)));
+        w.Line($"private static {CommandPointer(c)} _{c.Name};");
+        w.Line();
+        CommandDoc(w, c);
+        w.Line(
+            $"/// <remarks><c>MIMI_ERROR_FUNCTION_UNSUPPORTED</c> until <see cref=\"LoadInstanceFunctions\"/> finds it.</remarks>"
+        );
+        w.Line($"public static {Type(c.Return)} {c.Name}({Parameters(c)}) =>");
+        w.Line(
+            $"    _{c.Name} is null ? MimiResult.MIMI_ERROR_FUNCTION_UNSUPPORTED : _{c.Name}({args});"
+        );
+        w.Line();
     }
 }

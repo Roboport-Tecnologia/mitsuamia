@@ -12,6 +12,9 @@ root="$(cd "$(dirname "$0")/.." && pwd)"
 cd "$root"
 
 dotnet run --project gen/Mitsuamia.Generator -- --check
+# The tests' own bindings for extras, as an app makes them (mitsuamia-gen).
+dotnet run --project gen/Mitsuamia.Generator -- registry/mimi_rop_extras.xml \
+    --namespace Mitsuamia.Tests.AdHoc --out tests/Mitsuamia.Tests/Generated --check
 dotnet tool restore >/dev/null
 dotnet csharpier check .
 dotnet build Mitsuamia.slnx -warnaserror -nologo -v quiet

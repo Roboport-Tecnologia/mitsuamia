@@ -53,6 +53,15 @@ line for line. `samples/Counter.Raw` is mitsuami's `counter.c` on it.
   An extension's come from `mimiGetInstanceProcAddr` through
   `LoadInstanceFunctions(instance)`; until then, and for an extension not
   enabled, they return `MIMI_ERROR_FUNCTION_UNSUPPORTED`.
+- **An app's extensions.** An extension Mitsuamia.Interop doesn't have
+  (bemtvi's editor) gets its raw layer in the app's own project, from its
+  registry fragment, by `mitsuamia-gen` (the generator as a dotnet tool,
+  carrying the core's registry): a file per extension, its values in the
+  core's enums as typed constants, and a loader its class registers with
+  `Mimi.RegisterInstanceFunctionLoader` as its assembly loads. The tests
+  make extras' this way (`tests/Mitsuamia.Tests/Generated`) and call it.
+  Its ergonomic classes (as `Mitsuamia.Extras.TextArea`) would need
+  `Node`'s authoring members public; that waits for bemtvi's fragment.
 - The header's inline helpers (`mimiLengthSpacing`, `mimiEdgesAll`…) and
   macros (`MIMI_MAKE_VERSION`, `MIMI_SUCCEEDED`…) are written by hand: the
   registry doesn't list the helpers.

@@ -2,6 +2,13 @@
   <!-- Every project: the .NET SDK's analyzers at their recommended rules, the
        code style rules (IDE*) in builds too, so tests/run.sh's -warnaserror
        fails on them. -->
+  <!-- One version for the three packages: mitsuamia-gen carries the registry
+       Mitsuamia.Interop was generated from, so an app's bindings take the
+       tool of the version of the Mitsuamia.Interop it references. -->
+  <PropertyGroup>
+    <Version>0.1.0</Version>
+  </PropertyGroup>
+
   <PropertyGroup>
     <AnalysisLevel>latest-recommended</AnalysisLevel>
     <EnforceCodeStyleInBuild>true</EnforceCodeStyleInBuild>

@@ -167,6 +167,8 @@ public static unsafe class Application
         {
             Node.ForgetAll();
             Mimi.mimiDestroyInstance(instance);
+            // Its extensions' functions go with it.
+            Mimi.LoadInstanceFunctions(default);
             Instance = default;
             _thread = null;
             SynchronizationContext.SetSynchronizationContext(previous);
