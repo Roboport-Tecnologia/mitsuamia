@@ -15,6 +15,7 @@ public readonly record struct MimiCanvas(ulong Value)
 {
     /// <summary>Whether it's <c>MIMI_NULL_HANDLE</c>.</summary>
     public bool IsNull => Value == 0;
+
     public override string ToString() => $"MimiCanvas({Value})";
 }
 
@@ -27,6 +28,7 @@ public readonly record struct MimiSurface(ulong Value)
 {
     /// <summary>Whether it's <c>MIMI_NULL_HANDLE</c>.</summary>
     public bool IsNull => Value == 0;
+
     public override string ToString() => $"MimiSurface({Value})";
 }
 
@@ -37,6 +39,7 @@ public readonly record struct MimiInstance(ulong Value)
 {
     /// <summary>Whether it's <c>MIMI_NULL_HANDLE</c>.</summary>
     public bool IsNull => Value == 0;
+
     public override string ToString() => $"MimiInstance({Value})";
 }
 
@@ -49,6 +52,7 @@ public readonly record struct MimiNode(ulong Value)
 {
     /// <summary>Whether it's <c>MIMI_NULL_HANDLE</c>.</summary>
     public bool IsNull => Value == 0;
+
     public override string ToString() => $"MimiNode({Value})";
 }
 
@@ -61,6 +65,7 @@ public readonly record struct MimiTimer(ulong Value)
 {
     /// <summary>Whether it's <c>MIMI_NULL_HANDLE</c>.</summary>
     public bool IsNull => Value == 0;
+
     public override string ToString() => $"MimiTimer({Value})";
 }
 
@@ -73,5 +78,6 @@ public readonly record struct MimiRequest(ulong Value)
 {
     /// <summary>Whether it's <c>MIMI_NULL_HANDLE</c>.</summary>
     public bool IsNull => Value == 0;
+
     public override string ToString() => $"MimiRequest({Value})";
 }

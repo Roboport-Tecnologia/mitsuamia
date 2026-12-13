@@ -18,7 +18,11 @@ public static unsafe partial class Mimi
     /// Fails with <c>MIMI_ERROR_VALIDATION_FAILURE</c>, <c>MIMI_ERROR_HANDLE_INVALID</c>, <c>MIMI_ERROR_WRONG_THREAD</c>, <c>MIMI_ERROR_CALL_ORDER_INVALID</c>, <c>MIMI_ERROR_RUNTIME_FAILURE</c>.
     /// </summary>
     [LibraryImport(LibraryName, EntryPoint = "mimiCreateDrawn")]
-    public static partial MimiResult mimiCreateDrawn(MimiInstance instance, MimiDrawnCreateInfo* createInfo, MimiNode* drawn);
+    public static partial MimiResult mimiCreateDrawn(
+        MimiInstance instance,
+        MimiDrawnCreateInfo* createInfo,
+        MimiNode* drawn
+    );
 
     /// <summary>
     /// Changes a drawn widget's natural size, as its content changed.
@@ -44,7 +48,13 @@ public static unsafe partial class Mimi
     /// Fails with <c>MIMI_ERROR_VALIDATION_FAILURE</c>, <c>MIMI_ERROR_HANDLE_INVALID</c>, <c>MIMI_ERROR_RUNTIME_FAILURE</c>.
     /// </summary>
     [LibraryImport(LibraryName, EntryPoint = "mimiCanvasDrawRect")]
-    public static partial MimiResult mimiCanvasDrawRect(MimiCanvas canvas, MimiRect2Df* rect, float cornerRadius, MimiColor color, float strokeWidth);
+    public static partial MimiResult mimiCanvasDrawRect(
+        MimiCanvas canvas,
+        MimiRect2Df* rect,
+        float cornerRadius,
+        MimiColor color,
+        float strokeWidth
+    );
 
     /// <summary>
     /// Draws the ellipse inside <c>rect</c>, filled or its outline, as <c>mimiCanvasDrawRect</c> does.
@@ -54,7 +64,12 @@ public static unsafe partial class Mimi
     /// Fails with <c>MIMI_ERROR_VALIDATION_FAILURE</c>, <c>MIMI_ERROR_HANDLE_INVALID</c>, <c>MIMI_ERROR_RUNTIME_FAILURE</c>.
     /// </summary>
     [LibraryImport(LibraryName, EntryPoint = "mimiCanvasDrawEllipse")]
-    public static partial MimiResult mimiCanvasDrawEllipse(MimiCanvas canvas, MimiRect2Df* rect, MimiColor color, float strokeWidth);
+    public static partial MimiResult mimiCanvasDrawEllipse(
+        MimiCanvas canvas,
+        MimiRect2Df* rect,
+        MimiColor color,
+        float strokeWidth
+    );
 
     /// <summary>
     /// Draws a path of lines and curves, filled or its outline, as <c>mimiCanvasDrawRect</c> does. It starts with <c>MIMI_PATH_VERB_MOVE_TO</c>.
@@ -64,7 +79,13 @@ public static unsafe partial class Mimi
     /// Fails with <c>MIMI_ERROR_VALIDATION_FAILURE</c>, <c>MIMI_ERROR_HANDLE_INVALID</c>, <c>MIMI_ERROR_RUNTIME_FAILURE</c>.
     /// </summary>
     [LibraryImport(LibraryName, EntryPoint = "mimiCanvasDrawPath")]
-    public static partial MimiResult mimiCanvasDrawPath(MimiCanvas canvas, uint elementCount, MimiPathElement* elements, MimiColor color, float strokeWidth);
+    public static partial MimiResult mimiCanvasDrawPath(
+        MimiCanvas canvas,
+        uint elementCount,
+        MimiPathElement* elements,
+        MimiColor color,
+        float strokeWidth
+    );
 
     /// <summary>
     /// The node an event is about, with its <c>userData</c>, as <c>header</c>: for any event, so an app or binding needn't know which events name a node. <c>header-&gt;node</c> is <c>MIMI_NULL_HANDLE</c> for an event about none (and for a menu item chosen from the app's own menu bar or the tray). <c>header-&gt;type</c> is the event's. Any thread may call it.
@@ -74,7 +95,10 @@ public static unsafe partial class Mimi
     /// Any thread may call it. Fails with <c>MIMI_ERROR_VALIDATION_FAILURE</c>, <c>MIMI_ERROR_RUNTIME_FAILURE</c>.
     /// </summary>
     [LibraryImport(LibraryName, EntryPoint = "mimiGetEventNode")]
-    public static partial MimiResult mimiGetEventNode(MimiEventDataBaseHeader* @event, MimiEventDataNodeHeader* header);
+    public static partial MimiResult mimiGetEventNode(
+        MimiEventDataBaseHeader* @event,
+        MimiEventDataNodeHeader* header
+    );
 
     /// <summary>
     /// The request an event answers, with its <c>userData</c> and outcome, as <c>header</c>: for any event, so an app or binding needn't know which events answer requests. <c>header-&gt;request</c> is <c>MIMI_NULL_HANDLE</c> for an event that answers none. <c>header-&gt;type</c> is the event's. Any thread may call it.
@@ -84,7 +108,10 @@ public static unsafe partial class Mimi
     /// Any thread may call it. Fails with <c>MIMI_ERROR_VALIDATION_FAILURE</c>, <c>MIMI_ERROR_RUNTIME_FAILURE</c>.
     /// </summary>
     [LibraryImport(LibraryName, EntryPoint = "mimiGetEventRequest")]
-    public static partial MimiResult mimiGetEventRequest(MimiEventDataBaseHeader* @event, MimiEventDataRequestHeader* header);
+    public static partial MimiResult mimiGetEventRequest(
+        MimiEventDataBaseHeader* @event,
+        MimiEventDataRequestHeader* header
+    );
 
     /// <summary>
     /// Shows pixels from memory in an image; they're copied, so <c>pixels</c> and its data may go when this returns. A file is <c>MIMI_TEXT_PROPERTY_IMAGE_FILE</c>.
@@ -104,7 +131,11 @@ public static unsafe partial class Mimi
     /// Fails with <c>MIMI_ERROR_VALIDATION_FAILURE</c>, <c>MIMI_ERROR_HANDLE_INVALID</c>, <c>MIMI_ERROR_WRONG_THREAD</c>, <c>MIMI_ERROR_CALL_ORDER_INVALID</c>, <c>MIMI_ERROR_RUNTIME_FAILURE</c>.
     /// </summary>
     [LibraryImport(LibraryName, EntryPoint = "mimiSetVectorIcon")]
-    public static partial MimiResult mimiSetVectorIcon(MimiNode node, byte* pathData, MimiRect2Df* viewBox);
+    public static partial MimiResult mimiSetVectorIcon(
+        MimiNode node,
+        byte* pathData,
+        MimiRect2Df* viewBox
+    );
 
     /// <summary>
     /// The API version this library has: any thread may ask, with or without an instance.
@@ -122,7 +153,11 @@ public static unsafe partial class Mimi
     /// Any thread may call it. Fails with <c>MIMI_ERROR_VALIDATION_FAILURE</c>, <c>MIMI_ERROR_SIZE_INSUFFICIENT</c>, <c>MIMI_ERROR_RUNTIME_FAILURE</c>.
     /// </summary>
     [LibraryImport(LibraryName, EntryPoint = "mimiEnumerateInstanceExtensionProperties")]
-    public static partial MimiResult mimiEnumerateInstanceExtensionProperties(uint propertyCapacityInput, uint* propertyCountOutput, MimiExtensionProperties* properties);
+    public static partial MimiResult mimiEnumerateInstanceExtensionProperties(
+        uint propertyCapacityInput,
+        uint* propertyCountOutput,
+        MimiExtensionProperties* properties
+    );
 
     /// <summary>
     /// A function by name (<c>"mimiCreateNode"</c>, <c>"mimiCreateChartACME"</c>), for bindings that load the library at run time, and for extensions' functions, which a library may not have: cast it to the function's own type. With <c>MIMI_NULL_HANDLE</c>, only the functions that need no instance (<c>mimiCreateInstance</c>, <c>mimiGetApiVersion</c>, <c>mimiEnumerateInstanceExtensionProperties</c>, <c>mimiResultToString</c>, <c>mimiShowFatalError</c> and this one); with the instance, every core function and those of the extensions it enabled. Any other is <c>MIMI_ERROR_FUNCTION_UNSUPPORTED</c>, and <c>*function</c> is NULL. Any thread may call it.
@@ -132,7 +167,11 @@ public static unsafe partial class Mimi
     /// Any thread may call it. Fails with <c>MIMI_ERROR_VALIDATION_FAILURE</c>, <c>MIMI_ERROR_HANDLE_INVALID</c>, <c>MIMI_ERROR_FUNCTION_UNSUPPORTED</c>, <c>MIMI_ERROR_RUNTIME_FAILURE</c>.
     /// </summary>
     [LibraryImport(LibraryName, EntryPoint = "mimiGetInstanceProcAddr")]
-    public static partial MimiResult mimiGetInstanceProcAddr(MimiInstance instance, byte* name, delegate* unmanaged<void>* function);
+    public static partial MimiResult mimiGetInstanceProcAddr(
+        MimiInstance instance,
+        byte* name,
+        delegate* unmanaged<void>* function
+    );
 
     /// <summary>
     /// Makes the instance: checks the app's API version and the extensions it enables, and keeps how it runs. It doesn't start the platform: <c>mimiRunInstance</c> does. One instance at a time; the thread that makes it is the one every other call is made on (the main thread, as macOS requires).
@@ -142,7 +181,10 @@ public static unsafe partial class Mimi
     /// Any thread may call it. Fails with <c>MIMI_ERROR_VALIDATION_FAILURE</c>, <c>MIMI_ERROR_API_VERSION_UNSUPPORTED</c>, <c>MIMI_ERROR_EXTENSION_NOT_PRESENT</c>, <c>MIMI_ERROR_LIMIT_REACHED</c>, <c>MIMI_ERROR_RUNTIME_FAILURE</c>.
     /// </summary>
     [LibraryImport(LibraryName, EntryPoint = "mimiCreateInstance")]
-    public static partial MimiResult mimiCreateInstance(MimiInstanceCreateInfo* createInfo, MimiInstance* instance);
+    public static partial MimiResult mimiCreateInstance(
+        MimiInstanceCreateInfo* createInfo,
+        MimiInstance* instance
+    );
 
     /// <summary>
     /// Turns an embedded instance's platform loop from the host's own: what's ready, after waiting up to <c>timeoutNs</c> nanoseconds for something to be (0: not at all; negative: as long as it takes), calling the event callback from inside. <c>MIMI_TIMEOUT_EXPIRED</c> if nothing came. A platform's nested loop (a menu tracked, a live resize on macOS) keeps it from returning until that ends, the callback called meanwhile. <c>MIMI_ERROR_FEATURE_UNSUPPORTED</c> where the platform's loop can only be its own app's: a host that runs that loop calls nothing.
@@ -184,7 +226,12 @@ public static unsafe partial class Mimi
     /// Fails with <c>MIMI_ERROR_VALIDATION_FAILURE</c>, <c>MIMI_ERROR_HANDLE_INVALID</c>, <c>MIMI_ERROR_WRONG_THREAD</c>, <c>MIMI_ERROR_CALL_ORDER_INVALID</c>, <c>MIMI_ERROR_RUNTIME_FAILURE</c>.
     /// </summary>
     [LibraryImport(LibraryName, EntryPoint = "mimiSetLocales")]
-    public static partial MimiResult mimiSetLocales(MimiInstance instance, uint localeCount, MimiLocale* locales, byte* fallbackLanguage);
+    public static partial MimiResult mimiSetLocales(
+        MimiInstance instance,
+        uint localeCount,
+        MimiLocale* locales,
+        byte* fallbackLanguage
+    );
 
     /// <summary>
     /// Shows the app in <c>language</c>, if it has translations for it, over the user's languages; NULL goes back to them.
@@ -204,7 +251,12 @@ public static unsafe partial class Mimi
     /// Fails with <c>MIMI_ERROR_VALIDATION_FAILURE</c>, <c>MIMI_ERROR_HANDLE_INVALID</c>, <c>MIMI_ERROR_WRONG_THREAD</c>, <c>MIMI_ERROR_CALL_ORDER_INVALID</c>, <c>MIMI_ERROR_RUNTIME_FAILURE</c>, <c>MIMI_ERROR_SIZE_INSUFFICIENT</c>.
     /// </summary>
     [LibraryImport(LibraryName, EntryPoint = "mimiGetLanguage")]
-    public static partial MimiResult mimiGetLanguage(MimiInstance instance, uint languageCapacityInput, uint* languageCountOutput, byte* language);
+    public static partial MimiResult mimiGetLanguage(
+        MimiInstance instance,
+        uint languageCapacityInput,
+        uint* languageCountOutput,
+        byte* language
+    );
 
     /// <summary>
     /// The message <c>id</c> in the app's language, with its arguments, by the two-call idiom. A message no locale has comes back as its id, and one that doesn't format as far as it does; the messenger warns of each, once.
@@ -214,7 +266,15 @@ public static unsafe partial class Mimi
     /// Fails with <c>MIMI_ERROR_VALIDATION_FAILURE</c>, <c>MIMI_ERROR_HANDLE_INVALID</c>, <c>MIMI_ERROR_WRONG_THREAD</c>, <c>MIMI_ERROR_CALL_ORDER_INVALID</c>, <c>MIMI_ERROR_RUNTIME_FAILURE</c>, <c>MIMI_ERROR_SIZE_INSUFFICIENT</c>.
     /// </summary>
     [LibraryImport(LibraryName, EntryPoint = "mimiTranslate")]
-    public static partial MimiResult mimiTranslate(MimiInstance instance, byte* id, uint argCount, MimiTranslationArg* args, uint textCapacityInput, uint* textCountOutput, byte* text);
+    public static partial MimiResult mimiTranslate(
+        MimiInstance instance,
+        byte* id,
+        uint argCount,
+        MimiTranslationArg* args,
+        uint textCapacityInput,
+        uint* textCountOutput,
+        byte* text
+    );
 
     /// <summary>
     /// Changes the parts of a node's layout <c>layoutInfo.mask</c> names, and leaves the rest.
@@ -244,7 +304,11 @@ public static unsafe partial class Mimi
     /// Fails with <c>MIMI_ERROR_VALIDATION_FAILURE</c>, <c>MIMI_ERROR_HANDLE_INVALID</c>, <c>MIMI_ERROR_WRONG_THREAD</c>, <c>MIMI_ERROR_CALL_ORDER_INVALID</c>, <c>MIMI_ERROR_RUNTIME_FAILURE</c>.
     /// </summary>
     [LibraryImport(LibraryName, EntryPoint = "mimiCreateList")]
-    public static partial MimiResult mimiCreateList(MimiInstance instance, MimiListCreateInfo* createInfo, MimiNode* list);
+    public static partial MimiResult mimiCreateList(
+        MimiInstance instance,
+        MimiListCreateInfo* createInfo,
+        MimiNode* list
+    );
 
     /// <summary>
     /// A list's or table's rows, by key, in order: the platform builds those it shows. Keys are unique; a row whose key stays keeps its nodes.
@@ -264,7 +328,12 @@ public static unsafe partial class Mimi
     /// Fails with <c>MIMI_ERROR_VALIDATION_FAILURE</c>, <c>MIMI_ERROR_HANDLE_INVALID</c>, <c>MIMI_ERROR_WRONG_THREAD</c>, <c>MIMI_ERROR_CALL_ORDER_INVALID</c>, <c>MIMI_ERROR_RUNTIME_FAILURE</c>.
     /// </summary>
     [LibraryImport(LibraryName, EntryPoint = "mimiSetMenu")]
-    public static partial MimiResult mimiSetMenu(MimiNode node, MimiMenuTarget menu, uint itemCount, MimiMenuItem* items);
+    public static partial MimiResult mimiSetMenu(
+        MimiNode node,
+        MimiMenuTarget menu,
+        uint itemCount,
+        MimiMenuItem* items
+    );
 
     /// <summary>
     /// Sets the app's menu bar (<c>window</c> <c>MIMI_NULL_HANDLE</c>) or a window's own menus: its menus are the top-level submenus of <c>items</c>. The platform shows the app's as its menu bar (macOS's, with the roles' items in the app menu) or as it shows an app's menus, and a window's with them, in that window. Choosing an item, by a click or its shortcut, sends <c>MIMI_TYPE_EVENT_DATA_MENU_ITEM_CHOSEN</c>. Set it again to change it.
@@ -274,7 +343,12 @@ public static unsafe partial class Mimi
     /// Fails with <c>MIMI_ERROR_VALIDATION_FAILURE</c>, <c>MIMI_ERROR_HANDLE_INVALID</c>, <c>MIMI_ERROR_WRONG_THREAD</c>, <c>MIMI_ERROR_CALL_ORDER_INVALID</c>, <c>MIMI_ERROR_RUNTIME_FAILURE</c>.
     /// </summary>
     [LibraryImport(LibraryName, EntryPoint = "mimiSetMenuBar")]
-    public static partial MimiResult mimiSetMenuBar(MimiInstance instance, MimiNode window, uint itemCount, MimiMenuItem* items);
+    public static partial MimiResult mimiSetMenuBar(
+        MimiInstance instance,
+        MimiNode window,
+        uint itemCount,
+        MimiMenuItem* items
+    );
 
     /// <summary>
     /// Shows the app's tray icon (a status item on macOS, an icon in the notification area elsewhere), or changes it. Choosing an item of its menu sends <c>MIMI_TYPE_EVENT_DATA_MENU_ITEM_CHOSEN</c>.
@@ -322,7 +396,11 @@ public static unsafe partial class Mimi
     /// Fails with <c>MIMI_ERROR_VALIDATION_FAILURE</c>, <c>MIMI_ERROR_HANDLE_INVALID</c>, <c>MIMI_ERROR_WRONG_THREAD</c>, <c>MIMI_ERROR_CALL_ORDER_INVALID</c>, <c>MIMI_ERROR_RUNTIME_FAILURE</c>.
     /// </summary>
     [LibraryImport(LibraryName, EntryPoint = "mimiCreateNode")]
-    public static partial MimiResult mimiCreateNode(MimiInstance instance, MimiNodeCreateInfo* createInfo, MimiNode* node);
+    public static partial MimiResult mimiCreateNode(
+        MimiInstance instance,
+        MimiNodeCreateInfo* createInfo,
+        MimiNode* node
+    );
 
     /// <summary>
     /// Makes a scroll view along <c>axes</c>, last in <c>createInfo-&gt;parent</c> or in no tree yet, and the container it scrolls: append to <c>*content</c>. The content keeps its natural length along the scrolling axes and stretches across the other; it's a column unless it scrolls only sideways.
@@ -332,7 +410,12 @@ public static unsafe partial class Mimi
     /// Fails with <c>MIMI_ERROR_VALIDATION_FAILURE</c>, <c>MIMI_ERROR_HANDLE_INVALID</c>, <c>MIMI_ERROR_WRONG_THREAD</c>, <c>MIMI_ERROR_CALL_ORDER_INVALID</c>, <c>MIMI_ERROR_RUNTIME_FAILURE</c>.
     /// </summary>
     [LibraryImport(LibraryName, EntryPoint = "mimiCreateScrollView")]
-    public static partial MimiResult mimiCreateScrollView(MimiInstance instance, MimiScrollViewCreateInfo* createInfo, MimiNode* scrollView, MimiNode* content);
+    public static partial MimiResult mimiCreateScrollView(
+        MimiInstance instance,
+        MimiScrollViewCreateInfo* createInfo,
+        MimiNode* scrollView,
+        MimiNode* content
+    );
 
     /// <summary>
     /// Names a node for the debug messenger's messages only: a message about it carries the name in <c>nodeName</c>, and stderr's say it. NULL or empty takes the name away. It goes with the node.
@@ -360,7 +443,11 @@ public static unsafe partial class Mimi
     /// Fails with <c>MIMI_ERROR_VALIDATION_FAILURE</c>, <c>MIMI_ERROR_HANDLE_INVALID</c>, <c>MIMI_ERROR_WRONG_THREAD</c>, <c>MIMI_ERROR_CALL_ORDER_INVALID</c>, <c>MIMI_ERROR_RUNTIME_FAILURE</c>.
     /// </summary>
     [LibraryImport(LibraryName, EntryPoint = "mimiAppendChildren")]
-    public static partial MimiResult mimiAppendChildren(MimiNode parent, uint childCount, MimiNode* children);
+    public static partial MimiResult mimiAppendChildren(
+        MimiNode parent,
+        uint childCount,
+        MimiNode* children
+    );
 
     /// <summary>
     /// Puts <c>child</c> in <c>parent</c> at <c>index</c>, clamped to where nodes of its sort go (see <c>mimiAppendChildren</c>), moving it from where it was.
@@ -388,7 +475,12 @@ public static unsafe partial class Mimi
     /// Fails with <c>MIMI_ERROR_VALIDATION_FAILURE</c>, <c>MIMI_ERROR_HANDLE_INVALID</c>, <c>MIMI_ERROR_WRONG_THREAD</c>, <c>MIMI_ERROR_CALL_ORDER_INVALID</c>, <c>MIMI_ERROR_RUNTIME_FAILURE</c>, <c>MIMI_ERROR_SIZE_INSUFFICIENT</c>.
     /// </summary>
     [LibraryImport(LibraryName, EntryPoint = "mimiEnumerateChildren")]
-    public static partial MimiResult mimiEnumerateChildren(MimiNode node, uint childCapacityInput, uint* childCountOutput, MimiNode* children);
+    public static partial MimiResult mimiEnumerateChildren(
+        MimiNode node,
+        uint childCapacityInput,
+        uint* childCountOutput,
+        MimiNode* children
+    );
 
     /// <summary>
     /// The instance a node belongs to, so code handed only a node (a helper that makes a child in a parent, a control made of others) needs no instance passed beside it.
@@ -418,7 +510,11 @@ public static unsafe partial class Mimi
     /// Fails with <c>MIMI_ERROR_VALIDATION_FAILURE</c>, <c>MIMI_ERROR_HANDLE_INVALID</c>, <c>MIMI_ERROR_WRONG_THREAD</c>, <c>MIMI_ERROR_CALL_ORDER_INVALID</c>, <c>MIMI_ERROR_RUNTIME_FAILURE</c>.
     /// </summary>
     [LibraryImport(LibraryName, EntryPoint = "mimiSetTextProperty")]
-    public static partial MimiResult mimiSetTextProperty(MimiNode node, MimiTextProperty property, byte* value);
+    public static partial MimiResult mimiSetTextProperty(
+        MimiNode node,
+        MimiTextProperty property,
+        byte* value
+    );
 
     /// <summary>
     /// Sets one of a node's flags.
@@ -426,7 +522,11 @@ public static unsafe partial class Mimi
     /// Fails with <c>MIMI_ERROR_VALIDATION_FAILURE</c>, <c>MIMI_ERROR_HANDLE_INVALID</c>, <c>MIMI_ERROR_WRONG_THREAD</c>, <c>MIMI_ERROR_CALL_ORDER_INVALID</c>, <c>MIMI_ERROR_RUNTIME_FAILURE</c>.
     /// </summary>
     [LibraryImport(LibraryName, EntryPoint = "mimiSetBoolProperty")]
-    public static partial MimiResult mimiSetBoolProperty(MimiNode node, MimiBoolProperty property, MimiBool32 value);
+    public static partial MimiResult mimiSetBoolProperty(
+        MimiNode node,
+        MimiBoolProperty property,
+        MimiBool32 value
+    );
 
     /// <summary>
     /// Sets one of a node's numbers.
@@ -434,7 +534,11 @@ public static unsafe partial class Mimi
     /// Fails with <c>MIMI_ERROR_VALIDATION_FAILURE</c>, <c>MIMI_ERROR_HANDLE_INVALID</c>, <c>MIMI_ERROR_WRONG_THREAD</c>, <c>MIMI_ERROR_CALL_ORDER_INVALID</c>, <c>MIMI_ERROR_RUNTIME_FAILURE</c>.
     /// </summary>
     [LibraryImport(LibraryName, EntryPoint = "mimiSetNumberProperty")]
-    public static partial MimiResult mimiSetNumberProperty(MimiNode node, MimiNumberProperty property, double value);
+    public static partial MimiResult mimiSetNumberProperty(
+        MimiNode node,
+        MimiNumberProperty property,
+        double value
+    );
 
     /// <summary>
     /// A slider's or number field's range, and its step (0: the platform's). Set it before its value, which it clamps.
@@ -442,7 +546,12 @@ public static unsafe partial class Mimi
     /// Fails with <c>MIMI_ERROR_VALIDATION_FAILURE</c>, <c>MIMI_ERROR_HANDLE_INVALID</c>, <c>MIMI_ERROR_WRONG_THREAD</c>, <c>MIMI_ERROR_CALL_ORDER_INVALID</c>, <c>MIMI_ERROR_RUNTIME_FAILURE</c>.
     /// </summary>
     [LibraryImport(LibraryName, EntryPoint = "mimiSetNumberRange")]
-    public static partial MimiResult mimiSetNumberRange(MimiNode node, double min, double max, double step);
+    public static partial MimiResult mimiSetNumberRange(
+        MimiNode node,
+        double min,
+        double max,
+        double step
+    );
 
     /// <summary>
     /// Sets one of a node's choices: <c>value</c> is of the enum <c>property</c> names.
@@ -450,7 +559,11 @@ public static unsafe partial class Mimi
     /// Fails with <c>MIMI_ERROR_VALIDATION_FAILURE</c>, <c>MIMI_ERROR_HANDLE_INVALID</c>, <c>MIMI_ERROR_WRONG_THREAD</c>, <c>MIMI_ERROR_CALL_ORDER_INVALID</c>, <c>MIMI_ERROR_RUNTIME_FAILURE</c>.
     /// </summary>
     [LibraryImport(LibraryName, EntryPoint = "mimiSetEnumProperty")]
-    public static partial MimiResult mimiSetEnumProperty(MimiNode node, MimiEnumProperty property, int value);
+    public static partial MimiResult mimiSetEnumProperty(
+        MimiNode node,
+        MimiEnumProperty property,
+        int value
+    );
 
     /// <summary>
     /// Sets one of a node's colours.
@@ -458,7 +571,11 @@ public static unsafe partial class Mimi
     /// Fails with <c>MIMI_ERROR_VALIDATION_FAILURE</c>, <c>MIMI_ERROR_HANDLE_INVALID</c>, <c>MIMI_ERROR_WRONG_THREAD</c>, <c>MIMI_ERROR_CALL_ORDER_INVALID</c>, <c>MIMI_ERROR_RUNTIME_FAILURE</c>.
     /// </summary>
     [LibraryImport(LibraryName, EntryPoint = "mimiSetColorProperty")]
-    public static partial MimiResult mimiSetColorProperty(MimiNode node, MimiColorProperty property, MimiColor value);
+    public static partial MimiResult mimiSetColorProperty(
+        MimiNode node,
+        MimiColorProperty property,
+        MimiColor value
+    );
 
     /// <summary>
     /// Sets one of a node's lists of strings.
@@ -468,7 +585,12 @@ public static unsafe partial class Mimi
     /// Fails with <c>MIMI_ERROR_VALIDATION_FAILURE</c>, <c>MIMI_ERROR_HANDLE_INVALID</c>, <c>MIMI_ERROR_WRONG_THREAD</c>, <c>MIMI_ERROR_CALL_ORDER_INVALID</c>, <c>MIMI_ERROR_RUNTIME_FAILURE</c>.
     /// </summary>
     [LibraryImport(LibraryName, EntryPoint = "mimiSetStringsProperty")]
-    public static partial MimiResult mimiSetStringsProperty(MimiNode node, MimiStringsProperty property, uint valueCount, byte** values);
+    public static partial MimiResult mimiSetStringsProperty(
+        MimiNode node,
+        MimiStringsProperty property,
+        uint valueCount,
+        byte** values
+    );
 
     /// <summary>
     /// Sets one of a node's indexes; -1 is none.
@@ -476,7 +598,11 @@ public static unsafe partial class Mimi
     /// Fails with <c>MIMI_ERROR_VALIDATION_FAILURE</c>, <c>MIMI_ERROR_HANDLE_INVALID</c>, <c>MIMI_ERROR_WRONG_THREAD</c>, <c>MIMI_ERROR_CALL_ORDER_INVALID</c>, <c>MIMI_ERROR_RUNTIME_FAILURE</c>.
     /// </summary>
     [LibraryImport(LibraryName, EntryPoint = "mimiSetIndexProperty")]
-    public static partial MimiResult mimiSetIndexProperty(MimiNode node, MimiIndexProperty property, int index);
+    public static partial MimiResult mimiSetIndexProperty(
+        MimiNode node,
+        MimiIndexProperty property,
+        int index
+    );
 
     /// <summary>
     /// What a search field suggests for its text: titles, and as many details (NULL, or a NULL or empty one, for none), shown under it as its platform shows a field's suggestions. None: no list. Picking one sends <c>MIMI_TYPE_EVENT_DATA_SUGGESTION_CHOSEN</c>.
@@ -486,7 +612,12 @@ public static unsafe partial class Mimi
     /// Fails with <c>MIMI_ERROR_VALIDATION_FAILURE</c>, <c>MIMI_ERROR_HANDLE_INVALID</c>, <c>MIMI_ERROR_WRONG_THREAD</c>, <c>MIMI_ERROR_CALL_ORDER_INVALID</c>, <c>MIMI_ERROR_RUNTIME_FAILURE</c>.
     /// </summary>
     [LibraryImport(LibraryName, EntryPoint = "mimiSetSuggestions")]
-    public static partial MimiResult mimiSetSuggestions(MimiNode node, uint count, byte** titles, byte** details);
+    public static partial MimiResult mimiSetSuggestions(
+        MimiNode node,
+        uint count,
+        byte** titles,
+        byte** details
+    );
 
     /// <summary>
     /// The keys a container takes while it, or a control in it, has keyboard focus and the focused control doesn't use them: each sends <c>MIMI_TYPE_EVENT_DATA_KEY_PRESSED</c> with its index here. On a text field or search field, the keys it takes before its own editing (the arrows, Return, Escape). None: it takes none.
@@ -592,7 +723,10 @@ public static unsafe partial class Mimi
     /// Fails with <c>MIMI_ERROR_VALIDATION_FAILURE</c>, <c>MIMI_ERROR_HANDLE_INVALID</c>, <c>MIMI_ERROR_WRONG_THREAD</c>, <c>MIMI_ERROR_CALL_ORDER_INVALID</c>, <c>MIMI_ERROR_RUNTIME_FAILURE</c>.
     /// </summary>
     [LibraryImport(LibraryName, EntryPoint = "mimiGetTextAreaInsets")]
-    public static partial MimiResult mimiGetTextAreaInsets(MimiInstance instance, MimiInsets* insets);
+    public static partial MimiResult mimiGetTextAreaInsets(
+        MimiInstance instance,
+        MimiInsets* insets
+    );
 
     /// <summary>
     /// Shows an alert; <c>MIMI_TYPE_EVENT_DATA_ALERT_ANSWERED</c> says which button the user chose.
@@ -602,7 +736,11 @@ public static unsafe partial class Mimi
     /// Answered by <c>MIMI_TYPE_EVENT_DATA_ALERT_ANSWERED</c>. Fails with <c>MIMI_ERROR_VALIDATION_FAILURE</c>, <c>MIMI_ERROR_HANDLE_INVALID</c>, <c>MIMI_ERROR_WRONG_THREAD</c>, <c>MIMI_ERROR_CALL_ORDER_INVALID</c>, <c>MIMI_ERROR_RUNTIME_FAILURE</c>.
     /// </summary>
     [LibraryImport(LibraryName, EntryPoint = "mimiShowAlert")]
-    public static partial MimiResult mimiShowAlert(MimiInstance instance, MimiAlertInfo* alertInfo, MimiRequest* request);
+    public static partial MimiResult mimiShowAlert(
+        MimiInstance instance,
+        MimiAlertInfo* alertInfo,
+        MimiRequest* request
+    );
 
     /// <summary>
     /// Cancels a request that's still waiting: its answer comes after this call, as <c>MIMI_REQUEST_OUTCOME_CANCELLED</c>, and whatever the platform answers later goes nowhere. Cancelling it again before that answer does nothing; after it, the handle is gone (<c>MIMI_ERROR_HANDLE_INVALID</c>).
@@ -622,7 +760,11 @@ public static unsafe partial class Mimi
     /// Answered by <c>MIMI_TYPE_EVENT_DATA_FILE_DIALOG_ANSWERED</c>. Fails with <c>MIMI_ERROR_VALIDATION_FAILURE</c>, <c>MIMI_ERROR_HANDLE_INVALID</c>, <c>MIMI_ERROR_WRONG_THREAD</c>, <c>MIMI_ERROR_CALL_ORDER_INVALID</c>, <c>MIMI_ERROR_RUNTIME_FAILURE</c>.
     /// </summary>
     [LibraryImport(LibraryName, EntryPoint = "mimiShowOpenFileDialog")]
-    public static partial MimiResult mimiShowOpenFileDialog(MimiInstance instance, MimiOpenFileDialogInfo* dialogInfo, MimiRequest* request);
+    public static partial MimiResult mimiShowOpenFileDialog(
+        MimiInstance instance,
+        MimiOpenFileDialogInfo* dialogInfo,
+        MimiRequest* request
+    );
 
     /// <summary>
     /// Asks where to save a file; <c>MIMI_TYPE_EVENT_DATA_FILE_DIALOG_ANSWERED</c> has the path.
@@ -632,7 +774,11 @@ public static unsafe partial class Mimi
     /// Answered by <c>MIMI_TYPE_EVENT_DATA_FILE_DIALOG_ANSWERED</c>. Fails with <c>MIMI_ERROR_VALIDATION_FAILURE</c>, <c>MIMI_ERROR_HANDLE_INVALID</c>, <c>MIMI_ERROR_WRONG_THREAD</c>, <c>MIMI_ERROR_CALL_ORDER_INVALID</c>, <c>MIMI_ERROR_RUNTIME_FAILURE</c>.
     /// </summary>
     [LibraryImport(LibraryName, EntryPoint = "mimiShowSaveFileDialog")]
-    public static partial MimiResult mimiShowSaveFileDialog(MimiInstance instance, MimiSaveFileDialogInfo* dialogInfo, MimiRequest* request);
+    public static partial MimiResult mimiShowSaveFileDialog(
+        MimiInstance instance,
+        MimiSaveFileDialogInfo* dialogInfo,
+        MimiRequest* request
+    );
 
     /// <summary>
     /// Puts text on the clipboard. If the platform refuses it, the messenger says so.
@@ -652,7 +798,11 @@ public static unsafe partial class Mimi
     /// Answered by <c>MIMI_TYPE_EVENT_DATA_CLIPBOARD_TEXT_RECEIVED</c>. Fails with <c>MIMI_ERROR_VALIDATION_FAILURE</c>, <c>MIMI_ERROR_HANDLE_INVALID</c>, <c>MIMI_ERROR_WRONG_THREAD</c>, <c>MIMI_ERROR_CALL_ORDER_INVALID</c>, <c>MIMI_ERROR_RUNTIME_FAILURE</c>.
     /// </summary>
     [LibraryImport(LibraryName, EntryPoint = "mimiRequestClipboardText")]
-    public static partial MimiResult mimiRequestClipboardText(MimiInstance instance, void* userData, MimiRequest* request);
+    public static partial MimiResult mimiRequestClipboardText(
+        MimiInstance instance,
+        void* userData,
+        MimiRequest* request
+    );
 
     /// <summary>
     /// Opens a file, folder or link as the platform does; <c>MIMI_TYPE_EVENT_DATA_REQUEST_FINISHED</c> says how it went.
@@ -662,7 +812,11 @@ public static unsafe partial class Mimi
     /// Answered by <c>MIMI_TYPE_EVENT_DATA_REQUEST_FINISHED</c>. Fails with <c>MIMI_ERROR_VALIDATION_FAILURE</c>, <c>MIMI_ERROR_HANDLE_INVALID</c>, <c>MIMI_ERROR_WRONG_THREAD</c>, <c>MIMI_ERROR_CALL_ORDER_INVALID</c>, <c>MIMI_ERROR_RUNTIME_FAILURE</c>.
     /// </summary>
     [LibraryImport(LibraryName, EntryPoint = "mimiLaunch")]
-    public static partial MimiResult mimiLaunch(MimiInstance instance, MimiLaunchInfo* launchInfo, MimiRequest* request);
+    public static partial MimiResult mimiLaunch(
+        MimiInstance instance,
+        MimiLaunchInfo* launchInfo,
+        MimiRequest* request
+    );
 
     /// <summary>
     /// Moves files and folders to the trash; <c>MIMI_TYPE_EVENT_DATA_REQUEST_FINISHED</c> says how it went.
@@ -672,7 +826,11 @@ public static unsafe partial class Mimi
     /// Answered by <c>MIMI_TYPE_EVENT_DATA_REQUEST_FINISHED</c>. Fails with <c>MIMI_ERROR_VALIDATION_FAILURE</c>, <c>MIMI_ERROR_HANDLE_INVALID</c>, <c>MIMI_ERROR_WRONG_THREAD</c>, <c>MIMI_ERROR_CALL_ORDER_INVALID</c>, <c>MIMI_ERROR_RUNTIME_FAILURE</c>.
     /// </summary>
     [LibraryImport(LibraryName, EntryPoint = "mimiMoveToTrash")]
-    public static partial MimiResult mimiMoveToTrash(MimiInstance instance, MimiTrashInfo* trashInfo, MimiRequest* request);
+    public static partial MimiResult mimiMoveToTrash(
+        MimiInstance instance,
+        MimiTrashInfo* trashInfo,
+        MimiRequest* request
+    );
 
     /// <summary>
     /// Shows a notification, as the platform shows an app's; <c>MIMI_TYPE_EVENT_DATA_REQUEST_FINISHED</c> says whether it could.
@@ -682,7 +840,11 @@ public static unsafe partial class Mimi
     /// Answered by <c>MIMI_TYPE_EVENT_DATA_REQUEST_FINISHED</c>. Fails with <c>MIMI_ERROR_VALIDATION_FAILURE</c>, <c>MIMI_ERROR_HANDLE_INVALID</c>, <c>MIMI_ERROR_WRONG_THREAD</c>, <c>MIMI_ERROR_CALL_ORDER_INVALID</c>, <c>MIMI_ERROR_RUNTIME_FAILURE</c>.
     /// </summary>
     [LibraryImport(LibraryName, EntryPoint = "mimiShowNotification")]
-    public static partial MimiResult mimiShowNotification(MimiInstance instance, MimiNotificationInfo* notificationInfo, MimiRequest* request);
+    public static partial MimiResult mimiShowNotification(
+        MimiInstance instance,
+        MimiNotificationInfo* notificationInfo,
+        MimiRequest* request
+    );
 
     /// <summary>
     /// Takes away the notification shown with this id, if it's still there.
@@ -702,7 +864,12 @@ public static unsafe partial class Mimi
     /// Answered by <c>MIMI_TYPE_EVENT_DATA_REQUEST_FINISHED</c>. Fails with <c>MIMI_ERROR_VALIDATION_FAILURE</c>, <c>MIMI_ERROR_HANDLE_INVALID</c>, <c>MIMI_ERROR_WRONG_THREAD</c>, <c>MIMI_ERROR_CALL_ORDER_INVALID</c>, <c>MIMI_ERROR_RUNTIME_FAILURE</c>.
     /// </summary>
     [LibraryImport(LibraryName, EntryPoint = "mimiCaptureWindow")]
-    public static partial MimiResult mimiCaptureWindow(MimiNode window, byte* path, void* userData, MimiRequest* request);
+    public static partial MimiResult mimiCaptureWindow(
+        MimiNode window,
+        byte* path,
+        void* userData,
+        MimiRequest* request
+    );
 
     /// <summary>
     /// Tells the user the app can't go on, the platform's own way (a dialog where there's a screen), for errors before or outside the instance: it needs none. Call it on the main thread.
@@ -750,7 +917,12 @@ public static unsafe partial class Mimi
     /// Fails with <c>MIMI_ERROR_VALIDATION_FAILURE</c>, <c>MIMI_ERROR_HANDLE_INVALID</c>, <c>MIMI_ERROR_WRONG_THREAD</c>, <c>MIMI_ERROR_CALL_ORDER_INVALID</c>, <c>MIMI_ERROR_RUNTIME_FAILURE</c>.
     /// </summary>
     [LibraryImport(LibraryName, EntryPoint = "mimiSetRowFiles")]
-    public static partial MimiResult mimiSetRowFiles(MimiNode node, uint rowCount, ulong* rows, byte** paths);
+    public static partial MimiResult mimiSetRowFiles(
+        MimiNode node,
+        uint rowCount,
+        ulong* rows,
+        byte** paths
+    );
 
     /// <summary>
     /// Sets a sidebar's items, in sections, in order; set them again when they change. <c>MIMI_INDEX_PROPERTY_SELECTED</c> counts items across sections, and stays as it was unless the new items don't reach it (then none is chosen), so set it too if the chosen item moved.
@@ -760,7 +932,11 @@ public static unsafe partial class Mimi
     /// Fails with <c>MIMI_ERROR_VALIDATION_FAILURE</c>, <c>MIMI_ERROR_HANDLE_INVALID</c>, <c>MIMI_ERROR_WRONG_THREAD</c>, <c>MIMI_ERROR_CALL_ORDER_INVALID</c>, <c>MIMI_ERROR_RUNTIME_FAILURE</c>.
     /// </summary>
     [LibraryImport(LibraryName, EntryPoint = "mimiSetSidebarSections")]
-    public static partial MimiResult mimiSetSidebarSections(MimiNode sidebar, uint sectionCount, MimiSidebarSection* sections);
+    public static partial MimiResult mimiSetSidebarSections(
+        MimiNode sidebar,
+        uint sectionCount,
+        MimiSidebarSection* sections
+    );
 
     /// <summary>
     /// Acquires a GPU surface's native surface, once it's ready (<c>SURFACE_READY</c>), for the app's render thread: it keeps the native surface alive until <c>mimiReleaseSurface</c>, after the node is gone too. Any thread may call it.
@@ -798,7 +974,11 @@ public static unsafe partial class Mimi
     /// Fails with <c>MIMI_ERROR_VALIDATION_FAILURE</c>, <c>MIMI_ERROR_HANDLE_INVALID</c>, <c>MIMI_ERROR_WRONG_THREAD</c>, <c>MIMI_ERROR_CALL_ORDER_INVALID</c>, <c>MIMI_ERROR_RUNTIME_FAILURE</c>.
     /// </summary>
     [LibraryImport(LibraryName, EntryPoint = "mimiSetCursorImage")]
-    public static partial MimiResult mimiSetCursorImage(MimiNode node, MimiImagePixels* pixels, MimiOffset2Df hotspot);
+    public static partial MimiResult mimiSetCursorImage(
+        MimiNode node,
+        MimiImagePixels* pixels,
+        MimiOffset2Df hotspot
+    );
 
     /// <summary>
     /// Where a GPU surface that takes text has its caret, in points from its top left, so the platform opens an input method's candidates by it; NULL: nowhere.
@@ -818,7 +998,11 @@ public static unsafe partial class Mimi
     /// Fails with <c>MIMI_ERROR_VALIDATION_FAILURE</c>, <c>MIMI_ERROR_HANDLE_INVALID</c>, <c>MIMI_ERROR_WRONG_THREAD</c>, <c>MIMI_ERROR_CALL_ORDER_INVALID</c>, <c>MIMI_ERROR_RUNTIME_FAILURE</c>.
     /// </summary>
     [LibraryImport(LibraryName, EntryPoint = "mimiCreateTable")]
-    public static partial MimiResult mimiCreateTable(MimiInstance instance, MimiTableCreateInfo* createInfo, MimiNode* table);
+    public static partial MimiResult mimiCreateTable(
+        MimiInstance instance,
+        MimiTableCreateInfo* createInfo,
+        MimiNode* table
+    );
 
     /// <summary>
     /// Shows a table sorted by one of its sortable columns, which way, without sorting anything: the rows are the app's to order (<c>mimiSetRows</c>). Not reported back as <c>TABLE_SORT_CHANGED</c>.
@@ -826,7 +1010,11 @@ public static unsafe partial class Mimi
     /// Fails with <c>MIMI_ERROR_VALIDATION_FAILURE</c>, <c>MIMI_ERROR_HANDLE_INVALID</c>, <c>MIMI_ERROR_WRONG_THREAD</c>, <c>MIMI_ERROR_CALL_ORDER_INVALID</c>, <c>MIMI_ERROR_RUNTIME_FAILURE</c>.
     /// </summary>
     [LibraryImport(LibraryName, EntryPoint = "mimiSetTableSort")]
-    public static partial MimiResult mimiSetTableSort(MimiNode table, uint column, MimiSortOrder order);
+    public static partial MimiResult mimiSetTableSort(
+        MimiNode table,
+        uint column,
+        MimiSortOrder order
+    );
 
     /// <summary>
     /// Changes a column's title: a new language, say.
@@ -836,7 +1024,11 @@ public static unsafe partial class Mimi
     /// Fails with <c>MIMI_ERROR_VALIDATION_FAILURE</c>, <c>MIMI_ERROR_HANDLE_INVALID</c>, <c>MIMI_ERROR_WRONG_THREAD</c>, <c>MIMI_ERROR_CALL_ORDER_INVALID</c>, <c>MIMI_ERROR_RUNTIME_FAILURE</c>.
     /// </summary>
     [LibraryImport(LibraryName, EntryPoint = "mimiSetTableColumnTitle")]
-    public static partial MimiResult mimiSetTableColumnTitle(MimiNode table, uint column, byte* title);
+    public static partial MimiResult mimiSetTableColumnTitle(
+        MimiNode table,
+        uint column,
+        byte* title
+    );
 
     /// <summary>
     /// Makes a timer, running from now: it sends <c>MIMI_TYPE_EVENT_DATA_TIMER_FIRED</c> when its time comes, and again each interval if it repeats. It's the app's until <c>mimiDestroyTimer</c>: a one-shot timer stops once it has fired.
@@ -846,7 +1038,11 @@ public static unsafe partial class Mimi
     /// Fails with <c>MIMI_ERROR_VALIDATION_FAILURE</c>, <c>MIMI_ERROR_HANDLE_INVALID</c>, <c>MIMI_ERROR_WRONG_THREAD</c>, <c>MIMI_ERROR_CALL_ORDER_INVALID</c>, <c>MIMI_ERROR_RUNTIME_FAILURE</c>.
     /// </summary>
     [LibraryImport(LibraryName, EntryPoint = "mimiCreateTimer")]
-    public static partial MimiResult mimiCreateTimer(MimiInstance instance, MimiTimerCreateInfo* createInfo, MimiTimer* timer);
+    public static partial MimiResult mimiCreateTimer(
+        MimiInstance instance,
+        MimiTimerCreateInfo* createInfo,
+        MimiTimer* timer
+    );
 
     /// <summary>
     /// Stops a timer and lets go of it. <c>MIMI_NULL_HANDLE</c> does nothing.
@@ -872,7 +1068,11 @@ public static unsafe partial class Mimi
     /// Fails with <c>MIMI_ERROR_VALIDATION_FAILURE</c>, <c>MIMI_ERROR_HANDLE_INVALID</c>, <c>MIMI_ERROR_WRONG_THREAD</c>, <c>MIMI_ERROR_CALL_ORDER_INVALID</c>, <c>MIMI_ERROR_RUNTIME_FAILURE</c>.
     /// </summary>
     [LibraryImport(LibraryName, EntryPoint = "mimiCreateTree")]
-    public static partial MimiResult mimiCreateTree(MimiInstance instance, MimiTreeCreateInfo* createInfo, MimiNode* tree);
+    public static partial MimiResult mimiCreateTree(
+        MimiInstance instance,
+        MimiTreeCreateInfo* createInfo,
+        MimiNode* tree
+    );
 
     /// <summary>
     /// Sets a tree's top rows, in order. A key that was under another row moves to the top; rows no longer in the tree go, with what was under them.
@@ -882,7 +1082,11 @@ public static unsafe partial class Mimi
     /// Fails with <c>MIMI_ERROR_VALIDATION_FAILURE</c>, <c>MIMI_ERROR_HANDLE_INVALID</c>, <c>MIMI_ERROR_WRONG_THREAD</c>, <c>MIMI_ERROR_CALL_ORDER_INVALID</c>, <c>MIMI_ERROR_RUNTIME_FAILURE</c>.
     /// </summary>
     [LibraryImport(LibraryName, EntryPoint = "mimiSetTreeRoots")]
-    public static partial MimiResult mimiSetTreeRoots(MimiNode tree, uint itemCount, MimiTreeItem* items);
+    public static partial MimiResult mimiSetTreeRoots(
+        MimiNode tree,
+        uint itemCount,
+        MimiTreeItem* items
+    );
 
     /// <summary>
     /// Sets the children of one of a tree's rows that opens, in order: when the user first opens it (<c>TREE_ROW_EXPANDED_CHANGED</c>), or before. A key that was under another row moves here; rows no longer in the tree go, with what was under them.
@@ -892,7 +1096,12 @@ public static unsafe partial class Mimi
     /// Fails with <c>MIMI_ERROR_VALIDATION_FAILURE</c>, <c>MIMI_ERROR_HANDLE_INVALID</c>, <c>MIMI_ERROR_WRONG_THREAD</c>, <c>MIMI_ERROR_CALL_ORDER_INVALID</c>, <c>MIMI_ERROR_RUNTIME_FAILURE</c>.
     /// </summary>
     [LibraryImport(LibraryName, EntryPoint = "mimiSetTreeChildren")]
-    public static partial MimiResult mimiSetTreeChildren(MimiNode tree, ulong parent, uint itemCount, MimiTreeItem* items);
+    public static partial MimiResult mimiSetTreeChildren(
+        MimiNode tree,
+        ulong parent,
+        uint itemCount,
+        MimiTreeItem* items
+    );
 
     /// <summary>
     /// Says a row's children are being read (a folder on a network share): once it has for half a second, the platform's spinner shows where the row's disclosure is, so a folder read quicker opens without one flashing. Set it back when <c>mimiSetTreeChildren</c> has them.
@@ -900,7 +1109,11 @@ public static unsafe partial class Mimi
     /// Fails with <c>MIMI_ERROR_VALIDATION_FAILURE</c>, <c>MIMI_ERROR_HANDLE_INVALID</c>, <c>MIMI_ERROR_WRONG_THREAD</c>, <c>MIMI_ERROR_CALL_ORDER_INVALID</c>, <c>MIMI_ERROR_RUNTIME_FAILURE</c>.
     /// </summary>
     [LibraryImport(LibraryName, EntryPoint = "mimiSetTreeRowLoading")]
-    public static partial MimiResult mimiSetTreeRowLoading(MimiNode tree, ulong row, MimiBool32 loading);
+    public static partial MimiResult mimiSetTreeRowLoading(
+        MimiNode tree,
+        ulong row,
+        MimiBool32 loading
+    );
 
     /// <summary>
     /// Opens these rows, closing the others. A key stays while its row is in a closed one, so opening that shows it open again. Not reported back as <c>TREE_ROW_EXPANDED_CHANGED</c>.
@@ -920,7 +1133,11 @@ public static unsafe partial class Mimi
     /// Fails with <c>MIMI_ERROR_VALIDATION_FAILURE</c>, <c>MIMI_ERROR_HANDLE_INVALID</c>, <c>MIMI_ERROR_WRONG_THREAD</c>, <c>MIMI_ERROR_CALL_ORDER_INVALID</c>, <c>MIMI_ERROR_RUNTIME_FAILURE</c>.
     /// </summary>
     [LibraryImport(LibraryName, EntryPoint = "mimiCreateWindow")]
-    public static partial MimiResult mimiCreateWindow(MimiInstance instance, MimiWindowCreateInfo* createInfo, MimiNode* window);
+    public static partial MimiResult mimiCreateWindow(
+        MimiInstance instance,
+        MimiWindowCreateInfo* createInfo,
+        MimiNode* window
+    );
 
     /// <summary>
     /// Resizes a window's content, in points. One that follows its content's height takes only the width.
@@ -954,7 +1171,11 @@ public static unsafe partial class Mimi
     /// Fails with <c>MIMI_ERROR_VALIDATION_FAILURE</c>, <c>MIMI_ERROR_HANDLE_INVALID</c>, <c>MIMI_ERROR_WRONG_THREAD</c>, <c>MIMI_ERROR_CALL_ORDER_INVALID</c>, <c>MIMI_ERROR_RUNTIME_FAILURE</c>.
     /// </summary>
     [LibraryImport(LibraryName, EntryPoint = "mimiSetWindowFrame")]
-    public static partial MimiResult mimiSetWindowFrame(MimiNode window, MimiRect2Df frame, MimiBool32 hasPosition);
+    public static partial MimiResult mimiSetWindowFrame(
+        MimiNode window,
+        MimiRect2Df frame,
+        MimiBool32 hasPosition
+    );
 
     /// <summary>
     /// A window's restored frame: its content size, and where the platform says it is (<c>*hasPosition</c> false where it can't tell: Wayland, GTK).
@@ -964,7 +1185,11 @@ public static unsafe partial class Mimi
     /// Fails with <c>MIMI_ERROR_VALIDATION_FAILURE</c>, <c>MIMI_ERROR_HANDLE_INVALID</c>, <c>MIMI_ERROR_WRONG_THREAD</c>, <c>MIMI_ERROR_CALL_ORDER_INVALID</c>, <c>MIMI_ERROR_RUNTIME_FAILURE</c>.
     /// </summary>
     [LibraryImport(LibraryName, EntryPoint = "mimiGetWindowFrame")]
-    public static partial MimiResult mimiGetWindowFrame(MimiNode window, MimiRect2Df* frame, MimiBool32* hasPosition);
+    public static partial MimiResult mimiGetWindowFrame(
+        MimiNode window,
+        MimiRect2Df* frame,
+        MimiBool32* hasPosition
+    );
 
     /// <summary>
     /// Brings a window forward and makes it the active one.
@@ -990,7 +1215,11 @@ public static unsafe partial class Mimi
     /// Fails with <c>MIMI_ERROR_VALIDATION_FAILURE</c>, <c>MIMI_ERROR_HANDLE_INVALID</c>, <c>MIMI_ERROR_WRONG_THREAD</c>, <c>MIMI_ERROR_CALL_ORDER_INVALID</c>, <c>MIMI_ERROR_RUNTIME_FAILURE</c>, <c>MIMI_ERROR_FEATURE_UNSUPPORTED</c>.
     /// </summary>
     [LibraryImport(LibraryName, EntryPoint = "mimiGetWorkArea")]
-    public static partial MimiResult mimiGetWorkArea(MimiInstance instance, MimiNode window, MimiExtent2Df* workArea);
+    public static partial MimiResult mimiGetWorkArea(
+        MimiInstance instance,
+        MimiNode window,
+        MimiExtent2Df* workArea
+    );
 
     /// <summary>
     /// Makes a window modal, before it shows: blocking <c>owner</c> (a sheet on macOS) or, with <c>MIMI_MODALITY_APPLICATION</c> or no owner, the whole app.
@@ -998,6 +1227,9 @@ public static unsafe partial class Mimi
     /// Fails with <c>MIMI_ERROR_VALIDATION_FAILURE</c>, <c>MIMI_ERROR_HANDLE_INVALID</c>, <c>MIMI_ERROR_WRONG_THREAD</c>, <c>MIMI_ERROR_CALL_ORDER_INVALID</c>, <c>MIMI_ERROR_RUNTIME_FAILURE</c>.
     /// </summary>
     [LibraryImport(LibraryName, EntryPoint = "mimiSetWindowModal")]
-    public static partial MimiResult mimiSetWindowModal(MimiNode window, MimiNode owner, MimiModality modality);
-
+    public static partial MimiResult mimiSetWindowModal(
+        MimiNode window,
+        MimiNode owner,
+        MimiModality modality
+    );
 }

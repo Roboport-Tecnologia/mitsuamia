@@ -43,10 +43,12 @@ public enum PathVerb
 public enum TranslationArgType
 {
     String = 0,
+
     /// <summary>
     /// A number, formatted for the language.
     /// </summary>
     Number = 1,
+
     /// <summary>
     /// A moment, <c>number</c> seconds since 1970 (UTC), for Fluent's <c>DATETIME</c>.
     /// </summary>
@@ -62,30 +64,37 @@ public enum LengthUnit
     /// As the layout decides: a zeroed length is auto.
     /// </summary>
     Auto = 0,
+
     /// <summary>
     /// Points.
     /// </summary>
     Points = 1,
+
     /// <summary>
     /// One of the platform's spacings: <c>value</c> is a <c>MimiSpacing</c>.
     /// </summary>
     Spacing = 2,
+
     /// <summary>
     /// A percentage of the container's.
     /// </summary>
     Percent = 3,
+
     /// <summary>
     /// The node's font size.
     /// </summary>
     Em = 4,
+
     /// <summary>
     /// The platform's body font size.
     /// </summary>
     Rem = 5,
+
     /// <summary>
     /// The node's natural size: a list's least or most size, as high as its rows.
     /// </summary>
     MaxContent = 6,
+
     /// <summary>
     /// A fraction of a grid's free space: grid tracks only.
     /// </summary>
@@ -103,6 +112,7 @@ public enum Spacing
     Md = 3,
     Lg = 4,
     Xl = 5,
+
     /// <summary>
     /// A level of indentation, as the platform's forms indent.
     /// </summary>
@@ -161,6 +171,7 @@ public enum Position
     /// In the flow, moved by <c>inset</c>.
     /// </summary>
     Relative = 0,
+
     /// <summary>
     /// Out of the flow, <c>inset</c> from its container's edges.
     /// </summary>
@@ -210,14 +221,17 @@ public enum MenuTarget
     /// A node's context menu, shown on the platform's own gestures.
     /// </summary>
     ContextMenu = 1,
+
     /// <summary>
     /// A menu button's or split button's menu.
     /// </summary>
     ButtonMenu = 2,
+
     /// <summary>
     /// The app's or a window's menu bar.
     /// </summary>
     MenuBar = 3,
+
     /// <summary>
     /// The tray icon's menu.
     /// </summary>
@@ -295,14 +309,17 @@ public enum Truncation
 public enum ButtonRole
 {
     Normal = 0,
+
     /// <summary>
     /// Return presses it.
     /// </summary>
     Default = 1,
+
     /// <summary>
     /// Escape presses it.
     /// </summary>
     Cancel = 2,
+
     /// <summary>
     /// It deletes or discards: the platform marks it so.
     /// </summary>
@@ -385,10 +402,12 @@ public enum FileLookup
     /// The file itself, on disk.
     /// </summary>
     Disk = 0,
+
     /// <summary>
     /// Its name's extension: for files that aren't there.
     /// </summary>
     FileName = 1,
+
     /// <summary>
     /// A folder's icon.
     /// </summary>
@@ -428,22 +447,27 @@ public enum Cursor
     /// The platform's own: the arrow.
     /// </summary>
     Default = 0,
+
     /// <summary>
     /// None: the pointer still moves, unseen (a machine that draws its own).
     /// </summary>
     Hidden = 1,
+
     /// <summary>
     /// The I-beam, over text.
     /// </summary>
     Text = 2,
+
     /// <summary>
     /// Busy: nothing can be done.
     /// </summary>
     Wait = 3,
+
     /// <summary>
     /// Busy, but it can still be used.
     /// </summary>
     Progress = 4,
+
     /// <summary>
     /// A link: the pointing hand.
     /// </summary>
@@ -471,6 +495,7 @@ public enum SemanticColor
     SecondaryLabel = 2,
     Placeholder = 3,
     Accent = 4,
+
     /// <summary>
     /// Text and icons on the accent colour.
     /// </summary>
@@ -495,10 +520,12 @@ public enum Key
     Enter = 1,
     Escape = 2,
     Tab = 3,
+
     /// <summary>
     /// The key that deletes backwards: Delete (⌫) on Apple keyboards.
     /// </summary>
     Backspace = 4,
+
     /// <summary>
     /// The key that deletes forwards.
     /// </summary>
@@ -511,6 +538,7 @@ public enum Key
     End = 11,
     PageUp = 12,
     PageDown = 13,
+
     /// <summary>
     /// A function key: <c>MimiShortcut.character</c> is its number (1 for F1).
     /// </summary>
@@ -526,6 +554,7 @@ public enum A11yRole
     /// The widget's own.
     /// </summary>
     Default = 0,
+
     /// <summary>
     /// Nothing: read out as part of what's around it.
     /// </summary>
@@ -574,14 +603,17 @@ public enum RequestOutcome
     /// Done: the answer has what was asked for.
     /// </summary>
     Completed = 0,
+
     /// <summary>
     /// The user cancelled, the app did (<c>mimiCancelRequest</c>), or the instance ended before the platform answered.
     /// </summary>
     Cancelled = 1,
+
     /// <summary>
     /// The platform can't do it here (no notification server, no trash).
     /// </summary>
     Unavailable = 2,
+
     /// <summary>
     /// It failed: the event's message says why.
     /// </summary>
@@ -618,6 +650,7 @@ public enum LaunchTarget
     /// A file or folder, in the app the platform opens it with.
     /// </summary>
     Path = 0,
+
     /// <summary>
     /// A link, in the user's browser or the app for its scheme.
     /// </summary>
@@ -630,58 +663,72 @@ public enum LaunchTarget
 public enum Result
 {
     Success = 0,
+
     /// <summary>
     /// <c>mimiPumpEvents</c> waited its whole timeout and nothing happened.
     /// </summary>
     TimeoutExpired = 1,
+
     /// <summary>
     /// An argument is wrong: a NULL that can't be, a struct of the wrong type, a value out of its range, a string that isn't UTF-8.
     /// </summary>
     ErrorValidationFailure = -1,
+
     /// <summary>
     /// Something went wrong inside the library or the platform.
     /// </summary>
     ErrorRuntimeFailure = -2,
+
     /// <summary>
     /// A handle is <c>MIMI_NULL_HANDLE</c>, or names something destroyed.
     /// </summary>
     ErrorHandleInvalid = -3,
+
     /// <summary>
     /// Called on another thread than the instance's.
     /// </summary>
     ErrorWrongThread = -4,
+
     /// <summary>
     /// Called when it can't be: before the instance runs, from a callback that rules it out.
     /// </summary>
     ErrorCallOrderInvalid = -5,
+
     /// <summary>
     /// The buffer given to a two-call function is too small.
     /// </summary>
     ErrorSizeInsufficient = -6,
+
     /// <summary>
     /// Not on this platform, or not in this mode.
     /// </summary>
     ErrorFeatureUnsupported = -7,
+
     /// <summary>
     /// An extension asked for isn't in this library.
     /// </summary>
     ErrorExtensionNotPresent = -8,
+
     /// <summary>
     /// The function's extension wasn't enabled.
     /// </summary>
     ErrorFunctionUnsupported = -9,
+
     /// <summary>
     /// The app was written for an API version this library doesn't have.
     /// </summary>
     ErrorApiVersionUnsupported = -10,
+
     /// <summary>
     /// There already is one, of something there's one of.
     /// </summary>
     ErrorLimitReached = -11,
+
     /// <summary>
     /// A file couldn't be read or written.
     /// </summary>
     ErrorFileAccessError = -12,
+
     /// <summary>
     /// The platform couldn't start.
     /// </summary>
@@ -697,10 +744,12 @@ public enum RowDrop
     /// Onto <c>targetRow</c>.
     /// </summary>
     OntoRow = 0,
+
     /// <summary>
     /// Between rows, before <c>targetRow</c>.
     /// </summary>
     BeforeRow = 1,
+
     /// <summary>
     /// After the last row; <c>targetRow</c> is 0.
     /// </summary>
@@ -854,6 +903,7 @@ public enum MouseButton
     Middle = 3,
     Back = 4,
     Forward = 5,
+
     /// <summary>
     /// Another: the event's <c>otherButton</c> is the platform's number for it.
     /// </summary>
@@ -869,6 +919,7 @@ public enum ScrollUnit
     /// A wheel's notches (fractions, for high-resolution wheels).
     /// </summary>
     Lines = 1,
+
     /// <summary>
     /// A trackpad's (or a precise wheel's) distance, in points.
     /// </summary>
@@ -893,18 +944,22 @@ public enum WindowSizing
     /// <c>size</c> is its content's size; the user may resize it.
     /// </summary>
     Fixed = 0,
+
     /// <summary>
     /// <c>size.width</c> wide, and as tall as its content when it shows.
     /// </summary>
     FitContentHeight = 1,
+
     /// <summary>
     /// <c>size.width</c> wide, and as tall as its content, always, as a dialog.
     /// </summary>
     FollowContentHeight = 2,
+
     /// <summary>
     /// As <c>FOLLOW_CONTENT_HEIGHT</c> until the user resizes it.
     /// </summary>
     FollowContentHeightUntilResized = 3,
+
     /// <summary>
     /// <c>size</c> is a fraction (0 to 1) of the screen's work area.
     /// </summary>
@@ -920,6 +975,7 @@ public enum Modality
     /// The owner window: a sheet on macOS. Without an owner, the app.
     /// </summary>
     Owner = 0,
+
     /// <summary>
     /// The whole app.
     /// </summary>
@@ -933,15 +989,18 @@ public enum Modality
 public enum DrawnActionFlags : ulong
 {
     None = 0,
+
     /// <summary>
     /// Its primary action: press, toggle.
     /// </summary>
     Activate = 0x1,
+
     /// <summary>
     /// Step its value up or down: a slider, a rating.
     /// </summary>
     Increment = 0x2,
     Decrement = 0x4,
+
     /// <summary>
     /// Set its value to a text assistive technology gives.
     /// </summary>
@@ -955,14 +1014,17 @@ public enum DrawnActionFlags : ulong
 public enum InstanceCreateFlags : ulong
 {
     None = 0,
+
     /// <summary>
     /// One process per app id and user session: launching it again hands the launch to the running one, and the new one ends.
     /// </summary>
     SingleInstance = 0x1,
+
     /// <summary>
     /// It keeps running while no window is open, until <c>mimiRequestExit</c>.
     /// </summary>
     RunsWithoutWindows = 0x2,
+
     /// <summary>
     /// The host owns the loop: the platform starts as the instance is made, and the host's loop turns it, the platform's own (a GTK, Qt or AppKit app hosting the windows) or its code through <c>mimiPumpEvents</c>. <c>mimiRunInstance</c> isn't called. Not with <c>MIMI_INSTANCE_CREATE_SINGLE_INSTANCE_BIT</c>: the host's app is the instance.
     /// </summary>
@@ -979,6 +1041,7 @@ public enum DebugMessageSeverityFlags : ulong
     Verbose = 0x1,
     Info = 0x10,
     Warning = 0x100,
+
     /// <summary>
     /// A call failed.
     /// </summary>
@@ -994,6 +1057,7 @@ public enum LayoutFlags : ulong
     None = 0,
     Direction = 0x1,
     Wrap = 0x2,
+
     /// <summary>
     /// <c>gap</c> between rows and between columns.
     /// </summary>
@@ -1014,18 +1078,22 @@ public enum LayoutFlags : ulong
     AlignItems = 0x10000,
     AlignSelf = 0x20000,
     JustifyContent = 0x40000,
+
     /// <summary>
     /// <c>position</c> and <c>inset</c>.
     /// </summary>
     Position = 0x80000,
+
     /// <summary>
     /// <c>gridRowCount</c> and <c>gridRows</c>: makes it a grid.
     /// </summary>
     GridRows = 0x100000,
+
     /// <summary>
     /// <c>gridColumnCount</c> and <c>gridColumns</c>: makes it a grid.
     /// </summary>
     GridColumns = 0x200000,
+
     /// <summary>
     /// <c>hidden</c>: a hidden node takes no room, and keeps its layout for when it shows again.
     /// </summary>
@@ -1040,6 +1108,7 @@ public enum FileDropFlags : ulong
 {
     None = 0,
     Folders = 0x1,
+
     /// <summary>
     /// Any file, whatever its extension.
     /// </summary>
@@ -1053,11 +1122,13 @@ public enum FileDropFlags : ulong
 public enum ShortcutModifierFlags : ulong
 {
     None = 0,
+
     /// <summary>
     /// ⌘ on macOS, Ctrl elsewhere.
     /// </summary>
     Primary = 0x1,
     Shift = 0x2,
+
     /// <summary>
     /// ⌥ on macOS, Alt elsewhere.
     /// </summary>
@@ -1071,10 +1142,12 @@ public enum ShortcutModifierFlags : ulong
 public enum OpenFileDialogFlags : ulong
 {
     None = 0,
+
     /// <summary>
     /// Folders, not files.
     /// </summary>
     Folders = 0x1,
+
     /// <summary>
     /// More than one.
     /// </summary>
@@ -1088,10 +1161,12 @@ public enum OpenFileDialogFlags : ulong
 public enum RowMoveFlags : ulong
 {
     None = 0,
+
     /// <summary>
     /// Onto another row (into a folder, say).
     /// </summary>
     OntoRows = 0x1,
+
     /// <summary>
     /// Between rows (to reorder them).
     /// </summary>
@@ -1118,14 +1193,17 @@ public enum KeyModifierFlags : ulong
 public enum TableColumnFlags : ulong
 {
     None = 0,
+
     /// <summary>
     /// It takes the room the table has past its columns' widths, shared with the other columns that do: a file's name, say.
     /// </summary>
     Expand = 0x1,
+
     /// <summary>
     /// Its cells fill their row, without the platform's padding: as wide as the column and as high as the row (a commit graph whose lines join from row to row).
     /// </summary>
     FillsRow = 0x2,
+
     /// <summary>
     /// Pressing its header sorts the table by it: <c>MIMI_TYPE_EVENT_DATA_TABLE_SORT_CHANGED</c>.
     /// </summary>
@@ -1139,6 +1217,7 @@ public enum TableColumnFlags : ulong
 public enum TimerCreateFlags : ulong
 {
     None = 0,
+
     /// <summary>
     /// It fires every interval until destroyed, not once.
     /// </summary>
@@ -1152,6 +1231,7 @@ public enum TimerCreateFlags : ulong
 public enum TreeItemFlags : ulong
 {
     None = 0,
+
     /// <summary>
     /// It opens (a folder, empty or with children not read yet), with the platform's disclosure; without, it never does (a file).
     /// </summary>
@@ -1165,6 +1245,7 @@ public enum TreeItemFlags : ulong
 public enum WindowCreateFlags : ulong
 {
     None = 0,
+
     /// <summary>
     /// The window goes as soon as the user asks to close it, instead of staying until the app destroys it.
     /// </summary>

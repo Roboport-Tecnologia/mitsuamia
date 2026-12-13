@@ -8,127 +8,139 @@ using Mitsuamia.Interop;
 
 namespace Mitsuamia.Extras
 {
-/// <summary>
-/// What <c>mimiCreateTextAreaROP</c> makes: a text area with a placeholder on every platform, in a column it fills.
-/// <para/>
-/// From <c>MIMI_ROP_extras</c>, which the app enables (<c>ApplicationOptions.Extensions</c>).
-/// </summary>
-public sealed unsafe class TextArea : Node
-{
-    public TextArea(string? placeholder = null, string? value = null)
-        : base(Create(placeholder, value, out var made))
+    /// <summary>
+    /// What <c>mimiCreateTextAreaROP</c> makes: a text area with a placeholder on every platform, in a column it fills.
+    /// <para/>
+    /// From <c>MIMI_ROP_extras</c>, which the app enables (<c>ApplicationOptions.Extensions</c>).
+    /// </summary>
+    public sealed unsafe class TextArea : Node
     {
-        Area = (Mitsuamia.TextArea)Adopt(made[0]);
-        _placeholder = placeholder ?? "";
-        _value = value ?? "";
-    }
-
-    private static MimiNode Create(string? placeholder, string? value, out MimiNode[] made)
-    {
-        Application.VerifyAccess();
-        var placeholderBytes = Utf8.Bytes(placeholder);
-        var valueBytes = Utf8.Bytes(value);
-        fixed (byte* placeholderPointer = placeholderBytes)
-        fixed (byte* valuePointer = valueBytes)
+        public TextArea(string? placeholder = null, string? value = null)
+            : base(Create(placeholder, value, out var made))
         {
-            var info = new MimiTextAreaCreateInfoROP
+            Area = (Mitsuamia.TextArea)Adopt(made[0]);
+            _placeholder = placeholder ?? "";
+            _value = value ?? "";
+        }
+
+        private static MimiNode Create(string? placeholder, string? value, out MimiNode[] made)
+        {
+            Application.VerifyAccess();
+            var placeholderBytes = Utf8.Bytes(placeholder);
+            var valueBytes = Utf8.Bytes(value);
+            fixed (byte* placeholderPointer = placeholderBytes)
+            fixed (byte* valuePointer = valueBytes)
             {
-                placeholder = placeholderPointer,
-                value = valuePointer,
-            };
-            MimiNode column;
-            MimiNode area;
-            var result = Mimi.mimiCreateTextAreaROP(Application.Instance, &info, &column, &area);
-            if (result == MimiResult.MIMI_ERROR_FUNCTION_UNSUPPORTED)
-                throw new InvalidOperationException("TextArea is MIMI_ROP_extras's: enable it in ApplicationOptions.Extensions.");
-            Check(result, "mimiCreateTextAreaROP");
-            made = [area];
-            return column;
+                var info = new MimiTextAreaCreateInfoROP
+                {
+                    placeholder = placeholderPointer,
+                    value = valuePointer,
+                };
+                MimiNode column;
+                MimiNode area;
+                var result = Mimi.mimiCreateTextAreaROP(
+                    Application.Instance,
+                    &info,
+                    &column,
+                    &area
+                );
+                if (result == MimiResult.MIMI_ERROR_FUNCTION_UNSUPPORTED)
+                    throw new InvalidOperationException(
+                        "TextArea is MIMI_ROP_extras's: enable it in ApplicationOptions.Extensions."
+                    );
+                Check(result, "mimiCreateTextAreaROP");
+                made = [area];
+                return column;
+            }
         }
-    }
 
-    /// <summary>Its <c>area</c>, made with it: set what only it takes there.</summary>
-    public Mitsuamia.TextArea Area { get; }
+        /// <summary>Its <c>area</c>, made with it: set what only it takes there.</summary>
+        public Mitsuamia.TextArea Area { get; }
 
-    /// <summary>
-    /// Sets a text area's text, which the user then edits: the hint shows while it's empty. <c>column</c> is the one <c>mimiCreateTextAreaROP</c> made.
-    /// <para/>
-    /// <c>value</c> is a NUL-terminated string.
-    /// </summary>
-    public string Value
-    {
-        get => _value;
-        set
+        /// <summary>
+        /// Sets a text area's text, which the user then edits: the hint shows while it's empty. <c>column</c> is the one <c>mimiCreateTextAreaROP</c> made.
+        /// <para/>
+        /// <c>value</c> is a NUL-terminated string.
+        /// </summary>
+        public string Value
         {
-            fixed (byte* v = Utf8.Bytes(value)) Check(Mimi.mimiSetTextAreaValueROP(Handle, v), "mimiSetTextAreaValueROP");
-            Set(ref _value, value);
-        }
-    }
-    private string _value = "";
-
-    /// <summary>
-    /// Sets a text area's placeholder.
-    /// <para/>
-    /// <c>placeholder</c> is a NUL-terminated string.
-    /// </summary>
-    public string Placeholder
-    {
-        get => _placeholder;
-        set
-        {
-            fixed (byte* v = Utf8.Bytes(value)) Check(Mimi.mimiSetTextAreaPlaceholderROP(Handle, v), "mimiSetTextAreaPlaceholderROP");
-            Set(ref _placeholder, value);
-        }
-    }
-    private string _placeholder = "";
-
-}
-/// <summary>
-/// What <c>mimiCreateFieldWithErrorROP</c> makes: a column holding a field (or a row with it and its buttons) and, under it, the field's error.
-/// <para/>
-/// From <c>MIMI_ROP_extras</c>, which the app enables (<c>ApplicationOptions.Extensions</c>).
-/// </summary>
-public sealed unsafe class FieldWithError : Node
-{
-    public FieldWithError(Node content, Node field)
-        : base(Create(content, field, out var made))
-    {
-    }
-
-    private static MimiNode Create(Node content, Node field, out MimiNode[] made)
-    {
-        Application.VerifyAccess();
-        {
-            var info = new MimiFieldWithErrorCreateInfoROP
+            get => _value;
+            set
             {
-                content = content.Handle,
-                field = field.Handle,
-            };
-            MimiNode column;
-            var result = Mimi.mimiCreateFieldWithErrorROP(Application.Instance, &info, &column);
-            if (result == MimiResult.MIMI_ERROR_FUNCTION_UNSUPPORTED)
-                throw new InvalidOperationException("FieldWithError is MIMI_ROP_extras's: enable it in ApplicationOptions.Extensions.");
-            Check(result, "mimiCreateFieldWithErrorROP");
-            made = [];
-            return column;
+                fixed (byte* v = Utf8.Bytes(value))
+                    Check(Mimi.mimiSetTextAreaValueROP(Handle, v), "mimiSetTextAreaValueROP");
+                Set(ref _value, value);
+            }
         }
+        private string _value = "";
+
+        /// <summary>
+        /// Sets a text area's placeholder.
+        /// <para/>
+        /// <c>placeholder</c> is a NUL-terminated string.
+        /// </summary>
+        public string Placeholder
+        {
+            get => _placeholder;
+            set
+            {
+                fixed (byte* v = Utf8.Bytes(value))
+                    Check(
+                        Mimi.mimiSetTextAreaPlaceholderROP(Handle, v),
+                        "mimiSetTextAreaPlaceholderROP"
+                    );
+                Set(ref _placeholder, value);
+            }
+        }
+        private string _placeholder = "";
     }
 
     /// <summary>
-    /// Sets what's wrong with the field: shown under it, and marked on it; NULL or empty: nothing.
+    /// What <c>mimiCreateFieldWithErrorROP</c> makes: a column holding a field (or a row with it and its buttons) and, under it, the field's error.
     /// <para/>
-    /// <c>error</c> is null or a NUL-terminated string.
+    /// From <c>MIMI_ROP_extras</c>, which the app enables (<c>ApplicationOptions.Extensions</c>).
     /// </summary>
-    public string Error
+    public sealed unsafe class FieldWithError : Node
     {
-        get => _error;
-        set
-        {
-            fixed (byte* v = Utf8.Bytes(value)) Check(Mimi.mimiSetFieldErrorROP(Handle, v), "mimiSetFieldErrorROP");
-            Set(ref _error, value);
-        }
-    }
-    private string _error = "";
+        public FieldWithError(Node content, Node field)
+            : base(Create(content, field, out var made)) { }
 
-}
+        private static MimiNode Create(Node content, Node field, out MimiNode[] made)
+        {
+            Application.VerifyAccess();
+            {
+                var info = new MimiFieldWithErrorCreateInfoROP
+                {
+                    content = content.Handle,
+                    field = field.Handle,
+                };
+                MimiNode column;
+                var result = Mimi.mimiCreateFieldWithErrorROP(Application.Instance, &info, &column);
+                if (result == MimiResult.MIMI_ERROR_FUNCTION_UNSUPPORTED)
+                    throw new InvalidOperationException(
+                        "FieldWithError is MIMI_ROP_extras's: enable it in ApplicationOptions.Extensions."
+                    );
+                Check(result, "mimiCreateFieldWithErrorROP");
+                made = [];
+                return column;
+            }
+        }
+
+        /// <summary>
+        /// Sets what's wrong with the field: shown under it, and marked on it; NULL or empty: nothing.
+        /// <para/>
+        /// <c>error</c> is null or a NUL-terminated string.
+        /// </summary>
+        public string Error
+        {
+            get => _error;
+            set
+            {
+                fixed (byte* v = Utf8.Bytes(value))
+                    Check(Mimi.mimiSetFieldErrorROP(Handle, v), "mimiSetFieldErrorROP");
+                Set(ref _error, value);
+            }
+        }
+        private string _error = "";
+    }
 }

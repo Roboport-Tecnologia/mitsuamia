@@ -26,23 +26,30 @@ public unsafe partial struct MimiExtent2Df
 public unsafe partial struct MimiDrawnCreateInfo
 {
     /// <summary>A MimiDrawnCreateInfo, its <c>type</c> filled in.</summary>
-    public MimiDrawnCreateInfo() { type = MimiStructureType.MIMI_TYPE_DRAWN_CREATE_INFO; }
+    public MimiDrawnCreateInfo()
+    {
+        type = MimiStructureType.MIMI_TYPE_DRAWN_CREATE_INFO;
+    }
 
     public MimiStructureType type;
     public void* next;
     public MimiNode parent;
+
     /// <summary>
     /// Given back in its events and to <c>pfnDraw</c>.
     /// </summary>
     public void* userData;
+
     /// <summary>
     /// Its natural size, in points, which its layout may change.
     /// </summary>
     public MimiExtent2Df size;
+
     /// <summary>
     /// The accessibility actions it takes. Its role, label and value are any node's: <c>mimiSetA11yRole</c>, <c>MIMI_TEXT_PROPERTY_A11Y_*</c>.
     /// </summary>
     public MimiDrawnActionFlags actionFlags;
+
     /// <summary>
     /// Required.
     /// </summary>
@@ -66,11 +73,15 @@ public unsafe partial struct MimiOffset2Df
 public unsafe partial struct MimiEventDataDrawnPointer
 {
     /// <summary>A MimiEventDataDrawnPointer, its <c>type</c> filled in.</summary>
-    public MimiEventDataDrawnPointer() { type = MimiStructureType.MIMI_TYPE_EVENT_DATA_DRAWN_POINTER; }
+    public MimiEventDataDrawnPointer()
+    {
+        type = MimiStructureType.MIMI_TYPE_EVENT_DATA_DRAWN_POINTER;
+    }
 
     public MimiStructureType type;
     public void* next;
     public MimiNode node;
+
     /// <summary>
     /// The <c>userData</c> the node was made with.
     /// </summary>
@@ -86,11 +97,15 @@ public unsafe partial struct MimiEventDataDrawnPointer
 public unsafe partial struct MimiEventDataDrawnAction
 {
     /// <summary>A MimiEventDataDrawnAction, its <c>type</c> filled in.</summary>
-    public MimiEventDataDrawnAction() { type = MimiStructureType.MIMI_TYPE_EVENT_DATA_DRAWN_ACTION; }
+    public MimiEventDataDrawnAction()
+    {
+        type = MimiStructureType.MIMI_TYPE_EVENT_DATA_DRAWN_ACTION;
+    }
 
     public MimiStructureType type;
     public void* next;
     public MimiNode node;
+
     /// <summary>
     /// The <c>userData</c> the node was made with.
     /// </summary>
@@ -132,7 +147,10 @@ public unsafe partial struct MimiEventDataBaseHeader
 public unsafe partial struct MimiEventDataInstanceReady
 {
     /// <summary>A MimiEventDataInstanceReady, its <c>type</c> filled in.</summary>
-    public MimiEventDataInstanceReady() { type = MimiStructureType.MIMI_TYPE_EVENT_DATA_INSTANCE_READY; }
+    public MimiEventDataInstanceReady()
+    {
+        type = MimiStructureType.MIMI_TYPE_EVENT_DATA_INSTANCE_READY;
+    }
 
     public MimiStructureType type;
     public void* next;
@@ -146,7 +164,10 @@ public unsafe partial struct MimiEventDataInstanceReady
 public unsafe partial struct MimiEventDataInstanceEnded
 {
     /// <summary>A MimiEventDataInstanceEnded, its <c>type</c> filled in.</summary>
-    public MimiEventDataInstanceEnded() { type = MimiStructureType.MIMI_TYPE_EVENT_DATA_INSTANCE_ENDED; }
+    public MimiEventDataInstanceEnded()
+    {
+        type = MimiStructureType.MIMI_TYPE_EVENT_DATA_INSTANCE_ENDED;
+    }
 
     public MimiStructureType type;
     public void* next;
@@ -161,10 +182,12 @@ public unsafe partial struct MimiEventDataNodeHeader
 {
     public MimiStructureType type;
     public void* next;
+
     /// <summary>
     /// The node the event is about; <c>MIMI_NULL_HANDLE</c> in an event about none.
     /// </summary>
     public MimiNode node;
+
     /// <summary>
     /// The <c>userData</c> the node was made with.
     /// </summary>
@@ -179,10 +202,12 @@ public unsafe partial struct MimiEventDataRequestHeader
 {
     public MimiStructureType type;
     public void* next;
+
     /// <summary>
     /// The request answered; <c>MIMI_NULL_HANDLE</c> in an event that answers none.
     /// </summary>
     public MimiRequest request;
+
     /// <summary>
     /// The <c>userData</c> the request was made with.
     /// </summary>
@@ -197,11 +222,15 @@ public unsafe partial struct MimiEventDataRequestHeader
 public unsafe partial struct MimiEventDataNodeDestroyed
 {
     /// <summary>A MimiEventDataNodeDestroyed, its <c>type</c> filled in.</summary>
-    public MimiEventDataNodeDestroyed() { type = MimiStructureType.MIMI_TYPE_EVENT_DATA_NODE_DESTROYED; }
+    public MimiEventDataNodeDestroyed()
+    {
+        type = MimiStructureType.MIMI_TYPE_EVENT_DATA_NODE_DESTROYED;
+    }
 
     public MimiStructureType type;
     public void* next;
     public MimiNode node;
+
     /// <summary>
     /// The <c>userData</c> the node was made with.
     /// </summary>
@@ -215,11 +244,15 @@ public unsafe partial struct MimiEventDataNodeDestroyed
 public unsafe partial struct MimiEventDataClicked
 {
     /// <summary>A MimiEventDataClicked, its <c>type</c> filled in.</summary>
-    public MimiEventDataClicked() { type = MimiStructureType.MIMI_TYPE_EVENT_DATA_CLICKED; }
+    public MimiEventDataClicked()
+    {
+        type = MimiStructureType.MIMI_TYPE_EVENT_DATA_CLICKED;
+    }
 
     public MimiStructureType type;
     public void* next;
     public MimiNode node;
+
     /// <summary>
     /// The <c>userData</c> the node was made with.
     /// </summary>
@@ -233,11 +266,15 @@ public unsafe partial struct MimiEventDataClicked
 public unsafe partial struct MimiEventDataDoubleClicked
 {
     /// <summary>A MimiEventDataDoubleClicked, its <c>type</c> filled in.</summary>
-    public MimiEventDataDoubleClicked() { type = MimiStructureType.MIMI_TYPE_EVENT_DATA_DOUBLE_CLICKED; }
+    public MimiEventDataDoubleClicked()
+    {
+        type = MimiStructureType.MIMI_TYPE_EVENT_DATA_DOUBLE_CLICKED;
+    }
 
     public MimiStructureType type;
     public void* next;
     public MimiNode node;
+
     /// <summary>
     /// The <c>userData</c> the node was made with.
     /// </summary>
@@ -251,11 +288,15 @@ public unsafe partial struct MimiEventDataDoubleClicked
 public unsafe partial struct MimiEventDataTextChanged
 {
     /// <summary>A MimiEventDataTextChanged, its <c>type</c> filled in.</summary>
-    public MimiEventDataTextChanged() { type = MimiStructureType.MIMI_TYPE_EVENT_DATA_TEXT_CHANGED; }
+    public MimiEventDataTextChanged()
+    {
+        type = MimiStructureType.MIMI_TYPE_EVENT_DATA_TEXT_CHANGED;
+    }
 
     public MimiStructureType type;
     public void* next;
     public MimiNode node;
+
     /// <summary>
     /// The <c>userData</c> the node was made with.
     /// </summary>
@@ -270,11 +311,15 @@ public unsafe partial struct MimiEventDataTextChanged
 public unsafe partial struct MimiEventDataToggled
 {
     /// <summary>A MimiEventDataToggled, its <c>type</c> filled in.</summary>
-    public MimiEventDataToggled() { type = MimiStructureType.MIMI_TYPE_EVENT_DATA_TOGGLED; }
+    public MimiEventDataToggled()
+    {
+        type = MimiStructureType.MIMI_TYPE_EVENT_DATA_TOGGLED;
+    }
 
     public MimiStructureType type;
     public void* next;
     public MimiNode node;
+
     /// <summary>
     /// The <c>userData</c> the node was made with.
     /// </summary>
@@ -289,11 +334,15 @@ public unsafe partial struct MimiEventDataToggled
 public unsafe partial struct MimiEventDataNumberChanged
 {
     /// <summary>A MimiEventDataNumberChanged, its <c>type</c> filled in.</summary>
-    public MimiEventDataNumberChanged() { type = MimiStructureType.MIMI_TYPE_EVENT_DATA_NUMBER_CHANGED; }
+    public MimiEventDataNumberChanged()
+    {
+        type = MimiStructureType.MIMI_TYPE_EVENT_DATA_NUMBER_CHANGED;
+    }
 
     public MimiStructureType type;
     public void* next;
     public MimiNode node;
+
     /// <summary>
     /// The <c>userData</c> the node was made with.
     /// </summary>
@@ -308,11 +357,15 @@ public unsafe partial struct MimiEventDataNumberChanged
 public unsafe partial struct MimiEventDataSelectionChanged
 {
     /// <summary>A MimiEventDataSelectionChanged, its <c>type</c> filled in.</summary>
-    public MimiEventDataSelectionChanged() { type = MimiStructureType.MIMI_TYPE_EVENT_DATA_SELECTION_CHANGED; }
+    public MimiEventDataSelectionChanged()
+    {
+        type = MimiStructureType.MIMI_TYPE_EVENT_DATA_SELECTION_CHANGED;
+    }
 
     public MimiStructureType type;
     public void* next;
     public MimiNode node;
+
     /// <summary>
     /// The <c>userData</c> the node was made with.
     /// </summary>
@@ -340,11 +393,15 @@ public unsafe partial struct MimiColor
 public unsafe partial struct MimiEventDataColorChanged
 {
     /// <summary>A MimiEventDataColorChanged, its <c>type</c> filled in.</summary>
-    public MimiEventDataColorChanged() { type = MimiStructureType.MIMI_TYPE_EVENT_DATA_COLOR_CHANGED; }
+    public MimiEventDataColorChanged()
+    {
+        type = MimiStructureType.MIMI_TYPE_EVENT_DATA_COLOR_CHANGED;
+    }
 
     public MimiStructureType type;
     public void* next;
     public MimiNode node;
+
     /// <summary>
     /// The <c>userData</c> the node was made with.
     /// </summary>
@@ -359,11 +416,15 @@ public unsafe partial struct MimiEventDataColorChanged
 public unsafe partial struct MimiEventDataSubmitted
 {
     /// <summary>A MimiEventDataSubmitted, its <c>type</c> filled in.</summary>
-    public MimiEventDataSubmitted() { type = MimiStructureType.MIMI_TYPE_EVENT_DATA_SUBMITTED; }
+    public MimiEventDataSubmitted()
+    {
+        type = MimiStructureType.MIMI_TYPE_EVENT_DATA_SUBMITTED;
+    }
 
     public MimiStructureType type;
     public void* next;
     public MimiNode node;
+
     /// <summary>
     /// The <c>userData</c> the node was made with.
     /// </summary>
@@ -377,11 +438,15 @@ public unsafe partial struct MimiEventDataSubmitted
 public unsafe partial struct MimiEventDataSearched
 {
     /// <summary>A MimiEventDataSearched, its <c>type</c> filled in.</summary>
-    public MimiEventDataSearched() { type = MimiStructureType.MIMI_TYPE_EVENT_DATA_SEARCHED; }
+    public MimiEventDataSearched()
+    {
+        type = MimiStructureType.MIMI_TYPE_EVENT_DATA_SEARCHED;
+    }
 
     public MimiStructureType type;
     public void* next;
     public MimiNode node;
+
     /// <summary>
     /// The <c>userData</c> the node was made with.
     /// </summary>
@@ -396,11 +461,15 @@ public unsafe partial struct MimiEventDataSearched
 public unsafe partial struct MimiEventDataSuggestionChosen
 {
     /// <summary>A MimiEventDataSuggestionChosen, its <c>type</c> filled in.</summary>
-    public MimiEventDataSuggestionChosen() { type = MimiStructureType.MIMI_TYPE_EVENT_DATA_SUGGESTION_CHOSEN; }
+    public MimiEventDataSuggestionChosen()
+    {
+        type = MimiStructureType.MIMI_TYPE_EVENT_DATA_SUGGESTION_CHOSEN;
+    }
 
     public MimiStructureType type;
     public void* next;
     public MimiNode node;
+
     /// <summary>
     /// The <c>userData</c> the node was made with.
     /// </summary>
@@ -415,11 +484,15 @@ public unsafe partial struct MimiEventDataSuggestionChosen
 public unsafe partial struct MimiEventDataFocusChanged
 {
     /// <summary>A MimiEventDataFocusChanged, its <c>type</c> filled in.</summary>
-    public MimiEventDataFocusChanged() { type = MimiStructureType.MIMI_TYPE_EVENT_DATA_FOCUS_CHANGED; }
+    public MimiEventDataFocusChanged()
+    {
+        type = MimiStructureType.MIMI_TYPE_EVENT_DATA_FOCUS_CHANGED;
+    }
 
     public MimiStructureType type;
     public void* next;
     public MimiNode node;
+
     /// <summary>
     /// The <c>userData</c> the node was made with.
     /// </summary>
@@ -434,11 +507,15 @@ public unsafe partial struct MimiEventDataFocusChanged
 public unsafe partial struct MimiEventDataHoverChanged
 {
     /// <summary>A MimiEventDataHoverChanged, its <c>type</c> filled in.</summary>
-    public MimiEventDataHoverChanged() { type = MimiStructureType.MIMI_TYPE_EVENT_DATA_HOVER_CHANGED; }
+    public MimiEventDataHoverChanged()
+    {
+        type = MimiStructureType.MIMI_TYPE_EVENT_DATA_HOVER_CHANGED;
+    }
 
     public MimiStructureType type;
     public void* next;
     public MimiNode node;
+
     /// <summary>
     /// The <c>userData</c> the node was made with.
     /// </summary>
@@ -453,11 +530,15 @@ public unsafe partial struct MimiEventDataHoverChanged
 public unsafe partial struct MimiEventDataKeyPressed
 {
     /// <summary>A MimiEventDataKeyPressed, its <c>type</c> filled in.</summary>
-    public MimiEventDataKeyPressed() { type = MimiStructureType.MIMI_TYPE_EVENT_DATA_KEY_PRESSED; }
+    public MimiEventDataKeyPressed()
+    {
+        type = MimiStructureType.MIMI_TYPE_EVENT_DATA_KEY_PRESSED;
+    }
 
     public MimiStructureType type;
     public void* next;
     public MimiNode node;
+
     /// <summary>
     /// The <c>userData</c> the node was made with.
     /// </summary>
@@ -472,11 +553,15 @@ public unsafe partial struct MimiEventDataKeyPressed
 public unsafe partial struct MimiEventDataScrolled
 {
     /// <summary>A MimiEventDataScrolled, its <c>type</c> filled in.</summary>
-    public MimiEventDataScrolled() { type = MimiStructureType.MIMI_TYPE_EVENT_DATA_SCROLLED; }
+    public MimiEventDataScrolled()
+    {
+        type = MimiStructureType.MIMI_TYPE_EVENT_DATA_SCROLLED;
+    }
 
     public MimiStructureType type;
     public void* next;
     public MimiNode node;
+
     /// <summary>
     /// The <c>userData</c> the node was made with.
     /// </summary>
@@ -491,11 +576,15 @@ public unsafe partial struct MimiEventDataScrolled
 public unsafe partial struct MimiEventDataPopoverShownChanged
 {
     /// <summary>A MimiEventDataPopoverShownChanged, its <c>type</c> filled in.</summary>
-    public MimiEventDataPopoverShownChanged() { type = MimiStructureType.MIMI_TYPE_EVENT_DATA_POPOVER_SHOWN_CHANGED; }
+    public MimiEventDataPopoverShownChanged()
+    {
+        type = MimiStructureType.MIMI_TYPE_EVENT_DATA_POPOVER_SHOWN_CHANGED;
+    }
 
     public MimiStructureType type;
     public void* next;
     public MimiNode node;
+
     /// <summary>
     /// The <c>userData</c> the node was made with.
     /// </summary>
@@ -510,11 +599,15 @@ public unsafe partial struct MimiEventDataPopoverShownChanged
 public unsafe partial struct MimiEventDataTabCloseRequested
 {
     /// <summary>A MimiEventDataTabCloseRequested, its <c>type</c> filled in.</summary>
-    public MimiEventDataTabCloseRequested() { type = MimiStructureType.MIMI_TYPE_EVENT_DATA_TAB_CLOSE_REQUESTED; }
+    public MimiEventDataTabCloseRequested()
+    {
+        type = MimiStructureType.MIMI_TYPE_EVENT_DATA_TAB_CLOSE_REQUESTED;
+    }
 
     public MimiStructureType type;
     public void* next;
     public MimiNode node;
+
     /// <summary>
     /// The <c>userData</c> the node was made with.
     /// </summary>
@@ -529,11 +622,15 @@ public unsafe partial struct MimiEventDataTabCloseRequested
 public unsafe partial struct MimiEventDataTabMoved
 {
     /// <summary>A MimiEventDataTabMoved, its <c>type</c> filled in.</summary>
-    public MimiEventDataTabMoved() { type = MimiStructureType.MIMI_TYPE_EVENT_DATA_TAB_MOVED; }
+    public MimiEventDataTabMoved()
+    {
+        type = MimiStructureType.MIMI_TYPE_EVENT_DATA_TAB_MOVED;
+    }
 
     public MimiStructureType type;
     public void* next;
     public MimiNode node;
+
     /// <summary>
     /// The <c>userData</c> the node was made with.
     /// </summary>
@@ -549,11 +646,15 @@ public unsafe partial struct MimiEventDataTabMoved
 public unsafe partial struct MimiEventDataNewTabRequested
 {
     /// <summary>A MimiEventDataNewTabRequested, its <c>type</c> filled in.</summary>
-    public MimiEventDataNewTabRequested() { type = MimiStructureType.MIMI_TYPE_EVENT_DATA_NEW_TAB_REQUESTED; }
+    public MimiEventDataNewTabRequested()
+    {
+        type = MimiStructureType.MIMI_TYPE_EVENT_DATA_NEW_TAB_REQUESTED;
+    }
 
     public MimiStructureType type;
     public void* next;
     public MimiNode node;
+
     /// <summary>
     /// The <c>userData</c> the node was made with.
     /// </summary>
@@ -567,11 +668,15 @@ public unsafe partial struct MimiEventDataNewTabRequested
 public unsafe partial struct MimiEventDataWindowCloseRequested
 {
     /// <summary>A MimiEventDataWindowCloseRequested, its <c>type</c> filled in.</summary>
-    public MimiEventDataWindowCloseRequested() { type = MimiStructureType.MIMI_TYPE_EVENT_DATA_WINDOW_CLOSE_REQUESTED; }
+    public MimiEventDataWindowCloseRequested()
+    {
+        type = MimiStructureType.MIMI_TYPE_EVENT_DATA_WINDOW_CLOSE_REQUESTED;
+    }
 
     public MimiStructureType type;
     public void* next;
     public MimiNode node;
+
     /// <summary>
     /// The <c>userData</c> the node was made with.
     /// </summary>
@@ -585,11 +690,15 @@ public unsafe partial struct MimiEventDataWindowCloseRequested
 public unsafe partial struct MimiEventDataWindowResized
 {
     /// <summary>A MimiEventDataWindowResized, its <c>type</c> filled in.</summary>
-    public MimiEventDataWindowResized() { type = MimiStructureType.MIMI_TYPE_EVENT_DATA_WINDOW_RESIZED; }
+    public MimiEventDataWindowResized()
+    {
+        type = MimiStructureType.MIMI_TYPE_EVENT_DATA_WINDOW_RESIZED;
+    }
 
     public MimiStructureType type;
     public void* next;
     public MimiNode node;
+
     /// <summary>
     /// The <c>userData</c> the node was made with.
     /// </summary>
@@ -604,11 +713,15 @@ public unsafe partial struct MimiEventDataWindowResized
 public unsafe partial struct MimiEventDataWindowActiveChanged
 {
     /// <summary>A MimiEventDataWindowActiveChanged, its <c>type</c> filled in.</summary>
-    public MimiEventDataWindowActiveChanged() { type = MimiStructureType.MIMI_TYPE_EVENT_DATA_WINDOW_ACTIVE_CHANGED; }
+    public MimiEventDataWindowActiveChanged()
+    {
+        type = MimiStructureType.MIMI_TYPE_EVENT_DATA_WINDOW_ACTIVE_CHANGED;
+    }
 
     public MimiStructureType type;
     public void* next;
     public MimiNode node;
+
     /// <summary>
     /// The <c>userData</c> the node was made with.
     /// </summary>
@@ -623,11 +736,15 @@ public unsafe partial struct MimiEventDataWindowActiveChanged
 public unsafe partial struct MimiEventDataWindowFullScreenChanged
 {
     /// <summary>A MimiEventDataWindowFullScreenChanged, its <c>type</c> filled in.</summary>
-    public MimiEventDataWindowFullScreenChanged() { type = MimiStructureType.MIMI_TYPE_EVENT_DATA_WINDOW_FULL_SCREEN_CHANGED; }
+    public MimiEventDataWindowFullScreenChanged()
+    {
+        type = MimiStructureType.MIMI_TYPE_EVENT_DATA_WINDOW_FULL_SCREEN_CHANGED;
+    }
 
     public MimiStructureType type;
     public void* next;
     public MimiNode node;
+
     /// <summary>
     /// The <c>userData</c> the node was made with.
     /// </summary>
@@ -642,11 +759,15 @@ public unsafe partial struct MimiEventDataWindowFullScreenChanged
 public unsafe partial struct MimiEventDataWindowMaximizedChanged
 {
     /// <summary>A MimiEventDataWindowMaximizedChanged, its <c>type</c> filled in.</summary>
-    public MimiEventDataWindowMaximizedChanged() { type = MimiStructureType.MIMI_TYPE_EVENT_DATA_WINDOW_MAXIMIZED_CHANGED; }
+    public MimiEventDataWindowMaximizedChanged()
+    {
+        type = MimiStructureType.MIMI_TYPE_EVENT_DATA_WINDOW_MAXIMIZED_CHANGED;
+    }
 
     public MimiStructureType type;
     public void* next;
     public MimiNode node;
+
     /// <summary>
     /// The <c>userData</c> the node was made with.
     /// </summary>
@@ -671,11 +792,15 @@ public unsafe partial struct MimiRect2Df
 public unsafe partial struct MimiEventDataWindowFrameChanged
 {
     /// <summary>A MimiEventDataWindowFrameChanged, its <c>type</c> filled in.</summary>
-    public MimiEventDataWindowFrameChanged() { type = MimiStructureType.MIMI_TYPE_EVENT_DATA_WINDOW_FRAME_CHANGED; }
+    public MimiEventDataWindowFrameChanged()
+    {
+        type = MimiStructureType.MIMI_TYPE_EVENT_DATA_WINDOW_FRAME_CHANGED;
+    }
 
     public MimiStructureType type;
     public void* next;
     public MimiNode node;
+
     /// <summary>
     /// The <c>userData</c> the node was made with.
     /// </summary>
@@ -691,11 +816,15 @@ public unsafe partial struct MimiEventDataWindowFrameChanged
 public unsafe partial struct MimiEventDataNodeResized
 {
     /// <summary>A MimiEventDataNodeResized, its <c>type</c> filled in.</summary>
-    public MimiEventDataNodeResized() { type = MimiStructureType.MIMI_TYPE_EVENT_DATA_NODE_RESIZED; }
+    public MimiEventDataNodeResized()
+    {
+        type = MimiStructureType.MIMI_TYPE_EVENT_DATA_NODE_RESIZED;
+    }
 
     public MimiStructureType type;
     public void* next;
     public MimiNode node;
+
     /// <summary>
     /// The <c>userData</c> the node was made with.
     /// </summary>
@@ -710,16 +839,21 @@ public unsafe partial struct MimiEventDataNodeResized
 public unsafe partial struct MimiEventDataMenuItemChosen
 {
     /// <summary>A MimiEventDataMenuItemChosen, its <c>type</c> filled in.</summary>
-    public MimiEventDataMenuItemChosen() { type = MimiStructureType.MIMI_TYPE_EVENT_DATA_MENU_ITEM_CHOSEN; }
+    public MimiEventDataMenuItemChosen()
+    {
+        type = MimiStructureType.MIMI_TYPE_EVENT_DATA_MENU_ITEM_CHOSEN;
+    }
 
     public MimiStructureType type;
     public void* next;
     public MimiNode node;
+
     /// <summary>
     /// The <c>userData</c> the node was made with.
     /// </summary>
     public void* nodeUserData;
     public MimiMenuTarget menu;
+
     /// <summary>
     /// The <c>id</c> the item was given.
     /// </summary>
@@ -733,11 +867,15 @@ public unsafe partial struct MimiEventDataMenuItemChosen
 public unsafe partial struct MimiEventDataMenuOpening
 {
     /// <summary>A MimiEventDataMenuOpening, its <c>type</c> filled in.</summary>
-    public MimiEventDataMenuOpening() { type = MimiStructureType.MIMI_TYPE_EVENT_DATA_MENU_OPENING; }
+    public MimiEventDataMenuOpening()
+    {
+        type = MimiStructureType.MIMI_TYPE_EVENT_DATA_MENU_OPENING;
+    }
 
     public MimiStructureType type;
     public void* next;
     public MimiNode node;
+
     /// <summary>
     /// The <c>userData</c> the node was made with.
     /// </summary>
@@ -752,11 +890,15 @@ public unsafe partial struct MimiEventDataMenuOpening
 public unsafe partial struct MimiEventDataFilesDropped
 {
     /// <summary>A MimiEventDataFilesDropped, its <c>type</c> filled in.</summary>
-    public MimiEventDataFilesDropped() { type = MimiStructureType.MIMI_TYPE_EVENT_DATA_FILES_DROPPED; }
+    public MimiEventDataFilesDropped()
+    {
+        type = MimiStructureType.MIMI_TYPE_EVENT_DATA_FILES_DROPPED;
+    }
 
     public MimiStructureType type;
     public void* next;
     public MimiNode node;
+
     /// <summary>
     /// The <c>userData</c> the node was made with.
     /// </summary>
@@ -772,11 +914,15 @@ public unsafe partial struct MimiEventDataFilesDropped
 public unsafe partial struct MimiEventDataFileDropHoverChanged
 {
     /// <summary>A MimiEventDataFileDropHoverChanged, its <c>type</c> filled in.</summary>
-    public MimiEventDataFileDropHoverChanged() { type = MimiStructureType.MIMI_TYPE_EVENT_DATA_FILE_DROP_HOVER_CHANGED; }
+    public MimiEventDataFileDropHoverChanged()
+    {
+        type = MimiStructureType.MIMI_TYPE_EVENT_DATA_FILE_DROP_HOVER_CHANGED;
+    }
 
     public MimiStructureType type;
     public void* next;
     public MimiNode node;
+
     /// <summary>
     /// The <c>userData</c> the node was made with.
     /// </summary>
@@ -791,11 +937,15 @@ public unsafe partial struct MimiEventDataFileDropHoverChanged
 public unsafe partial struct MimiEventDataSidebarShownChanged
 {
     /// <summary>A MimiEventDataSidebarShownChanged, its <c>type</c> filled in.</summary>
-    public MimiEventDataSidebarShownChanged() { type = MimiStructureType.MIMI_TYPE_EVENT_DATA_SIDEBAR_SHOWN_CHANGED; }
+    public MimiEventDataSidebarShownChanged()
+    {
+        type = MimiStructureType.MIMI_TYPE_EVENT_DATA_SIDEBAR_SHOWN_CHANGED;
+    }
 
     public MimiStructureType type;
     public void* next;
     public MimiNode node;
+
     /// <summary>
     /// The <c>userData</c> the node was made with.
     /// </summary>
@@ -810,11 +960,15 @@ public unsafe partial struct MimiEventDataSidebarShownChanged
 public unsafe partial struct MimiEventDataSidebarItemActivated
 {
     /// <summary>A MimiEventDataSidebarItemActivated, its <c>type</c> filled in.</summary>
-    public MimiEventDataSidebarItemActivated() { type = MimiStructureType.MIMI_TYPE_EVENT_DATA_SIDEBAR_ITEM_ACTIVATED; }
+    public MimiEventDataSidebarItemActivated()
+    {
+        type = MimiStructureType.MIMI_TYPE_EVENT_DATA_SIDEBAR_ITEM_ACTIVATED;
+    }
 
     public MimiStructureType type;
     public void* next;
     public MimiNode node;
+
     /// <summary>
     /// The <c>userData</c> the node was made with.
     /// </summary>
@@ -829,14 +983,19 @@ public unsafe partial struct MimiEventDataSidebarItemActivated
 public unsafe partial struct MimiEventDataAlertAnswered
 {
     /// <summary>A MimiEventDataAlertAnswered, its <c>type</c> filled in.</summary>
-    public MimiEventDataAlertAnswered() { type = MimiStructureType.MIMI_TYPE_EVENT_DATA_ALERT_ANSWERED; }
+    public MimiEventDataAlertAnswered()
+    {
+        type = MimiStructureType.MIMI_TYPE_EVENT_DATA_ALERT_ANSWERED;
+    }
 
     public MimiStructureType type;
     public void* next;
+
     /// <summary>
     /// The request answered: its handle ends with this event.
     /// </summary>
     public MimiRequest request;
+
     /// <summary>
     /// The <c>userData</c> the request was made with.
     /// </summary>
@@ -852,14 +1011,19 @@ public unsafe partial struct MimiEventDataAlertAnswered
 public unsafe partial struct MimiEventDataFileDialogAnswered
 {
     /// <summary>A MimiEventDataFileDialogAnswered, its <c>type</c> filled in.</summary>
-    public MimiEventDataFileDialogAnswered() { type = MimiStructureType.MIMI_TYPE_EVENT_DATA_FILE_DIALOG_ANSWERED; }
+    public MimiEventDataFileDialogAnswered()
+    {
+        type = MimiStructureType.MIMI_TYPE_EVENT_DATA_FILE_DIALOG_ANSWERED;
+    }
 
     public MimiStructureType type;
     public void* next;
+
     /// <summary>
     /// The request answered: its handle ends with this event.
     /// </summary>
     public MimiRequest request;
+
     /// <summary>
     /// The <c>userData</c> the request was made with.
     /// </summary>
@@ -876,14 +1040,19 @@ public unsafe partial struct MimiEventDataFileDialogAnswered
 public unsafe partial struct MimiEventDataClipboardTextReceived
 {
     /// <summary>A MimiEventDataClipboardTextReceived, its <c>type</c> filled in.</summary>
-    public MimiEventDataClipboardTextReceived() { type = MimiStructureType.MIMI_TYPE_EVENT_DATA_CLIPBOARD_TEXT_RECEIVED; }
+    public MimiEventDataClipboardTextReceived()
+    {
+        type = MimiStructureType.MIMI_TYPE_EVENT_DATA_CLIPBOARD_TEXT_RECEIVED;
+    }
 
     public MimiStructureType type;
     public void* next;
+
     /// <summary>
     /// The request answered: its handle ends with this event.
     /// </summary>
     public MimiRequest request;
+
     /// <summary>
     /// The <c>userData</c> the request was made with.
     /// </summary>
@@ -899,18 +1068,24 @@ public unsafe partial struct MimiEventDataClipboardTextReceived
 public unsafe partial struct MimiEventDataRequestFinished
 {
     /// <summary>A MimiEventDataRequestFinished, its <c>type</c> filled in.</summary>
-    public MimiEventDataRequestFinished() { type = MimiStructureType.MIMI_TYPE_EVENT_DATA_REQUEST_FINISHED; }
+    public MimiEventDataRequestFinished()
+    {
+        type = MimiStructureType.MIMI_TYPE_EVENT_DATA_REQUEST_FINISHED;
+    }
 
     public MimiStructureType type;
     public void* next;
+
     /// <summary>
     /// The request answered: its handle ends with this event.
     /// </summary>
     public MimiRequest request;
+
     /// <summary>
     /// The <c>userData</c> the request was made with.
     /// </summary>
     public void* userData;
+
     /// <summary>
     /// Which kind of request it was.
     /// </summary>
@@ -926,11 +1101,15 @@ public unsafe partial struct MimiEventDataRequestFinished
 public unsafe partial struct MimiEventDataTimerFired
 {
     /// <summary>A MimiEventDataTimerFired, its <c>type</c> filled in.</summary>
-    public MimiEventDataTimerFired() { type = MimiStructureType.MIMI_TYPE_EVENT_DATA_TIMER_FIRED; }
+    public MimiEventDataTimerFired()
+    {
+        type = MimiStructureType.MIMI_TYPE_EVENT_DATA_TIMER_FIRED;
+    }
 
     public MimiStructureType type;
     public void* next;
     public MimiTimer timer;
+
     /// <summary>
     /// The <c>userData</c> the timer was made with.
     /// </summary>
@@ -944,10 +1123,14 @@ public unsafe partial struct MimiEventDataTimerFired
 public unsafe partial struct MimiEventDataPosted
 {
     /// <summary>A MimiEventDataPosted, its <c>type</c> filled in.</summary>
-    public MimiEventDataPosted() { type = MimiStructureType.MIMI_TYPE_EVENT_DATA_POSTED; }
+    public MimiEventDataPosted()
+    {
+        type = MimiStructureType.MIMI_TYPE_EVENT_DATA_POSTED;
+    }
 
     public MimiStructureType type;
     public void* next;
+
     /// <summary>
     /// The <c>userData</c> it was posted with.
     /// </summary>
@@ -961,7 +1144,10 @@ public unsafe partial struct MimiEventDataPosted
 public unsafe partial struct MimiEventDataLanguageChanged
 {
     /// <summary>A MimiEventDataLanguageChanged, its <c>type</c> filled in.</summary>
-    public MimiEventDataLanguageChanged() { type = MimiStructureType.MIMI_TYPE_EVENT_DATA_LANGUAGE_CHANGED; }
+    public MimiEventDataLanguageChanged()
+    {
+        type = MimiStructureType.MIMI_TYPE_EVENT_DATA_LANGUAGE_CHANGED;
+    }
 
     public MimiStructureType type;
     public void* next;
@@ -975,7 +1161,10 @@ public unsafe partial struct MimiEventDataLanguageChanged
 public unsafe partial struct MimiEventDataNotificationActivated
 {
     /// <summary>A MimiEventDataNotificationActivated, its <c>type</c> filled in.</summary>
-    public MimiEventDataNotificationActivated() { type = MimiStructureType.MIMI_TYPE_EVENT_DATA_NOTIFICATION_ACTIVATED; }
+    public MimiEventDataNotificationActivated()
+    {
+        type = MimiStructureType.MIMI_TYPE_EVENT_DATA_NOTIFICATION_ACTIVATED;
+    }
 
     public MimiStructureType type;
     public void* next;
@@ -989,7 +1178,10 @@ public unsafe partial struct MimiEventDataNotificationActivated
 public unsafe partial struct MimiEventDataReopened
 {
     /// <summary>A MimiEventDataReopened, its <c>type</c> filled in.</summary>
-    public MimiEventDataReopened() { type = MimiStructureType.MIMI_TYPE_EVENT_DATA_REOPENED; }
+    public MimiEventDataReopened()
+    {
+        type = MimiStructureType.MIMI_TYPE_EVENT_DATA_REOPENED;
+    }
 
     public MimiStructureType type;
     public void* next;
@@ -1006,16 +1198,21 @@ public unsafe partial struct MimiEventDataReopened
 public unsafe partial struct MimiImagePixels
 {
     /// <summary>A MimiImagePixels, its <c>type</c> filled in.</summary>
-    public MimiImagePixels() { type = MimiStructureType.MIMI_TYPE_IMAGE_PIXELS; }
+    public MimiImagePixels()
+    {
+        type = MimiStructureType.MIMI_TYPE_IMAGE_PIXELS;
+    }
 
     public MimiStructureType type;
     public void* next;
     public uint width;
     public uint height;
+
     /// <summary>
     /// Bytes from one row's start to the next's; 0: <c>width * 4</c>, rows packed. More skips the rest of each row, so a part of a larger image needs no copy.
     /// </summary>
     public uint rowPitch;
+
     /// <summary>
     /// Pixels to a point; 0: 1. An image made at its window's scale factor is shown pixel for pixel.
     /// </summary>
@@ -1033,10 +1230,12 @@ public unsafe partial struct MimiApplicationInfo
     /// Its id, reverse-DNS (<c>com.example.App</c>); NULL: none.
     /// </summary>
     public byte* id;
+
     /// <summary>
     /// Its name, as the platform shows it; NULL: the executable's.
     /// </summary>
     public byte* name;
+
     /// <summary>
     /// The API version the app was written for: <c>MIMI_CURRENT_API_VERSION</c>.
     /// </summary>
@@ -1050,26 +1249,33 @@ public unsafe partial struct MimiApplicationInfo
 public unsafe partial struct MimiInstanceCreateInfo
 {
     /// <summary>A MimiInstanceCreateInfo, its <c>type</c> filled in.</summary>
-    public MimiInstanceCreateInfo() { type = MimiStructureType.MIMI_TYPE_INSTANCE_CREATE_INFO; }
+    public MimiInstanceCreateInfo()
+    {
+        type = MimiStructureType.MIMI_TYPE_INSTANCE_CREATE_INFO;
+    }
 
     public MimiStructureType type;
     public void* next;
     public MimiInstanceCreateFlags flags;
     public MimiApplicationInfo applicationInfo;
+
     /// <summary>
     /// Its icon in the user's icon theme, by name, as Linux apps give theirs; <c>iconFile</c> where there's no theme. NULL: none.
     /// </summary>
     public byte* iconName;
+
     /// <summary>
     /// Its icon, an image file. NULL: none.
     /// </summary>
     public byte* iconFile;
     public uint enabledExtensionCount;
     public byte** enabledExtensionNames;
+
     /// <summary>
     /// Hears every event, as it happens: required. Events reach the app only this way, in every mode.
     /// </summary>
     public delegate* unmanaged<MimiEventDataBaseHeader*, void*, void> pfnEventCallback;
+
     /// <summary>
     /// Passed to <c>pfnEventCallback</c>.
     /// </summary>
@@ -1083,27 +1289,35 @@ public unsafe partial struct MimiInstanceCreateInfo
 public unsafe partial struct MimiDebugMessengerCallbackData
 {
     /// <summary>A MimiDebugMessengerCallbackData, its <c>type</c> filled in.</summary>
-    public MimiDebugMessengerCallbackData() { type = MimiStructureType.MIMI_TYPE_DEBUG_MESSENGER_CALLBACK_DATA; }
+    public MimiDebugMessengerCallbackData()
+    {
+        type = MimiStructureType.MIMI_TYPE_DEBUG_MESSENGER_CALLBACK_DATA;
+    }
 
     public MimiStructureType type;
     public void* next;
+
     /// <summary>
     /// What was found, which never changes meaning while the words of <c>message</c> may: <c>"MIMI-SetTextProperty-kind"</c>. Silence a message, or assert on one in a test, by its id.
     /// </summary>
     public byte* messageId;
+
     /// <summary>
     /// The function the message is about (<c>"mimiCreateNode"</c>).
     /// </summary>
     public byte* functionName;
     public byte* message;
+
     /// <summary>
     /// What the function returned: <c>MIMI_SUCCESS</c> for a warning.
     /// </summary>
     public MimiResult result;
+
     /// <summary>
     /// The node the message is about; <c>MIMI_NULL_HANDLE</c>: none.
     /// </summary>
     public MimiNode node;
+
     /// <summary>
     /// That node's name, from <c>mimiSetNodeDebugName</c>; NULL: none.
     /// </summary>
@@ -1119,15 +1333,23 @@ public unsafe partial struct MimiDebugMessengerCallbackData
 public unsafe partial struct MimiDebugMessengerCreateInfo
 {
     /// <summary>A MimiDebugMessengerCreateInfo, its <c>type</c> filled in.</summary>
-    public MimiDebugMessengerCreateInfo() { type = MimiStructureType.MIMI_TYPE_DEBUG_MESSENGER_CREATE_INFO; }
+    public MimiDebugMessengerCreateInfo()
+    {
+        type = MimiStructureType.MIMI_TYPE_DEBUG_MESSENGER_CREATE_INFO;
+    }
 
     public MimiStructureType type;
     public void* next;
+
     /// <summary>
     /// Which severities it hears; 0: warnings and errors.
     /// </summary>
     public MimiDebugMessageSeverityFlags messageSeverities;
-    public delegate* unmanaged<MimiDebugMessageSeverityFlags, MimiDebugMessengerCallbackData*, void*, void> pfnUserCallback;
+    public delegate* unmanaged<
+        MimiDebugMessageSeverityFlags,
+        MimiDebugMessengerCallbackData*,
+        void*,
+        void> pfnUserCallback;
     public void* userData;
 }
 
@@ -1138,7 +1360,10 @@ public unsafe partial struct MimiDebugMessengerCreateInfo
 public unsafe partial struct MimiExtensionProperties
 {
     /// <summary>A MimiExtensionProperties, its <c>type</c> filled in.</summary>
-    public MimiExtensionProperties() { type = MimiStructureType.MIMI_TYPE_EXTENSION_PROPERTIES; }
+    public MimiExtensionProperties()
+    {
+        type = MimiStructureType.MIMI_TYPE_EXTENSION_PROPERTIES;
+    }
 
     public MimiStructureType type;
     public void* next;
@@ -1167,10 +1392,12 @@ public unsafe partial struct MimiTranslationArg
 {
     public byte* name;
     public MimiTranslationArgType argType;
+
     /// <summary>
     /// For <c>MIMI_TRANSLATION_ARG_TYPE_STRING</c>.
     /// </summary>
     public byte* @string;
+
     /// <summary>
     /// For <c>NUMBER</c> and <c>DATE</c>.
     /// </summary>
@@ -1218,7 +1445,10 @@ public unsafe partial struct MimiTrack
 public unsafe partial struct MimiLayoutInfo
 {
     /// <summary>A MimiLayoutInfo, its <c>type</c> filled in.</summary>
-    public MimiLayoutInfo() { type = MimiStructureType.MIMI_TYPE_LAYOUT_INFO; }
+    public MimiLayoutInfo()
+    {
+        type = MimiStructureType.MIMI_TYPE_LAYOUT_INFO;
+    }
 
     public MimiStructureType type;
     public void* next;
@@ -1237,10 +1467,12 @@ public unsafe partial struct MimiLayoutInfo
     public MimiLength maxWidth;
     public MimiLength maxHeight;
     public MimiLength basis;
+
     /// <summary>
     /// How much of the free space it takes; nodes start at 0.
     /// </summary>
     public float grow;
+
     /// <summary>
     /// How much it gives up when space is short; nodes start at 1.
     /// </summary>
@@ -1264,22 +1496,29 @@ public unsafe partial struct MimiLayoutInfo
 public unsafe partial struct MimiListCreateInfo
 {
     /// <summary>A MimiListCreateInfo, its <c>type</c> filled in.</summary>
-    public MimiListCreateInfo() { type = MimiStructureType.MIMI_TYPE_LIST_CREATE_INFO; }
+    public MimiListCreateInfo()
+    {
+        type = MimiStructureType.MIMI_TYPE_LIST_CREATE_INFO;
+    }
 
     public MimiStructureType type;
     public void* next;
+
     /// <summary>
     /// The node it's appended to as it's made; <c>MIMI_NULL_HANDLE</c>: in no tree yet.
     /// </summary>
     public MimiNode parent;
+
     /// <summary>
     /// Given back in its events and to <c>pfnBuildRow</c>.
     /// </summary>
     public void* userData;
+
     /// <summary>
     /// Where the user can drag rows within it; 0: rows don't move.
     /// </summary>
     public MimiRowMoveFlags moveFlags;
+
     /// <summary>
     /// Required.
     /// </summary>
@@ -1293,6 +1532,7 @@ public unsafe partial struct MimiListCreateInfo
 public unsafe partial struct MimiShortcut
 {
     public MimiKey key;
+
     /// <summary>
     /// The character, for <c>MIMI_KEY_CHARACTER</c> (a Unicode code point); the number, for <c>MIMI_KEY_FUNCTION</c>.
     /// </summary>
@@ -1307,21 +1547,27 @@ public unsafe partial struct MimiShortcut
 public unsafe partial struct MimiMenuItem
 {
     /// <summary>A MimiMenuItem, its <c>type</c> filled in.</summary>
-    public MimiMenuItem() { type = MimiStructureType.MIMI_TYPE_MENU_ITEM; }
+    public MimiMenuItem()
+    {
+        type = MimiStructureType.MIMI_TYPE_MENU_ITEM;
+    }
 
     public MimiStructureType type;
     public void* next;
+
     /// <summary>
     /// An item's or a submenu's title.
     /// </summary>
     public byte* title;
     public MimiMenuItemKind kind;
+
     /// <summary>
     /// What choosing the item reports, in <c>MIMI_TYPE_EVENT_DATA_MENU_ITEM_CHOSEN</c>.
     /// </summary>
     public uint id;
     public MimiMenuCheck check;
     public MimiMenuRole role;
+
     /// <summary>
     /// Its shortcut, shown in the menu (in a menu bar it also chooses the item); a zeroed one (<c>MIMI_KEY_CHARACTER</c>, character 0) is none.
     /// </summary>
@@ -1336,11 +1582,15 @@ public unsafe partial struct MimiMenuItem
 public unsafe partial struct MimiTrayInfo
 {
     /// <summary>A MimiTrayInfo, its <c>type</c> filled in.</summary>
-    public MimiTrayInfo() { type = MimiStructureType.MIMI_TYPE_TRAY_INFO; }
+    public MimiTrayInfo()
+    {
+        type = MimiStructureType.MIMI_TYPE_TRAY_INFO;
+    }
 
     public MimiStructureType type;
     public void* next;
     public byte* title;
+
     /// <summary>
     /// Its icon in the user's icon theme, by name; <c>iconFile</c> where there's no theme.
     /// </summary>
@@ -1358,11 +1608,15 @@ public unsafe partial struct MimiTrayInfo
 public unsafe partial struct MimiFileDropInfo
 {
     /// <summary>A MimiFileDropInfo, its <c>type</c> filled in.</summary>
-    public MimiFileDropInfo() { type = MimiStructureType.MIMI_TYPE_FILE_DROP_INFO; }
+    public MimiFileDropInfo()
+    {
+        type = MimiStructureType.MIMI_TYPE_FILE_DROP_INFO;
+    }
 
     public MimiStructureType type;
     public void* next;
     public MimiFileDropFlags flags;
+
     /// <summary>
     /// Files with these extensions (without the dot), unless <c>MIMI_FILE_DROP_ANY_FILE_BIT</c> takes any.
     /// </summary>
@@ -1377,19 +1631,25 @@ public unsafe partial struct MimiFileDropInfo
 public unsafe partial struct MimiNodeCreateInfo
 {
     /// <summary>A MimiNodeCreateInfo, its <c>type</c> filled in.</summary>
-    public MimiNodeCreateInfo() { type = MimiStructureType.MIMI_TYPE_NODE_CREATE_INFO; }
+    public MimiNodeCreateInfo()
+    {
+        type = MimiStructureType.MIMI_TYPE_NODE_CREATE_INFO;
+    }
 
     public MimiStructureType type;
     public void* next;
     public MimiNodeKind kind;
+
     /// <summary>
     /// The node it's appended to as it's made, as <c>mimiAppendChildren</c> would; <c>MIMI_NULL_HANDLE</c>: in no tree yet.
     /// </summary>
     public MimiNode parent;
+
     /// <summary>
     /// Given back in its events.
     /// </summary>
     public void* userData;
+
     /// <summary>
     /// Its text, for kinds that have one: a text's text; a button's, a checkbox's or a switch's label; a text field's value; a group's title; an icon's name in the platform's set; a file icon's file. NULL for other kinds.
     /// </summary>
@@ -1403,19 +1663,25 @@ public unsafe partial struct MimiNodeCreateInfo
 public unsafe partial struct MimiScrollViewCreateInfo
 {
     /// <summary>A MimiScrollViewCreateInfo, its <c>type</c> filled in.</summary>
-    public MimiScrollViewCreateInfo() { type = MimiStructureType.MIMI_TYPE_SCROLL_VIEW_CREATE_INFO; }
+    public MimiScrollViewCreateInfo()
+    {
+        type = MimiStructureType.MIMI_TYPE_SCROLL_VIEW_CREATE_INFO;
+    }
 
     public MimiStructureType type;
     public void* next;
     public MimiScrollAxes axes;
+
     /// <summary>
     /// The node the scroll view is appended to as it's made; <c>MIMI_NULL_HANDLE</c>: in no tree yet.
     /// </summary>
     public MimiNode parent;
+
     /// <summary>
     /// Given back in the scroll view's events.
     /// </summary>
     public void* userData;
+
     /// <summary>
     /// Given back in its content's events.
     /// </summary>
@@ -1441,11 +1707,15 @@ public unsafe partial struct MimiInsets
 public unsafe partial struct MimiAlertButton
 {
     /// <summary>A MimiAlertButton, its <c>type</c> filled in.</summary>
-    public MimiAlertButton() { type = MimiStructureType.MIMI_TYPE_ALERT_BUTTON; }
+    public MimiAlertButton()
+    {
+        type = MimiStructureType.MIMI_TYPE_ALERT_BUTTON;
+    }
 
     public MimiStructureType type;
     public void* next;
     public byte* title;
+
     /// <summary>
     /// It destroys something (Delete): drawn so where the platform's alerts draw one. At most one button is.
     /// </summary>
@@ -1459,14 +1729,19 @@ public unsafe partial struct MimiAlertButton
 public unsafe partial struct MimiAlertInfo
 {
     /// <summary>A MimiAlertInfo, its <c>type</c> filled in.</summary>
-    public MimiAlertInfo() { type = MimiStructureType.MIMI_TYPE_ALERT_INFO; }
+    public MimiAlertInfo()
+    {
+        type = MimiStructureType.MIMI_TYPE_ALERT_INFO;
+    }
 
     public MimiStructureType type;
     public void* next;
+
     /// <summary>
     /// The window it shows on; <c>MIMI_NULL_HANDLE</c>: the focused one.
     /// </summary>
     public MimiNode window;
+
     /// <summary>
     /// Given back in its answer.
     /// </summary>
@@ -1474,6 +1749,7 @@ public unsafe partial struct MimiAlertInfo
     public byte* title;
     public byte* message;
     public MimiAlertStyle style;
+
     /// <summary>
     /// In order of importance, the first the default. None: the platform's OK.
     /// </summary>
@@ -1488,7 +1764,10 @@ public unsafe partial struct MimiAlertInfo
 public unsafe partial struct MimiFileFilter
 {
     /// <summary>A MimiFileFilter, its <c>type</c> filled in.</summary>
-    public MimiFileFilter() { type = MimiStructureType.MIMI_TYPE_FILE_FILTER; }
+    public MimiFileFilter()
+    {
+        type = MimiStructureType.MIMI_TYPE_FILE_FILTER;
+    }
 
     public MimiStructureType type;
     public void* next;
@@ -1504,7 +1783,10 @@ public unsafe partial struct MimiFileFilter
 public unsafe partial struct MimiOpenFileDialogInfo
 {
     /// <summary>A MimiOpenFileDialogInfo, its <c>type</c> filled in.</summary>
-    public MimiOpenFileDialogInfo() { type = MimiStructureType.MIMI_TYPE_OPEN_FILE_DIALOG_INFO; }
+    public MimiOpenFileDialogInfo()
+    {
+        type = MimiStructureType.MIMI_TYPE_OPEN_FILE_DIALOG_INFO;
+    }
 
     public MimiStructureType type;
     public void* next;
@@ -1512,10 +1794,12 @@ public unsafe partial struct MimiOpenFileDialogInfo
     public void* userData;
     public MimiOpenFileDialogFlags flags;
     public byte* title;
+
     /// <summary>
     /// Where it starts, if it's there.
     /// </summary>
     public byte* startFolder;
+
     /// <summary>
     /// The kinds of file it offers, the first chosen to start with.
     /// </summary>
@@ -1530,18 +1814,23 @@ public unsafe partial struct MimiOpenFileDialogInfo
 public unsafe partial struct MimiSaveFileDialogInfo
 {
     /// <summary>A MimiSaveFileDialogInfo, its <c>type</c> filled in.</summary>
-    public MimiSaveFileDialogInfo() { type = MimiStructureType.MIMI_TYPE_SAVE_FILE_DIALOG_INFO; }
+    public MimiSaveFileDialogInfo()
+    {
+        type = MimiStructureType.MIMI_TYPE_SAVE_FILE_DIALOG_INFO;
+    }
 
     public MimiStructureType type;
     public void* next;
     public MimiNode window;
     public void* userData;
     public byte* title;
+
     /// <summary>
     /// The name it suggests.
     /// </summary>
     public byte* name;
     public byte* startFolder;
+
     /// <summary>
     /// The kinds of file it offers to save as, the first chosen to start with.
     /// </summary>
@@ -1556,7 +1845,10 @@ public unsafe partial struct MimiSaveFileDialogInfo
 public unsafe partial struct MimiLaunchInfo
 {
     /// <summary>A MimiLaunchInfo, its <c>type</c> filled in.</summary>
-    public MimiLaunchInfo() { type = MimiStructureType.MIMI_TYPE_LAUNCH_INFO; }
+    public MimiLaunchInfo()
+    {
+        type = MimiStructureType.MIMI_TYPE_LAUNCH_INFO;
+    }
 
     public MimiStructureType type;
     public void* next;
@@ -1573,7 +1865,10 @@ public unsafe partial struct MimiLaunchInfo
 public unsafe partial struct MimiTrashInfo
 {
     /// <summary>A MimiTrashInfo, its <c>type</c> filled in.</summary>
-    public MimiTrashInfo() { type = MimiStructureType.MIMI_TYPE_TRASH_INFO; }
+    public MimiTrashInfo()
+    {
+        type = MimiStructureType.MIMI_TYPE_TRASH_INFO;
+    }
 
     public MimiStructureType type;
     public void* next;
@@ -1590,11 +1885,15 @@ public unsafe partial struct MimiTrashInfo
 public unsafe partial struct MimiNotificationInfo
 {
     /// <summary>A MimiNotificationInfo, its <c>type</c> filled in.</summary>
-    public MimiNotificationInfo() { type = MimiStructureType.MIMI_TYPE_NOTIFICATION_INFO; }
+    public MimiNotificationInfo()
+    {
+        type = MimiStructureType.MIMI_TYPE_NOTIFICATION_INFO;
+    }
 
     public MimiStructureType type;
     public void* next;
     public void* userData;
+
     /// <summary>
     /// What it's known by: showing another with the same id replaces it, <c>mimiWithdrawNotification</c> takes it away, and a click on it sends <c>MIMI_TYPE_EVENT_DATA_NOTIFICATION_ACTIVATED</c> with it.
     /// </summary>
@@ -1610,11 +1909,15 @@ public unsafe partial struct MimiNotificationInfo
 public unsafe partial struct MimiEventDataRowSelectionChanged
 {
     /// <summary>A MimiEventDataRowSelectionChanged, its <c>type</c> filled in.</summary>
-    public MimiEventDataRowSelectionChanged() { type = MimiStructureType.MIMI_TYPE_EVENT_DATA_ROW_SELECTION_CHANGED; }
+    public MimiEventDataRowSelectionChanged()
+    {
+        type = MimiStructureType.MIMI_TYPE_EVENT_DATA_ROW_SELECTION_CHANGED;
+    }
 
     public MimiStructureType type;
     public void* next;
     public MimiNode node;
+
     /// <summary>
     /// The <c>userData</c> the node was made with.
     /// </summary>
@@ -1630,11 +1933,15 @@ public unsafe partial struct MimiEventDataRowSelectionChanged
 public unsafe partial struct MimiEventDataRowActivated
 {
     /// <summary>A MimiEventDataRowActivated, its <c>type</c> filled in.</summary>
-    public MimiEventDataRowActivated() { type = MimiStructureType.MIMI_TYPE_EVENT_DATA_ROW_ACTIVATED; }
+    public MimiEventDataRowActivated()
+    {
+        type = MimiStructureType.MIMI_TYPE_EVENT_DATA_ROW_ACTIVATED;
+    }
 
     public MimiStructureType type;
     public void* next;
     public MimiNode node;
+
     /// <summary>
     /// The <c>userData</c> the node was made with.
     /// </summary>
@@ -1649,11 +1956,15 @@ public unsafe partial struct MimiEventDataRowActivated
 public unsafe partial struct MimiEventDataRowsMoved
 {
     /// <summary>A MimiEventDataRowsMoved, its <c>type</c> filled in.</summary>
-    public MimiEventDataRowsMoved() { type = MimiStructureType.MIMI_TYPE_EVENT_DATA_ROWS_MOVED; }
+    public MimiEventDataRowsMoved()
+    {
+        type = MimiStructureType.MIMI_TYPE_EVENT_DATA_ROWS_MOVED;
+    }
 
     public MimiStructureType type;
     public void* next;
     public MimiNode node;
+
     /// <summary>
     /// The <c>userData</c> the node was made with.
     /// </summary>
@@ -1671,19 +1982,25 @@ public unsafe partial struct MimiEventDataRowsMoved
 public unsafe partial struct MimiSidebarItem
 {
     /// <summary>A MimiSidebarItem, its <c>type</c> filled in.</summary>
-    public MimiSidebarItem() { type = MimiStructureType.MIMI_TYPE_SIDEBAR_ITEM; }
+    public MimiSidebarItem()
+    {
+        type = MimiStructureType.MIMI_TYPE_SIDEBAR_ITEM;
+    }
 
     public MimiStructureType type;
     public void* next;
     public byte* title;
+
     /// <summary>
     /// Its icon in the platform's own set (an SF Symbol, a symbolic theme icon, a Segoe Fluent Icons glyph); NULL or empty: none.
     /// </summary>
     public byte* icon;
+
     /// <summary>
     /// A second line under the title, in the platform's secondary style; NULL or empty: none.
     /// </summary>
     public byte* subtitle;
+
     /// <summary>
     /// Its context menu (none: no menu), shown the platform's way on the item. Choosing an item sends <c>MIMI_TYPE_EVENT_DATA_MENU_ITEM_CHOSEN</c> from the sidebar, so ids are unique across its items.
     /// </summary>
@@ -1698,7 +2015,10 @@ public unsafe partial struct MimiSidebarItem
 public unsafe partial struct MimiSidebarSection
 {
     /// <summary>A MimiSidebarSection, its <c>type</c> filled in.</summary>
-    public MimiSidebarSection() { type = MimiStructureType.MIMI_TYPE_SIDEBAR_SECTION; }
+    public MimiSidebarSection()
+    {
+        type = MimiStructureType.MIMI_TYPE_SIDEBAR_SECTION;
+    }
 
     public MimiStructureType type;
     public void* next;
@@ -1725,11 +2045,15 @@ public unsafe partial struct MimiSurfaceSize
 public unsafe partial struct MimiEventDataSurfaceReady
 {
     /// <summary>A MimiEventDataSurfaceReady, its <c>type</c> filled in.</summary>
-    public MimiEventDataSurfaceReady() { type = MimiStructureType.MIMI_TYPE_EVENT_DATA_SURFACE_READY; }
+    public MimiEventDataSurfaceReady()
+    {
+        type = MimiStructureType.MIMI_TYPE_EVENT_DATA_SURFACE_READY;
+    }
 
     public MimiStructureType type;
     public void* next;
     public MimiNode node;
+
     /// <summary>
     /// The <c>userData</c> the node was made with.
     /// </summary>
@@ -1744,11 +2068,15 @@ public unsafe partial struct MimiEventDataSurfaceReady
 public unsafe partial struct MimiEventDataSurfaceResized
 {
     /// <summary>A MimiEventDataSurfaceResized, its <c>type</c> filled in.</summary>
-    public MimiEventDataSurfaceResized() { type = MimiStructureType.MIMI_TYPE_EVENT_DATA_SURFACE_RESIZED; }
+    public MimiEventDataSurfaceResized()
+    {
+        type = MimiStructureType.MIMI_TYPE_EVENT_DATA_SURFACE_RESIZED;
+    }
 
     public MimiStructureType type;
     public void* next;
     public MimiNode node;
+
     /// <summary>
     /// The <c>userData</c> the node was made with.
     /// </summary>
@@ -1763,30 +2091,38 @@ public unsafe partial struct MimiEventDataSurfaceResized
 public unsafe partial struct MimiEventDataSurfaceKey
 {
     /// <summary>A MimiEventDataSurfaceKey, its <c>type</c> filled in.</summary>
-    public MimiEventDataSurfaceKey() { type = MimiStructureType.MIMI_TYPE_EVENT_DATA_SURFACE_KEY; }
+    public MimiEventDataSurfaceKey()
+    {
+        type = MimiStructureType.MIMI_TYPE_EVENT_DATA_SURFACE_KEY;
+    }
 
     public MimiStructureType type;
     public void* next;
     public MimiNode node;
+
     /// <summary>
     /// The <c>userData</c> the node was made with.
     /// </summary>
     public void* nodeUserData;
     public MimiKeyCode keyCode;
+
     /// <summary>
     /// The platform's own code for the key: a macOS virtual key code, a Linux evdev code, a Windows scan code (<c>0xE0</c> in the high byte for extended keys).
     /// </summary>
     public uint nativeCode;
     public MimiBool32 pressed;
+
     /// <summary>
     /// The platform's own repeat of a key held down.
     /// </summary>
     public MimiBool32 repeat;
     public MimiKeyModifierFlags modifiers;
+
     /// <summary>
     /// On a surface that takes text, what the key typed, with Shift, Caps Lock, AltGr or Option and a dead key composed in; NULL for a key that types nothing, a release, or a surface that doesn't take text. It lives until the callback returns.
     /// </summary>
     public byte* text;
+
     /// <summary>
     /// The character the key types with no modifiers held, in the keyboard's layout (what a shortcut names it by), as a Unicode code point; 0 for a key that types none.
     /// </summary>
@@ -1800,11 +2136,15 @@ public unsafe partial struct MimiEventDataSurfaceKey
 public unsafe partial struct MimiEventDataSurfaceText
 {
     /// <summary>A MimiEventDataSurfaceText, its <c>type</c> filled in.</summary>
-    public MimiEventDataSurfaceText() { type = MimiStructureType.MIMI_TYPE_EVENT_DATA_SURFACE_TEXT; }
+    public MimiEventDataSurfaceText()
+    {
+        type = MimiStructureType.MIMI_TYPE_EVENT_DATA_SURFACE_TEXT;
+    }
 
     public MimiStructureType type;
     public void* next;
     public MimiNode node;
+
     /// <summary>
     /// The <c>userData</c> the node was made with.
     /// </summary>
@@ -1819,11 +2159,15 @@ public unsafe partial struct MimiEventDataSurfaceText
 public unsafe partial struct MimiEventDataSurfacePreedit
 {
     /// <summary>A MimiEventDataSurfacePreedit, its <c>type</c> filled in.</summary>
-    public MimiEventDataSurfacePreedit() { type = MimiStructureType.MIMI_TYPE_EVENT_DATA_SURFACE_PREEDIT; }
+    public MimiEventDataSurfacePreedit()
+    {
+        type = MimiStructureType.MIMI_TYPE_EVENT_DATA_SURFACE_PREEDIT;
+    }
 
     public MimiStructureType type;
     public void* next;
     public MimiNode node;
+
     /// <summary>
     /// The <c>userData</c> the node was made with.
     /// </summary>
@@ -1839,11 +2183,15 @@ public unsafe partial struct MimiEventDataSurfacePreedit
 public unsafe partial struct MimiEventDataSurfaceDeleteSurrounding
 {
     /// <summary>A MimiEventDataSurfaceDeleteSurrounding, its <c>type</c> filled in.</summary>
-    public MimiEventDataSurfaceDeleteSurrounding() { type = MimiStructureType.MIMI_TYPE_EVENT_DATA_SURFACE_DELETE_SURROUNDING; }
+    public MimiEventDataSurfaceDeleteSurrounding()
+    {
+        type = MimiStructureType.MIMI_TYPE_EVENT_DATA_SURFACE_DELETE_SURROUNDING;
+    }
 
     public MimiStructureType type;
     public void* next;
     public MimiNode node;
+
     /// <summary>
     /// The <c>userData</c> the node was made with.
     /// </summary>
@@ -1859,11 +2207,15 @@ public unsafe partial struct MimiEventDataSurfaceDeleteSurrounding
 public unsafe partial struct MimiEventDataSurfacePointerMoved
 {
     /// <summary>A MimiEventDataSurfacePointerMoved, its <c>type</c> filled in.</summary>
-    public MimiEventDataSurfacePointerMoved() { type = MimiStructureType.MIMI_TYPE_EVENT_DATA_SURFACE_POINTER_MOVED; }
+    public MimiEventDataSurfacePointerMoved()
+    {
+        type = MimiStructureType.MIMI_TYPE_EVENT_DATA_SURFACE_POINTER_MOVED;
+    }
 
     public MimiStructureType type;
     public void* next;
     public MimiNode node;
+
     /// <summary>
     /// The <c>userData</c> the node was made with.
     /// </summary>
@@ -1879,11 +2231,15 @@ public unsafe partial struct MimiEventDataSurfacePointerMoved
 public unsafe partial struct MimiEventDataSurfacePointerLeft
 {
     /// <summary>A MimiEventDataSurfacePointerLeft, its <c>type</c> filled in.</summary>
-    public MimiEventDataSurfacePointerLeft() { type = MimiStructureType.MIMI_TYPE_EVENT_DATA_SURFACE_POINTER_LEFT; }
+    public MimiEventDataSurfacePointerLeft()
+    {
+        type = MimiStructureType.MIMI_TYPE_EVENT_DATA_SURFACE_POINTER_LEFT;
+    }
 
     public MimiStructureType type;
     public void* next;
     public MimiNode node;
+
     /// <summary>
     /// The <c>userData</c> the node was made with.
     /// </summary>
@@ -1897,16 +2253,21 @@ public unsafe partial struct MimiEventDataSurfacePointerLeft
 public unsafe partial struct MimiEventDataSurfaceButton
 {
     /// <summary>A MimiEventDataSurfaceButton, its <c>type</c> filled in.</summary>
-    public MimiEventDataSurfaceButton() { type = MimiStructureType.MIMI_TYPE_EVENT_DATA_SURFACE_BUTTON; }
+    public MimiEventDataSurfaceButton()
+    {
+        type = MimiStructureType.MIMI_TYPE_EVENT_DATA_SURFACE_BUTTON;
+    }
 
     public MimiStructureType type;
     public void* next;
     public MimiNode node;
+
     /// <summary>
     /// The <c>userData</c> the node was made with.
     /// </summary>
     public void* nodeUserData;
     public MimiMouseButton button;
+
     /// <summary>
     /// For <c>MIMI_MOUSE_BUTTON_OTHER</c>, the platform's number for it.
     /// </summary>
@@ -1923,11 +2284,15 @@ public unsafe partial struct MimiEventDataSurfaceButton
 public unsafe partial struct MimiEventDataSurfaceScroll
 {
     /// <summary>A MimiEventDataSurfaceScroll, its <c>type</c> filled in.</summary>
-    public MimiEventDataSurfaceScroll() { type = MimiStructureType.MIMI_TYPE_EVENT_DATA_SURFACE_SCROLL; }
+    public MimiEventDataSurfaceScroll()
+    {
+        type = MimiStructureType.MIMI_TYPE_EVENT_DATA_SURFACE_SCROLL;
+    }
 
     public MimiStructureType type;
     public void* next;
     public MimiNode node;
+
     /// <summary>
     /// The <c>userData</c> the node was made with.
     /// </summary>
@@ -1944,11 +2309,15 @@ public unsafe partial struct MimiEventDataSurfaceScroll
 public unsafe partial struct MimiEventDataSurfaceMotion
 {
     /// <summary>A MimiEventDataSurfaceMotion, its <c>type</c> filled in.</summary>
-    public MimiEventDataSurfaceMotion() { type = MimiStructureType.MIMI_TYPE_EVENT_DATA_SURFACE_MOTION; }
+    public MimiEventDataSurfaceMotion()
+    {
+        type = MimiStructureType.MIMI_TYPE_EVENT_DATA_SURFACE_MOTION;
+    }
 
     public MimiStructureType type;
     public void* next;
     public MimiNode node;
+
     /// <summary>
     /// The <c>userData</c> the node was made with.
     /// </summary>
@@ -1963,11 +2332,15 @@ public unsafe partial struct MimiEventDataSurfaceMotion
 public unsafe partial struct MimiEventDataSurfaceRawMotion
 {
     /// <summary>A MimiEventDataSurfaceRawMotion, its <c>type</c> filled in.</summary>
-    public MimiEventDataSurfaceRawMotion() { type = MimiStructureType.MIMI_TYPE_EVENT_DATA_SURFACE_RAW_MOTION; }
+    public MimiEventDataSurfaceRawMotion()
+    {
+        type = MimiStructureType.MIMI_TYPE_EVENT_DATA_SURFACE_RAW_MOTION;
+    }
 
     public MimiStructureType type;
     public void* next;
     public MimiNode node;
+
     /// <summary>
     /// The <c>userData</c> the node was made with.
     /// </summary>
@@ -1982,11 +2355,15 @@ public unsafe partial struct MimiEventDataSurfaceRawMotion
 public unsafe partial struct MimiEventDataPointerLockEnded
 {
     /// <summary>A MimiEventDataPointerLockEnded, its <c>type</c> filled in.</summary>
-    public MimiEventDataPointerLockEnded() { type = MimiStructureType.MIMI_TYPE_EVENT_DATA_POINTER_LOCK_ENDED; }
+    public MimiEventDataPointerLockEnded()
+    {
+        type = MimiStructureType.MIMI_TYPE_EVENT_DATA_POINTER_LOCK_ENDED;
+    }
 
     public MimiStructureType type;
     public void* next;
     public MimiNode node;
+
     /// <summary>
     /// The <c>userData</c> the node was made with.
     /// </summary>
@@ -2000,11 +2377,15 @@ public unsafe partial struct MimiEventDataPointerLockEnded
 public unsafe partial struct MimiEventDataKeyboardGrabEnded
 {
     /// <summary>A MimiEventDataKeyboardGrabEnded, its <c>type</c> filled in.</summary>
-    public MimiEventDataKeyboardGrabEnded() { type = MimiStructureType.MIMI_TYPE_EVENT_DATA_KEYBOARD_GRAB_ENDED; }
+    public MimiEventDataKeyboardGrabEnded()
+    {
+        type = MimiStructureType.MIMI_TYPE_EVENT_DATA_KEYBOARD_GRAB_ENDED;
+    }
 
     public MimiStructureType type;
     public void* next;
     public MimiNode node;
+
     /// <summary>
     /// The <c>userData</c> the node was made with.
     /// </summary>
@@ -2018,14 +2399,19 @@ public unsafe partial struct MimiEventDataKeyboardGrabEnded
 public unsafe partial struct MimiTableColumn
 {
     /// <summary>A MimiTableColumn, its <c>type</c> filled in.</summary>
-    public MimiTableColumn() { type = MimiStructureType.MIMI_TYPE_TABLE_COLUMN; }
+    public MimiTableColumn()
+    {
+        type = MimiStructureType.MIMI_TYPE_TABLE_COLUMN;
+    }
 
     public MimiStructureType type;
     public void* next;
+
     /// <summary>
     /// Its header's title; <c>mimiSetTableColumnTitle</c> changes it.
     /// </summary>
     public byte* title;
+
     /// <summary>
     /// How wide it starts, in points; 0: as wide as the platform makes a column. The user can resize it, as the platform lets them.
     /// </summary>
@@ -2040,20 +2426,26 @@ public unsafe partial struct MimiTableColumn
 public unsafe partial struct MimiTableCreateInfo
 {
     /// <summary>A MimiTableCreateInfo, its <c>type</c> filled in.</summary>
-    public MimiTableCreateInfo() { type = MimiStructureType.MIMI_TYPE_TABLE_CREATE_INFO; }
+    public MimiTableCreateInfo()
+    {
+        type = MimiStructureType.MIMI_TYPE_TABLE_CREATE_INFO;
+    }
 
     public MimiStructureType type;
     public void* next;
     public MimiNode parent;
+
     /// <summary>
     /// Given back in its events and to <c>pfnBuildCell</c>.
     /// </summary>
     public void* userData;
+
     /// <summary>
     /// Its columns, in order: one or more.
     /// </summary>
     public uint columnCount;
     public MimiTableColumn* columns;
+
     /// <summary>
     /// Required.
     /// </summary>
@@ -2067,11 +2459,15 @@ public unsafe partial struct MimiTableCreateInfo
 public unsafe partial struct MimiEventDataTableSortChanged
 {
     /// <summary>A MimiEventDataTableSortChanged, its <c>type</c> filled in.</summary>
-    public MimiEventDataTableSortChanged() { type = MimiStructureType.MIMI_TYPE_EVENT_DATA_TABLE_SORT_CHANGED; }
+    public MimiEventDataTableSortChanged()
+    {
+        type = MimiStructureType.MIMI_TYPE_EVENT_DATA_TABLE_SORT_CHANGED;
+    }
 
     public MimiStructureType type;
     public void* next;
     public MimiNode node;
+
     /// <summary>
     /// The <c>userData</c> the node was made with.
     /// </summary>
@@ -2087,15 +2483,20 @@ public unsafe partial struct MimiEventDataTableSortChanged
 public unsafe partial struct MimiTimerCreateInfo
 {
     /// <summary>A MimiTimerCreateInfo, its <c>type</c> filled in.</summary>
-    public MimiTimerCreateInfo() { type = MimiStructureType.MIMI_TYPE_TIMER_CREATE_INFO; }
+    public MimiTimerCreateInfo()
+    {
+        type = MimiStructureType.MIMI_TYPE_TIMER_CREATE_INFO;
+    }
 
     public MimiStructureType type;
     public void* next;
     public MimiTimerCreateFlags flags;
+
     /// <summary>
     /// How long until it fires, in milliseconds; 0: at the next turn. A repeating timer's is at least 1: at 0 it would fire every turn, and the loop would never rest.
     /// </summary>
     public uint intervalMilliseconds;
+
     /// <summary>
     /// Given back in its <c>MIMI_TYPE_EVENT_DATA_TIMER_FIRED</c> events.
     /// </summary>
@@ -2109,10 +2510,14 @@ public unsafe partial struct MimiTimerCreateInfo
 public unsafe partial struct MimiTreeItem
 {
     /// <summary>A MimiTreeItem, its <c>type</c> filled in.</summary>
-    public MimiTreeItem() { type = MimiStructureType.MIMI_TYPE_TREE_ITEM; }
+    public MimiTreeItem()
+    {
+        type = MimiStructureType.MIMI_TYPE_TREE_ITEM;
+    }
 
     public MimiStructureType type;
     public void* next;
+
     /// <summary>
     /// Its key, unique in the tree.
     /// </summary>
@@ -2127,19 +2532,25 @@ public unsafe partial struct MimiTreeItem
 public unsafe partial struct MimiTreeCreateInfo
 {
     /// <summary>A MimiTreeCreateInfo, its <c>type</c> filled in.</summary>
-    public MimiTreeCreateInfo() { type = MimiStructureType.MIMI_TYPE_TREE_CREATE_INFO; }
+    public MimiTreeCreateInfo()
+    {
+        type = MimiStructureType.MIMI_TYPE_TREE_CREATE_INFO;
+    }
 
     public MimiStructureType type;
     public void* next;
     public MimiNode parent;
+
     /// <summary>
     /// Given back in its events and to <c>pfnBuildRow</c>.
     /// </summary>
     public void* userData;
+
     /// <summary>
     /// Where the user can drag rows within it: onto a row (into a folder), between rows (among a folder's rows); 0: rows don't move.
     /// </summary>
     public MimiRowMoveFlags moveFlags;
+
     /// <summary>
     /// Required. The row's own container is what the platform indents.
     /// </summary>
@@ -2153,11 +2564,15 @@ public unsafe partial struct MimiTreeCreateInfo
 public unsafe partial struct MimiEventDataTreeRowExpandedChanged
 {
     /// <summary>A MimiEventDataTreeRowExpandedChanged, its <c>type</c> filled in.</summary>
-    public MimiEventDataTreeRowExpandedChanged() { type = MimiStructureType.MIMI_TYPE_EVENT_DATA_TREE_ROW_EXPANDED_CHANGED; }
+    public MimiEventDataTreeRowExpandedChanged()
+    {
+        type = MimiStructureType.MIMI_TYPE_EVENT_DATA_TREE_ROW_EXPANDED_CHANGED;
+    }
 
     public MimiStructureType type;
     public void* next;
     public MimiNode node;
+
     /// <summary>
     /// The <c>userData</c> the node was made with.
     /// </summary>
@@ -2183,16 +2598,21 @@ public unsafe partial struct MimiBaseInStructure
 public unsafe partial struct MimiWindowCreateInfo
 {
     /// <summary>A MimiWindowCreateInfo, its <c>type</c> filled in.</summary>
-    public MimiWindowCreateInfo() { type = MimiStructureType.MIMI_TYPE_WINDOW_CREATE_INFO; }
+    public MimiWindowCreateInfo()
+    {
+        type = MimiStructureType.MIMI_TYPE_WINDOW_CREATE_INFO;
+    }
 
     public MimiStructureType type;
     public void* next;
     public MimiWindowCreateFlags flags;
+
     /// <summary>
     /// Given back in its events.
     /// </summary>
     public void* userData;
     public byte* title;
+
     /// <summary>
     /// Its content's size, in points, as <c>sizing</c> says.
     /// </summary>
@@ -2207,15 +2627,20 @@ public unsafe partial struct MimiWindowCreateInfo
 public unsafe partial struct MimiAppKitViewCreateInfoROP
 {
     /// <summary>A MimiAppKitViewCreateInfoROP, its <c>type</c> filled in.</summary>
-    public MimiAppKitViewCreateInfoROP() { type = MimiStructureType.MIMI_TYPE_APP_KIT_VIEW_CREATE_INFO_ROP; }
+    public MimiAppKitViewCreateInfoROP()
+    {
+        type = MimiStructureType.MIMI_TYPE_APP_KIT_VIEW_CREATE_INFO_ROP;
+    }
 
     public MimiStructureType type;
     public void* next;
     public MimiNode parent;
+
     /// <summary>
     /// Given back in its events and to <c>pfnCreate</c>.
     /// </summary>
     public void* userData;
+
     /// <summary>
     /// Required.
     /// </summary>
@@ -2229,10 +2654,14 @@ public unsafe partial struct MimiAppKitViewCreateInfoROP
 public unsafe partial struct MimiAppKitSurfaceROP
 {
     /// <summary>A MimiAppKitSurfaceROP, its <c>type</c> filled in.</summary>
-    public MimiAppKitSurfaceROP() { type = MimiStructureType.MIMI_TYPE_APP_KIT_SURFACE_ROP; }
+    public MimiAppKitSurfaceROP()
+    {
+        type = MimiStructureType.MIMI_TYPE_APP_KIT_SURFACE_ROP;
+    }
 
     public MimiStructureType type;
     public void* next;
+
     /// <summary>
     /// The <c>NSView *</c>.
     /// </summary>
@@ -2246,26 +2675,34 @@ public unsafe partial struct MimiAppKitSurfaceROP
 public unsafe partial struct MimiTextAreaCreateInfoROP
 {
     /// <summary>A MimiTextAreaCreateInfoROP, its <c>type</c> filled in.</summary>
-    public MimiTextAreaCreateInfoROP() { type = MimiStructureType.MIMI_TYPE_TEXT_AREA_CREATE_INFO_ROP; }
+    public MimiTextAreaCreateInfoROP()
+    {
+        type = MimiStructureType.MIMI_TYPE_TEXT_AREA_CREATE_INFO_ROP;
+    }
 
     public MimiStructureType type;
     public void* next;
+
     /// <summary>
     /// The node the column is appended to as it's made; <c>MIMI_NULL_HANDLE</c>: in no tree yet.
     /// </summary>
     public MimiNode parent;
+
     /// <summary>
     /// Given back in the column's events.
     /// </summary>
     public void* userData;
+
     /// <summary>
     /// Given back in the text area's events: <c>TEXT_CHANGED</c> as the user types.
     /// </summary>
     public void* areaUserData;
+
     /// <summary>
     /// What shows while it's empty.
     /// </summary>
     public byte* placeholder;
+
     /// <summary>
     /// Its text to start with.
     /// </summary>
@@ -2279,19 +2716,25 @@ public unsafe partial struct MimiTextAreaCreateInfoROP
 public unsafe partial struct MimiFieldWithErrorCreateInfoROP
 {
     /// <summary>A MimiFieldWithErrorCreateInfoROP, its <c>type</c> filled in.</summary>
-    public MimiFieldWithErrorCreateInfoROP() { type = MimiStructureType.MIMI_TYPE_FIELD_WITH_ERROR_CREATE_INFO_ROP; }
+    public MimiFieldWithErrorCreateInfoROP()
+    {
+        type = MimiStructureType.MIMI_TYPE_FIELD_WITH_ERROR_CREATE_INFO_ROP;
+    }
 
     public MimiStructureType type;
     public void* next;
     public MimiNode parent;
+
     /// <summary>
     /// Given back in the column's events.
     /// </summary>
     public void* userData;
+
     /// <summary>
     /// What goes in the column: the field, or a row with it. It moves there from wherever it was.
     /// </summary>
     public MimiNode content;
+
     /// <summary>
     /// The text field the error marks: <c>content</c> itself, or a node in it.
     /// </summary>
@@ -2305,15 +2748,20 @@ public unsafe partial struct MimiFieldWithErrorCreateInfoROP
 public unsafe partial struct MimiGtkViewCreateInfoROP
 {
     /// <summary>A MimiGtkViewCreateInfoROP, its <c>type</c> filled in.</summary>
-    public MimiGtkViewCreateInfoROP() { type = MimiStructureType.MIMI_TYPE_GTK_VIEW_CREATE_INFO_ROP; }
+    public MimiGtkViewCreateInfoROP()
+    {
+        type = MimiStructureType.MIMI_TYPE_GTK_VIEW_CREATE_INFO_ROP;
+    }
 
     public MimiStructureType type;
     public void* next;
     public MimiNode parent;
+
     /// <summary>
     /// Given back in its events and to <c>pfnCreate</c>.
     /// </summary>
     public void* userData;
+
     /// <summary>
     /// Required.
     /// </summary>
@@ -2327,15 +2775,20 @@ public unsafe partial struct MimiGtkViewCreateInfoROP
 public unsafe partial struct MimiQtViewCreateInfoROP
 {
     /// <summary>A MimiQtViewCreateInfoROP, its <c>type</c> filled in.</summary>
-    public MimiQtViewCreateInfoROP() { type = MimiStructureType.MIMI_TYPE_QT_VIEW_CREATE_INFO_ROP; }
+    public MimiQtViewCreateInfoROP()
+    {
+        type = MimiStructureType.MIMI_TYPE_QT_VIEW_CREATE_INFO_ROP;
+    }
 
     public MimiStructureType type;
     public void* next;
     public MimiNode parent;
+
     /// <summary>
     /// Given back in its events and to <c>pfnCreate</c>.
     /// </summary>
     public void* userData;
+
     /// <summary>
     /// Required.
     /// </summary>
@@ -2349,14 +2802,19 @@ public unsafe partial struct MimiQtViewCreateInfoROP
 public unsafe partial struct MimiWaylandSurfaceROP
 {
     /// <summary>A MimiWaylandSurfaceROP, its <c>type</c> filled in.</summary>
-    public MimiWaylandSurfaceROP() { type = MimiStructureType.MIMI_TYPE_WAYLAND_SURFACE_ROP; }
+    public MimiWaylandSurfaceROP()
+    {
+        type = MimiStructureType.MIMI_TYPE_WAYLAND_SURFACE_ROP;
+    }
 
     public MimiStructureType type;
     public void* next;
+
     /// <summary>
     /// The <c>wl_display *</c>.
     /// </summary>
     public void* display;
+
     /// <summary>
     /// The <c>wl_surface *</c>.
     /// </summary>
@@ -2370,14 +2828,19 @@ public unsafe partial struct MimiWaylandSurfaceROP
 public unsafe partial struct MimiWin32SurfaceROP
 {
     /// <summary>A MimiWin32SurfaceROP, its <c>type</c> filled in.</summary>
-    public MimiWin32SurfaceROP() { type = MimiStructureType.MIMI_TYPE_WIN32_SURFACE_ROP; }
+    public MimiWin32SurfaceROP()
+    {
+        type = MimiStructureType.MIMI_TYPE_WIN32_SURFACE_ROP;
+    }
 
     public MimiStructureType type;
     public void* next;
+
     /// <summary>
     /// The <c>HWND</c>.
     /// </summary>
     public void* hwnd;
+
     /// <summary>
     /// The <c>HINSTANCE</c>; NULL if the platform gave none.
     /// </summary>
@@ -2391,15 +2854,20 @@ public unsafe partial struct MimiWin32SurfaceROP
 public unsafe partial struct MimiWinUiViewCreateInfoROP
 {
     /// <summary>A MimiWinUiViewCreateInfoROP, its <c>type</c> filled in.</summary>
-    public MimiWinUiViewCreateInfoROP() { type = MimiStructureType.MIMI_TYPE_WIN_UI_VIEW_CREATE_INFO_ROP; }
+    public MimiWinUiViewCreateInfoROP()
+    {
+        type = MimiStructureType.MIMI_TYPE_WIN_UI_VIEW_CREATE_INFO_ROP;
+    }
 
     public MimiStructureType type;
     public void* next;
     public MimiNode parent;
+
     /// <summary>
     /// Given back in its events and to <c>pfnCreate</c>.
     /// </summary>
     public void* userData;
+
     /// <summary>
     /// Required.
     /// </summary>
@@ -2413,14 +2881,19 @@ public unsafe partial struct MimiWinUiViewCreateInfoROP
 public unsafe partial struct MimiXcbSurfaceROP
 {
     /// <summary>A MimiXcbSurfaceROP, its <c>type</c> filled in.</summary>
-    public MimiXcbSurfaceROP() { type = MimiStructureType.MIMI_TYPE_XCB_SURFACE_ROP; }
+    public MimiXcbSurfaceROP()
+    {
+        type = MimiStructureType.MIMI_TYPE_XCB_SURFACE_ROP;
+    }
 
     public MimiStructureType type;
     public void* next;
+
     /// <summary>
     /// The <c>xcb_connection_t *</c>.
     /// </summary>
     public void* connection;
+
     /// <summary>
     /// The <c>xcb_window_t</c>.
     /// </summary>
@@ -2434,14 +2907,19 @@ public unsafe partial struct MimiXcbSurfaceROP
 public unsafe partial struct MimiXlibSurfaceROP
 {
     /// <summary>A MimiXlibSurfaceROP, its <c>type</c> filled in.</summary>
-    public MimiXlibSurfaceROP() { type = MimiStructureType.MIMI_TYPE_XLIB_SURFACE_ROP; }
+    public MimiXlibSurfaceROP()
+    {
+        type = MimiStructureType.MIMI_TYPE_XLIB_SURFACE_ROP;
+    }
 
     public MimiStructureType type;
     public void* next;
+
     /// <summary>
     /// The <c>Display *</c>.
     /// </summary>
     public void* display;
+
     /// <summary>
     /// The <c>Window</c>.
     /// </summary>

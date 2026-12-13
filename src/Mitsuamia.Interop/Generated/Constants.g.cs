@@ -10,38 +10,49 @@ namespace Mitsuamia.Interop;
 
 public static partial class Mimi
 {
-    private const uint CurrentMajor = 1, CurrentMinor = 0, CurrentPatch = 0;
+    private const uint CurrentMajor = 1,
+        CurrentMinor = 0,
+        CurrentPatch = 0;
 
     /// <summary>
     /// The size of <c>MimiExtensionProperties.extensionName</c>.
     /// </summary>
     public const int MIMI_MAX_EXTENSION_NAME_SIZE = 128;
+
     /// <summary>
     /// The size of the buffer <c>mimiResultToString</c> writes.
     /// </summary>
     public const int MIMI_MAX_RESULT_STRING_SIZE = 64;
     public static readonly MimiBool32 MIMI_TRUE = new(1);
     public static readonly MimiBool32 MIMI_FALSE = new(0);
-    public const MimiDrawnAction MIMI_DRAWN_ACTION_ACTIVATE = MimiDrawnAction.MIMI_DRAWN_ACTION_ACTIVATE;
-    public const MimiDrawnAction MIMI_DRAWN_ACTION_INCREMENT = MimiDrawnAction.MIMI_DRAWN_ACTION_INCREMENT;
-    public const MimiDrawnAction MIMI_DRAWN_ACTION_DECREMENT = MimiDrawnAction.MIMI_DRAWN_ACTION_DECREMENT;
-    public const MimiDrawnAction MIMI_DRAWN_ACTION_SET_VALUE = MimiDrawnAction.MIMI_DRAWN_ACTION_SET_VALUE;
+    public const MimiDrawnAction MIMI_DRAWN_ACTION_ACTIVATE =
+        MimiDrawnAction.MIMI_DRAWN_ACTION_ACTIVATE;
+    public const MimiDrawnAction MIMI_DRAWN_ACTION_INCREMENT =
+        MimiDrawnAction.MIMI_DRAWN_ACTION_INCREMENT;
+    public const MimiDrawnAction MIMI_DRAWN_ACTION_DECREMENT =
+        MimiDrawnAction.MIMI_DRAWN_ACTION_DECREMENT;
+    public const MimiDrawnAction MIMI_DRAWN_ACTION_SET_VALUE =
+        MimiDrawnAction.MIMI_DRAWN_ACTION_SET_VALUE;
     public const MimiPointerKind MIMI_POINTER_KIND_DOWN = MimiPointerKind.MIMI_POINTER_KIND_DOWN;
     public const MimiPointerKind MIMI_POINTER_KIND_UP = MimiPointerKind.MIMI_POINTER_KIND_UP;
     public const MimiPathVerb MIMI_PATH_VERB_MOVE_TO = MimiPathVerb.MIMI_PATH_VERB_MOVE_TO;
     public const MimiPathVerb MIMI_PATH_VERB_LINE_TO = MimiPathVerb.MIMI_PATH_VERB_LINE_TO;
     public const MimiPathVerb MIMI_PATH_VERB_CUBIC_TO = MimiPathVerb.MIMI_PATH_VERB_CUBIC_TO;
     public const MimiPathVerb MIMI_PATH_VERB_CLOSE = MimiPathVerb.MIMI_PATH_VERB_CLOSE;
-    public const MimiTranslationArgType MIMI_TRANSLATION_ARG_TYPE_STRING = MimiTranslationArgType.MIMI_TRANSLATION_ARG_TYPE_STRING;
-    public const MimiTranslationArgType MIMI_TRANSLATION_ARG_TYPE_NUMBER = MimiTranslationArgType.MIMI_TRANSLATION_ARG_TYPE_NUMBER;
-    public const MimiTranslationArgType MIMI_TRANSLATION_ARG_TYPE_DATE = MimiTranslationArgType.MIMI_TRANSLATION_ARG_TYPE_DATE;
+    public const MimiTranslationArgType MIMI_TRANSLATION_ARG_TYPE_STRING =
+        MimiTranslationArgType.MIMI_TRANSLATION_ARG_TYPE_STRING;
+    public const MimiTranslationArgType MIMI_TRANSLATION_ARG_TYPE_NUMBER =
+        MimiTranslationArgType.MIMI_TRANSLATION_ARG_TYPE_NUMBER;
+    public const MimiTranslationArgType MIMI_TRANSLATION_ARG_TYPE_DATE =
+        MimiTranslationArgType.MIMI_TRANSLATION_ARG_TYPE_DATE;
     public const MimiLengthUnit MIMI_LENGTH_UNIT_AUTO = MimiLengthUnit.MIMI_LENGTH_UNIT_AUTO;
     public const MimiLengthUnit MIMI_LENGTH_UNIT_POINTS = MimiLengthUnit.MIMI_LENGTH_UNIT_POINTS;
     public const MimiLengthUnit MIMI_LENGTH_UNIT_SPACING = MimiLengthUnit.MIMI_LENGTH_UNIT_SPACING;
     public const MimiLengthUnit MIMI_LENGTH_UNIT_PERCENT = MimiLengthUnit.MIMI_LENGTH_UNIT_PERCENT;
     public const MimiLengthUnit MIMI_LENGTH_UNIT_EM = MimiLengthUnit.MIMI_LENGTH_UNIT_EM;
     public const MimiLengthUnit MIMI_LENGTH_UNIT_REM = MimiLengthUnit.MIMI_LENGTH_UNIT_REM;
-    public const MimiLengthUnit MIMI_LENGTH_UNIT_MAX_CONTENT = MimiLengthUnit.MIMI_LENGTH_UNIT_MAX_CONTENT;
+    public const MimiLengthUnit MIMI_LENGTH_UNIT_MAX_CONTENT =
+        MimiLengthUnit.MIMI_LENGTH_UNIT_MAX_CONTENT;
     public const MimiLengthUnit MIMI_LENGTH_UNIT_FR = MimiLengthUnit.MIMI_LENGTH_UNIT_FR;
     public const MimiSpacing MIMI_SPACING_NONE = MimiSpacing.MIMI_SPACING_NONE;
     public const MimiSpacing MIMI_SPACING_XS = MimiSpacing.MIMI_SPACING_XS;
@@ -50,8 +61,10 @@ public static partial class Mimi
     public const MimiSpacing MIMI_SPACING_LG = MimiSpacing.MIMI_SPACING_LG;
     public const MimiSpacing MIMI_SPACING_XL = MimiSpacing.MIMI_SPACING_XL;
     public const MimiSpacing MIMI_SPACING_INDENT = MimiSpacing.MIMI_SPACING_INDENT;
-    public const MimiLayoutDirection MIMI_LAYOUT_DIRECTION_COLUMN = MimiLayoutDirection.MIMI_LAYOUT_DIRECTION_COLUMN;
-    public const MimiLayoutDirection MIMI_LAYOUT_DIRECTION_ROW = MimiLayoutDirection.MIMI_LAYOUT_DIRECTION_ROW;
+    public const MimiLayoutDirection MIMI_LAYOUT_DIRECTION_COLUMN =
+        MimiLayoutDirection.MIMI_LAYOUT_DIRECTION_COLUMN;
+    public const MimiLayoutDirection MIMI_LAYOUT_DIRECTION_ROW =
+        MimiLayoutDirection.MIMI_LAYOUT_DIRECTION_ROW;
     public const MimiAlign MIMI_ALIGN_AUTO = MimiAlign.MIMI_ALIGN_AUTO;
     public const MimiAlign MIMI_ALIGN_START = MimiAlign.MIMI_ALIGN_START;
     public const MimiAlign MIMI_ALIGN_END = MimiAlign.MIMI_ALIGN_END;
@@ -68,39 +81,53 @@ public static partial class Mimi
     public const MimiJustify MIMI_JUSTIFY_SPACE_EVENLY = MimiJustify.MIMI_JUSTIFY_SPACE_EVENLY;
     public const MimiPosition MIMI_POSITION_RELATIVE = MimiPosition.MIMI_POSITION_RELATIVE;
     public const MimiPosition MIMI_POSITION_ABSOLUTE = MimiPosition.MIMI_POSITION_ABSOLUTE;
-    public const MimiMenuItemKind MIMI_MENU_ITEM_KIND_ITEM = MimiMenuItemKind.MIMI_MENU_ITEM_KIND_ITEM;
-    public const MimiMenuItemKind MIMI_MENU_ITEM_KIND_SEPARATOR = MimiMenuItemKind.MIMI_MENU_ITEM_KIND_SEPARATOR;
-    public const MimiMenuItemKind MIMI_MENU_ITEM_KIND_SUBMENU_BEGIN = MimiMenuItemKind.MIMI_MENU_ITEM_KIND_SUBMENU_BEGIN;
-    public const MimiMenuItemKind MIMI_MENU_ITEM_KIND_SUBMENU_END = MimiMenuItemKind.MIMI_MENU_ITEM_KIND_SUBMENU_END;
+    public const MimiMenuItemKind MIMI_MENU_ITEM_KIND_ITEM =
+        MimiMenuItemKind.MIMI_MENU_ITEM_KIND_ITEM;
+    public const MimiMenuItemKind MIMI_MENU_ITEM_KIND_SEPARATOR =
+        MimiMenuItemKind.MIMI_MENU_ITEM_KIND_SEPARATOR;
+    public const MimiMenuItemKind MIMI_MENU_ITEM_KIND_SUBMENU_BEGIN =
+        MimiMenuItemKind.MIMI_MENU_ITEM_KIND_SUBMENU_BEGIN;
+    public const MimiMenuItemKind MIMI_MENU_ITEM_KIND_SUBMENU_END =
+        MimiMenuItemKind.MIMI_MENU_ITEM_KIND_SUBMENU_END;
     public const MimiMenuCheck MIMI_MENU_CHECK_NONE = MimiMenuCheck.MIMI_MENU_CHECK_NONE;
-    public const MimiMenuCheck MIMI_MENU_CHECK_CHECKBOX_OFF = MimiMenuCheck.MIMI_MENU_CHECK_CHECKBOX_OFF;
-    public const MimiMenuCheck MIMI_MENU_CHECK_CHECKBOX_ON = MimiMenuCheck.MIMI_MENU_CHECK_CHECKBOX_ON;
+    public const MimiMenuCheck MIMI_MENU_CHECK_CHECKBOX_OFF =
+        MimiMenuCheck.MIMI_MENU_CHECK_CHECKBOX_OFF;
+    public const MimiMenuCheck MIMI_MENU_CHECK_CHECKBOX_ON =
+        MimiMenuCheck.MIMI_MENU_CHECK_CHECKBOX_ON;
     public const MimiMenuCheck MIMI_MENU_CHECK_RADIO_OFF = MimiMenuCheck.MIMI_MENU_CHECK_RADIO_OFF;
     public const MimiMenuCheck MIMI_MENU_CHECK_RADIO_ON = MimiMenuCheck.MIMI_MENU_CHECK_RADIO_ON;
     public const MimiMenuRole MIMI_MENU_ROLE_NONE = MimiMenuRole.MIMI_MENU_ROLE_NONE;
     public const MimiMenuRole MIMI_MENU_ROLE_ABOUT = MimiMenuRole.MIMI_MENU_ROLE_ABOUT;
     public const MimiMenuRole MIMI_MENU_ROLE_SETTINGS = MimiMenuRole.MIMI_MENU_ROLE_SETTINGS;
     public const MimiMenuRole MIMI_MENU_ROLE_QUIT = MimiMenuRole.MIMI_MENU_ROLE_QUIT;
-    public const MimiMenuTarget MIMI_MENU_TARGET_CONTEXT_MENU = MimiMenuTarget.MIMI_MENU_TARGET_CONTEXT_MENU;
-    public const MimiMenuTarget MIMI_MENU_TARGET_BUTTON_MENU = MimiMenuTarget.MIMI_MENU_TARGET_BUTTON_MENU;
-    public const MimiMenuTarget MIMI_MENU_TARGET_MENU_BAR = MimiMenuTarget.MIMI_MENU_TARGET_MENU_BAR;
+    public const MimiMenuTarget MIMI_MENU_TARGET_CONTEXT_MENU =
+        MimiMenuTarget.MIMI_MENU_TARGET_CONTEXT_MENU;
+    public const MimiMenuTarget MIMI_MENU_TARGET_BUTTON_MENU =
+        MimiMenuTarget.MIMI_MENU_TARGET_BUTTON_MENU;
+    public const MimiMenuTarget MIMI_MENU_TARGET_MENU_BAR =
+        MimiMenuTarget.MIMI_MENU_TARGET_MENU_BAR;
     public const MimiMenuTarget MIMI_MENU_TARGET_TRAY = MimiMenuTarget.MIMI_MENU_TARGET_TRAY;
     public const MimiNodeKind MIMI_NODE_KIND_CONTAINER = MimiNodeKind.MIMI_NODE_KIND_CONTAINER;
     public const MimiNodeKind MIMI_NODE_KIND_TEXT = MimiNodeKind.MIMI_NODE_KIND_TEXT;
     public const MimiNodeKind MIMI_NODE_KIND_BUTTON = MimiNodeKind.MIMI_NODE_KIND_BUTTON;
-    public const MimiNodeKind MIMI_NODE_KIND_TOGGLE_BUTTON = MimiNodeKind.MIMI_NODE_KIND_TOGGLE_BUTTON;
+    public const MimiNodeKind MIMI_NODE_KIND_TOGGLE_BUTTON =
+        MimiNodeKind.MIMI_NODE_KIND_TOGGLE_BUTTON;
     public const MimiNodeKind MIMI_NODE_KIND_MENU_BUTTON = MimiNodeKind.MIMI_NODE_KIND_MENU_BUTTON;
-    public const MimiNodeKind MIMI_NODE_KIND_SPLIT_BUTTON = MimiNodeKind.MIMI_NODE_KIND_SPLIT_BUTTON;
+    public const MimiNodeKind MIMI_NODE_KIND_SPLIT_BUTTON =
+        MimiNodeKind.MIMI_NODE_KIND_SPLIT_BUTTON;
     public const MimiNodeKind MIMI_NODE_KIND_TEXT_INPUT = MimiNodeKind.MIMI_NODE_KIND_TEXT_INPUT;
-    public const MimiNodeKind MIMI_NODE_KIND_PASSWORD_INPUT = MimiNodeKind.MIMI_NODE_KIND_PASSWORD_INPUT;
-    public const MimiNodeKind MIMI_NODE_KIND_SEARCH_INPUT = MimiNodeKind.MIMI_NODE_KIND_SEARCH_INPUT;
+    public const MimiNodeKind MIMI_NODE_KIND_PASSWORD_INPUT =
+        MimiNodeKind.MIMI_NODE_KIND_PASSWORD_INPUT;
+    public const MimiNodeKind MIMI_NODE_KIND_SEARCH_INPUT =
+        MimiNodeKind.MIMI_NODE_KIND_SEARCH_INPUT;
     public const MimiNodeKind MIMI_NODE_KIND_TEXT_AREA = MimiNodeKind.MIMI_NODE_KIND_TEXT_AREA;
     public const MimiNodeKind MIMI_NODE_KIND_CHECKBOX = MimiNodeKind.MIMI_NODE_KIND_CHECKBOX;
     public const MimiNodeKind MIMI_NODE_KIND_SWITCH = MimiNodeKind.MIMI_NODE_KIND_SWITCH;
     public const MimiNodeKind MIMI_NODE_KIND_SELECT = MimiNodeKind.MIMI_NODE_KIND_SELECT;
     public const MimiNodeKind MIMI_NODE_KIND_RADIO_GROUP = MimiNodeKind.MIMI_NODE_KIND_RADIO_GROUP;
     public const MimiNodeKind MIMI_NODE_KIND_SLIDER = MimiNodeKind.MIMI_NODE_KIND_SLIDER;
-    public const MimiNodeKind MIMI_NODE_KIND_NUMBER_INPUT = MimiNodeKind.MIMI_NODE_KIND_NUMBER_INPUT;
+    public const MimiNodeKind MIMI_NODE_KIND_NUMBER_INPUT =
+        MimiNodeKind.MIMI_NODE_KIND_NUMBER_INPUT;
     public const MimiNodeKind MIMI_NODE_KIND_COLOR_WELL = MimiNodeKind.MIMI_NODE_KIND_COLOR_WELL;
     public const MimiNodeKind MIMI_NODE_KIND_PROGRESS = MimiNodeKind.MIMI_NODE_KIND_PROGRESS;
     public const MimiNodeKind MIMI_NODE_KIND_SPINNER = MimiNodeKind.MIMI_NODE_KIND_SPINNER;
@@ -111,9 +138,11 @@ public static partial class Mimi
     public const MimiNodeKind MIMI_NODE_KIND_GROUP = MimiNodeKind.MIMI_NODE_KIND_GROUP;
     public const MimiNodeKind MIMI_NODE_KIND_SPLIT = MimiNodeKind.MIMI_NODE_KIND_SPLIT;
     public const MimiNodeKind MIMI_NODE_KIND_TABS = MimiNodeKind.MIMI_NODE_KIND_TABS;
-    public const MimiNodeKind MIMI_NODE_KIND_DOCUMENT_TABS = MimiNodeKind.MIMI_NODE_KIND_DOCUMENT_TABS;
+    public const MimiNodeKind MIMI_NODE_KIND_DOCUMENT_TABS =
+        MimiNodeKind.MIMI_NODE_KIND_DOCUMENT_TABS;
     public const MimiNodeKind MIMI_NODE_KIND_POPOVER = MimiNodeKind.MIMI_NODE_KIND_POPOVER;
-    public const MimiNodeKind MIMI_NODE_KIND_TOOLBAR_ITEM = MimiNodeKind.MIMI_NODE_KIND_TOOLBAR_ITEM;
+    public const MimiNodeKind MIMI_NODE_KIND_TOOLBAR_ITEM =
+        MimiNodeKind.MIMI_NODE_KIND_TOOLBAR_ITEM;
     public const MimiNodeKind MIMI_NODE_KIND_SIDEBAR = MimiNodeKind.MIMI_NODE_KIND_SIDEBAR;
     public const MimiNodeKind MIMI_NODE_KIND_GPU_SURFACE = MimiNodeKind.MIMI_NODE_KIND_GPU_SURFACE;
     public const MimiNodeKind MIMI_NODE_KIND_WINDOW = MimiNodeKind.MIMI_NODE_KIND_WINDOW;
@@ -123,86 +152,164 @@ public static partial class Mimi
     public const MimiNodeKind MIMI_NODE_KIND_TREE = MimiNodeKind.MIMI_NODE_KIND_TREE;
     public const MimiNodeKind MIMI_NODE_KIND_DRAWN = MimiNodeKind.MIMI_NODE_KIND_DRAWN;
     public const MimiNodeKind MIMI_NODE_KIND_NATIVE_VIEW = MimiNodeKind.MIMI_NODE_KIND_NATIVE_VIEW;
-    public const MimiScrollAxes MIMI_SCROLL_AXES_VERTICAL = MimiScrollAxes.MIMI_SCROLL_AXES_VERTICAL;
-    public const MimiScrollAxes MIMI_SCROLL_AXES_HORIZONTAL = MimiScrollAxes.MIMI_SCROLL_AXES_HORIZONTAL;
+    public const MimiScrollAxes MIMI_SCROLL_AXES_VERTICAL =
+        MimiScrollAxes.MIMI_SCROLL_AXES_VERTICAL;
+    public const MimiScrollAxes MIMI_SCROLL_AXES_HORIZONTAL =
+        MimiScrollAxes.MIMI_SCROLL_AXES_HORIZONTAL;
     public const MimiScrollAxes MIMI_SCROLL_AXES_BOTH = MimiScrollAxes.MIMI_SCROLL_AXES_BOTH;
-    public const MimiTextProperty MIMI_TEXT_PROPERTY_TEXT = MimiTextProperty.MIMI_TEXT_PROPERTY_TEXT;
-    public const MimiTextProperty MIMI_TEXT_PROPERTY_LABEL = MimiTextProperty.MIMI_TEXT_PROPERTY_LABEL;
-    public const MimiTextProperty MIMI_TEXT_PROPERTY_TITLE = MimiTextProperty.MIMI_TEXT_PROPERTY_TITLE;
-    public const MimiTextProperty MIMI_TEXT_PROPERTY_VALUE = MimiTextProperty.MIMI_TEXT_PROPERTY_VALUE;
-    public const MimiTextProperty MIMI_TEXT_PROPERTY_PLACEHOLDER = MimiTextProperty.MIMI_TEXT_PROPERTY_PLACEHOLDER;
-    public const MimiTextProperty MIMI_TEXT_PROPERTY_TOOLTIP = MimiTextProperty.MIMI_TEXT_PROPERTY_TOOLTIP;
-    public const MimiTextProperty MIMI_TEXT_PROPERTY_ICON = MimiTextProperty.MIMI_TEXT_PROPERTY_ICON;
-    public const MimiTextProperty MIMI_TEXT_PROPERTY_ERROR = MimiTextProperty.MIMI_TEXT_PROPERTY_ERROR;
-    public const MimiTextProperty MIMI_TEXT_PROPERTY_FILE = MimiTextProperty.MIMI_TEXT_PROPERTY_FILE;
-    public const MimiTextProperty MIMI_TEXT_PROPERTY_TEST_ID = MimiTextProperty.MIMI_TEXT_PROPERTY_TEST_ID;
-    public const MimiTextProperty MIMI_TEXT_PROPERTY_A11Y_LABEL = MimiTextProperty.MIMI_TEXT_PROPERTY_A11Y_LABEL;
-    public const MimiTextProperty MIMI_TEXT_PROPERTY_A11Y_DESCRIPTION = MimiTextProperty.MIMI_TEXT_PROPERTY_A11Y_DESCRIPTION;
-    public const MimiTextProperty MIMI_TEXT_PROPERTY_A11Y_VALUE = MimiTextProperty.MIMI_TEXT_PROPERTY_A11Y_VALUE;
-    public const MimiTextProperty MIMI_TEXT_PROPERTY_IMAGE_FILE = MimiTextProperty.MIMI_TEXT_PROPERTY_IMAGE_FILE;
-    public const MimiBoolProperty MIMI_BOOL_PROPERTY_ENABLED = MimiBoolProperty.MIMI_BOOL_PROPERTY_ENABLED;
-    public const MimiBoolProperty MIMI_BOOL_PROPERTY_CHECKED = MimiBoolProperty.MIMI_BOOL_PROPERTY_CHECKED;
-    public const MimiBoolProperty MIMI_BOOL_PROPERTY_TABS_CLOSABLE = MimiBoolProperty.MIMI_BOOL_PROPERTY_TABS_CLOSABLE;
-    public const MimiBoolProperty MIMI_BOOL_PROPERTY_TABS_REORDERABLE = MimiBoolProperty.MIMI_BOOL_PROPERTY_TABS_REORDERABLE;
-    public const MimiBoolProperty MIMI_BOOL_PROPERTY_NEW_TAB_BUTTON = MimiBoolProperty.MIMI_BOOL_PROPERTY_NEW_TAB_BUTTON;
-    public const MimiBoolProperty MIMI_BOOL_PROPERTY_ICON_ONLY = MimiBoolProperty.MIMI_BOOL_PROPERTY_ICON_ONLY;
-    public const MimiBoolProperty MIMI_BOOL_PROPERTY_HEADER = MimiBoolProperty.MIMI_BOOL_PROPERTY_HEADER;
-    public const MimiBoolProperty MIMI_BOOL_PROPERTY_CLICKABLE = MimiBoolProperty.MIMI_BOOL_PROPERTY_CLICKABLE;
-    public const MimiBoolProperty MIMI_BOOL_PROPERTY_SIDEBAR_PANE = MimiBoolProperty.MIMI_BOOL_PROPERTY_SIDEBAR_PANE;
-    public const MimiBoolProperty MIMI_BOOL_PROPERTY_SELECTABLE = MimiBoolProperty.MIMI_BOOL_PROPERTY_SELECTABLE;
-    public const MimiBoolProperty MIMI_BOOL_PROPERTY_POPOVER_SHOWN = MimiBoolProperty.MIMI_BOOL_PROPERTY_POPOVER_SHOWN;
-    public const MimiBoolProperty MIMI_BOOL_PROPERTY_SEARCH_ON_RETURN = MimiBoolProperty.MIMI_BOOL_PROPERTY_SEARCH_ON_RETURN;
-    public const MimiBoolProperty MIMI_BOOL_PROPERTY_CLICK_THROUGH = MimiBoolProperty.MIMI_BOOL_PROPERTY_CLICK_THROUGH;
-    public const MimiBoolProperty MIMI_BOOL_PROPERTY_READ_ONLY = MimiBoolProperty.MIMI_BOOL_PROPERTY_READ_ONLY;
-    public const MimiBoolProperty MIMI_BOOL_PROPERTY_LINE_WRAP = MimiBoolProperty.MIMI_BOOL_PROPERTY_LINE_WRAP;
-    public const MimiBoolProperty MIMI_BOOL_PROPERTY_FOLLOWS_END = MimiBoolProperty.MIMI_BOOL_PROPERTY_FOLLOWS_END;
-    public const MimiBoolProperty MIMI_BOOL_PROPERTY_REPORTS_HOVER = MimiBoolProperty.MIMI_BOOL_PROPERTY_REPORTS_HOVER;
-    public const MimiBoolProperty MIMI_BOOL_PROPERTY_SIDEBAR_SHOWN = MimiBoolProperty.MIMI_BOOL_PROPERTY_SIDEBAR_SHOWN;
-    public const MimiBoolProperty MIMI_BOOL_PROPERTY_MIXED = MimiBoolProperty.MIMI_BOOL_PROPERTY_MIXED;
-    public const MimiBoolProperty MIMI_BOOL_PROPERTY_WRAP_AROUND = MimiBoolProperty.MIMI_BOOL_PROPERTY_WRAP_AROUND;
-    public const MimiBoolProperty MIMI_BOOL_PROPERTY_ITALIC = MimiBoolProperty.MIMI_BOOL_PROPERTY_ITALIC;
-    public const MimiBoolProperty MIMI_BOOL_PROPERTY_RUNNING = MimiBoolProperty.MIMI_BOOL_PROPERTY_RUNNING;
-    public const MimiBoolProperty MIMI_BOOL_PROPERTY_SCROLL_BARS = MimiBoolProperty.MIMI_BOOL_PROPERTY_SCROLL_BARS;
-    public const MimiBoolProperty MIMI_BOOL_PROPERTY_DOUBLE_CLICKABLE = MimiBoolProperty.MIMI_BOOL_PROPERTY_DOUBLE_CLICKABLE;
-    public const MimiBoolProperty MIMI_BOOL_PROPERTY_THUMBNAIL = MimiBoolProperty.MIMI_BOOL_PROPERTY_THUMBNAIL;
-    public const MimiBoolProperty MIMI_BOOL_PROPERTY_FULL_SCREEN = MimiBoolProperty.MIMI_BOOL_PROPERTY_FULL_SCREEN;
-    public const MimiBoolProperty MIMI_BOOL_PROPERTY_MAXIMIZED = MimiBoolProperty.MIMI_BOOL_PROPERTY_MAXIMIZED;
-    public const MimiBoolProperty MIMI_BOOL_PROPERTY_RESIZABLE = MimiBoolProperty.MIMI_BOOL_PROPERTY_RESIZABLE;
-    public const MimiBoolProperty MIMI_BOOL_PROPERTY_A11Y_HIDDEN = MimiBoolProperty.MIMI_BOOL_PROPERTY_A11Y_HIDDEN;
-    public const MimiBoolProperty MIMI_BOOL_PROPERTY_REPORTS_SIZE = MimiBoolProperty.MIMI_BOOL_PROPERTY_REPORTS_SIZE;
-    public const MimiBoolProperty MIMI_BOOL_PROPERTY_BUILDS_CONTEXT_MENU = MimiBoolProperty.MIMI_BOOL_PROPERTY_BUILDS_CONTEXT_MENU;
-    public const MimiBoolProperty MIMI_BOOL_PROPERTY_BUILDS_BUTTON_MENU = MimiBoolProperty.MIMI_BOOL_PROPERTY_BUILDS_BUTTON_MENU;
-    public const MimiBoolProperty MIMI_BOOL_PROPERTY_TAKES_INPUT = MimiBoolProperty.MIMI_BOOL_PROPERTY_TAKES_INPUT;
-    public const MimiBoolProperty MIMI_BOOL_PROPERTY_POINTER_LOCK = MimiBoolProperty.MIMI_BOOL_PROPERTY_POINTER_LOCK;
-    public const MimiBoolProperty MIMI_BOOL_PROPERTY_KEYBOARD_GRAB = MimiBoolProperty.MIMI_BOOL_PROPERTY_KEYBOARD_GRAB;
-    public const MimiBoolProperty MIMI_BOOL_PROPERTY_TEXT_INPUT = MimiBoolProperty.MIMI_BOOL_PROPERTY_TEXT_INPUT;
-    public const MimiBoolProperty MIMI_BOOL_PROPERTY_INPUT_METHOD = MimiBoolProperty.MIMI_BOOL_PROPERTY_INPUT_METHOD;
-    public const MimiBoolProperty MIMI_BOOL_PROPERTY_TRANSPARENT = MimiBoolProperty.MIMI_BOOL_PROPERTY_TRANSPARENT;
-    public const MimiNumberProperty MIMI_NUMBER_PROPERTY_VALUE = MimiNumberProperty.MIMI_NUMBER_PROPERTY_VALUE;
-    public const MimiNumberProperty MIMI_NUMBER_PROPERTY_ICON_SIZE = MimiNumberProperty.MIMI_NUMBER_PROPERTY_ICON_SIZE;
-    public const MimiNumberProperty MIMI_NUMBER_PROPERTY_MAX_LINES = MimiNumberProperty.MIMI_NUMBER_PROPERTY_MAX_LINES;
-    public const MimiNumberProperty MIMI_NUMBER_PROPERTY_LINES = MimiNumberProperty.MIMI_NUMBER_PROPERTY_LINES;
-    public const MimiNumberProperty MIMI_NUMBER_PROPERTY_PROGRESS = MimiNumberProperty.MIMI_NUMBER_PROPERTY_PROGRESS;
-    public const MimiEnumProperty MIMI_ENUM_PROPERTY_TEXT_STYLE = MimiEnumProperty.MIMI_ENUM_PROPERTY_TEXT_STYLE;
-    public const MimiEnumProperty MIMI_ENUM_PROPERTY_FONT_WEIGHT = MimiEnumProperty.MIMI_ENUM_PROPERTY_FONT_WEIGHT;
-    public const MimiEnumProperty MIMI_ENUM_PROPERTY_TEXT_ALIGN = MimiEnumProperty.MIMI_ENUM_PROPERTY_TEXT_ALIGN;
-    public const MimiEnumProperty MIMI_ENUM_PROPERTY_TEXT_DIRECTION = MimiEnumProperty.MIMI_ENUM_PROPERTY_TEXT_DIRECTION;
-    public const MimiEnumProperty MIMI_ENUM_PROPERTY_TRUNCATION = MimiEnumProperty.MIMI_ENUM_PROPERTY_TRUNCATION;
-    public const MimiEnumProperty MIMI_ENUM_PROPERTY_BUTTON_ROLE = MimiEnumProperty.MIMI_ENUM_PROPERTY_BUTTON_ROLE;
-    public const MimiEnumProperty MIMI_ENUM_PROPERTY_BUTTON_STYLE = MimiEnumProperty.MIMI_ENUM_PROPERTY_BUTTON_STYLE;
-    public const MimiEnumProperty MIMI_ENUM_PROPERTY_INPUT_PURPOSE = MimiEnumProperty.MIMI_ENUM_PROPERTY_INPUT_PURPOSE;
-    public const MimiEnumProperty MIMI_ENUM_PROPERTY_ORIENTATION = MimiEnumProperty.MIMI_ENUM_PROPERTY_ORIENTATION;
-    public const MimiEnumProperty MIMI_ENUM_PROPERTY_TABS_STYLE = MimiEnumProperty.MIMI_ENUM_PROPERTY_TABS_STYLE;
-    public const MimiEnumProperty MIMI_ENUM_PROPERTY_DOCUMENT_TABS_STYLE = MimiEnumProperty.MIMI_ENUM_PROPERTY_DOCUMENT_TABS_STYLE;
-    public const MimiEnumProperty MIMI_ENUM_PROPERTY_HEADER_EDGE = MimiEnumProperty.MIMI_ENUM_PROPERTY_HEADER_EDGE;
-    public const MimiEnumProperty MIMI_ENUM_PROPERTY_SELECTION_MODE = MimiEnumProperty.MIMI_ENUM_PROPERTY_SELECTION_MODE;
-    public const MimiEnumProperty MIMI_ENUM_PROPERTY_LIST_STYLE = MimiEnumProperty.MIMI_ENUM_PROPERTY_LIST_STYLE;
-    public const MimiEnumProperty MIMI_ENUM_PROPERTY_FILE_LOOKUP = MimiEnumProperty.MIMI_ENUM_PROPERTY_FILE_LOOKUP;
-    public const MimiEnumProperty MIMI_ENUM_PROPERTY_IMAGE_FIT = MimiEnumProperty.MIMI_ENUM_PROPERTY_IMAGE_FIT;
-    public const MimiEnumProperty MIMI_ENUM_PROPERTY_PLACEMENT = MimiEnumProperty.MIMI_ENUM_PROPERTY_PLACEMENT;
-    public const MimiEnumProperty MIMI_ENUM_PROPERTY_CURSOR = MimiEnumProperty.MIMI_ENUM_PROPERTY_CURSOR;
+    public const MimiTextProperty MIMI_TEXT_PROPERTY_TEXT =
+        MimiTextProperty.MIMI_TEXT_PROPERTY_TEXT;
+    public const MimiTextProperty MIMI_TEXT_PROPERTY_LABEL =
+        MimiTextProperty.MIMI_TEXT_PROPERTY_LABEL;
+    public const MimiTextProperty MIMI_TEXT_PROPERTY_TITLE =
+        MimiTextProperty.MIMI_TEXT_PROPERTY_TITLE;
+    public const MimiTextProperty MIMI_TEXT_PROPERTY_VALUE =
+        MimiTextProperty.MIMI_TEXT_PROPERTY_VALUE;
+    public const MimiTextProperty MIMI_TEXT_PROPERTY_PLACEHOLDER =
+        MimiTextProperty.MIMI_TEXT_PROPERTY_PLACEHOLDER;
+    public const MimiTextProperty MIMI_TEXT_PROPERTY_TOOLTIP =
+        MimiTextProperty.MIMI_TEXT_PROPERTY_TOOLTIP;
+    public const MimiTextProperty MIMI_TEXT_PROPERTY_ICON =
+        MimiTextProperty.MIMI_TEXT_PROPERTY_ICON;
+    public const MimiTextProperty MIMI_TEXT_PROPERTY_ERROR =
+        MimiTextProperty.MIMI_TEXT_PROPERTY_ERROR;
+    public const MimiTextProperty MIMI_TEXT_PROPERTY_FILE =
+        MimiTextProperty.MIMI_TEXT_PROPERTY_FILE;
+    public const MimiTextProperty MIMI_TEXT_PROPERTY_TEST_ID =
+        MimiTextProperty.MIMI_TEXT_PROPERTY_TEST_ID;
+    public const MimiTextProperty MIMI_TEXT_PROPERTY_A11Y_LABEL =
+        MimiTextProperty.MIMI_TEXT_PROPERTY_A11Y_LABEL;
+    public const MimiTextProperty MIMI_TEXT_PROPERTY_A11Y_DESCRIPTION =
+        MimiTextProperty.MIMI_TEXT_PROPERTY_A11Y_DESCRIPTION;
+    public const MimiTextProperty MIMI_TEXT_PROPERTY_A11Y_VALUE =
+        MimiTextProperty.MIMI_TEXT_PROPERTY_A11Y_VALUE;
+    public const MimiTextProperty MIMI_TEXT_PROPERTY_IMAGE_FILE =
+        MimiTextProperty.MIMI_TEXT_PROPERTY_IMAGE_FILE;
+    public const MimiBoolProperty MIMI_BOOL_PROPERTY_ENABLED =
+        MimiBoolProperty.MIMI_BOOL_PROPERTY_ENABLED;
+    public const MimiBoolProperty MIMI_BOOL_PROPERTY_CHECKED =
+        MimiBoolProperty.MIMI_BOOL_PROPERTY_CHECKED;
+    public const MimiBoolProperty MIMI_BOOL_PROPERTY_TABS_CLOSABLE =
+        MimiBoolProperty.MIMI_BOOL_PROPERTY_TABS_CLOSABLE;
+    public const MimiBoolProperty MIMI_BOOL_PROPERTY_TABS_REORDERABLE =
+        MimiBoolProperty.MIMI_BOOL_PROPERTY_TABS_REORDERABLE;
+    public const MimiBoolProperty MIMI_BOOL_PROPERTY_NEW_TAB_BUTTON =
+        MimiBoolProperty.MIMI_BOOL_PROPERTY_NEW_TAB_BUTTON;
+    public const MimiBoolProperty MIMI_BOOL_PROPERTY_ICON_ONLY =
+        MimiBoolProperty.MIMI_BOOL_PROPERTY_ICON_ONLY;
+    public const MimiBoolProperty MIMI_BOOL_PROPERTY_HEADER =
+        MimiBoolProperty.MIMI_BOOL_PROPERTY_HEADER;
+    public const MimiBoolProperty MIMI_BOOL_PROPERTY_CLICKABLE =
+        MimiBoolProperty.MIMI_BOOL_PROPERTY_CLICKABLE;
+    public const MimiBoolProperty MIMI_BOOL_PROPERTY_SIDEBAR_PANE =
+        MimiBoolProperty.MIMI_BOOL_PROPERTY_SIDEBAR_PANE;
+    public const MimiBoolProperty MIMI_BOOL_PROPERTY_SELECTABLE =
+        MimiBoolProperty.MIMI_BOOL_PROPERTY_SELECTABLE;
+    public const MimiBoolProperty MIMI_BOOL_PROPERTY_POPOVER_SHOWN =
+        MimiBoolProperty.MIMI_BOOL_PROPERTY_POPOVER_SHOWN;
+    public const MimiBoolProperty MIMI_BOOL_PROPERTY_SEARCH_ON_RETURN =
+        MimiBoolProperty.MIMI_BOOL_PROPERTY_SEARCH_ON_RETURN;
+    public const MimiBoolProperty MIMI_BOOL_PROPERTY_CLICK_THROUGH =
+        MimiBoolProperty.MIMI_BOOL_PROPERTY_CLICK_THROUGH;
+    public const MimiBoolProperty MIMI_BOOL_PROPERTY_READ_ONLY =
+        MimiBoolProperty.MIMI_BOOL_PROPERTY_READ_ONLY;
+    public const MimiBoolProperty MIMI_BOOL_PROPERTY_LINE_WRAP =
+        MimiBoolProperty.MIMI_BOOL_PROPERTY_LINE_WRAP;
+    public const MimiBoolProperty MIMI_BOOL_PROPERTY_FOLLOWS_END =
+        MimiBoolProperty.MIMI_BOOL_PROPERTY_FOLLOWS_END;
+    public const MimiBoolProperty MIMI_BOOL_PROPERTY_REPORTS_HOVER =
+        MimiBoolProperty.MIMI_BOOL_PROPERTY_REPORTS_HOVER;
+    public const MimiBoolProperty MIMI_BOOL_PROPERTY_SIDEBAR_SHOWN =
+        MimiBoolProperty.MIMI_BOOL_PROPERTY_SIDEBAR_SHOWN;
+    public const MimiBoolProperty MIMI_BOOL_PROPERTY_MIXED =
+        MimiBoolProperty.MIMI_BOOL_PROPERTY_MIXED;
+    public const MimiBoolProperty MIMI_BOOL_PROPERTY_WRAP_AROUND =
+        MimiBoolProperty.MIMI_BOOL_PROPERTY_WRAP_AROUND;
+    public const MimiBoolProperty MIMI_BOOL_PROPERTY_ITALIC =
+        MimiBoolProperty.MIMI_BOOL_PROPERTY_ITALIC;
+    public const MimiBoolProperty MIMI_BOOL_PROPERTY_RUNNING =
+        MimiBoolProperty.MIMI_BOOL_PROPERTY_RUNNING;
+    public const MimiBoolProperty MIMI_BOOL_PROPERTY_SCROLL_BARS =
+        MimiBoolProperty.MIMI_BOOL_PROPERTY_SCROLL_BARS;
+    public const MimiBoolProperty MIMI_BOOL_PROPERTY_DOUBLE_CLICKABLE =
+        MimiBoolProperty.MIMI_BOOL_PROPERTY_DOUBLE_CLICKABLE;
+    public const MimiBoolProperty MIMI_BOOL_PROPERTY_THUMBNAIL =
+        MimiBoolProperty.MIMI_BOOL_PROPERTY_THUMBNAIL;
+    public const MimiBoolProperty MIMI_BOOL_PROPERTY_FULL_SCREEN =
+        MimiBoolProperty.MIMI_BOOL_PROPERTY_FULL_SCREEN;
+    public const MimiBoolProperty MIMI_BOOL_PROPERTY_MAXIMIZED =
+        MimiBoolProperty.MIMI_BOOL_PROPERTY_MAXIMIZED;
+    public const MimiBoolProperty MIMI_BOOL_PROPERTY_RESIZABLE =
+        MimiBoolProperty.MIMI_BOOL_PROPERTY_RESIZABLE;
+    public const MimiBoolProperty MIMI_BOOL_PROPERTY_A11Y_HIDDEN =
+        MimiBoolProperty.MIMI_BOOL_PROPERTY_A11Y_HIDDEN;
+    public const MimiBoolProperty MIMI_BOOL_PROPERTY_REPORTS_SIZE =
+        MimiBoolProperty.MIMI_BOOL_PROPERTY_REPORTS_SIZE;
+    public const MimiBoolProperty MIMI_BOOL_PROPERTY_BUILDS_CONTEXT_MENU =
+        MimiBoolProperty.MIMI_BOOL_PROPERTY_BUILDS_CONTEXT_MENU;
+    public const MimiBoolProperty MIMI_BOOL_PROPERTY_BUILDS_BUTTON_MENU =
+        MimiBoolProperty.MIMI_BOOL_PROPERTY_BUILDS_BUTTON_MENU;
+    public const MimiBoolProperty MIMI_BOOL_PROPERTY_TAKES_INPUT =
+        MimiBoolProperty.MIMI_BOOL_PROPERTY_TAKES_INPUT;
+    public const MimiBoolProperty MIMI_BOOL_PROPERTY_POINTER_LOCK =
+        MimiBoolProperty.MIMI_BOOL_PROPERTY_POINTER_LOCK;
+    public const MimiBoolProperty MIMI_BOOL_PROPERTY_KEYBOARD_GRAB =
+        MimiBoolProperty.MIMI_BOOL_PROPERTY_KEYBOARD_GRAB;
+    public const MimiBoolProperty MIMI_BOOL_PROPERTY_TEXT_INPUT =
+        MimiBoolProperty.MIMI_BOOL_PROPERTY_TEXT_INPUT;
+    public const MimiBoolProperty MIMI_BOOL_PROPERTY_INPUT_METHOD =
+        MimiBoolProperty.MIMI_BOOL_PROPERTY_INPUT_METHOD;
+    public const MimiBoolProperty MIMI_BOOL_PROPERTY_TRANSPARENT =
+        MimiBoolProperty.MIMI_BOOL_PROPERTY_TRANSPARENT;
+    public const MimiNumberProperty MIMI_NUMBER_PROPERTY_VALUE =
+        MimiNumberProperty.MIMI_NUMBER_PROPERTY_VALUE;
+    public const MimiNumberProperty MIMI_NUMBER_PROPERTY_ICON_SIZE =
+        MimiNumberProperty.MIMI_NUMBER_PROPERTY_ICON_SIZE;
+    public const MimiNumberProperty MIMI_NUMBER_PROPERTY_MAX_LINES =
+        MimiNumberProperty.MIMI_NUMBER_PROPERTY_MAX_LINES;
+    public const MimiNumberProperty MIMI_NUMBER_PROPERTY_LINES =
+        MimiNumberProperty.MIMI_NUMBER_PROPERTY_LINES;
+    public const MimiNumberProperty MIMI_NUMBER_PROPERTY_PROGRESS =
+        MimiNumberProperty.MIMI_NUMBER_PROPERTY_PROGRESS;
+    public const MimiEnumProperty MIMI_ENUM_PROPERTY_TEXT_STYLE =
+        MimiEnumProperty.MIMI_ENUM_PROPERTY_TEXT_STYLE;
+    public const MimiEnumProperty MIMI_ENUM_PROPERTY_FONT_WEIGHT =
+        MimiEnumProperty.MIMI_ENUM_PROPERTY_FONT_WEIGHT;
+    public const MimiEnumProperty MIMI_ENUM_PROPERTY_TEXT_ALIGN =
+        MimiEnumProperty.MIMI_ENUM_PROPERTY_TEXT_ALIGN;
+    public const MimiEnumProperty MIMI_ENUM_PROPERTY_TEXT_DIRECTION =
+        MimiEnumProperty.MIMI_ENUM_PROPERTY_TEXT_DIRECTION;
+    public const MimiEnumProperty MIMI_ENUM_PROPERTY_TRUNCATION =
+        MimiEnumProperty.MIMI_ENUM_PROPERTY_TRUNCATION;
+    public const MimiEnumProperty MIMI_ENUM_PROPERTY_BUTTON_ROLE =
+        MimiEnumProperty.MIMI_ENUM_PROPERTY_BUTTON_ROLE;
+    public const MimiEnumProperty MIMI_ENUM_PROPERTY_BUTTON_STYLE =
+        MimiEnumProperty.MIMI_ENUM_PROPERTY_BUTTON_STYLE;
+    public const MimiEnumProperty MIMI_ENUM_PROPERTY_INPUT_PURPOSE =
+        MimiEnumProperty.MIMI_ENUM_PROPERTY_INPUT_PURPOSE;
+    public const MimiEnumProperty MIMI_ENUM_PROPERTY_ORIENTATION =
+        MimiEnumProperty.MIMI_ENUM_PROPERTY_ORIENTATION;
+    public const MimiEnumProperty MIMI_ENUM_PROPERTY_TABS_STYLE =
+        MimiEnumProperty.MIMI_ENUM_PROPERTY_TABS_STYLE;
+    public const MimiEnumProperty MIMI_ENUM_PROPERTY_DOCUMENT_TABS_STYLE =
+        MimiEnumProperty.MIMI_ENUM_PROPERTY_DOCUMENT_TABS_STYLE;
+    public const MimiEnumProperty MIMI_ENUM_PROPERTY_HEADER_EDGE =
+        MimiEnumProperty.MIMI_ENUM_PROPERTY_HEADER_EDGE;
+    public const MimiEnumProperty MIMI_ENUM_PROPERTY_SELECTION_MODE =
+        MimiEnumProperty.MIMI_ENUM_PROPERTY_SELECTION_MODE;
+    public const MimiEnumProperty MIMI_ENUM_PROPERTY_LIST_STYLE =
+        MimiEnumProperty.MIMI_ENUM_PROPERTY_LIST_STYLE;
+    public const MimiEnumProperty MIMI_ENUM_PROPERTY_FILE_LOOKUP =
+        MimiEnumProperty.MIMI_ENUM_PROPERTY_FILE_LOOKUP;
+    public const MimiEnumProperty MIMI_ENUM_PROPERTY_IMAGE_FIT =
+        MimiEnumProperty.MIMI_ENUM_PROPERTY_IMAGE_FIT;
+    public const MimiEnumProperty MIMI_ENUM_PROPERTY_PLACEMENT =
+        MimiEnumProperty.MIMI_ENUM_PROPERTY_PLACEMENT;
+    public const MimiEnumProperty MIMI_ENUM_PROPERTY_CURSOR =
+        MimiEnumProperty.MIMI_ENUM_PROPERTY_CURSOR;
     public const MimiTextStyle MIMI_TEXT_STYLE_BODY = MimiTextStyle.MIMI_TEXT_STYLE_BODY;
-    public const MimiTextStyle MIMI_TEXT_STYLE_LARGE_TITLE = MimiTextStyle.MIMI_TEXT_STYLE_LARGE_TITLE;
+    public const MimiTextStyle MIMI_TEXT_STYLE_LARGE_TITLE =
+        MimiTextStyle.MIMI_TEXT_STYLE_LARGE_TITLE;
     public const MimiTextStyle MIMI_TEXT_STYLE_TITLE = MimiTextStyle.MIMI_TEXT_STYLE_TITLE;
     public const MimiTextStyle MIMI_TEXT_STYLE_HEADLINE = MimiTextStyle.MIMI_TEXT_STYLE_HEADLINE;
     public const MimiTextStyle MIMI_TEXT_STYLE_CALLOUT = MimiTextStyle.MIMI_TEXT_STYLE_CALLOUT;
@@ -210,49 +317,73 @@ public static partial class Mimi
     public const MimiTextStyle MIMI_TEXT_STYLE_MONOSPACE = MimiTextStyle.MIMI_TEXT_STYLE_MONOSPACE;
     public const MimiFontWeight MIMI_FONT_WEIGHT_REGULAR = MimiFontWeight.MIMI_FONT_WEIGHT_REGULAR;
     public const MimiFontWeight MIMI_FONT_WEIGHT_MEDIUM = MimiFontWeight.MIMI_FONT_WEIGHT_MEDIUM;
-    public const MimiFontWeight MIMI_FONT_WEIGHT_SEMIBOLD = MimiFontWeight.MIMI_FONT_WEIGHT_SEMIBOLD;
+    public const MimiFontWeight MIMI_FONT_WEIGHT_SEMIBOLD =
+        MimiFontWeight.MIMI_FONT_WEIGHT_SEMIBOLD;
     public const MimiFontWeight MIMI_FONT_WEIGHT_BOLD = MimiFontWeight.MIMI_FONT_WEIGHT_BOLD;
     public const MimiTextAlign MIMI_TEXT_ALIGN_START = MimiTextAlign.MIMI_TEXT_ALIGN_START;
     public const MimiTextAlign MIMI_TEXT_ALIGN_CENTER = MimiTextAlign.MIMI_TEXT_ALIGN_CENTER;
     public const MimiTextAlign MIMI_TEXT_ALIGN_END = MimiTextAlign.MIMI_TEXT_ALIGN_END;
-    public const MimiTextDirection MIMI_TEXT_DIRECTION_INHERIT = MimiTextDirection.MIMI_TEXT_DIRECTION_INHERIT;
-    public const MimiTextDirection MIMI_TEXT_DIRECTION_LTR = MimiTextDirection.MIMI_TEXT_DIRECTION_LTR;
-    public const MimiTextDirection MIMI_TEXT_DIRECTION_RTL = MimiTextDirection.MIMI_TEXT_DIRECTION_RTL;
+    public const MimiTextDirection MIMI_TEXT_DIRECTION_INHERIT =
+        MimiTextDirection.MIMI_TEXT_DIRECTION_INHERIT;
+    public const MimiTextDirection MIMI_TEXT_DIRECTION_LTR =
+        MimiTextDirection.MIMI_TEXT_DIRECTION_LTR;
+    public const MimiTextDirection MIMI_TEXT_DIRECTION_RTL =
+        MimiTextDirection.MIMI_TEXT_DIRECTION_RTL;
     public const MimiTruncation MIMI_TRUNCATION_END = MimiTruncation.MIMI_TRUNCATION_END;
     public const MimiTruncation MIMI_TRUNCATION_START = MimiTruncation.MIMI_TRUNCATION_START;
     public const MimiTruncation MIMI_TRUNCATION_MIDDLE = MimiTruncation.MIMI_TRUNCATION_MIDDLE;
     public const MimiButtonRole MIMI_BUTTON_ROLE_NORMAL = MimiButtonRole.MIMI_BUTTON_ROLE_NORMAL;
     public const MimiButtonRole MIMI_BUTTON_ROLE_DEFAULT = MimiButtonRole.MIMI_BUTTON_ROLE_DEFAULT;
     public const MimiButtonRole MIMI_BUTTON_ROLE_CANCEL = MimiButtonRole.MIMI_BUTTON_ROLE_CANCEL;
-    public const MimiButtonRole MIMI_BUTTON_ROLE_DESTRUCTIVE = MimiButtonRole.MIMI_BUTTON_ROLE_DESTRUCTIVE;
-    public const MimiButtonStyle MIMI_BUTTON_STYLE_AUTOMATIC = MimiButtonStyle.MIMI_BUTTON_STYLE_AUTOMATIC;
-    public const MimiButtonStyle MIMI_BUTTON_STYLE_BORDERED = MimiButtonStyle.MIMI_BUTTON_STYLE_BORDERED;
-    public const MimiButtonStyle MIMI_BUTTON_STYLE_BORDERLESS = MimiButtonStyle.MIMI_BUTTON_STYLE_BORDERLESS;
-    public const MimiButtonStyle MIMI_BUTTON_STYLE_PROMINENT = MimiButtonStyle.MIMI_BUTTON_STYLE_PROMINENT;
-    public const MimiInputPurpose MIMI_INPUT_PURPOSE_TEXT = MimiInputPurpose.MIMI_INPUT_PURPOSE_TEXT;
-    public const MimiInputPurpose MIMI_INPUT_PURPOSE_EMAIL = MimiInputPurpose.MIMI_INPUT_PURPOSE_EMAIL;
+    public const MimiButtonRole MIMI_BUTTON_ROLE_DESTRUCTIVE =
+        MimiButtonRole.MIMI_BUTTON_ROLE_DESTRUCTIVE;
+    public const MimiButtonStyle MIMI_BUTTON_STYLE_AUTOMATIC =
+        MimiButtonStyle.MIMI_BUTTON_STYLE_AUTOMATIC;
+    public const MimiButtonStyle MIMI_BUTTON_STYLE_BORDERED =
+        MimiButtonStyle.MIMI_BUTTON_STYLE_BORDERED;
+    public const MimiButtonStyle MIMI_BUTTON_STYLE_BORDERLESS =
+        MimiButtonStyle.MIMI_BUTTON_STYLE_BORDERLESS;
+    public const MimiButtonStyle MIMI_BUTTON_STYLE_PROMINENT =
+        MimiButtonStyle.MIMI_BUTTON_STYLE_PROMINENT;
+    public const MimiInputPurpose MIMI_INPUT_PURPOSE_TEXT =
+        MimiInputPurpose.MIMI_INPUT_PURPOSE_TEXT;
+    public const MimiInputPurpose MIMI_INPUT_PURPOSE_EMAIL =
+        MimiInputPurpose.MIMI_INPUT_PURPOSE_EMAIL;
     public const MimiInputPurpose MIMI_INPUT_PURPOSE_URL = MimiInputPurpose.MIMI_INPUT_PURPOSE_URL;
-    public const MimiInputPurpose MIMI_INPUT_PURPOSE_PHONE = MimiInputPurpose.MIMI_INPUT_PURPOSE_PHONE;
-    public const MimiOrientation MIMI_ORIENTATION_HORIZONTAL = MimiOrientation.MIMI_ORIENTATION_HORIZONTAL;
-    public const MimiOrientation MIMI_ORIENTATION_VERTICAL = MimiOrientation.MIMI_ORIENTATION_VERTICAL;
+    public const MimiInputPurpose MIMI_INPUT_PURPOSE_PHONE =
+        MimiInputPurpose.MIMI_INPUT_PURPOSE_PHONE;
+    public const MimiOrientation MIMI_ORIENTATION_HORIZONTAL =
+        MimiOrientation.MIMI_ORIENTATION_HORIZONTAL;
+    public const MimiOrientation MIMI_ORIENTATION_VERTICAL =
+        MimiOrientation.MIMI_ORIENTATION_VERTICAL;
     public const MimiTabsStyle MIMI_TABS_STYLE_AUTOMATIC = MimiTabsStyle.MIMI_TABS_STYLE_AUTOMATIC;
     public const MimiTabsStyle MIMI_TABS_STYLE_TAB_BAR = MimiTabsStyle.MIMI_TABS_STYLE_TAB_BAR;
-    public const MimiTabsStyle MIMI_TABS_STYLE_NAVIGATION = MimiTabsStyle.MIMI_TABS_STYLE_NAVIGATION;
-    public const MimiDocumentTabsStyle MIMI_DOCUMENT_TABS_STYLE_AUTOMATIC = MimiDocumentTabsStyle.MIMI_DOCUMENT_TABS_STYLE_AUTOMATIC;
-    public const MimiDocumentTabsStyle MIMI_DOCUMENT_TABS_STYLE_STRIP = MimiDocumentTabsStyle.MIMI_DOCUMENT_TABS_STYLE_STRIP;
-    public const MimiDocumentTabsStyle MIMI_DOCUMENT_TABS_STYLE_WINDOW = MimiDocumentTabsStyle.MIMI_DOCUMENT_TABS_STYLE_WINDOW;
-    public const MimiDocumentTabsStyle MIMI_DOCUMENT_TABS_STYLE_TITLE_ROW = MimiDocumentTabsStyle.MIMI_DOCUMENT_TABS_STYLE_TITLE_ROW;
-    public const MimiHeaderEdge MIMI_HEADER_EDGE_AUTOMATIC = MimiHeaderEdge.MIMI_HEADER_EDGE_AUTOMATIC;
+    public const MimiTabsStyle MIMI_TABS_STYLE_NAVIGATION =
+        MimiTabsStyle.MIMI_TABS_STYLE_NAVIGATION;
+    public const MimiDocumentTabsStyle MIMI_DOCUMENT_TABS_STYLE_AUTOMATIC =
+        MimiDocumentTabsStyle.MIMI_DOCUMENT_TABS_STYLE_AUTOMATIC;
+    public const MimiDocumentTabsStyle MIMI_DOCUMENT_TABS_STYLE_STRIP =
+        MimiDocumentTabsStyle.MIMI_DOCUMENT_TABS_STYLE_STRIP;
+    public const MimiDocumentTabsStyle MIMI_DOCUMENT_TABS_STYLE_WINDOW =
+        MimiDocumentTabsStyle.MIMI_DOCUMENT_TABS_STYLE_WINDOW;
+    public const MimiDocumentTabsStyle MIMI_DOCUMENT_TABS_STYLE_TITLE_ROW =
+        MimiDocumentTabsStyle.MIMI_DOCUMENT_TABS_STYLE_TITLE_ROW;
+    public const MimiHeaderEdge MIMI_HEADER_EDGE_AUTOMATIC =
+        MimiHeaderEdge.MIMI_HEADER_EDGE_AUTOMATIC;
     public const MimiHeaderEdge MIMI_HEADER_EDGE_SOFT = MimiHeaderEdge.MIMI_HEADER_EDGE_SOFT;
     public const MimiHeaderEdge MIMI_HEADER_EDGE_HARD = MimiHeaderEdge.MIMI_HEADER_EDGE_HARD;
-    public const MimiSelectionMode MIMI_SELECTION_MODE_NONE = MimiSelectionMode.MIMI_SELECTION_MODE_NONE;
-    public const MimiSelectionMode MIMI_SELECTION_MODE_SINGLE = MimiSelectionMode.MIMI_SELECTION_MODE_SINGLE;
-    public const MimiSelectionMode MIMI_SELECTION_MODE_MULTIPLE = MimiSelectionMode.MIMI_SELECTION_MODE_MULTIPLE;
+    public const MimiSelectionMode MIMI_SELECTION_MODE_NONE =
+        MimiSelectionMode.MIMI_SELECTION_MODE_NONE;
+    public const MimiSelectionMode MIMI_SELECTION_MODE_SINGLE =
+        MimiSelectionMode.MIMI_SELECTION_MODE_SINGLE;
+    public const MimiSelectionMode MIMI_SELECTION_MODE_MULTIPLE =
+        MimiSelectionMode.MIMI_SELECTION_MODE_MULTIPLE;
     public const MimiListStyle MIMI_LIST_STYLE_AUTOMATIC = MimiListStyle.MIMI_LIST_STYLE_AUTOMATIC;
     public const MimiListStyle MIMI_LIST_STYLE_PLAIN = MimiListStyle.MIMI_LIST_STYLE_PLAIN;
     public const MimiListStyle MIMI_LIST_STYLE_FRAMED = MimiListStyle.MIMI_LIST_STYLE_FRAMED;
     public const MimiFileLookup MIMI_FILE_LOOKUP_DISK = MimiFileLookup.MIMI_FILE_LOOKUP_DISK;
-    public const MimiFileLookup MIMI_FILE_LOOKUP_FILE_NAME = MimiFileLookup.MIMI_FILE_LOOKUP_FILE_NAME;
+    public const MimiFileLookup MIMI_FILE_LOOKUP_FILE_NAME =
+        MimiFileLookup.MIMI_FILE_LOOKUP_FILE_NAME;
     public const MimiFileLookup MIMI_FILE_LOOKUP_FOLDER = MimiFileLookup.MIMI_FILE_LOOKUP_FOLDER;
     public const MimiImageFit MIMI_IMAGE_FIT_CONTAIN = MimiImageFit.MIMI_IMAGE_FIT_CONTAIN;
     public const MimiImageFit MIMI_IMAGE_FIT_STRETCH = MimiImageFit.MIMI_IMAGE_FIT_STRETCH;
@@ -268,28 +399,49 @@ public static partial class Mimi
     public const MimiCursor MIMI_CURSOR_NOT_ALLOWED = MimiCursor.MIMI_CURSOR_NOT_ALLOWED;
     public const MimiCursor MIMI_CURSOR_HELP = MimiCursor.MIMI_CURSOR_HELP;
     public const MimiCursor MIMI_CURSOR_MOVE = MimiCursor.MIMI_CURSOR_MOVE;
-    public const MimiCursor MIMI_CURSOR_RESIZE_NORTH_SOUTH = MimiCursor.MIMI_CURSOR_RESIZE_NORTH_SOUTH;
+    public const MimiCursor MIMI_CURSOR_RESIZE_NORTH_SOUTH =
+        MimiCursor.MIMI_CURSOR_RESIZE_NORTH_SOUTH;
     public const MimiCursor MIMI_CURSOR_RESIZE_EAST_WEST = MimiCursor.MIMI_CURSOR_RESIZE_EAST_WEST;
-    public const MimiCursor MIMI_CURSOR_RESIZE_NORTH_WEST_SOUTH_EAST = MimiCursor.MIMI_CURSOR_RESIZE_NORTH_WEST_SOUTH_EAST;
-    public const MimiCursor MIMI_CURSOR_RESIZE_NORTH_EAST_SOUTH_WEST = MimiCursor.MIMI_CURSOR_RESIZE_NORTH_EAST_SOUTH_WEST;
-    public const MimiColorProperty MIMI_COLOR_PROPERTY_TEXT = MimiColorProperty.MIMI_COLOR_PROPERTY_TEXT;
-    public const MimiColorProperty MIMI_COLOR_PROPERTY_COLOR_WELL = MimiColorProperty.MIMI_COLOR_PROPERTY_COLOR_WELL;
-    public const MimiSemanticColor MIMI_SEMANTIC_COLOR_NONE = MimiSemanticColor.MIMI_SEMANTIC_COLOR_NONE;
-    public const MimiSemanticColor MIMI_SEMANTIC_COLOR_LABEL = MimiSemanticColor.MIMI_SEMANTIC_COLOR_LABEL;
-    public const MimiSemanticColor MIMI_SEMANTIC_COLOR_SECONDARY_LABEL = MimiSemanticColor.MIMI_SEMANTIC_COLOR_SECONDARY_LABEL;
-    public const MimiSemanticColor MIMI_SEMANTIC_COLOR_PLACEHOLDER = MimiSemanticColor.MIMI_SEMANTIC_COLOR_PLACEHOLDER;
-    public const MimiSemanticColor MIMI_SEMANTIC_COLOR_ACCENT = MimiSemanticColor.MIMI_SEMANTIC_COLOR_ACCENT;
-    public const MimiSemanticColor MIMI_SEMANTIC_COLOR_ON_ACCENT = MimiSemanticColor.MIMI_SEMANTIC_COLOR_ON_ACCENT;
-    public const MimiSemanticColor MIMI_SEMANTIC_COLOR_SEPARATOR = MimiSemanticColor.MIMI_SEMANTIC_COLOR_SEPARATOR;
-    public const MimiSemanticColor MIMI_SEMANTIC_COLOR_CONTROL_BACKGROUND = MimiSemanticColor.MIMI_SEMANTIC_COLOR_CONTROL_BACKGROUND;
-    public const MimiSemanticColor MIMI_SEMANTIC_COLOR_WINDOW_BACKGROUND = MimiSemanticColor.MIMI_SEMANTIC_COLOR_WINDOW_BACKGROUND;
-    public const MimiSemanticColor MIMI_SEMANTIC_COLOR_ERROR = MimiSemanticColor.MIMI_SEMANTIC_COLOR_ERROR;
-    public const MimiSemanticColor MIMI_SEMANTIC_COLOR_WARNING = MimiSemanticColor.MIMI_SEMANTIC_COLOR_WARNING;
-    public const MimiSemanticColor MIMI_SEMANTIC_COLOR_SUCCESS = MimiSemanticColor.MIMI_SEMANTIC_COLOR_SUCCESS;
-    public const MimiStringsProperty MIMI_STRINGS_PROPERTY_TAB_TITLES = MimiStringsProperty.MIMI_STRINGS_PROPERTY_TAB_TITLES;
-    public const MimiStringsProperty MIMI_STRINGS_PROPERTY_OPTIONS = MimiStringsProperty.MIMI_STRINGS_PROPERTY_OPTIONS;
-    public const MimiStringsProperty MIMI_STRINGS_PROPERTY_TAB_ICONS = MimiStringsProperty.MIMI_STRINGS_PROPERTY_TAB_ICONS;
-    public const MimiIndexProperty MIMI_INDEX_PROPERTY_SELECTED = MimiIndexProperty.MIMI_INDEX_PROPERTY_SELECTED;
+    public const MimiCursor MIMI_CURSOR_RESIZE_NORTH_WEST_SOUTH_EAST =
+        MimiCursor.MIMI_CURSOR_RESIZE_NORTH_WEST_SOUTH_EAST;
+    public const MimiCursor MIMI_CURSOR_RESIZE_NORTH_EAST_SOUTH_WEST =
+        MimiCursor.MIMI_CURSOR_RESIZE_NORTH_EAST_SOUTH_WEST;
+    public const MimiColorProperty MIMI_COLOR_PROPERTY_TEXT =
+        MimiColorProperty.MIMI_COLOR_PROPERTY_TEXT;
+    public const MimiColorProperty MIMI_COLOR_PROPERTY_COLOR_WELL =
+        MimiColorProperty.MIMI_COLOR_PROPERTY_COLOR_WELL;
+    public const MimiSemanticColor MIMI_SEMANTIC_COLOR_NONE =
+        MimiSemanticColor.MIMI_SEMANTIC_COLOR_NONE;
+    public const MimiSemanticColor MIMI_SEMANTIC_COLOR_LABEL =
+        MimiSemanticColor.MIMI_SEMANTIC_COLOR_LABEL;
+    public const MimiSemanticColor MIMI_SEMANTIC_COLOR_SECONDARY_LABEL =
+        MimiSemanticColor.MIMI_SEMANTIC_COLOR_SECONDARY_LABEL;
+    public const MimiSemanticColor MIMI_SEMANTIC_COLOR_PLACEHOLDER =
+        MimiSemanticColor.MIMI_SEMANTIC_COLOR_PLACEHOLDER;
+    public const MimiSemanticColor MIMI_SEMANTIC_COLOR_ACCENT =
+        MimiSemanticColor.MIMI_SEMANTIC_COLOR_ACCENT;
+    public const MimiSemanticColor MIMI_SEMANTIC_COLOR_ON_ACCENT =
+        MimiSemanticColor.MIMI_SEMANTIC_COLOR_ON_ACCENT;
+    public const MimiSemanticColor MIMI_SEMANTIC_COLOR_SEPARATOR =
+        MimiSemanticColor.MIMI_SEMANTIC_COLOR_SEPARATOR;
+    public const MimiSemanticColor MIMI_SEMANTIC_COLOR_CONTROL_BACKGROUND =
+        MimiSemanticColor.MIMI_SEMANTIC_COLOR_CONTROL_BACKGROUND;
+    public const MimiSemanticColor MIMI_SEMANTIC_COLOR_WINDOW_BACKGROUND =
+        MimiSemanticColor.MIMI_SEMANTIC_COLOR_WINDOW_BACKGROUND;
+    public const MimiSemanticColor MIMI_SEMANTIC_COLOR_ERROR =
+        MimiSemanticColor.MIMI_SEMANTIC_COLOR_ERROR;
+    public const MimiSemanticColor MIMI_SEMANTIC_COLOR_WARNING =
+        MimiSemanticColor.MIMI_SEMANTIC_COLOR_WARNING;
+    public const MimiSemanticColor MIMI_SEMANTIC_COLOR_SUCCESS =
+        MimiSemanticColor.MIMI_SEMANTIC_COLOR_SUCCESS;
+    public const MimiStringsProperty MIMI_STRINGS_PROPERTY_TAB_TITLES =
+        MimiStringsProperty.MIMI_STRINGS_PROPERTY_TAB_TITLES;
+    public const MimiStringsProperty MIMI_STRINGS_PROPERTY_OPTIONS =
+        MimiStringsProperty.MIMI_STRINGS_PROPERTY_OPTIONS;
+    public const MimiStringsProperty MIMI_STRINGS_PROPERTY_TAB_ICONS =
+        MimiStringsProperty.MIMI_STRINGS_PROPERTY_TAB_ICONS;
+    public const MimiIndexProperty MIMI_INDEX_PROPERTY_SELECTED =
+        MimiIndexProperty.MIMI_INDEX_PROPERTY_SELECTED;
     public const MimiKey MIMI_KEY_CHARACTER = MimiKey.MIMI_KEY_CHARACTER;
     public const MimiKey MIMI_KEY_ENTER = MimiKey.MIMI_KEY_ENTER;
     public const MimiKey MIMI_KEY_ESCAPE = MimiKey.MIMI_KEY_ESCAPE;
@@ -312,17 +464,21 @@ public static partial class Mimi
     public const MimiA11yRole MIMI_A11Y_ROLE_STATIC_TEXT = MimiA11yRole.MIMI_A11Y_ROLE_STATIC_TEXT;
     public const MimiA11yRole MIMI_A11Y_ROLE_HEADING = MimiA11yRole.MIMI_A11Y_ROLE_HEADING;
     public const MimiA11yRole MIMI_A11Y_ROLE_BUTTON = MimiA11yRole.MIMI_A11Y_ROLE_BUTTON;
-    public const MimiA11yRole MIMI_A11Y_ROLE_TOGGLE_BUTTON = MimiA11yRole.MIMI_A11Y_ROLE_TOGGLE_BUTTON;
+    public const MimiA11yRole MIMI_A11Y_ROLE_TOGGLE_BUTTON =
+        MimiA11yRole.MIMI_A11Y_ROLE_TOGGLE_BUTTON;
     public const MimiA11yRole MIMI_A11Y_ROLE_MENU_BUTTON = MimiA11yRole.MIMI_A11Y_ROLE_MENU_BUTTON;
     public const MimiA11yRole MIMI_A11Y_ROLE_TEXT_FIELD = MimiA11yRole.MIMI_A11Y_ROLE_TEXT_FIELD;
-    public const MimiA11yRole MIMI_A11Y_ROLE_SEARCH_FIELD = MimiA11yRole.MIMI_A11Y_ROLE_SEARCH_FIELD;
+    public const MimiA11yRole MIMI_A11Y_ROLE_SEARCH_FIELD =
+        MimiA11yRole.MIMI_A11Y_ROLE_SEARCH_FIELD;
     public const MimiA11yRole MIMI_A11Y_ROLE_TEXT_AREA = MimiA11yRole.MIMI_A11Y_ROLE_TEXT_AREA;
     public const MimiA11yRole MIMI_A11Y_ROLE_CHECKBOX = MimiA11yRole.MIMI_A11Y_ROLE_CHECKBOX;
     public const MimiA11yRole MIMI_A11Y_ROLE_SWITCH = MimiA11yRole.MIMI_A11Y_ROLE_SWITCH;
     public const MimiA11yRole MIMI_A11Y_ROLE_RADIO_GROUP = MimiA11yRole.MIMI_A11Y_ROLE_RADIO_GROUP;
-    public const MimiA11yRole MIMI_A11Y_ROLE_RADIO_BUTTON = MimiA11yRole.MIMI_A11Y_ROLE_RADIO_BUTTON;
+    public const MimiA11yRole MIMI_A11Y_ROLE_RADIO_BUTTON =
+        MimiA11yRole.MIMI_A11Y_ROLE_RADIO_BUTTON;
     public const MimiA11yRole MIMI_A11Y_ROLE_COMBO_BOX = MimiA11yRole.MIMI_A11Y_ROLE_COMBO_BOX;
-    public const MimiA11yRole MIMI_A11Y_ROLE_PROGRESS_BAR = MimiA11yRole.MIMI_A11Y_ROLE_PROGRESS_BAR;
+    public const MimiA11yRole MIMI_A11Y_ROLE_PROGRESS_BAR =
+        MimiA11yRole.MIMI_A11Y_ROLE_PROGRESS_BAR;
     public const MimiA11yRole MIMI_A11Y_ROLE_IMAGE = MimiA11yRole.MIMI_A11Y_ROLE_IMAGE;
     public const MimiA11yRole MIMI_A11Y_ROLE_SEPARATOR = MimiA11yRole.MIMI_A11Y_ROLE_SEPARATOR;
     public const MimiA11yRole MIMI_A11Y_ROLE_SLIDER = MimiA11yRole.MIMI_A11Y_ROLE_SLIDER;
@@ -331,7 +487,8 @@ public static partial class Mimi
     public const MimiA11yRole MIMI_A11Y_ROLE_LIST = MimiA11yRole.MIMI_A11Y_ROLE_LIST;
     public const MimiA11yRole MIMI_A11Y_ROLE_LIST_ITEM = MimiA11yRole.MIMI_A11Y_ROLE_LIST_ITEM;
     public const MimiA11yRole MIMI_A11Y_ROLE_TABLE = MimiA11yRole.MIMI_A11Y_ROLE_TABLE;
-    public const MimiA11yRole MIMI_A11Y_ROLE_COLUMN_HEADER = MimiA11yRole.MIMI_A11Y_ROLE_COLUMN_HEADER;
+    public const MimiA11yRole MIMI_A11Y_ROLE_COLUMN_HEADER =
+        MimiA11yRole.MIMI_A11Y_ROLE_COLUMN_HEADER;
     public const MimiA11yRole MIMI_A11Y_ROLE_ROW = MimiA11yRole.MIMI_A11Y_ROLE_ROW;
     public const MimiA11yRole MIMI_A11Y_ROLE_CELL = MimiA11yRole.MIMI_A11Y_ROLE_CELL;
     public const MimiA11yRole MIMI_A11Y_ROLE_TREE = MimiA11yRole.MIMI_A11Y_ROLE_TREE;
@@ -340,34 +497,50 @@ public static partial class Mimi
     public const MimiA11yRole MIMI_A11Y_ROLE_TAB_GROUP = MimiA11yRole.MIMI_A11Y_ROLE_TAB_GROUP;
     public const MimiA11yRole MIMI_A11Y_ROLE_TAB = MimiA11yRole.MIMI_A11Y_ROLE_TAB;
     public const MimiA11yRole MIMI_A11Y_ROLE_TAB_LIST = MimiA11yRole.MIMI_A11Y_ROLE_TAB_LIST;
-    public const MimiRequestOutcome MIMI_REQUEST_OUTCOME_COMPLETED = MimiRequestOutcome.MIMI_REQUEST_OUTCOME_COMPLETED;
-    public const MimiRequestOutcome MIMI_REQUEST_OUTCOME_CANCELLED = MimiRequestOutcome.MIMI_REQUEST_OUTCOME_CANCELLED;
-    public const MimiRequestOutcome MIMI_REQUEST_OUTCOME_UNAVAILABLE = MimiRequestOutcome.MIMI_REQUEST_OUTCOME_UNAVAILABLE;
-    public const MimiRequestOutcome MIMI_REQUEST_OUTCOME_FAILED = MimiRequestOutcome.MIMI_REQUEST_OUTCOME_FAILED;
-    public const MimiRequestType MIMI_REQUEST_TYPE_LAUNCH = MimiRequestType.MIMI_REQUEST_TYPE_LAUNCH;
+    public const MimiRequestOutcome MIMI_REQUEST_OUTCOME_COMPLETED =
+        MimiRequestOutcome.MIMI_REQUEST_OUTCOME_COMPLETED;
+    public const MimiRequestOutcome MIMI_REQUEST_OUTCOME_CANCELLED =
+        MimiRequestOutcome.MIMI_REQUEST_OUTCOME_CANCELLED;
+    public const MimiRequestOutcome MIMI_REQUEST_OUTCOME_UNAVAILABLE =
+        MimiRequestOutcome.MIMI_REQUEST_OUTCOME_UNAVAILABLE;
+    public const MimiRequestOutcome MIMI_REQUEST_OUTCOME_FAILED =
+        MimiRequestOutcome.MIMI_REQUEST_OUTCOME_FAILED;
+    public const MimiRequestType MIMI_REQUEST_TYPE_LAUNCH =
+        MimiRequestType.MIMI_REQUEST_TYPE_LAUNCH;
     public const MimiRequestType MIMI_REQUEST_TYPE_TRASH = MimiRequestType.MIMI_REQUEST_TYPE_TRASH;
-    public const MimiRequestType MIMI_REQUEST_TYPE_NOTIFICATION = MimiRequestType.MIMI_REQUEST_TYPE_NOTIFICATION;
-    public const MimiRequestType MIMI_REQUEST_TYPE_CAPTURE = MimiRequestType.MIMI_REQUEST_TYPE_CAPTURE;
+    public const MimiRequestType MIMI_REQUEST_TYPE_NOTIFICATION =
+        MimiRequestType.MIMI_REQUEST_TYPE_NOTIFICATION;
+    public const MimiRequestType MIMI_REQUEST_TYPE_CAPTURE =
+        MimiRequestType.MIMI_REQUEST_TYPE_CAPTURE;
     public const MimiAlertStyle MIMI_ALERT_STYLE_INFO = MimiAlertStyle.MIMI_ALERT_STYLE_INFO;
     public const MimiAlertStyle MIMI_ALERT_STYLE_WARNING = MimiAlertStyle.MIMI_ALERT_STYLE_WARNING;
-    public const MimiAlertStyle MIMI_ALERT_STYLE_CRITICAL = MimiAlertStyle.MIMI_ALERT_STYLE_CRITICAL;
-    public const MimiLaunchTarget MIMI_LAUNCH_TARGET_PATH = MimiLaunchTarget.MIMI_LAUNCH_TARGET_PATH;
+    public const MimiAlertStyle MIMI_ALERT_STYLE_CRITICAL =
+        MimiAlertStyle.MIMI_ALERT_STYLE_CRITICAL;
+    public const MimiLaunchTarget MIMI_LAUNCH_TARGET_PATH =
+        MimiLaunchTarget.MIMI_LAUNCH_TARGET_PATH;
     public const MimiLaunchTarget MIMI_LAUNCH_TARGET_URL = MimiLaunchTarget.MIMI_LAUNCH_TARGET_URL;
     public const MimiResult MIMI_SUCCESS = MimiResult.MIMI_SUCCESS;
     public const MimiResult MIMI_TIMEOUT_EXPIRED = MimiResult.MIMI_TIMEOUT_EXPIRED;
-    public const MimiResult MIMI_ERROR_VALIDATION_FAILURE = MimiResult.MIMI_ERROR_VALIDATION_FAILURE;
+    public const MimiResult MIMI_ERROR_VALIDATION_FAILURE =
+        MimiResult.MIMI_ERROR_VALIDATION_FAILURE;
     public const MimiResult MIMI_ERROR_RUNTIME_FAILURE = MimiResult.MIMI_ERROR_RUNTIME_FAILURE;
     public const MimiResult MIMI_ERROR_HANDLE_INVALID = MimiResult.MIMI_ERROR_HANDLE_INVALID;
     public const MimiResult MIMI_ERROR_WRONG_THREAD = MimiResult.MIMI_ERROR_WRONG_THREAD;
-    public const MimiResult MIMI_ERROR_CALL_ORDER_INVALID = MimiResult.MIMI_ERROR_CALL_ORDER_INVALID;
+    public const MimiResult MIMI_ERROR_CALL_ORDER_INVALID =
+        MimiResult.MIMI_ERROR_CALL_ORDER_INVALID;
     public const MimiResult MIMI_ERROR_SIZE_INSUFFICIENT = MimiResult.MIMI_ERROR_SIZE_INSUFFICIENT;
-    public const MimiResult MIMI_ERROR_FEATURE_UNSUPPORTED = MimiResult.MIMI_ERROR_FEATURE_UNSUPPORTED;
-    public const MimiResult MIMI_ERROR_EXTENSION_NOT_PRESENT = MimiResult.MIMI_ERROR_EXTENSION_NOT_PRESENT;
-    public const MimiResult MIMI_ERROR_FUNCTION_UNSUPPORTED = MimiResult.MIMI_ERROR_FUNCTION_UNSUPPORTED;
-    public const MimiResult MIMI_ERROR_API_VERSION_UNSUPPORTED = MimiResult.MIMI_ERROR_API_VERSION_UNSUPPORTED;
+    public const MimiResult MIMI_ERROR_FEATURE_UNSUPPORTED =
+        MimiResult.MIMI_ERROR_FEATURE_UNSUPPORTED;
+    public const MimiResult MIMI_ERROR_EXTENSION_NOT_PRESENT =
+        MimiResult.MIMI_ERROR_EXTENSION_NOT_PRESENT;
+    public const MimiResult MIMI_ERROR_FUNCTION_UNSUPPORTED =
+        MimiResult.MIMI_ERROR_FUNCTION_UNSUPPORTED;
+    public const MimiResult MIMI_ERROR_API_VERSION_UNSUPPORTED =
+        MimiResult.MIMI_ERROR_API_VERSION_UNSUPPORTED;
     public const MimiResult MIMI_ERROR_LIMIT_REACHED = MimiResult.MIMI_ERROR_LIMIT_REACHED;
     public const MimiResult MIMI_ERROR_FILE_ACCESS_ERROR = MimiResult.MIMI_ERROR_FILE_ACCESS_ERROR;
-    public const MimiResult MIMI_ERROR_INITIALIZATION_FAILED = MimiResult.MIMI_ERROR_INITIALIZATION_FAILED;
+    public const MimiResult MIMI_ERROR_INITIALIZATION_FAILED =
+        MimiResult.MIMI_ERROR_INITIALIZATION_FAILED;
     public const MimiRowDrop MIMI_ROW_DROP_ONTO_ROW = MimiRowDrop.MIMI_ROW_DROP_ONTO_ROW;
     public const MimiRowDrop MIMI_ROW_DROP_BEFORE_ROW = MimiRowDrop.MIMI_ROW_DROP_BEFORE_ROW;
     public const MimiRowDrop MIMI_ROW_DROP_AT_END = MimiRowDrop.MIMI_ROW_DROP_AT_END;
@@ -419,7 +592,8 @@ public static partial class Mimi
     public const MimiKeyCode MIMI_KEY_CODE_COMMA = MimiKeyCode.MIMI_KEY_CODE_COMMA;
     public const MimiKeyCode MIMI_KEY_CODE_PERIOD = MimiKeyCode.MIMI_KEY_CODE_PERIOD;
     public const MimiKeyCode MIMI_KEY_CODE_SLASH = MimiKeyCode.MIMI_KEY_CODE_SLASH;
-    public const MimiKeyCode MIMI_KEY_CODE_INTL_BACKSLASH = MimiKeyCode.MIMI_KEY_CODE_INTL_BACKSLASH;
+    public const MimiKeyCode MIMI_KEY_CODE_INTL_BACKSLASH =
+        MimiKeyCode.MIMI_KEY_CODE_INTL_BACKSLASH;
     public const MimiKeyCode MIMI_KEY_CODE_INTL_RO = MimiKeyCode.MIMI_KEY_CODE_INTL_RO;
     public const MimiKeyCode MIMI_KEY_CODE_INTL_YEN = MimiKeyCode.MIMI_KEY_CODE_INTL_YEN;
     public const MimiKeyCode MIMI_KEY_CODE_ESCAPE = MimiKeyCode.MIMI_KEY_CODE_ESCAPE;
@@ -462,11 +636,14 @@ public static partial class Mimi
     public const MimiKeyCode MIMI_KEY_CODE_NUMPAD_8 = MimiKeyCode.MIMI_KEY_CODE_NUMPAD_8;
     public const MimiKeyCode MIMI_KEY_CODE_NUMPAD_9 = MimiKeyCode.MIMI_KEY_CODE_NUMPAD_9;
     public const MimiKeyCode MIMI_KEY_CODE_NUMPAD_DIVIDE = MimiKeyCode.MIMI_KEY_CODE_NUMPAD_DIVIDE;
-    public const MimiKeyCode MIMI_KEY_CODE_NUMPAD_MULTIPLY = MimiKeyCode.MIMI_KEY_CODE_NUMPAD_MULTIPLY;
-    public const MimiKeyCode MIMI_KEY_CODE_NUMPAD_SUBTRACT = MimiKeyCode.MIMI_KEY_CODE_NUMPAD_SUBTRACT;
+    public const MimiKeyCode MIMI_KEY_CODE_NUMPAD_MULTIPLY =
+        MimiKeyCode.MIMI_KEY_CODE_NUMPAD_MULTIPLY;
+    public const MimiKeyCode MIMI_KEY_CODE_NUMPAD_SUBTRACT =
+        MimiKeyCode.MIMI_KEY_CODE_NUMPAD_SUBTRACT;
     public const MimiKeyCode MIMI_KEY_CODE_NUMPAD_ADD = MimiKeyCode.MIMI_KEY_CODE_NUMPAD_ADD;
     public const MimiKeyCode MIMI_KEY_CODE_NUMPAD_ENTER = MimiKeyCode.MIMI_KEY_CODE_NUMPAD_ENTER;
-    public const MimiKeyCode MIMI_KEY_CODE_NUMPAD_DECIMAL = MimiKeyCode.MIMI_KEY_CODE_NUMPAD_DECIMAL;
+    public const MimiKeyCode MIMI_KEY_CODE_NUMPAD_DECIMAL =
+        MimiKeyCode.MIMI_KEY_CODE_NUMPAD_DECIMAL;
     public const MimiKeyCode MIMI_KEY_CODE_NUMPAD_EQUAL = MimiKeyCode.MIMI_KEY_CODE_NUMPAD_EQUAL;
     public const MimiKeyCode MIMI_KEY_CODE_NUMPAD_COMMA = MimiKeyCode.MIMI_KEY_CODE_NUMPAD_COMMA;
     public const MimiKeyCode MIMI_KEY_CODE_KANA_MODE = MimiKeyCode.MIMI_KEY_CODE_KANA_MODE;
@@ -498,209 +675,374 @@ public static partial class Mimi
     public const MimiKeyCode MIMI_KEY_CODE_F22 = MimiKeyCode.MIMI_KEY_CODE_F22;
     public const MimiKeyCode MIMI_KEY_CODE_F23 = MimiKeyCode.MIMI_KEY_CODE_F23;
     public const MimiKeyCode MIMI_KEY_CODE_F24 = MimiKeyCode.MIMI_KEY_CODE_F24;
-    public const MimiMouseButton MIMI_MOUSE_BUTTON_PRIMARY = MimiMouseButton.MIMI_MOUSE_BUTTON_PRIMARY;
-    public const MimiMouseButton MIMI_MOUSE_BUTTON_SECONDARY = MimiMouseButton.MIMI_MOUSE_BUTTON_SECONDARY;
-    public const MimiMouseButton MIMI_MOUSE_BUTTON_MIDDLE = MimiMouseButton.MIMI_MOUSE_BUTTON_MIDDLE;
+    public const MimiMouseButton MIMI_MOUSE_BUTTON_PRIMARY =
+        MimiMouseButton.MIMI_MOUSE_BUTTON_PRIMARY;
+    public const MimiMouseButton MIMI_MOUSE_BUTTON_SECONDARY =
+        MimiMouseButton.MIMI_MOUSE_BUTTON_SECONDARY;
+    public const MimiMouseButton MIMI_MOUSE_BUTTON_MIDDLE =
+        MimiMouseButton.MIMI_MOUSE_BUTTON_MIDDLE;
     public const MimiMouseButton MIMI_MOUSE_BUTTON_BACK = MimiMouseButton.MIMI_MOUSE_BUTTON_BACK;
-    public const MimiMouseButton MIMI_MOUSE_BUTTON_FORWARD = MimiMouseButton.MIMI_MOUSE_BUTTON_FORWARD;
+    public const MimiMouseButton MIMI_MOUSE_BUTTON_FORWARD =
+        MimiMouseButton.MIMI_MOUSE_BUTTON_FORWARD;
     public const MimiMouseButton MIMI_MOUSE_BUTTON_OTHER = MimiMouseButton.MIMI_MOUSE_BUTTON_OTHER;
     public const MimiScrollUnit MIMI_SCROLL_UNIT_LINES = MimiScrollUnit.MIMI_SCROLL_UNIT_LINES;
     public const MimiScrollUnit MIMI_SCROLL_UNIT_POINTS = MimiScrollUnit.MIMI_SCROLL_UNIT_POINTS;
     public const MimiSortOrder MIMI_SORT_ORDER_ASCENDING = MimiSortOrder.MIMI_SORT_ORDER_ASCENDING;
-    public const MimiSortOrder MIMI_SORT_ORDER_DESCENDING = MimiSortOrder.MIMI_SORT_ORDER_DESCENDING;
+    public const MimiSortOrder MIMI_SORT_ORDER_DESCENDING =
+        MimiSortOrder.MIMI_SORT_ORDER_DESCENDING;
     public const MimiStructureType MIMI_TYPE_UNKNOWN = MimiStructureType.MIMI_TYPE_UNKNOWN;
-    public const MimiStructureType MIMI_TYPE_INSTANCE_CREATE_INFO = MimiStructureType.MIMI_TYPE_INSTANCE_CREATE_INFO;
-    public const MimiStructureType MIMI_TYPE_DEBUG_MESSENGER_CREATE_INFO = MimiStructureType.MIMI_TYPE_DEBUG_MESSENGER_CREATE_INFO;
-    public const MimiStructureType MIMI_TYPE_DEBUG_MESSENGER_CALLBACK_DATA = MimiStructureType.MIMI_TYPE_DEBUG_MESSENGER_CALLBACK_DATA;
-    public const MimiStructureType MIMI_TYPE_EXTENSION_PROPERTIES = MimiStructureType.MIMI_TYPE_EXTENSION_PROPERTIES;
-    public const MimiStructureType MIMI_TYPE_NODE_CREATE_INFO = MimiStructureType.MIMI_TYPE_NODE_CREATE_INFO;
-    public const MimiStructureType MIMI_TYPE_WINDOW_CREATE_INFO = MimiStructureType.MIMI_TYPE_WINDOW_CREATE_INFO;
-    public const MimiStructureType MIMI_TYPE_SCROLL_VIEW_CREATE_INFO = MimiStructureType.MIMI_TYPE_SCROLL_VIEW_CREATE_INFO;
+    public const MimiStructureType MIMI_TYPE_INSTANCE_CREATE_INFO =
+        MimiStructureType.MIMI_TYPE_INSTANCE_CREATE_INFO;
+    public const MimiStructureType MIMI_TYPE_DEBUG_MESSENGER_CREATE_INFO =
+        MimiStructureType.MIMI_TYPE_DEBUG_MESSENGER_CREATE_INFO;
+    public const MimiStructureType MIMI_TYPE_DEBUG_MESSENGER_CALLBACK_DATA =
+        MimiStructureType.MIMI_TYPE_DEBUG_MESSENGER_CALLBACK_DATA;
+    public const MimiStructureType MIMI_TYPE_EXTENSION_PROPERTIES =
+        MimiStructureType.MIMI_TYPE_EXTENSION_PROPERTIES;
+    public const MimiStructureType MIMI_TYPE_NODE_CREATE_INFO =
+        MimiStructureType.MIMI_TYPE_NODE_CREATE_INFO;
+    public const MimiStructureType MIMI_TYPE_WINDOW_CREATE_INFO =
+        MimiStructureType.MIMI_TYPE_WINDOW_CREATE_INFO;
+    public const MimiStructureType MIMI_TYPE_SCROLL_VIEW_CREATE_INFO =
+        MimiStructureType.MIMI_TYPE_SCROLL_VIEW_CREATE_INFO;
     public const MimiStructureType MIMI_TYPE_LAYOUT_INFO = MimiStructureType.MIMI_TYPE_LAYOUT_INFO;
     public const MimiStructureType MIMI_TYPE_ALERT_INFO = MimiStructureType.MIMI_TYPE_ALERT_INFO;
-    public const MimiStructureType MIMI_TYPE_OPEN_FILE_DIALOG_INFO = MimiStructureType.MIMI_TYPE_OPEN_FILE_DIALOG_INFO;
-    public const MimiStructureType MIMI_TYPE_SAVE_FILE_DIALOG_INFO = MimiStructureType.MIMI_TYPE_SAVE_FILE_DIALOG_INFO;
+    public const MimiStructureType MIMI_TYPE_OPEN_FILE_DIALOG_INFO =
+        MimiStructureType.MIMI_TYPE_OPEN_FILE_DIALOG_INFO;
+    public const MimiStructureType MIMI_TYPE_SAVE_FILE_DIALOG_INFO =
+        MimiStructureType.MIMI_TYPE_SAVE_FILE_DIALOG_INFO;
     public const MimiStructureType MIMI_TYPE_LAUNCH_INFO = MimiStructureType.MIMI_TYPE_LAUNCH_INFO;
     public const MimiStructureType MIMI_TYPE_TRASH_INFO = MimiStructureType.MIMI_TYPE_TRASH_INFO;
-    public const MimiStructureType MIMI_TYPE_NOTIFICATION_INFO = MimiStructureType.MIMI_TYPE_NOTIFICATION_INFO;
-    public const MimiStructureType MIMI_TYPE_TIMER_CREATE_INFO = MimiStructureType.MIMI_TYPE_TIMER_CREATE_INFO;
+    public const MimiStructureType MIMI_TYPE_NOTIFICATION_INFO =
+        MimiStructureType.MIMI_TYPE_NOTIFICATION_INFO;
+    public const MimiStructureType MIMI_TYPE_TIMER_CREATE_INFO =
+        MimiStructureType.MIMI_TYPE_TIMER_CREATE_INFO;
     public const MimiStructureType MIMI_TYPE_TRAY_INFO = MimiStructureType.MIMI_TYPE_TRAY_INFO;
-    public const MimiStructureType MIMI_TYPE_FILE_DROP_INFO = MimiStructureType.MIMI_TYPE_FILE_DROP_INFO;
+    public const MimiStructureType MIMI_TYPE_FILE_DROP_INFO =
+        MimiStructureType.MIMI_TYPE_FILE_DROP_INFO;
     public const MimiStructureType MIMI_TYPE_MENU_ITEM = MimiStructureType.MIMI_TYPE_MENU_ITEM;
-    public const MimiStructureType MIMI_TYPE_SIDEBAR_SECTION = MimiStructureType.MIMI_TYPE_SIDEBAR_SECTION;
-    public const MimiStructureType MIMI_TYPE_SIDEBAR_ITEM = MimiStructureType.MIMI_TYPE_SIDEBAR_ITEM;
-    public const MimiStructureType MIMI_TYPE_IMAGE_PIXELS = MimiStructureType.MIMI_TYPE_IMAGE_PIXELS;
-    public const MimiStructureType MIMI_TYPE_LIST_CREATE_INFO = MimiStructureType.MIMI_TYPE_LIST_CREATE_INFO;
-    public const MimiStructureType MIMI_TYPE_TABLE_COLUMN = MimiStructureType.MIMI_TYPE_TABLE_COLUMN;
-    public const MimiStructureType MIMI_TYPE_TABLE_CREATE_INFO = MimiStructureType.MIMI_TYPE_TABLE_CREATE_INFO;
+    public const MimiStructureType MIMI_TYPE_SIDEBAR_SECTION =
+        MimiStructureType.MIMI_TYPE_SIDEBAR_SECTION;
+    public const MimiStructureType MIMI_TYPE_SIDEBAR_ITEM =
+        MimiStructureType.MIMI_TYPE_SIDEBAR_ITEM;
+    public const MimiStructureType MIMI_TYPE_IMAGE_PIXELS =
+        MimiStructureType.MIMI_TYPE_IMAGE_PIXELS;
+    public const MimiStructureType MIMI_TYPE_LIST_CREATE_INFO =
+        MimiStructureType.MIMI_TYPE_LIST_CREATE_INFO;
+    public const MimiStructureType MIMI_TYPE_TABLE_COLUMN =
+        MimiStructureType.MIMI_TYPE_TABLE_COLUMN;
+    public const MimiStructureType MIMI_TYPE_TABLE_CREATE_INFO =
+        MimiStructureType.MIMI_TYPE_TABLE_CREATE_INFO;
     public const MimiStructureType MIMI_TYPE_TREE_ITEM = MimiStructureType.MIMI_TYPE_TREE_ITEM;
-    public const MimiStructureType MIMI_TYPE_TREE_CREATE_INFO = MimiStructureType.MIMI_TYPE_TREE_CREATE_INFO;
-    public const MimiStructureType MIMI_TYPE_DRAWN_CREATE_INFO = MimiStructureType.MIMI_TYPE_DRAWN_CREATE_INFO;
-    public const MimiStructureType MIMI_TYPE_ALERT_BUTTON = MimiStructureType.MIMI_TYPE_ALERT_BUTTON;
+    public const MimiStructureType MIMI_TYPE_TREE_CREATE_INFO =
+        MimiStructureType.MIMI_TYPE_TREE_CREATE_INFO;
+    public const MimiStructureType MIMI_TYPE_DRAWN_CREATE_INFO =
+        MimiStructureType.MIMI_TYPE_DRAWN_CREATE_INFO;
+    public const MimiStructureType MIMI_TYPE_ALERT_BUTTON =
+        MimiStructureType.MIMI_TYPE_ALERT_BUTTON;
     public const MimiStructureType MIMI_TYPE_FILE_FILTER = MimiStructureType.MIMI_TYPE_FILE_FILTER;
-    public const MimiStructureType MIMI_TYPE_EVENT_DATA_INSTANCE_READY = MimiStructureType.MIMI_TYPE_EVENT_DATA_INSTANCE_READY;
-    public const MimiStructureType MIMI_TYPE_EVENT_DATA_NODE_DESTROYED = MimiStructureType.MIMI_TYPE_EVENT_DATA_NODE_DESTROYED;
-    public const MimiStructureType MIMI_TYPE_EVENT_DATA_CLICKED = MimiStructureType.MIMI_TYPE_EVENT_DATA_CLICKED;
-    public const MimiStructureType MIMI_TYPE_EVENT_DATA_DOUBLE_CLICKED = MimiStructureType.MIMI_TYPE_EVENT_DATA_DOUBLE_CLICKED;
-    public const MimiStructureType MIMI_TYPE_EVENT_DATA_TEXT_CHANGED = MimiStructureType.MIMI_TYPE_EVENT_DATA_TEXT_CHANGED;
-    public const MimiStructureType MIMI_TYPE_EVENT_DATA_TOGGLED = MimiStructureType.MIMI_TYPE_EVENT_DATA_TOGGLED;
-    public const MimiStructureType MIMI_TYPE_EVENT_DATA_NUMBER_CHANGED = MimiStructureType.MIMI_TYPE_EVENT_DATA_NUMBER_CHANGED;
-    public const MimiStructureType MIMI_TYPE_EVENT_DATA_SELECTION_CHANGED = MimiStructureType.MIMI_TYPE_EVENT_DATA_SELECTION_CHANGED;
-    public const MimiStructureType MIMI_TYPE_EVENT_DATA_COLOR_CHANGED = MimiStructureType.MIMI_TYPE_EVENT_DATA_COLOR_CHANGED;
-    public const MimiStructureType MIMI_TYPE_EVENT_DATA_SUBMITTED = MimiStructureType.MIMI_TYPE_EVENT_DATA_SUBMITTED;
-    public const MimiStructureType MIMI_TYPE_EVENT_DATA_SEARCHED = MimiStructureType.MIMI_TYPE_EVENT_DATA_SEARCHED;
-    public const MimiStructureType MIMI_TYPE_EVENT_DATA_SUGGESTION_CHOSEN = MimiStructureType.MIMI_TYPE_EVENT_DATA_SUGGESTION_CHOSEN;
-    public const MimiStructureType MIMI_TYPE_EVENT_DATA_FOCUS_CHANGED = MimiStructureType.MIMI_TYPE_EVENT_DATA_FOCUS_CHANGED;
-    public const MimiStructureType MIMI_TYPE_EVENT_DATA_HOVER_CHANGED = MimiStructureType.MIMI_TYPE_EVENT_DATA_HOVER_CHANGED;
-    public const MimiStructureType MIMI_TYPE_EVENT_DATA_KEY_PRESSED = MimiStructureType.MIMI_TYPE_EVENT_DATA_KEY_PRESSED;
-    public const MimiStructureType MIMI_TYPE_EVENT_DATA_SCROLLED = MimiStructureType.MIMI_TYPE_EVENT_DATA_SCROLLED;
-    public const MimiStructureType MIMI_TYPE_EVENT_DATA_POPOVER_SHOWN_CHANGED = MimiStructureType.MIMI_TYPE_EVENT_DATA_POPOVER_SHOWN_CHANGED;
-    public const MimiStructureType MIMI_TYPE_EVENT_DATA_TAB_CLOSE_REQUESTED = MimiStructureType.MIMI_TYPE_EVENT_DATA_TAB_CLOSE_REQUESTED;
-    public const MimiStructureType MIMI_TYPE_EVENT_DATA_TAB_MOVED = MimiStructureType.MIMI_TYPE_EVENT_DATA_TAB_MOVED;
-    public const MimiStructureType MIMI_TYPE_EVENT_DATA_NEW_TAB_REQUESTED = MimiStructureType.MIMI_TYPE_EVENT_DATA_NEW_TAB_REQUESTED;
-    public const MimiStructureType MIMI_TYPE_EVENT_DATA_WINDOW_CLOSE_REQUESTED = MimiStructureType.MIMI_TYPE_EVENT_DATA_WINDOW_CLOSE_REQUESTED;
-    public const MimiStructureType MIMI_TYPE_EVENT_DATA_WINDOW_RESIZED = MimiStructureType.MIMI_TYPE_EVENT_DATA_WINDOW_RESIZED;
-    public const MimiStructureType MIMI_TYPE_EVENT_DATA_WINDOW_ACTIVE_CHANGED = MimiStructureType.MIMI_TYPE_EVENT_DATA_WINDOW_ACTIVE_CHANGED;
-    public const MimiStructureType MIMI_TYPE_EVENT_DATA_WINDOW_FULL_SCREEN_CHANGED = MimiStructureType.MIMI_TYPE_EVENT_DATA_WINDOW_FULL_SCREEN_CHANGED;
-    public const MimiStructureType MIMI_TYPE_EVENT_DATA_WINDOW_MAXIMIZED_CHANGED = MimiStructureType.MIMI_TYPE_EVENT_DATA_WINDOW_MAXIMIZED_CHANGED;
-    public const MimiStructureType MIMI_TYPE_EVENT_DATA_WINDOW_FRAME_CHANGED = MimiStructureType.MIMI_TYPE_EVENT_DATA_WINDOW_FRAME_CHANGED;
-    public const MimiStructureType MIMI_TYPE_EVENT_DATA_NODE_RESIZED = MimiStructureType.MIMI_TYPE_EVENT_DATA_NODE_RESIZED;
-    public const MimiStructureType MIMI_TYPE_EVENT_DATA_MENU_ITEM_CHOSEN = MimiStructureType.MIMI_TYPE_EVENT_DATA_MENU_ITEM_CHOSEN;
-    public const MimiStructureType MIMI_TYPE_EVENT_DATA_MENU_OPENING = MimiStructureType.MIMI_TYPE_EVENT_DATA_MENU_OPENING;
-    public const MimiStructureType MIMI_TYPE_EVENT_DATA_FILES_DROPPED = MimiStructureType.MIMI_TYPE_EVENT_DATA_FILES_DROPPED;
-    public const MimiStructureType MIMI_TYPE_EVENT_DATA_FILE_DROP_HOVER_CHANGED = MimiStructureType.MIMI_TYPE_EVENT_DATA_FILE_DROP_HOVER_CHANGED;
-    public const MimiStructureType MIMI_TYPE_EVENT_DATA_SIDEBAR_SHOWN_CHANGED = MimiStructureType.MIMI_TYPE_EVENT_DATA_SIDEBAR_SHOWN_CHANGED;
-    public const MimiStructureType MIMI_TYPE_EVENT_DATA_SIDEBAR_ITEM_ACTIVATED = MimiStructureType.MIMI_TYPE_EVENT_DATA_SIDEBAR_ITEM_ACTIVATED;
-    public const MimiStructureType MIMI_TYPE_EVENT_DATA_ROW_SELECTION_CHANGED = MimiStructureType.MIMI_TYPE_EVENT_DATA_ROW_SELECTION_CHANGED;
-    public const MimiStructureType MIMI_TYPE_EVENT_DATA_ROW_ACTIVATED = MimiStructureType.MIMI_TYPE_EVENT_DATA_ROW_ACTIVATED;
-    public const MimiStructureType MIMI_TYPE_EVENT_DATA_ROWS_MOVED = MimiStructureType.MIMI_TYPE_EVENT_DATA_ROWS_MOVED;
-    public const MimiStructureType MIMI_TYPE_EVENT_DATA_TABLE_SORT_CHANGED = MimiStructureType.MIMI_TYPE_EVENT_DATA_TABLE_SORT_CHANGED;
-    public const MimiStructureType MIMI_TYPE_EVENT_DATA_TREE_ROW_EXPANDED_CHANGED = MimiStructureType.MIMI_TYPE_EVENT_DATA_TREE_ROW_EXPANDED_CHANGED;
-    public const MimiStructureType MIMI_TYPE_EVENT_DATA_DRAWN_POINTER = MimiStructureType.MIMI_TYPE_EVENT_DATA_DRAWN_POINTER;
-    public const MimiStructureType MIMI_TYPE_EVENT_DATA_DRAWN_ACTION = MimiStructureType.MIMI_TYPE_EVENT_DATA_DRAWN_ACTION;
-    public const MimiStructureType MIMI_TYPE_EVENT_DATA_SURFACE_READY = MimiStructureType.MIMI_TYPE_EVENT_DATA_SURFACE_READY;
-    public const MimiStructureType MIMI_TYPE_EVENT_DATA_SURFACE_RESIZED = MimiStructureType.MIMI_TYPE_EVENT_DATA_SURFACE_RESIZED;
-    public const MimiStructureType MIMI_TYPE_EVENT_DATA_SURFACE_KEY = MimiStructureType.MIMI_TYPE_EVENT_DATA_SURFACE_KEY;
-    public const MimiStructureType MIMI_TYPE_EVENT_DATA_SURFACE_TEXT = MimiStructureType.MIMI_TYPE_EVENT_DATA_SURFACE_TEXT;
-    public const MimiStructureType MIMI_TYPE_EVENT_DATA_SURFACE_PREEDIT = MimiStructureType.MIMI_TYPE_EVENT_DATA_SURFACE_PREEDIT;
-    public const MimiStructureType MIMI_TYPE_EVENT_DATA_SURFACE_DELETE_SURROUNDING = MimiStructureType.MIMI_TYPE_EVENT_DATA_SURFACE_DELETE_SURROUNDING;
-    public const MimiStructureType MIMI_TYPE_EVENT_DATA_SURFACE_POINTER_MOVED = MimiStructureType.MIMI_TYPE_EVENT_DATA_SURFACE_POINTER_MOVED;
-    public const MimiStructureType MIMI_TYPE_EVENT_DATA_SURFACE_POINTER_LEFT = MimiStructureType.MIMI_TYPE_EVENT_DATA_SURFACE_POINTER_LEFT;
-    public const MimiStructureType MIMI_TYPE_EVENT_DATA_SURFACE_BUTTON = MimiStructureType.MIMI_TYPE_EVENT_DATA_SURFACE_BUTTON;
-    public const MimiStructureType MIMI_TYPE_EVENT_DATA_SURFACE_SCROLL = MimiStructureType.MIMI_TYPE_EVENT_DATA_SURFACE_SCROLL;
-    public const MimiStructureType MIMI_TYPE_EVENT_DATA_SURFACE_MOTION = MimiStructureType.MIMI_TYPE_EVENT_DATA_SURFACE_MOTION;
-    public const MimiStructureType MIMI_TYPE_EVENT_DATA_SURFACE_RAW_MOTION = MimiStructureType.MIMI_TYPE_EVENT_DATA_SURFACE_RAW_MOTION;
-    public const MimiStructureType MIMI_TYPE_EVENT_DATA_POINTER_LOCK_ENDED = MimiStructureType.MIMI_TYPE_EVENT_DATA_POINTER_LOCK_ENDED;
-    public const MimiStructureType MIMI_TYPE_EVENT_DATA_KEYBOARD_GRAB_ENDED = MimiStructureType.MIMI_TYPE_EVENT_DATA_KEYBOARD_GRAB_ENDED;
-    public const MimiStructureType MIMI_TYPE_EVENT_DATA_ALERT_ANSWERED = MimiStructureType.MIMI_TYPE_EVENT_DATA_ALERT_ANSWERED;
-    public const MimiStructureType MIMI_TYPE_EVENT_DATA_FILE_DIALOG_ANSWERED = MimiStructureType.MIMI_TYPE_EVENT_DATA_FILE_DIALOG_ANSWERED;
-    public const MimiStructureType MIMI_TYPE_EVENT_DATA_CLIPBOARD_TEXT_RECEIVED = MimiStructureType.MIMI_TYPE_EVENT_DATA_CLIPBOARD_TEXT_RECEIVED;
-    public const MimiStructureType MIMI_TYPE_EVENT_DATA_REQUEST_FINISHED = MimiStructureType.MIMI_TYPE_EVENT_DATA_REQUEST_FINISHED;
-    public const MimiStructureType MIMI_TYPE_EVENT_DATA_TIMER_FIRED = MimiStructureType.MIMI_TYPE_EVENT_DATA_TIMER_FIRED;
-    public const MimiStructureType MIMI_TYPE_EVENT_DATA_POSTED = MimiStructureType.MIMI_TYPE_EVENT_DATA_POSTED;
-    public const MimiStructureType MIMI_TYPE_EVENT_DATA_LANGUAGE_CHANGED = MimiStructureType.MIMI_TYPE_EVENT_DATA_LANGUAGE_CHANGED;
-    public const MimiStructureType MIMI_TYPE_EVENT_DATA_NOTIFICATION_ACTIVATED = MimiStructureType.MIMI_TYPE_EVENT_DATA_NOTIFICATION_ACTIVATED;
-    public const MimiStructureType MIMI_TYPE_EVENT_DATA_REOPENED = MimiStructureType.MIMI_TYPE_EVENT_DATA_REOPENED;
-    public const MimiStructureType MIMI_TYPE_EVENT_DATA_INSTANCE_ENDED = MimiStructureType.MIMI_TYPE_EVENT_DATA_INSTANCE_ENDED;
-    public const MimiStructureType MIMI_TYPE_APP_KIT_VIEW_CREATE_INFO_ROP = MimiStructureType.MIMI_TYPE_APP_KIT_VIEW_CREATE_INFO_ROP;
-    public const MimiStructureType MIMI_TYPE_APP_KIT_SURFACE_ROP = MimiStructureType.MIMI_TYPE_APP_KIT_SURFACE_ROP;
-    public const MimiStructureType MIMI_TYPE_TEXT_AREA_CREATE_INFO_ROP = MimiStructureType.MIMI_TYPE_TEXT_AREA_CREATE_INFO_ROP;
-    public const MimiStructureType MIMI_TYPE_FIELD_WITH_ERROR_CREATE_INFO_ROP = MimiStructureType.MIMI_TYPE_FIELD_WITH_ERROR_CREATE_INFO_ROP;
-    public const MimiStructureType MIMI_TYPE_GTK_VIEW_CREATE_INFO_ROP = MimiStructureType.MIMI_TYPE_GTK_VIEW_CREATE_INFO_ROP;
-    public const MimiStructureType MIMI_TYPE_QT_VIEW_CREATE_INFO_ROP = MimiStructureType.MIMI_TYPE_QT_VIEW_CREATE_INFO_ROP;
-    public const MimiStructureType MIMI_TYPE_WAYLAND_SURFACE_ROP = MimiStructureType.MIMI_TYPE_WAYLAND_SURFACE_ROP;
-    public const MimiStructureType MIMI_TYPE_WIN32_SURFACE_ROP = MimiStructureType.MIMI_TYPE_WIN32_SURFACE_ROP;
-    public const MimiStructureType MIMI_TYPE_WIN_UI_VIEW_CREATE_INFO_ROP = MimiStructureType.MIMI_TYPE_WIN_UI_VIEW_CREATE_INFO_ROP;
-    public const MimiStructureType MIMI_TYPE_XCB_SURFACE_ROP = MimiStructureType.MIMI_TYPE_XCB_SURFACE_ROP;
-    public const MimiStructureType MIMI_TYPE_XLIB_SURFACE_ROP = MimiStructureType.MIMI_TYPE_XLIB_SURFACE_ROP;
-    public const MimiWindowSizing MIMI_WINDOW_SIZING_FIXED = MimiWindowSizing.MIMI_WINDOW_SIZING_FIXED;
-    public const MimiWindowSizing MIMI_WINDOW_SIZING_FIT_CONTENT_HEIGHT = MimiWindowSizing.MIMI_WINDOW_SIZING_FIT_CONTENT_HEIGHT;
-    public const MimiWindowSizing MIMI_WINDOW_SIZING_FOLLOW_CONTENT_HEIGHT = MimiWindowSizing.MIMI_WINDOW_SIZING_FOLLOW_CONTENT_HEIGHT;
-    public const MimiWindowSizing MIMI_WINDOW_SIZING_FOLLOW_CONTENT_HEIGHT_UNTIL_RESIZED = MimiWindowSizing.MIMI_WINDOW_SIZING_FOLLOW_CONTENT_HEIGHT_UNTIL_RESIZED;
-    public const MimiWindowSizing MIMI_WINDOW_SIZING_SCREEN_FRACTION = MimiWindowSizing.MIMI_WINDOW_SIZING_SCREEN_FRACTION;
+    public const MimiStructureType MIMI_TYPE_EVENT_DATA_INSTANCE_READY =
+        MimiStructureType.MIMI_TYPE_EVENT_DATA_INSTANCE_READY;
+    public const MimiStructureType MIMI_TYPE_EVENT_DATA_NODE_DESTROYED =
+        MimiStructureType.MIMI_TYPE_EVENT_DATA_NODE_DESTROYED;
+    public const MimiStructureType MIMI_TYPE_EVENT_DATA_CLICKED =
+        MimiStructureType.MIMI_TYPE_EVENT_DATA_CLICKED;
+    public const MimiStructureType MIMI_TYPE_EVENT_DATA_DOUBLE_CLICKED =
+        MimiStructureType.MIMI_TYPE_EVENT_DATA_DOUBLE_CLICKED;
+    public const MimiStructureType MIMI_TYPE_EVENT_DATA_TEXT_CHANGED =
+        MimiStructureType.MIMI_TYPE_EVENT_DATA_TEXT_CHANGED;
+    public const MimiStructureType MIMI_TYPE_EVENT_DATA_TOGGLED =
+        MimiStructureType.MIMI_TYPE_EVENT_DATA_TOGGLED;
+    public const MimiStructureType MIMI_TYPE_EVENT_DATA_NUMBER_CHANGED =
+        MimiStructureType.MIMI_TYPE_EVENT_DATA_NUMBER_CHANGED;
+    public const MimiStructureType MIMI_TYPE_EVENT_DATA_SELECTION_CHANGED =
+        MimiStructureType.MIMI_TYPE_EVENT_DATA_SELECTION_CHANGED;
+    public const MimiStructureType MIMI_TYPE_EVENT_DATA_COLOR_CHANGED =
+        MimiStructureType.MIMI_TYPE_EVENT_DATA_COLOR_CHANGED;
+    public const MimiStructureType MIMI_TYPE_EVENT_DATA_SUBMITTED =
+        MimiStructureType.MIMI_TYPE_EVENT_DATA_SUBMITTED;
+    public const MimiStructureType MIMI_TYPE_EVENT_DATA_SEARCHED =
+        MimiStructureType.MIMI_TYPE_EVENT_DATA_SEARCHED;
+    public const MimiStructureType MIMI_TYPE_EVENT_DATA_SUGGESTION_CHOSEN =
+        MimiStructureType.MIMI_TYPE_EVENT_DATA_SUGGESTION_CHOSEN;
+    public const MimiStructureType MIMI_TYPE_EVENT_DATA_FOCUS_CHANGED =
+        MimiStructureType.MIMI_TYPE_EVENT_DATA_FOCUS_CHANGED;
+    public const MimiStructureType MIMI_TYPE_EVENT_DATA_HOVER_CHANGED =
+        MimiStructureType.MIMI_TYPE_EVENT_DATA_HOVER_CHANGED;
+    public const MimiStructureType MIMI_TYPE_EVENT_DATA_KEY_PRESSED =
+        MimiStructureType.MIMI_TYPE_EVENT_DATA_KEY_PRESSED;
+    public const MimiStructureType MIMI_TYPE_EVENT_DATA_SCROLLED =
+        MimiStructureType.MIMI_TYPE_EVENT_DATA_SCROLLED;
+    public const MimiStructureType MIMI_TYPE_EVENT_DATA_POPOVER_SHOWN_CHANGED =
+        MimiStructureType.MIMI_TYPE_EVENT_DATA_POPOVER_SHOWN_CHANGED;
+    public const MimiStructureType MIMI_TYPE_EVENT_DATA_TAB_CLOSE_REQUESTED =
+        MimiStructureType.MIMI_TYPE_EVENT_DATA_TAB_CLOSE_REQUESTED;
+    public const MimiStructureType MIMI_TYPE_EVENT_DATA_TAB_MOVED =
+        MimiStructureType.MIMI_TYPE_EVENT_DATA_TAB_MOVED;
+    public const MimiStructureType MIMI_TYPE_EVENT_DATA_NEW_TAB_REQUESTED =
+        MimiStructureType.MIMI_TYPE_EVENT_DATA_NEW_TAB_REQUESTED;
+    public const MimiStructureType MIMI_TYPE_EVENT_DATA_WINDOW_CLOSE_REQUESTED =
+        MimiStructureType.MIMI_TYPE_EVENT_DATA_WINDOW_CLOSE_REQUESTED;
+    public const MimiStructureType MIMI_TYPE_EVENT_DATA_WINDOW_RESIZED =
+        MimiStructureType.MIMI_TYPE_EVENT_DATA_WINDOW_RESIZED;
+    public const MimiStructureType MIMI_TYPE_EVENT_DATA_WINDOW_ACTIVE_CHANGED =
+        MimiStructureType.MIMI_TYPE_EVENT_DATA_WINDOW_ACTIVE_CHANGED;
+    public const MimiStructureType MIMI_TYPE_EVENT_DATA_WINDOW_FULL_SCREEN_CHANGED =
+        MimiStructureType.MIMI_TYPE_EVENT_DATA_WINDOW_FULL_SCREEN_CHANGED;
+    public const MimiStructureType MIMI_TYPE_EVENT_DATA_WINDOW_MAXIMIZED_CHANGED =
+        MimiStructureType.MIMI_TYPE_EVENT_DATA_WINDOW_MAXIMIZED_CHANGED;
+    public const MimiStructureType MIMI_TYPE_EVENT_DATA_WINDOW_FRAME_CHANGED =
+        MimiStructureType.MIMI_TYPE_EVENT_DATA_WINDOW_FRAME_CHANGED;
+    public const MimiStructureType MIMI_TYPE_EVENT_DATA_NODE_RESIZED =
+        MimiStructureType.MIMI_TYPE_EVENT_DATA_NODE_RESIZED;
+    public const MimiStructureType MIMI_TYPE_EVENT_DATA_MENU_ITEM_CHOSEN =
+        MimiStructureType.MIMI_TYPE_EVENT_DATA_MENU_ITEM_CHOSEN;
+    public const MimiStructureType MIMI_TYPE_EVENT_DATA_MENU_OPENING =
+        MimiStructureType.MIMI_TYPE_EVENT_DATA_MENU_OPENING;
+    public const MimiStructureType MIMI_TYPE_EVENT_DATA_FILES_DROPPED =
+        MimiStructureType.MIMI_TYPE_EVENT_DATA_FILES_DROPPED;
+    public const MimiStructureType MIMI_TYPE_EVENT_DATA_FILE_DROP_HOVER_CHANGED =
+        MimiStructureType.MIMI_TYPE_EVENT_DATA_FILE_DROP_HOVER_CHANGED;
+    public const MimiStructureType MIMI_TYPE_EVENT_DATA_SIDEBAR_SHOWN_CHANGED =
+        MimiStructureType.MIMI_TYPE_EVENT_DATA_SIDEBAR_SHOWN_CHANGED;
+    public const MimiStructureType MIMI_TYPE_EVENT_DATA_SIDEBAR_ITEM_ACTIVATED =
+        MimiStructureType.MIMI_TYPE_EVENT_DATA_SIDEBAR_ITEM_ACTIVATED;
+    public const MimiStructureType MIMI_TYPE_EVENT_DATA_ROW_SELECTION_CHANGED =
+        MimiStructureType.MIMI_TYPE_EVENT_DATA_ROW_SELECTION_CHANGED;
+    public const MimiStructureType MIMI_TYPE_EVENT_DATA_ROW_ACTIVATED =
+        MimiStructureType.MIMI_TYPE_EVENT_DATA_ROW_ACTIVATED;
+    public const MimiStructureType MIMI_TYPE_EVENT_DATA_ROWS_MOVED =
+        MimiStructureType.MIMI_TYPE_EVENT_DATA_ROWS_MOVED;
+    public const MimiStructureType MIMI_TYPE_EVENT_DATA_TABLE_SORT_CHANGED =
+        MimiStructureType.MIMI_TYPE_EVENT_DATA_TABLE_SORT_CHANGED;
+    public const MimiStructureType MIMI_TYPE_EVENT_DATA_TREE_ROW_EXPANDED_CHANGED =
+        MimiStructureType.MIMI_TYPE_EVENT_DATA_TREE_ROW_EXPANDED_CHANGED;
+    public const MimiStructureType MIMI_TYPE_EVENT_DATA_DRAWN_POINTER =
+        MimiStructureType.MIMI_TYPE_EVENT_DATA_DRAWN_POINTER;
+    public const MimiStructureType MIMI_TYPE_EVENT_DATA_DRAWN_ACTION =
+        MimiStructureType.MIMI_TYPE_EVENT_DATA_DRAWN_ACTION;
+    public const MimiStructureType MIMI_TYPE_EVENT_DATA_SURFACE_READY =
+        MimiStructureType.MIMI_TYPE_EVENT_DATA_SURFACE_READY;
+    public const MimiStructureType MIMI_TYPE_EVENT_DATA_SURFACE_RESIZED =
+        MimiStructureType.MIMI_TYPE_EVENT_DATA_SURFACE_RESIZED;
+    public const MimiStructureType MIMI_TYPE_EVENT_DATA_SURFACE_KEY =
+        MimiStructureType.MIMI_TYPE_EVENT_DATA_SURFACE_KEY;
+    public const MimiStructureType MIMI_TYPE_EVENT_DATA_SURFACE_TEXT =
+        MimiStructureType.MIMI_TYPE_EVENT_DATA_SURFACE_TEXT;
+    public const MimiStructureType MIMI_TYPE_EVENT_DATA_SURFACE_PREEDIT =
+        MimiStructureType.MIMI_TYPE_EVENT_DATA_SURFACE_PREEDIT;
+    public const MimiStructureType MIMI_TYPE_EVENT_DATA_SURFACE_DELETE_SURROUNDING =
+        MimiStructureType.MIMI_TYPE_EVENT_DATA_SURFACE_DELETE_SURROUNDING;
+    public const MimiStructureType MIMI_TYPE_EVENT_DATA_SURFACE_POINTER_MOVED =
+        MimiStructureType.MIMI_TYPE_EVENT_DATA_SURFACE_POINTER_MOVED;
+    public const MimiStructureType MIMI_TYPE_EVENT_DATA_SURFACE_POINTER_LEFT =
+        MimiStructureType.MIMI_TYPE_EVENT_DATA_SURFACE_POINTER_LEFT;
+    public const MimiStructureType MIMI_TYPE_EVENT_DATA_SURFACE_BUTTON =
+        MimiStructureType.MIMI_TYPE_EVENT_DATA_SURFACE_BUTTON;
+    public const MimiStructureType MIMI_TYPE_EVENT_DATA_SURFACE_SCROLL =
+        MimiStructureType.MIMI_TYPE_EVENT_DATA_SURFACE_SCROLL;
+    public const MimiStructureType MIMI_TYPE_EVENT_DATA_SURFACE_MOTION =
+        MimiStructureType.MIMI_TYPE_EVENT_DATA_SURFACE_MOTION;
+    public const MimiStructureType MIMI_TYPE_EVENT_DATA_SURFACE_RAW_MOTION =
+        MimiStructureType.MIMI_TYPE_EVENT_DATA_SURFACE_RAW_MOTION;
+    public const MimiStructureType MIMI_TYPE_EVENT_DATA_POINTER_LOCK_ENDED =
+        MimiStructureType.MIMI_TYPE_EVENT_DATA_POINTER_LOCK_ENDED;
+    public const MimiStructureType MIMI_TYPE_EVENT_DATA_KEYBOARD_GRAB_ENDED =
+        MimiStructureType.MIMI_TYPE_EVENT_DATA_KEYBOARD_GRAB_ENDED;
+    public const MimiStructureType MIMI_TYPE_EVENT_DATA_ALERT_ANSWERED =
+        MimiStructureType.MIMI_TYPE_EVENT_DATA_ALERT_ANSWERED;
+    public const MimiStructureType MIMI_TYPE_EVENT_DATA_FILE_DIALOG_ANSWERED =
+        MimiStructureType.MIMI_TYPE_EVENT_DATA_FILE_DIALOG_ANSWERED;
+    public const MimiStructureType MIMI_TYPE_EVENT_DATA_CLIPBOARD_TEXT_RECEIVED =
+        MimiStructureType.MIMI_TYPE_EVENT_DATA_CLIPBOARD_TEXT_RECEIVED;
+    public const MimiStructureType MIMI_TYPE_EVENT_DATA_REQUEST_FINISHED =
+        MimiStructureType.MIMI_TYPE_EVENT_DATA_REQUEST_FINISHED;
+    public const MimiStructureType MIMI_TYPE_EVENT_DATA_TIMER_FIRED =
+        MimiStructureType.MIMI_TYPE_EVENT_DATA_TIMER_FIRED;
+    public const MimiStructureType MIMI_TYPE_EVENT_DATA_POSTED =
+        MimiStructureType.MIMI_TYPE_EVENT_DATA_POSTED;
+    public const MimiStructureType MIMI_TYPE_EVENT_DATA_LANGUAGE_CHANGED =
+        MimiStructureType.MIMI_TYPE_EVENT_DATA_LANGUAGE_CHANGED;
+    public const MimiStructureType MIMI_TYPE_EVENT_DATA_NOTIFICATION_ACTIVATED =
+        MimiStructureType.MIMI_TYPE_EVENT_DATA_NOTIFICATION_ACTIVATED;
+    public const MimiStructureType MIMI_TYPE_EVENT_DATA_REOPENED =
+        MimiStructureType.MIMI_TYPE_EVENT_DATA_REOPENED;
+    public const MimiStructureType MIMI_TYPE_EVENT_DATA_INSTANCE_ENDED =
+        MimiStructureType.MIMI_TYPE_EVENT_DATA_INSTANCE_ENDED;
+    public const MimiStructureType MIMI_TYPE_APP_KIT_VIEW_CREATE_INFO_ROP =
+        MimiStructureType.MIMI_TYPE_APP_KIT_VIEW_CREATE_INFO_ROP;
+    public const MimiStructureType MIMI_TYPE_APP_KIT_SURFACE_ROP =
+        MimiStructureType.MIMI_TYPE_APP_KIT_SURFACE_ROP;
+    public const MimiStructureType MIMI_TYPE_TEXT_AREA_CREATE_INFO_ROP =
+        MimiStructureType.MIMI_TYPE_TEXT_AREA_CREATE_INFO_ROP;
+    public const MimiStructureType MIMI_TYPE_FIELD_WITH_ERROR_CREATE_INFO_ROP =
+        MimiStructureType.MIMI_TYPE_FIELD_WITH_ERROR_CREATE_INFO_ROP;
+    public const MimiStructureType MIMI_TYPE_GTK_VIEW_CREATE_INFO_ROP =
+        MimiStructureType.MIMI_TYPE_GTK_VIEW_CREATE_INFO_ROP;
+    public const MimiStructureType MIMI_TYPE_QT_VIEW_CREATE_INFO_ROP =
+        MimiStructureType.MIMI_TYPE_QT_VIEW_CREATE_INFO_ROP;
+    public const MimiStructureType MIMI_TYPE_WAYLAND_SURFACE_ROP =
+        MimiStructureType.MIMI_TYPE_WAYLAND_SURFACE_ROP;
+    public const MimiStructureType MIMI_TYPE_WIN32_SURFACE_ROP =
+        MimiStructureType.MIMI_TYPE_WIN32_SURFACE_ROP;
+    public const MimiStructureType MIMI_TYPE_WIN_UI_VIEW_CREATE_INFO_ROP =
+        MimiStructureType.MIMI_TYPE_WIN_UI_VIEW_CREATE_INFO_ROP;
+    public const MimiStructureType MIMI_TYPE_XCB_SURFACE_ROP =
+        MimiStructureType.MIMI_TYPE_XCB_SURFACE_ROP;
+    public const MimiStructureType MIMI_TYPE_XLIB_SURFACE_ROP =
+        MimiStructureType.MIMI_TYPE_XLIB_SURFACE_ROP;
+    public const MimiWindowSizing MIMI_WINDOW_SIZING_FIXED =
+        MimiWindowSizing.MIMI_WINDOW_SIZING_FIXED;
+    public const MimiWindowSizing MIMI_WINDOW_SIZING_FIT_CONTENT_HEIGHT =
+        MimiWindowSizing.MIMI_WINDOW_SIZING_FIT_CONTENT_HEIGHT;
+    public const MimiWindowSizing MIMI_WINDOW_SIZING_FOLLOW_CONTENT_HEIGHT =
+        MimiWindowSizing.MIMI_WINDOW_SIZING_FOLLOW_CONTENT_HEIGHT;
+    public const MimiWindowSizing MIMI_WINDOW_SIZING_FOLLOW_CONTENT_HEIGHT_UNTIL_RESIZED =
+        MimiWindowSizing.MIMI_WINDOW_SIZING_FOLLOW_CONTENT_HEIGHT_UNTIL_RESIZED;
+    public const MimiWindowSizing MIMI_WINDOW_SIZING_SCREEN_FRACTION =
+        MimiWindowSizing.MIMI_WINDOW_SIZING_SCREEN_FRACTION;
     public const MimiModality MIMI_MODALITY_OWNER = MimiModality.MIMI_MODALITY_OWNER;
     public const MimiModality MIMI_MODALITY_APPLICATION = MimiModality.MIMI_MODALITY_APPLICATION;
-    public const MimiDrawnActionFlags MIMI_DRAWN_ACTION_ACTIVATE_BIT = MimiDrawnActionFlags.MIMI_DRAWN_ACTION_ACTIVATE_BIT;
-    public const MimiDrawnActionFlags MIMI_DRAWN_ACTION_INCREMENT_BIT = MimiDrawnActionFlags.MIMI_DRAWN_ACTION_INCREMENT_BIT;
-    public const MimiDrawnActionFlags MIMI_DRAWN_ACTION_DECREMENT_BIT = MimiDrawnActionFlags.MIMI_DRAWN_ACTION_DECREMENT_BIT;
-    public const MimiDrawnActionFlags MIMI_DRAWN_ACTION_SET_VALUE_BIT = MimiDrawnActionFlags.MIMI_DRAWN_ACTION_SET_VALUE_BIT;
-    public const MimiInstanceCreateFlags MIMI_INSTANCE_CREATE_SINGLE_INSTANCE_BIT = MimiInstanceCreateFlags.MIMI_INSTANCE_CREATE_SINGLE_INSTANCE_BIT;
-    public const MimiInstanceCreateFlags MIMI_INSTANCE_CREATE_RUNS_WITHOUT_WINDOWS_BIT = MimiInstanceCreateFlags.MIMI_INSTANCE_CREATE_RUNS_WITHOUT_WINDOWS_BIT;
-    public const MimiInstanceCreateFlags MIMI_INSTANCE_CREATE_EMBEDDED_BIT = MimiInstanceCreateFlags.MIMI_INSTANCE_CREATE_EMBEDDED_BIT;
-    public const MimiDebugMessageSeverityFlags MIMI_DEBUG_MESSAGE_SEVERITY_VERBOSE_BIT = MimiDebugMessageSeverityFlags.MIMI_DEBUG_MESSAGE_SEVERITY_VERBOSE_BIT;
-    public const MimiDebugMessageSeverityFlags MIMI_DEBUG_MESSAGE_SEVERITY_INFO_BIT = MimiDebugMessageSeverityFlags.MIMI_DEBUG_MESSAGE_SEVERITY_INFO_BIT;
-    public const MimiDebugMessageSeverityFlags MIMI_DEBUG_MESSAGE_SEVERITY_WARNING_BIT = MimiDebugMessageSeverityFlags.MIMI_DEBUG_MESSAGE_SEVERITY_WARNING_BIT;
-    public const MimiDebugMessageSeverityFlags MIMI_DEBUG_MESSAGE_SEVERITY_ERROR_BIT = MimiDebugMessageSeverityFlags.MIMI_DEBUG_MESSAGE_SEVERITY_ERROR_BIT;
-    public const MimiLayoutFlags MIMI_LAYOUT_DIRECTION_BIT = MimiLayoutFlags.MIMI_LAYOUT_DIRECTION_BIT;
+    public const MimiDrawnActionFlags MIMI_DRAWN_ACTION_ACTIVATE_BIT =
+        MimiDrawnActionFlags.MIMI_DRAWN_ACTION_ACTIVATE_BIT;
+    public const MimiDrawnActionFlags MIMI_DRAWN_ACTION_INCREMENT_BIT =
+        MimiDrawnActionFlags.MIMI_DRAWN_ACTION_INCREMENT_BIT;
+    public const MimiDrawnActionFlags MIMI_DRAWN_ACTION_DECREMENT_BIT =
+        MimiDrawnActionFlags.MIMI_DRAWN_ACTION_DECREMENT_BIT;
+    public const MimiDrawnActionFlags MIMI_DRAWN_ACTION_SET_VALUE_BIT =
+        MimiDrawnActionFlags.MIMI_DRAWN_ACTION_SET_VALUE_BIT;
+    public const MimiInstanceCreateFlags MIMI_INSTANCE_CREATE_SINGLE_INSTANCE_BIT =
+        MimiInstanceCreateFlags.MIMI_INSTANCE_CREATE_SINGLE_INSTANCE_BIT;
+    public const MimiInstanceCreateFlags MIMI_INSTANCE_CREATE_RUNS_WITHOUT_WINDOWS_BIT =
+        MimiInstanceCreateFlags.MIMI_INSTANCE_CREATE_RUNS_WITHOUT_WINDOWS_BIT;
+    public const MimiInstanceCreateFlags MIMI_INSTANCE_CREATE_EMBEDDED_BIT =
+        MimiInstanceCreateFlags.MIMI_INSTANCE_CREATE_EMBEDDED_BIT;
+    public const MimiDebugMessageSeverityFlags MIMI_DEBUG_MESSAGE_SEVERITY_VERBOSE_BIT =
+        MimiDebugMessageSeverityFlags.MIMI_DEBUG_MESSAGE_SEVERITY_VERBOSE_BIT;
+    public const MimiDebugMessageSeverityFlags MIMI_DEBUG_MESSAGE_SEVERITY_INFO_BIT =
+        MimiDebugMessageSeverityFlags.MIMI_DEBUG_MESSAGE_SEVERITY_INFO_BIT;
+    public const MimiDebugMessageSeverityFlags MIMI_DEBUG_MESSAGE_SEVERITY_WARNING_BIT =
+        MimiDebugMessageSeverityFlags.MIMI_DEBUG_MESSAGE_SEVERITY_WARNING_BIT;
+    public const MimiDebugMessageSeverityFlags MIMI_DEBUG_MESSAGE_SEVERITY_ERROR_BIT =
+        MimiDebugMessageSeverityFlags.MIMI_DEBUG_MESSAGE_SEVERITY_ERROR_BIT;
+    public const MimiLayoutFlags MIMI_LAYOUT_DIRECTION_BIT =
+        MimiLayoutFlags.MIMI_LAYOUT_DIRECTION_BIT;
     public const MimiLayoutFlags MIMI_LAYOUT_WRAP_BIT = MimiLayoutFlags.MIMI_LAYOUT_WRAP_BIT;
     public const MimiLayoutFlags MIMI_LAYOUT_GAP_BIT = MimiLayoutFlags.MIMI_LAYOUT_GAP_BIT;
     public const MimiLayoutFlags MIMI_LAYOUT_ROW_GAP_BIT = MimiLayoutFlags.MIMI_LAYOUT_ROW_GAP_BIT;
-    public const MimiLayoutFlags MIMI_LAYOUT_COLUMN_GAP_BIT = MimiLayoutFlags.MIMI_LAYOUT_COLUMN_GAP_BIT;
+    public const MimiLayoutFlags MIMI_LAYOUT_COLUMN_GAP_BIT =
+        MimiLayoutFlags.MIMI_LAYOUT_COLUMN_GAP_BIT;
     public const MimiLayoutFlags MIMI_LAYOUT_PADDING_BIT = MimiLayoutFlags.MIMI_LAYOUT_PADDING_BIT;
     public const MimiLayoutFlags MIMI_LAYOUT_MARGIN_BIT = MimiLayoutFlags.MIMI_LAYOUT_MARGIN_BIT;
     public const MimiLayoutFlags MIMI_LAYOUT_WIDTH_BIT = MimiLayoutFlags.MIMI_LAYOUT_WIDTH_BIT;
     public const MimiLayoutFlags MIMI_LAYOUT_HEIGHT_BIT = MimiLayoutFlags.MIMI_LAYOUT_HEIGHT_BIT;
-    public const MimiLayoutFlags MIMI_LAYOUT_MIN_WIDTH_BIT = MimiLayoutFlags.MIMI_LAYOUT_MIN_WIDTH_BIT;
-    public const MimiLayoutFlags MIMI_LAYOUT_MIN_HEIGHT_BIT = MimiLayoutFlags.MIMI_LAYOUT_MIN_HEIGHT_BIT;
-    public const MimiLayoutFlags MIMI_LAYOUT_MAX_WIDTH_BIT = MimiLayoutFlags.MIMI_LAYOUT_MAX_WIDTH_BIT;
-    public const MimiLayoutFlags MIMI_LAYOUT_MAX_HEIGHT_BIT = MimiLayoutFlags.MIMI_LAYOUT_MAX_HEIGHT_BIT;
+    public const MimiLayoutFlags MIMI_LAYOUT_MIN_WIDTH_BIT =
+        MimiLayoutFlags.MIMI_LAYOUT_MIN_WIDTH_BIT;
+    public const MimiLayoutFlags MIMI_LAYOUT_MIN_HEIGHT_BIT =
+        MimiLayoutFlags.MIMI_LAYOUT_MIN_HEIGHT_BIT;
+    public const MimiLayoutFlags MIMI_LAYOUT_MAX_WIDTH_BIT =
+        MimiLayoutFlags.MIMI_LAYOUT_MAX_WIDTH_BIT;
+    public const MimiLayoutFlags MIMI_LAYOUT_MAX_HEIGHT_BIT =
+        MimiLayoutFlags.MIMI_LAYOUT_MAX_HEIGHT_BIT;
     public const MimiLayoutFlags MIMI_LAYOUT_BASIS_BIT = MimiLayoutFlags.MIMI_LAYOUT_BASIS_BIT;
     public const MimiLayoutFlags MIMI_LAYOUT_GROW_BIT = MimiLayoutFlags.MIMI_LAYOUT_GROW_BIT;
     public const MimiLayoutFlags MIMI_LAYOUT_SHRINK_BIT = MimiLayoutFlags.MIMI_LAYOUT_SHRINK_BIT;
-    public const MimiLayoutFlags MIMI_LAYOUT_ALIGN_ITEMS_BIT = MimiLayoutFlags.MIMI_LAYOUT_ALIGN_ITEMS_BIT;
-    public const MimiLayoutFlags MIMI_LAYOUT_ALIGN_SELF_BIT = MimiLayoutFlags.MIMI_LAYOUT_ALIGN_SELF_BIT;
-    public const MimiLayoutFlags MIMI_LAYOUT_JUSTIFY_CONTENT_BIT = MimiLayoutFlags.MIMI_LAYOUT_JUSTIFY_CONTENT_BIT;
-    public const MimiLayoutFlags MIMI_LAYOUT_POSITION_BIT = MimiLayoutFlags.MIMI_LAYOUT_POSITION_BIT;
-    public const MimiLayoutFlags MIMI_LAYOUT_GRID_ROWS_BIT = MimiLayoutFlags.MIMI_LAYOUT_GRID_ROWS_BIT;
-    public const MimiLayoutFlags MIMI_LAYOUT_GRID_COLUMNS_BIT = MimiLayoutFlags.MIMI_LAYOUT_GRID_COLUMNS_BIT;
+    public const MimiLayoutFlags MIMI_LAYOUT_ALIGN_ITEMS_BIT =
+        MimiLayoutFlags.MIMI_LAYOUT_ALIGN_ITEMS_BIT;
+    public const MimiLayoutFlags MIMI_LAYOUT_ALIGN_SELF_BIT =
+        MimiLayoutFlags.MIMI_LAYOUT_ALIGN_SELF_BIT;
+    public const MimiLayoutFlags MIMI_LAYOUT_JUSTIFY_CONTENT_BIT =
+        MimiLayoutFlags.MIMI_LAYOUT_JUSTIFY_CONTENT_BIT;
+    public const MimiLayoutFlags MIMI_LAYOUT_POSITION_BIT =
+        MimiLayoutFlags.MIMI_LAYOUT_POSITION_BIT;
+    public const MimiLayoutFlags MIMI_LAYOUT_GRID_ROWS_BIT =
+        MimiLayoutFlags.MIMI_LAYOUT_GRID_ROWS_BIT;
+    public const MimiLayoutFlags MIMI_LAYOUT_GRID_COLUMNS_BIT =
+        MimiLayoutFlags.MIMI_LAYOUT_GRID_COLUMNS_BIT;
     public const MimiLayoutFlags MIMI_LAYOUT_HIDDEN_BIT = MimiLayoutFlags.MIMI_LAYOUT_HIDDEN_BIT;
-    public const MimiFileDropFlags MIMI_FILE_DROP_FOLDERS_BIT = MimiFileDropFlags.MIMI_FILE_DROP_FOLDERS_BIT;
-    public const MimiFileDropFlags MIMI_FILE_DROP_ANY_FILE_BIT = MimiFileDropFlags.MIMI_FILE_DROP_ANY_FILE_BIT;
-    public const MimiShortcutModifierFlags MIMI_SHORTCUT_MODIFIER_PRIMARY_BIT = MimiShortcutModifierFlags.MIMI_SHORTCUT_MODIFIER_PRIMARY_BIT;
-    public const MimiShortcutModifierFlags MIMI_SHORTCUT_MODIFIER_SHIFT_BIT = MimiShortcutModifierFlags.MIMI_SHORTCUT_MODIFIER_SHIFT_BIT;
-    public const MimiShortcutModifierFlags MIMI_SHORTCUT_MODIFIER_ALT_BIT = MimiShortcutModifierFlags.MIMI_SHORTCUT_MODIFIER_ALT_BIT;
-    public const MimiOpenFileDialogFlags MIMI_OPEN_FILE_DIALOG_FOLDERS_BIT = MimiOpenFileDialogFlags.MIMI_OPEN_FILE_DIALOG_FOLDERS_BIT;
-    public const MimiOpenFileDialogFlags MIMI_OPEN_FILE_DIALOG_MULTIPLE_BIT = MimiOpenFileDialogFlags.MIMI_OPEN_FILE_DIALOG_MULTIPLE_BIT;
-    public const MimiRowMoveFlags MIMI_ROW_MOVE_ONTO_ROWS_BIT = MimiRowMoveFlags.MIMI_ROW_MOVE_ONTO_ROWS_BIT;
-    public const MimiRowMoveFlags MIMI_ROW_MOVE_BETWEEN_ROWS_BIT = MimiRowMoveFlags.MIMI_ROW_MOVE_BETWEEN_ROWS_BIT;
-    public const MimiKeyModifierFlags MIMI_KEY_MODIFIER_SHIFT_BIT = MimiKeyModifierFlags.MIMI_KEY_MODIFIER_SHIFT_BIT;
-    public const MimiKeyModifierFlags MIMI_KEY_MODIFIER_CONTROL_BIT = MimiKeyModifierFlags.MIMI_KEY_MODIFIER_CONTROL_BIT;
-    public const MimiKeyModifierFlags MIMI_KEY_MODIFIER_ALT_BIT = MimiKeyModifierFlags.MIMI_KEY_MODIFIER_ALT_BIT;
-    public const MimiKeyModifierFlags MIMI_KEY_MODIFIER_META_BIT = MimiKeyModifierFlags.MIMI_KEY_MODIFIER_META_BIT;
-    public const MimiTableColumnFlags MIMI_TABLE_COLUMN_EXPAND_BIT = MimiTableColumnFlags.MIMI_TABLE_COLUMN_EXPAND_BIT;
-    public const MimiTableColumnFlags MIMI_TABLE_COLUMN_FILLS_ROW_BIT = MimiTableColumnFlags.MIMI_TABLE_COLUMN_FILLS_ROW_BIT;
-    public const MimiTableColumnFlags MIMI_TABLE_COLUMN_SORTABLE_BIT = MimiTableColumnFlags.MIMI_TABLE_COLUMN_SORTABLE_BIT;
-    public const MimiTimerCreateFlags MIMI_TIMER_CREATE_REPEAT_BIT = MimiTimerCreateFlags.MIMI_TIMER_CREATE_REPEAT_BIT;
-    public const MimiTreeItemFlags MIMI_TREE_ITEM_OPENS_BIT = MimiTreeItemFlags.MIMI_TREE_ITEM_OPENS_BIT;
-    public const MimiWindowCreateFlags MIMI_WINDOW_CREATE_DESTROY_ON_CLOSE_BIT = MimiWindowCreateFlags.MIMI_WINDOW_CREATE_DESTROY_ON_CLOSE_BIT;
+    public const MimiFileDropFlags MIMI_FILE_DROP_FOLDERS_BIT =
+        MimiFileDropFlags.MIMI_FILE_DROP_FOLDERS_BIT;
+    public const MimiFileDropFlags MIMI_FILE_DROP_ANY_FILE_BIT =
+        MimiFileDropFlags.MIMI_FILE_DROP_ANY_FILE_BIT;
+    public const MimiShortcutModifierFlags MIMI_SHORTCUT_MODIFIER_PRIMARY_BIT =
+        MimiShortcutModifierFlags.MIMI_SHORTCUT_MODIFIER_PRIMARY_BIT;
+    public const MimiShortcutModifierFlags MIMI_SHORTCUT_MODIFIER_SHIFT_BIT =
+        MimiShortcutModifierFlags.MIMI_SHORTCUT_MODIFIER_SHIFT_BIT;
+    public const MimiShortcutModifierFlags MIMI_SHORTCUT_MODIFIER_ALT_BIT =
+        MimiShortcutModifierFlags.MIMI_SHORTCUT_MODIFIER_ALT_BIT;
+    public const MimiOpenFileDialogFlags MIMI_OPEN_FILE_DIALOG_FOLDERS_BIT =
+        MimiOpenFileDialogFlags.MIMI_OPEN_FILE_DIALOG_FOLDERS_BIT;
+    public const MimiOpenFileDialogFlags MIMI_OPEN_FILE_DIALOG_MULTIPLE_BIT =
+        MimiOpenFileDialogFlags.MIMI_OPEN_FILE_DIALOG_MULTIPLE_BIT;
+    public const MimiRowMoveFlags MIMI_ROW_MOVE_ONTO_ROWS_BIT =
+        MimiRowMoveFlags.MIMI_ROW_MOVE_ONTO_ROWS_BIT;
+    public const MimiRowMoveFlags MIMI_ROW_MOVE_BETWEEN_ROWS_BIT =
+        MimiRowMoveFlags.MIMI_ROW_MOVE_BETWEEN_ROWS_BIT;
+    public const MimiKeyModifierFlags MIMI_KEY_MODIFIER_SHIFT_BIT =
+        MimiKeyModifierFlags.MIMI_KEY_MODIFIER_SHIFT_BIT;
+    public const MimiKeyModifierFlags MIMI_KEY_MODIFIER_CONTROL_BIT =
+        MimiKeyModifierFlags.MIMI_KEY_MODIFIER_CONTROL_BIT;
+    public const MimiKeyModifierFlags MIMI_KEY_MODIFIER_ALT_BIT =
+        MimiKeyModifierFlags.MIMI_KEY_MODIFIER_ALT_BIT;
+    public const MimiKeyModifierFlags MIMI_KEY_MODIFIER_META_BIT =
+        MimiKeyModifierFlags.MIMI_KEY_MODIFIER_META_BIT;
+    public const MimiTableColumnFlags MIMI_TABLE_COLUMN_EXPAND_BIT =
+        MimiTableColumnFlags.MIMI_TABLE_COLUMN_EXPAND_BIT;
+    public const MimiTableColumnFlags MIMI_TABLE_COLUMN_FILLS_ROW_BIT =
+        MimiTableColumnFlags.MIMI_TABLE_COLUMN_FILLS_ROW_BIT;
+    public const MimiTableColumnFlags MIMI_TABLE_COLUMN_SORTABLE_BIT =
+        MimiTableColumnFlags.MIMI_TABLE_COLUMN_SORTABLE_BIT;
+    public const MimiTimerCreateFlags MIMI_TIMER_CREATE_REPEAT_BIT =
+        MimiTimerCreateFlags.MIMI_TIMER_CREATE_REPEAT_BIT;
+    public const MimiTreeItemFlags MIMI_TREE_ITEM_OPENS_BIT =
+        MimiTreeItemFlags.MIMI_TREE_ITEM_OPENS_BIT;
+    public const MimiWindowCreateFlags MIMI_WINDOW_CREATE_DESTROY_ON_CLOSE_BIT =
+        MimiWindowCreateFlags.MIMI_WINDOW_CREATE_DESTROY_ON_CLOSE_BIT;
     public const uint MIMI_ROP_appkit_native_SPEC_VERSION = 1;
+
     /// <summary>MIMI_ROP_appkit_native's name, NUL-terminated UTF-8.</summary>
-    public static ReadOnlySpan<byte> MIMI_ROP_APPKIT_NATIVE_EXTENSION_NAME => "MIMI_ROP_appkit_native"u8;
+    public static ReadOnlySpan<byte> MIMI_ROP_APPKIT_NATIVE_EXTENSION_NAME =>
+        "MIMI_ROP_appkit_native"u8;
     public const uint MIMI_ROP_appkit_surface_SPEC_VERSION = 1;
+
     /// <summary>MIMI_ROP_appkit_surface's name, NUL-terminated UTF-8.</summary>
-    public static ReadOnlySpan<byte> MIMI_ROP_APPKIT_SURFACE_EXTENSION_NAME => "MIMI_ROP_appkit_surface"u8;
+    public static ReadOnlySpan<byte> MIMI_ROP_APPKIT_SURFACE_EXTENSION_NAME =>
+        "MIMI_ROP_appkit_surface"u8;
     public const uint MIMI_ROP_extras_SPEC_VERSION = 1;
+
     /// <summary>MIMI_ROP_extras's name, NUL-terminated UTF-8.</summary>
     public static ReadOnlySpan<byte> MIMI_ROP_EXTRAS_EXTENSION_NAME => "MIMI_ROP_extras"u8;
     public const uint MIMI_ROP_gtk_native_SPEC_VERSION = 1;
+
     /// <summary>MIMI_ROP_gtk_native's name, NUL-terminated UTF-8.</summary>
     public static ReadOnlySpan<byte> MIMI_ROP_GTK_NATIVE_EXTENSION_NAME => "MIMI_ROP_gtk_native"u8;
     public const uint MIMI_ROP_qt_native_SPEC_VERSION = 1;
+
     /// <summary>MIMI_ROP_qt_native's name, NUL-terminated UTF-8.</summary>
     public static ReadOnlySpan<byte> MIMI_ROP_QT_NATIVE_EXTENSION_NAME => "MIMI_ROP_qt_native"u8;
     public const uint MIMI_ROP_wayland_surface_SPEC_VERSION = 1;
+
     /// <summary>MIMI_ROP_wayland_surface's name, NUL-terminated UTF-8.</summary>
-    public static ReadOnlySpan<byte> MIMI_ROP_WAYLAND_SURFACE_EXTENSION_NAME => "MIMI_ROP_wayland_surface"u8;
+    public static ReadOnlySpan<byte> MIMI_ROP_WAYLAND_SURFACE_EXTENSION_NAME =>
+        "MIMI_ROP_wayland_surface"u8;
     public const uint MIMI_ROP_win32_surface_SPEC_VERSION = 1;
+
     /// <summary>MIMI_ROP_win32_surface's name, NUL-terminated UTF-8.</summary>
-    public static ReadOnlySpan<byte> MIMI_ROP_WIN32_SURFACE_EXTENSION_NAME => "MIMI_ROP_win32_surface"u8;
+    public static ReadOnlySpan<byte> MIMI_ROP_WIN32_SURFACE_EXTENSION_NAME =>
+        "MIMI_ROP_win32_surface"u8;
     public const uint MIMI_ROP_winui_native_SPEC_VERSION = 1;
+
     /// <summary>MIMI_ROP_winui_native's name, NUL-terminated UTF-8.</summary>
-    public static ReadOnlySpan<byte> MIMI_ROP_WINUI_NATIVE_EXTENSION_NAME => "MIMI_ROP_winui_native"u8;
+    public static ReadOnlySpan<byte> MIMI_ROP_WINUI_NATIVE_EXTENSION_NAME =>
+        "MIMI_ROP_winui_native"u8;
     public const uint MIMI_ROP_xcb_surface_SPEC_VERSION = 1;
+
     /// <summary>MIMI_ROP_xcb_surface's name, NUL-terminated UTF-8.</summary>
-    public static ReadOnlySpan<byte> MIMI_ROP_XCB_SURFACE_EXTENSION_NAME => "MIMI_ROP_xcb_surface"u8;
+    public static ReadOnlySpan<byte> MIMI_ROP_XCB_SURFACE_EXTENSION_NAME =>
+        "MIMI_ROP_xcb_surface"u8;
     public const uint MIMI_ROP_xlib_surface_SPEC_VERSION = 1;
+
     /// <summary>MIMI_ROP_xlib_surface's name, NUL-terminated UTF-8.</summary>
-    public static ReadOnlySpan<byte> MIMI_ROP_XLIB_SURFACE_EXTENSION_NAME => "MIMI_ROP_xlib_surface"u8;
+    public static ReadOnlySpan<byte> MIMI_ROP_XLIB_SURFACE_EXTENSION_NAME =>
+        "MIMI_ROP_xlib_surface"u8;
 }

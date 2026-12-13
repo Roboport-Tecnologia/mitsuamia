@@ -23,7 +23,8 @@ sourcegit-scm's) is the stress test that drives all of them.
 - After changing either layer, run `tests/run.sh` with `MITSUAMI_LIBRARY`
   set. It needs `gtk4-broadwayd`.
 - Format with `dotnet csharpier format .` (CSharpier, pinned in
-  `dotnet-tools.json`; `dotnet tool restore` installs it). The .NET
+  `dotnet-tools.json`; `dotnet tool restore` installs it). The generator
+  formats what it writes with CSharpier.Core: keep its version the tool's. The .NET
   analyzers run at `latest-recommended` (`Directory.Build.props`), and
   builds treat their warnings as errors in `tests/run.sh`. Silence a rule
   only with a comment that says why, as `Mitsuamia.Interop`'s CA1707.

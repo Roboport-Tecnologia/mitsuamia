@@ -1,5 +1,5 @@
-# Written by gen/Mitsuamia.Generator; its own layout is checked by the
-# generator's staleness check.
+# Written by gen/Mitsuamia.Generator, which formats them with CSharpier.Core
+# (the same version) as it writes them; its staleness check covers them.
 **/Generated/*.g.cs
 
 # A copy of what libmitsuami installs, kept byte for byte.

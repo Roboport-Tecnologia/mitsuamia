@@ -8,7 +8,11 @@ namespace Mitsuamia.Interop;
 
 public static unsafe partial class Mimi
 {
-    private static delegate* unmanaged<MimiNode, delegate* unmanaged<MimiNode, void*, void*, void>, void*, MimiResult> _mimiSetAppKitTweakROP;
+    private static delegate* unmanaged<
+        MimiNode,
+        delegate* unmanaged<MimiNode, void*, void*, void>,
+        void*,
+        MimiResult> _mimiSetAppKitTweakROP;
 
     /// <summary>
     /// Runs <c>pfnTweak</c> on a node's <c>AppKitWidget</c> after its other properties are set, and again whenever they change, so what it sets wins: keep it idempotent. A later call replaces it; NULL takes it away. Not for drawn widgets and native views, which have none of mitsuami's widgets.
@@ -16,10 +20,20 @@ public static unsafe partial class Mimi
     /// Fails with <c>MIMI_ERROR_VALIDATION_FAILURE</c>, <c>MIMI_ERROR_HANDLE_INVALID</c>, <c>MIMI_ERROR_WRONG_THREAD</c>, <c>MIMI_ERROR_CALL_ORDER_INVALID</c>, <c>MIMI_ERROR_RUNTIME_FAILURE</c>, <c>MIMI_ERROR_FUNCTION_UNSUPPORTED</c>.
     /// </summary>
     /// <remarks>From <c>MIMI_ROP_appkit_native</c>: <c>MIMI_ERROR_FUNCTION_UNSUPPORTED</c> until <see cref="LoadInstanceFunctions"/> finds it.</remarks>
-    public static MimiResult mimiSetAppKitTweakROP(MimiNode node, delegate* unmanaged<MimiNode, void*, void*, void> pfnTweak, void* userData) =>
-        _mimiSetAppKitTweakROP is null ? MimiResult.MIMI_ERROR_FUNCTION_UNSUPPORTED : _mimiSetAppKitTweakROP(node, pfnTweak, userData);
+    public static MimiResult mimiSetAppKitTweakROP(
+        MimiNode node,
+        delegate* unmanaged<MimiNode, void*, void*, void> pfnTweak,
+        void* userData
+    ) =>
+        _mimiSetAppKitTweakROP is null
+            ? MimiResult.MIMI_ERROR_FUNCTION_UNSUPPORTED
+            : _mimiSetAppKitTweakROP(node, pfnTweak, userData);
 
-    private static delegate* unmanaged<MimiInstance, MimiAppKitViewCreateInfoROP*, MimiNode*, MimiResult> _mimiCreateAppKitViewROP;
+    private static delegate* unmanaged<
+        MimiInstance,
+        MimiAppKitViewCreateInfoROP*,
+        MimiNode*,
+        MimiResult> _mimiCreateAppKitViewROP;
 
     /// <summary>
     /// Makes a node that hosts a view of the app's, for what no node covers: <c>pfnCreate</c> makes it when the platform makes the node, which then owns it. It's as large as AppKit measures it; a layout changes that.
@@ -29,10 +43,19 @@ public static unsafe partial class Mimi
     /// Fails with <c>MIMI_ERROR_VALIDATION_FAILURE</c>, <c>MIMI_ERROR_HANDLE_INVALID</c>, <c>MIMI_ERROR_WRONG_THREAD</c>, <c>MIMI_ERROR_CALL_ORDER_INVALID</c>, <c>MIMI_ERROR_RUNTIME_FAILURE</c>, <c>MIMI_ERROR_FUNCTION_UNSUPPORTED</c>.
     /// </summary>
     /// <remarks>From <c>MIMI_ROP_appkit_native</c>: <c>MIMI_ERROR_FUNCTION_UNSUPPORTED</c> until <see cref="LoadInstanceFunctions"/> finds it.</remarks>
-    public static MimiResult mimiCreateAppKitViewROP(MimiInstance instance, MimiAppKitViewCreateInfoROP* createInfo, MimiNode* view) =>
-        _mimiCreateAppKitViewROP is null ? MimiResult.MIMI_ERROR_FUNCTION_UNSUPPORTED : _mimiCreateAppKitViewROP(instance, createInfo, view);
+    public static MimiResult mimiCreateAppKitViewROP(
+        MimiInstance instance,
+        MimiAppKitViewCreateInfoROP* createInfo,
+        MimiNode* view
+    ) =>
+        _mimiCreateAppKitViewROP is null
+            ? MimiResult.MIMI_ERROR_FUNCTION_UNSUPPORTED
+            : _mimiCreateAppKitViewROP(instance, createInfo, view);
 
-    private static delegate* unmanaged<MimiSurface, MimiAppKitSurfaceROP*, MimiResult> _mimiGetAppKitSurfaceROP;
+    private static delegate* unmanaged<
+        MimiSurface,
+        MimiAppKitSurfaceROP*,
+        MimiResult> _mimiGetAppKitSurfaceROP;
 
     /// <summary>
     /// A surface's <c>NSView</c>, from any thread: <c>MIMI_ERROR_FEATURE_UNSUPPORTED</c> if it isn't an AppKit surface.
@@ -42,10 +65,20 @@ public static unsafe partial class Mimi
     /// Any thread may call it. Fails with <c>MIMI_ERROR_VALIDATION_FAILURE</c>, <c>MIMI_ERROR_HANDLE_INVALID</c>, <c>MIMI_ERROR_FEATURE_UNSUPPORTED</c>, <c>MIMI_ERROR_FUNCTION_UNSUPPORTED</c>, <c>MIMI_ERROR_RUNTIME_FAILURE</c>.
     /// </summary>
     /// <remarks>From <c>MIMI_ROP_appkit_surface</c>: <c>MIMI_ERROR_FUNCTION_UNSUPPORTED</c> until <see cref="LoadInstanceFunctions"/> finds it.</remarks>
-    public static MimiResult mimiGetAppKitSurfaceROP(MimiSurface surface, MimiAppKitSurfaceROP* handles) =>
-        _mimiGetAppKitSurfaceROP is null ? MimiResult.MIMI_ERROR_FUNCTION_UNSUPPORTED : _mimiGetAppKitSurfaceROP(surface, handles);
+    public static MimiResult mimiGetAppKitSurfaceROP(
+        MimiSurface surface,
+        MimiAppKitSurfaceROP* handles
+    ) =>
+        _mimiGetAppKitSurfaceROP is null
+            ? MimiResult.MIMI_ERROR_FUNCTION_UNSUPPORTED
+            : _mimiGetAppKitSurfaceROP(surface, handles);
 
-    private static delegate* unmanaged<MimiInstance, MimiTextAreaCreateInfoROP*, MimiNode*, MimiNode*, MimiResult> _mimiCreateTextAreaROP;
+    private static delegate* unmanaged<
+        MimiInstance,
+        MimiTextAreaCreateInfoROP*,
+        MimiNode*,
+        MimiNode*,
+        MimiResult> _mimiCreateTextAreaROP;
 
     /// <summary>
     /// Makes a text area with a placeholder on every platform, as <c>TextAreaWithPlaceholder</c>: <c>*column</c>, sized and placed as any node, holding <c>*area</c>, the platform's text area, which grows to fill it. Set the text area's other properties (its accessible name, lines, read only) on <c>*area</c>, and its text and placeholder with <c>mimiSetTextAreaValueROP</c> and <c>mimiSetTextAreaPlaceholderROP</c>, so the hint follows them.
@@ -55,8 +88,15 @@ public static unsafe partial class Mimi
     /// Fails with <c>MIMI_ERROR_VALIDATION_FAILURE</c>, <c>MIMI_ERROR_HANDLE_INVALID</c>, <c>MIMI_ERROR_WRONG_THREAD</c>, <c>MIMI_ERROR_CALL_ORDER_INVALID</c>, <c>MIMI_ERROR_RUNTIME_FAILURE</c>.
     /// </summary>
     /// <remarks>From <c>MIMI_ROP_extras</c>: <c>MIMI_ERROR_FUNCTION_UNSUPPORTED</c> until <see cref="LoadInstanceFunctions"/> finds it.</remarks>
-    public static MimiResult mimiCreateTextAreaROP(MimiInstance instance, MimiTextAreaCreateInfoROP* createInfo, MimiNode* column, MimiNode* area) =>
-        _mimiCreateTextAreaROP is null ? MimiResult.MIMI_ERROR_FUNCTION_UNSUPPORTED : _mimiCreateTextAreaROP(instance, createInfo, column, area);
+    public static MimiResult mimiCreateTextAreaROP(
+        MimiInstance instance,
+        MimiTextAreaCreateInfoROP* createInfo,
+        MimiNode* column,
+        MimiNode* area
+    ) =>
+        _mimiCreateTextAreaROP is null
+            ? MimiResult.MIMI_ERROR_FUNCTION_UNSUPPORTED
+            : _mimiCreateTextAreaROP(instance, createInfo, column, area);
 
     private static delegate* unmanaged<MimiNode, byte*, MimiResult> _mimiSetTextAreaValueROP;
 
@@ -69,7 +109,9 @@ public static unsafe partial class Mimi
     /// </summary>
     /// <remarks>From <c>MIMI_ROP_extras</c>: <c>MIMI_ERROR_FUNCTION_UNSUPPORTED</c> until <see cref="LoadInstanceFunctions"/> finds it.</remarks>
     public static MimiResult mimiSetTextAreaValueROP(MimiNode column, byte* value) =>
-        _mimiSetTextAreaValueROP is null ? MimiResult.MIMI_ERROR_FUNCTION_UNSUPPORTED : _mimiSetTextAreaValueROP(column, value);
+        _mimiSetTextAreaValueROP is null
+            ? MimiResult.MIMI_ERROR_FUNCTION_UNSUPPORTED
+            : _mimiSetTextAreaValueROP(column, value);
 
     private static delegate* unmanaged<MimiNode, byte*, MimiResult> _mimiSetTextAreaPlaceholderROP;
 
@@ -82,9 +124,15 @@ public static unsafe partial class Mimi
     /// </summary>
     /// <remarks>From <c>MIMI_ROP_extras</c>: <c>MIMI_ERROR_FUNCTION_UNSUPPORTED</c> until <see cref="LoadInstanceFunctions"/> finds it.</remarks>
     public static MimiResult mimiSetTextAreaPlaceholderROP(MimiNode column, byte* placeholder) =>
-        _mimiSetTextAreaPlaceholderROP is null ? MimiResult.MIMI_ERROR_FUNCTION_UNSUPPORTED : _mimiSetTextAreaPlaceholderROP(column, placeholder);
+        _mimiSetTextAreaPlaceholderROP is null
+            ? MimiResult.MIMI_ERROR_FUNCTION_UNSUPPORTED
+            : _mimiSetTextAreaPlaceholderROP(column, placeholder);
 
-    private static delegate* unmanaged<MimiInstance, MimiFieldWithErrorCreateInfoROP*, MimiNode*, MimiResult> _mimiCreateFieldWithErrorROP;
+    private static delegate* unmanaged<
+        MimiInstance,
+        MimiFieldWithErrorCreateInfoROP*,
+        MimiNode*,
+        MimiResult> _mimiCreateFieldWithErrorROP;
 
     /// <summary>
     /// Makes a field with its error message under it, as <c>FieldWithError</c>: <c>*column</c>, sized and placed as any node, holding <c>content</c> and the message, shown while there's an error, which marks <c>field</c> too. Set it with <c>mimiSetFieldErrorROP</c>.
@@ -94,8 +142,14 @@ public static unsafe partial class Mimi
     /// Fails with <c>MIMI_ERROR_VALIDATION_FAILURE</c>, <c>MIMI_ERROR_HANDLE_INVALID</c>, <c>MIMI_ERROR_WRONG_THREAD</c>, <c>MIMI_ERROR_CALL_ORDER_INVALID</c>, <c>MIMI_ERROR_RUNTIME_FAILURE</c>.
     /// </summary>
     /// <remarks>From <c>MIMI_ROP_extras</c>: <c>MIMI_ERROR_FUNCTION_UNSUPPORTED</c> until <see cref="LoadInstanceFunctions"/> finds it.</remarks>
-    public static MimiResult mimiCreateFieldWithErrorROP(MimiInstance instance, MimiFieldWithErrorCreateInfoROP* createInfo, MimiNode* column) =>
-        _mimiCreateFieldWithErrorROP is null ? MimiResult.MIMI_ERROR_FUNCTION_UNSUPPORTED : _mimiCreateFieldWithErrorROP(instance, createInfo, column);
+    public static MimiResult mimiCreateFieldWithErrorROP(
+        MimiInstance instance,
+        MimiFieldWithErrorCreateInfoROP* createInfo,
+        MimiNode* column
+    ) =>
+        _mimiCreateFieldWithErrorROP is null
+            ? MimiResult.MIMI_ERROR_FUNCTION_UNSUPPORTED
+            : _mimiCreateFieldWithErrorROP(instance, createInfo, column);
 
     private static delegate* unmanaged<MimiNode, byte*, MimiResult> _mimiSetFieldErrorROP;
 
@@ -108,9 +162,15 @@ public static unsafe partial class Mimi
     /// </summary>
     /// <remarks>From <c>MIMI_ROP_extras</c>: <c>MIMI_ERROR_FUNCTION_UNSUPPORTED</c> until <see cref="LoadInstanceFunctions"/> finds it.</remarks>
     public static MimiResult mimiSetFieldErrorROP(MimiNode column, byte* error) =>
-        _mimiSetFieldErrorROP is null ? MimiResult.MIMI_ERROR_FUNCTION_UNSUPPORTED : _mimiSetFieldErrorROP(column, error);
+        _mimiSetFieldErrorROP is null
+            ? MimiResult.MIMI_ERROR_FUNCTION_UNSUPPORTED
+            : _mimiSetFieldErrorROP(column, error);
 
-    private static delegate* unmanaged<MimiNode, delegate* unmanaged<MimiNode, void*, void*, void>, void*, MimiResult> _mimiSetGtkTweakROP;
+    private static delegate* unmanaged<
+        MimiNode,
+        delegate* unmanaged<MimiNode, void*, void*, void>,
+        void*,
+        MimiResult> _mimiSetGtkTweakROP;
 
     /// <summary>
     /// Runs <c>pfnTweak</c> on a node's <c>GtkWidget</c> after its other properties are set, and again whenever they change, so what it sets wins: keep it idempotent. A later call replaces it; NULL takes it away. Not for drawn widgets and native views, which have none of mitsuami's widgets.
@@ -118,10 +178,20 @@ public static unsafe partial class Mimi
     /// Fails with <c>MIMI_ERROR_VALIDATION_FAILURE</c>, <c>MIMI_ERROR_HANDLE_INVALID</c>, <c>MIMI_ERROR_WRONG_THREAD</c>, <c>MIMI_ERROR_CALL_ORDER_INVALID</c>, <c>MIMI_ERROR_RUNTIME_FAILURE</c>, <c>MIMI_ERROR_FUNCTION_UNSUPPORTED</c>.
     /// </summary>
     /// <remarks>From <c>MIMI_ROP_gtk_native</c>: <c>MIMI_ERROR_FUNCTION_UNSUPPORTED</c> until <see cref="LoadInstanceFunctions"/> finds it.</remarks>
-    public static MimiResult mimiSetGtkTweakROP(MimiNode node, delegate* unmanaged<MimiNode, void*, void*, void> pfnTweak, void* userData) =>
-        _mimiSetGtkTweakROP is null ? MimiResult.MIMI_ERROR_FUNCTION_UNSUPPORTED : _mimiSetGtkTweakROP(node, pfnTweak, userData);
+    public static MimiResult mimiSetGtkTweakROP(
+        MimiNode node,
+        delegate* unmanaged<MimiNode, void*, void*, void> pfnTweak,
+        void* userData
+    ) =>
+        _mimiSetGtkTweakROP is null
+            ? MimiResult.MIMI_ERROR_FUNCTION_UNSUPPORTED
+            : _mimiSetGtkTweakROP(node, pfnTweak, userData);
 
-    private static delegate* unmanaged<MimiInstance, MimiGtkViewCreateInfoROP*, MimiNode*, MimiResult> _mimiCreateGtkViewROP;
+    private static delegate* unmanaged<
+        MimiInstance,
+        MimiGtkViewCreateInfoROP*,
+        MimiNode*,
+        MimiResult> _mimiCreateGtkViewROP;
 
     /// <summary>
     /// Makes a node that hosts a GTK widget of the app's, for what no node covers: <c>pfnCreate</c> makes it when the platform makes the node, which then owns it. It's as large as GTK measures it; a layout changes that.
@@ -131,10 +201,20 @@ public static unsafe partial class Mimi
     /// Fails with <c>MIMI_ERROR_VALIDATION_FAILURE</c>, <c>MIMI_ERROR_HANDLE_INVALID</c>, <c>MIMI_ERROR_WRONG_THREAD</c>, <c>MIMI_ERROR_CALL_ORDER_INVALID</c>, <c>MIMI_ERROR_RUNTIME_FAILURE</c>, <c>MIMI_ERROR_FUNCTION_UNSUPPORTED</c>.
     /// </summary>
     /// <remarks>From <c>MIMI_ROP_gtk_native</c>: <c>MIMI_ERROR_FUNCTION_UNSUPPORTED</c> until <see cref="LoadInstanceFunctions"/> finds it.</remarks>
-    public static MimiResult mimiCreateGtkViewROP(MimiInstance instance, MimiGtkViewCreateInfoROP* createInfo, MimiNode* view) =>
-        _mimiCreateGtkViewROP is null ? MimiResult.MIMI_ERROR_FUNCTION_UNSUPPORTED : _mimiCreateGtkViewROP(instance, createInfo, view);
+    public static MimiResult mimiCreateGtkViewROP(
+        MimiInstance instance,
+        MimiGtkViewCreateInfoROP* createInfo,
+        MimiNode* view
+    ) =>
+        _mimiCreateGtkViewROP is null
+            ? MimiResult.MIMI_ERROR_FUNCTION_UNSUPPORTED
+            : _mimiCreateGtkViewROP(instance, createInfo, view);
 
-    private static delegate* unmanaged<MimiNode, delegate* unmanaged<MimiNode, void*, void*, void>, void*, MimiResult> _mimiSetQtTweakROP;
+    private static delegate* unmanaged<
+        MimiNode,
+        delegate* unmanaged<MimiNode, void*, void*, void>,
+        void*,
+        MimiResult> _mimiSetQtTweakROP;
 
     /// <summary>
     /// Runs <c>pfnTweak</c> on a node's <c>QtWidget</c> after its other properties are set, and again whenever they change, so what it sets wins: keep it idempotent. A later call replaces it; NULL takes it away. Not for drawn widgets and native views, which have none of mitsuami's widgets.
@@ -142,10 +222,20 @@ public static unsafe partial class Mimi
     /// Fails with <c>MIMI_ERROR_VALIDATION_FAILURE</c>, <c>MIMI_ERROR_HANDLE_INVALID</c>, <c>MIMI_ERROR_WRONG_THREAD</c>, <c>MIMI_ERROR_CALL_ORDER_INVALID</c>, <c>MIMI_ERROR_RUNTIME_FAILURE</c>, <c>MIMI_ERROR_FUNCTION_UNSUPPORTED</c>.
     /// </summary>
     /// <remarks>From <c>MIMI_ROP_qt_native</c>: <c>MIMI_ERROR_FUNCTION_UNSUPPORTED</c> until <see cref="LoadInstanceFunctions"/> finds it.</remarks>
-    public static MimiResult mimiSetQtTweakROP(MimiNode node, delegate* unmanaged<MimiNode, void*, void*, void> pfnTweak, void* userData) =>
-        _mimiSetQtTweakROP is null ? MimiResult.MIMI_ERROR_FUNCTION_UNSUPPORTED : _mimiSetQtTweakROP(node, pfnTweak, userData);
+    public static MimiResult mimiSetQtTweakROP(
+        MimiNode node,
+        delegate* unmanaged<MimiNode, void*, void*, void> pfnTweak,
+        void* userData
+    ) =>
+        _mimiSetQtTweakROP is null
+            ? MimiResult.MIMI_ERROR_FUNCTION_UNSUPPORTED
+            : _mimiSetQtTweakROP(node, pfnTweak, userData);
 
-    private static delegate* unmanaged<MimiInstance, MimiQtViewCreateInfoROP*, MimiNode*, MimiResult> _mimiCreateQtViewROP;
+    private static delegate* unmanaged<
+        MimiInstance,
+        MimiQtViewCreateInfoROP*,
+        MimiNode*,
+        MimiResult> _mimiCreateQtViewROP;
 
     /// <summary>
     /// Makes a node that hosts a QML item of the app's, for what no node covers: <c>pfnCreate</c> makes it when the platform makes the node, which then owns it. It's as large as Qt measures it; a layout changes that.
@@ -155,8 +245,14 @@ public static unsafe partial class Mimi
     /// Fails with <c>MIMI_ERROR_VALIDATION_FAILURE</c>, <c>MIMI_ERROR_HANDLE_INVALID</c>, <c>MIMI_ERROR_WRONG_THREAD</c>, <c>MIMI_ERROR_CALL_ORDER_INVALID</c>, <c>MIMI_ERROR_RUNTIME_FAILURE</c>, <c>MIMI_ERROR_FUNCTION_UNSUPPORTED</c>.
     /// </summary>
     /// <remarks>From <c>MIMI_ROP_qt_native</c>: <c>MIMI_ERROR_FUNCTION_UNSUPPORTED</c> until <see cref="LoadInstanceFunctions"/> finds it.</remarks>
-    public static MimiResult mimiCreateQtViewROP(MimiInstance instance, MimiQtViewCreateInfoROP* createInfo, MimiNode* view) =>
-        _mimiCreateQtViewROP is null ? MimiResult.MIMI_ERROR_FUNCTION_UNSUPPORTED : _mimiCreateQtViewROP(instance, createInfo, view);
+    public static MimiResult mimiCreateQtViewROP(
+        MimiInstance instance,
+        MimiQtViewCreateInfoROP* createInfo,
+        MimiNode* view
+    ) =>
+        _mimiCreateQtViewROP is null
+            ? MimiResult.MIMI_ERROR_FUNCTION_UNSUPPORTED
+            : _mimiCreateQtViewROP(instance, createInfo, view);
 
     private static delegate* unmanaged<MimiInstance, byte*, void**, MimiResult> _mimiLoadQmlROP;
 
@@ -169,9 +265,14 @@ public static unsafe partial class Mimi
     /// </summary>
     /// <remarks>From <c>MIMI_ROP_qt_native</c>: <c>MIMI_ERROR_FUNCTION_UNSUPPORTED</c> until <see cref="LoadInstanceFunctions"/> finds it.</remarks>
     public static MimiResult mimiLoadQmlROP(MimiInstance instance, byte* qml, void** item) =>
-        _mimiLoadQmlROP is null ? MimiResult.MIMI_ERROR_FUNCTION_UNSUPPORTED : _mimiLoadQmlROP(instance, qml, item);
+        _mimiLoadQmlROP is null
+            ? MimiResult.MIMI_ERROR_FUNCTION_UNSUPPORTED
+            : _mimiLoadQmlROP(instance, qml, item);
 
-    private static delegate* unmanaged<MimiSurface, MimiWaylandSurfaceROP*, MimiResult> _mimiGetWaylandSurfaceROP;
+    private static delegate* unmanaged<
+        MimiSurface,
+        MimiWaylandSurfaceROP*,
+        MimiResult> _mimiGetWaylandSurfaceROP;
 
     /// <summary>
     /// A surface's Wayland handles, from any thread: <c>MIMI_ERROR_FEATURE_UNSUPPORTED</c> if it isn't a Wayland surface (an X11 session's: try <c>MIMI_ROP_xlib_surface</c>).
@@ -181,10 +282,18 @@ public static unsafe partial class Mimi
     /// Any thread may call it. Fails with <c>MIMI_ERROR_VALIDATION_FAILURE</c>, <c>MIMI_ERROR_HANDLE_INVALID</c>, <c>MIMI_ERROR_FEATURE_UNSUPPORTED</c>, <c>MIMI_ERROR_FUNCTION_UNSUPPORTED</c>, <c>MIMI_ERROR_RUNTIME_FAILURE</c>.
     /// </summary>
     /// <remarks>From <c>MIMI_ROP_wayland_surface</c>: <c>MIMI_ERROR_FUNCTION_UNSUPPORTED</c> until <see cref="LoadInstanceFunctions"/> finds it.</remarks>
-    public static MimiResult mimiGetWaylandSurfaceROP(MimiSurface surface, MimiWaylandSurfaceROP* handles) =>
-        _mimiGetWaylandSurfaceROP is null ? MimiResult.MIMI_ERROR_FUNCTION_UNSUPPORTED : _mimiGetWaylandSurfaceROP(surface, handles);
+    public static MimiResult mimiGetWaylandSurfaceROP(
+        MimiSurface surface,
+        MimiWaylandSurfaceROP* handles
+    ) =>
+        _mimiGetWaylandSurfaceROP is null
+            ? MimiResult.MIMI_ERROR_FUNCTION_UNSUPPORTED
+            : _mimiGetWaylandSurfaceROP(surface, handles);
 
-    private static delegate* unmanaged<MimiSurface, MimiWin32SurfaceROP*, MimiResult> _mimiGetWin32SurfaceROP;
+    private static delegate* unmanaged<
+        MimiSurface,
+        MimiWin32SurfaceROP*,
+        MimiResult> _mimiGetWin32SurfaceROP;
 
     /// <summary>
     /// A surface's window, from any thread: <c>MIMI_ERROR_FEATURE_UNSUPPORTED</c> if it isn't a Win32 surface.
@@ -194,10 +303,19 @@ public static unsafe partial class Mimi
     /// Any thread may call it. Fails with <c>MIMI_ERROR_VALIDATION_FAILURE</c>, <c>MIMI_ERROR_HANDLE_INVALID</c>, <c>MIMI_ERROR_FEATURE_UNSUPPORTED</c>, <c>MIMI_ERROR_FUNCTION_UNSUPPORTED</c>, <c>MIMI_ERROR_RUNTIME_FAILURE</c>.
     /// </summary>
     /// <remarks>From <c>MIMI_ROP_win32_surface</c>: <c>MIMI_ERROR_FUNCTION_UNSUPPORTED</c> until <see cref="LoadInstanceFunctions"/> finds it.</remarks>
-    public static MimiResult mimiGetWin32SurfaceROP(MimiSurface surface, MimiWin32SurfaceROP* handles) =>
-        _mimiGetWin32SurfaceROP is null ? MimiResult.MIMI_ERROR_FUNCTION_UNSUPPORTED : _mimiGetWin32SurfaceROP(surface, handles);
+    public static MimiResult mimiGetWin32SurfaceROP(
+        MimiSurface surface,
+        MimiWin32SurfaceROP* handles
+    ) =>
+        _mimiGetWin32SurfaceROP is null
+            ? MimiResult.MIMI_ERROR_FUNCTION_UNSUPPORTED
+            : _mimiGetWin32SurfaceROP(surface, handles);
 
-    private static delegate* unmanaged<MimiNode, delegate* unmanaged<MimiNode, void*, void*, void>, void*, MimiResult> _mimiSetWinUiTweakROP;
+    private static delegate* unmanaged<
+        MimiNode,
+        delegate* unmanaged<MimiNode, void*, void*, void>,
+        void*,
+        MimiResult> _mimiSetWinUiTweakROP;
 
     /// <summary>
     /// Runs <c>pfnTweak</c> on a node's <c>WinUiWidget</c> after its other properties are set, and again whenever they change, so what it sets wins: keep it idempotent. A later call replaces it; NULL takes it away. Not for drawn widgets and native views, which have none of mitsuami's widgets.
@@ -205,10 +323,20 @@ public static unsafe partial class Mimi
     /// Fails with <c>MIMI_ERROR_VALIDATION_FAILURE</c>, <c>MIMI_ERROR_HANDLE_INVALID</c>, <c>MIMI_ERROR_WRONG_THREAD</c>, <c>MIMI_ERROR_CALL_ORDER_INVALID</c>, <c>MIMI_ERROR_RUNTIME_FAILURE</c>, <c>MIMI_ERROR_FUNCTION_UNSUPPORTED</c>.
     /// </summary>
     /// <remarks>From <c>MIMI_ROP_winui_native</c>: <c>MIMI_ERROR_FUNCTION_UNSUPPORTED</c> until <see cref="LoadInstanceFunctions"/> finds it.</remarks>
-    public static MimiResult mimiSetWinUiTweakROP(MimiNode node, delegate* unmanaged<MimiNode, void*, void*, void> pfnTweak, void* userData) =>
-        _mimiSetWinUiTweakROP is null ? MimiResult.MIMI_ERROR_FUNCTION_UNSUPPORTED : _mimiSetWinUiTweakROP(node, pfnTweak, userData);
+    public static MimiResult mimiSetWinUiTweakROP(
+        MimiNode node,
+        delegate* unmanaged<MimiNode, void*, void*, void> pfnTweak,
+        void* userData
+    ) =>
+        _mimiSetWinUiTweakROP is null
+            ? MimiResult.MIMI_ERROR_FUNCTION_UNSUPPORTED
+            : _mimiSetWinUiTweakROP(node, pfnTweak, userData);
 
-    private static delegate* unmanaged<MimiInstance, MimiWinUiViewCreateInfoROP*, MimiNode*, MimiResult> _mimiCreateWinUiViewROP;
+    private static delegate* unmanaged<
+        MimiInstance,
+        MimiWinUiViewCreateInfoROP*,
+        MimiNode*,
+        MimiResult> _mimiCreateWinUiViewROP;
 
     /// <summary>
     /// Makes a node that hosts a XAML element of the app's, for what no node covers: <c>pfnCreate</c> makes it when the platform makes the node, which then owns it. It's as large as WinUI measures it; a layout changes that.
@@ -218,10 +346,19 @@ public static unsafe partial class Mimi
     /// Fails with <c>MIMI_ERROR_VALIDATION_FAILURE</c>, <c>MIMI_ERROR_HANDLE_INVALID</c>, <c>MIMI_ERROR_WRONG_THREAD</c>, <c>MIMI_ERROR_CALL_ORDER_INVALID</c>, <c>MIMI_ERROR_RUNTIME_FAILURE</c>, <c>MIMI_ERROR_FUNCTION_UNSUPPORTED</c>.
     /// </summary>
     /// <remarks>From <c>MIMI_ROP_winui_native</c>: <c>MIMI_ERROR_FUNCTION_UNSUPPORTED</c> until <see cref="LoadInstanceFunctions"/> finds it.</remarks>
-    public static MimiResult mimiCreateWinUiViewROP(MimiInstance instance, MimiWinUiViewCreateInfoROP* createInfo, MimiNode* view) =>
-        _mimiCreateWinUiViewROP is null ? MimiResult.MIMI_ERROR_FUNCTION_UNSUPPORTED : _mimiCreateWinUiViewROP(instance, createInfo, view);
+    public static MimiResult mimiCreateWinUiViewROP(
+        MimiInstance instance,
+        MimiWinUiViewCreateInfoROP* createInfo,
+        MimiNode* view
+    ) =>
+        _mimiCreateWinUiViewROP is null
+            ? MimiResult.MIMI_ERROR_FUNCTION_UNSUPPORTED
+            : _mimiCreateWinUiViewROP(instance, createInfo, view);
 
-    private static delegate* unmanaged<MimiSurface, MimiXcbSurfaceROP*, MimiResult> _mimiGetXcbSurfaceROP;
+    private static delegate* unmanaged<
+        MimiSurface,
+        MimiXcbSurfaceROP*,
+        MimiResult> _mimiGetXcbSurfaceROP;
 
     /// <summary>
     /// A surface's XCB handles, from any thread: <c>MIMI_ERROR_FEATURE_UNSUPPORTED</c> if it isn't an XCB surface.
@@ -231,10 +368,18 @@ public static unsafe partial class Mimi
     /// Any thread may call it. Fails with <c>MIMI_ERROR_VALIDATION_FAILURE</c>, <c>MIMI_ERROR_HANDLE_INVALID</c>, <c>MIMI_ERROR_FEATURE_UNSUPPORTED</c>, <c>MIMI_ERROR_FUNCTION_UNSUPPORTED</c>, <c>MIMI_ERROR_RUNTIME_FAILURE</c>.
     /// </summary>
     /// <remarks>From <c>MIMI_ROP_xcb_surface</c>: <c>MIMI_ERROR_FUNCTION_UNSUPPORTED</c> until <see cref="LoadInstanceFunctions"/> finds it.</remarks>
-    public static MimiResult mimiGetXcbSurfaceROP(MimiSurface surface, MimiXcbSurfaceROP* handles) =>
-        _mimiGetXcbSurfaceROP is null ? MimiResult.MIMI_ERROR_FUNCTION_UNSUPPORTED : _mimiGetXcbSurfaceROP(surface, handles);
+    public static MimiResult mimiGetXcbSurfaceROP(
+        MimiSurface surface,
+        MimiXcbSurfaceROP* handles
+    ) =>
+        _mimiGetXcbSurfaceROP is null
+            ? MimiResult.MIMI_ERROR_FUNCTION_UNSUPPORTED
+            : _mimiGetXcbSurfaceROP(surface, handles);
 
-    private static delegate* unmanaged<MimiSurface, MimiXlibSurfaceROP*, MimiResult> _mimiGetXlibSurfaceROP;
+    private static delegate* unmanaged<
+        MimiSurface,
+        MimiXlibSurfaceROP*,
+        MimiResult> _mimiGetXlibSurfaceROP;
 
     /// <summary>
     /// A surface's Xlib handles, from any thread: <c>MIMI_ERROR_FEATURE_UNSUPPORTED</c> if it isn't an Xlib surface.
@@ -244,8 +389,13 @@ public static unsafe partial class Mimi
     /// Any thread may call it. Fails with <c>MIMI_ERROR_VALIDATION_FAILURE</c>, <c>MIMI_ERROR_HANDLE_INVALID</c>, <c>MIMI_ERROR_FEATURE_UNSUPPORTED</c>, <c>MIMI_ERROR_FUNCTION_UNSUPPORTED</c>, <c>MIMI_ERROR_RUNTIME_FAILURE</c>.
     /// </summary>
     /// <remarks>From <c>MIMI_ROP_xlib_surface</c>: <c>MIMI_ERROR_FUNCTION_UNSUPPORTED</c> until <see cref="LoadInstanceFunctions"/> finds it.</remarks>
-    public static MimiResult mimiGetXlibSurfaceROP(MimiSurface surface, MimiXlibSurfaceROP* handles) =>
-        _mimiGetXlibSurfaceROP is null ? MimiResult.MIMI_ERROR_FUNCTION_UNSUPPORTED : _mimiGetXlibSurfaceROP(surface, handles);
+    public static MimiResult mimiGetXlibSurfaceROP(
+        MimiSurface surface,
+        MimiXlibSurfaceROP* handles
+    ) =>
+        _mimiGetXlibSurfaceROP is null
+            ? MimiResult.MIMI_ERROR_FUNCTION_UNSUPPORTED
+            : _mimiGetXlibSurfaceROP(surface, handles);
 
     /// <summary>Takes the extensions' functions from the instance: those of the extensions it
     /// enabled are found, and the others stay <c>MIMI_ERROR_FUNCTION_UNSUPPORTED</c>.
@@ -254,42 +404,140 @@ public static unsafe partial class Mimi
     {
         delegate* unmanaged<void> function;
         fixed (byte* name = "mimiSetAppKitTweakROP"u8)
-            _mimiSetAppKitTweakROP = mimiGetInstanceProcAddr(instance, name, &function) == MimiResult.MIMI_SUCCESS ? (delegate* unmanaged<MimiNode, delegate* unmanaged<MimiNode, void*, void*, void>, void*, MimiResult>)function : null;
+            _mimiSetAppKitTweakROP =
+                mimiGetInstanceProcAddr(instance, name, &function) == MimiResult.MIMI_SUCCESS
+                    ? (delegate* unmanaged<
+                        MimiNode,
+                        delegate* unmanaged<MimiNode, void*, void*, void>,
+                        void*,
+                        MimiResult>)function
+                    : null;
         fixed (byte* name = "mimiCreateAppKitViewROP"u8)
-            _mimiCreateAppKitViewROP = mimiGetInstanceProcAddr(instance, name, &function) == MimiResult.MIMI_SUCCESS ? (delegate* unmanaged<MimiInstance, MimiAppKitViewCreateInfoROP*, MimiNode*, MimiResult>)function : null;
+            _mimiCreateAppKitViewROP =
+                mimiGetInstanceProcAddr(instance, name, &function) == MimiResult.MIMI_SUCCESS
+                    ? (delegate* unmanaged<
+                        MimiInstance,
+                        MimiAppKitViewCreateInfoROP*,
+                        MimiNode*,
+                        MimiResult>)function
+                    : null;
         fixed (byte* name = "mimiGetAppKitSurfaceROP"u8)
-            _mimiGetAppKitSurfaceROP = mimiGetInstanceProcAddr(instance, name, &function) == MimiResult.MIMI_SUCCESS ? (delegate* unmanaged<MimiSurface, MimiAppKitSurfaceROP*, MimiResult>)function : null;
+            _mimiGetAppKitSurfaceROP =
+                mimiGetInstanceProcAddr(instance, name, &function) == MimiResult.MIMI_SUCCESS
+                    ? (delegate* unmanaged<MimiSurface, MimiAppKitSurfaceROP*, MimiResult>)function
+                    : null;
         fixed (byte* name = "mimiCreateTextAreaROP"u8)
-            _mimiCreateTextAreaROP = mimiGetInstanceProcAddr(instance, name, &function) == MimiResult.MIMI_SUCCESS ? (delegate* unmanaged<MimiInstance, MimiTextAreaCreateInfoROP*, MimiNode*, MimiNode*, MimiResult>)function : null;
+            _mimiCreateTextAreaROP =
+                mimiGetInstanceProcAddr(instance, name, &function) == MimiResult.MIMI_SUCCESS
+                    ? (delegate* unmanaged<
+                        MimiInstance,
+                        MimiTextAreaCreateInfoROP*,
+                        MimiNode*,
+                        MimiNode*,
+                        MimiResult>)function
+                    : null;
         fixed (byte* name = "mimiSetTextAreaValueROP"u8)
-            _mimiSetTextAreaValueROP = mimiGetInstanceProcAddr(instance, name, &function) == MimiResult.MIMI_SUCCESS ? (delegate* unmanaged<MimiNode, byte*, MimiResult>)function : null;
+            _mimiSetTextAreaValueROP =
+                mimiGetInstanceProcAddr(instance, name, &function) == MimiResult.MIMI_SUCCESS
+                    ? (delegate* unmanaged<MimiNode, byte*, MimiResult>)function
+                    : null;
         fixed (byte* name = "mimiSetTextAreaPlaceholderROP"u8)
-            _mimiSetTextAreaPlaceholderROP = mimiGetInstanceProcAddr(instance, name, &function) == MimiResult.MIMI_SUCCESS ? (delegate* unmanaged<MimiNode, byte*, MimiResult>)function : null;
+            _mimiSetTextAreaPlaceholderROP =
+                mimiGetInstanceProcAddr(instance, name, &function) == MimiResult.MIMI_SUCCESS
+                    ? (delegate* unmanaged<MimiNode, byte*, MimiResult>)function
+                    : null;
         fixed (byte* name = "mimiCreateFieldWithErrorROP"u8)
-            _mimiCreateFieldWithErrorROP = mimiGetInstanceProcAddr(instance, name, &function) == MimiResult.MIMI_SUCCESS ? (delegate* unmanaged<MimiInstance, MimiFieldWithErrorCreateInfoROP*, MimiNode*, MimiResult>)function : null;
+            _mimiCreateFieldWithErrorROP =
+                mimiGetInstanceProcAddr(instance, name, &function) == MimiResult.MIMI_SUCCESS
+                    ? (delegate* unmanaged<
+                        MimiInstance,
+                        MimiFieldWithErrorCreateInfoROP*,
+                        MimiNode*,
+                        MimiResult>)function
+                    : null;
         fixed (byte* name = "mimiSetFieldErrorROP"u8)
-            _mimiSetFieldErrorROP = mimiGetInstanceProcAddr(instance, name, &function) == MimiResult.MIMI_SUCCESS ? (delegate* unmanaged<MimiNode, byte*, MimiResult>)function : null;
+            _mimiSetFieldErrorROP =
+                mimiGetInstanceProcAddr(instance, name, &function) == MimiResult.MIMI_SUCCESS
+                    ? (delegate* unmanaged<MimiNode, byte*, MimiResult>)function
+                    : null;
         fixed (byte* name = "mimiSetGtkTweakROP"u8)
-            _mimiSetGtkTweakROP = mimiGetInstanceProcAddr(instance, name, &function) == MimiResult.MIMI_SUCCESS ? (delegate* unmanaged<MimiNode, delegate* unmanaged<MimiNode, void*, void*, void>, void*, MimiResult>)function : null;
+            _mimiSetGtkTweakROP =
+                mimiGetInstanceProcAddr(instance, name, &function) == MimiResult.MIMI_SUCCESS
+                    ? (delegate* unmanaged<
+                        MimiNode,
+                        delegate* unmanaged<MimiNode, void*, void*, void>,
+                        void*,
+                        MimiResult>)function
+                    : null;
         fixed (byte* name = "mimiCreateGtkViewROP"u8)
-            _mimiCreateGtkViewROP = mimiGetInstanceProcAddr(instance, name, &function) == MimiResult.MIMI_SUCCESS ? (delegate* unmanaged<MimiInstance, MimiGtkViewCreateInfoROP*, MimiNode*, MimiResult>)function : null;
+            _mimiCreateGtkViewROP =
+                mimiGetInstanceProcAddr(instance, name, &function) == MimiResult.MIMI_SUCCESS
+                    ? (delegate* unmanaged<
+                        MimiInstance,
+                        MimiGtkViewCreateInfoROP*,
+                        MimiNode*,
+                        MimiResult>)function
+                    : null;
         fixed (byte* name = "mimiSetQtTweakROP"u8)
-            _mimiSetQtTweakROP = mimiGetInstanceProcAddr(instance, name, &function) == MimiResult.MIMI_SUCCESS ? (delegate* unmanaged<MimiNode, delegate* unmanaged<MimiNode, void*, void*, void>, void*, MimiResult>)function : null;
+            _mimiSetQtTweakROP =
+                mimiGetInstanceProcAddr(instance, name, &function) == MimiResult.MIMI_SUCCESS
+                    ? (delegate* unmanaged<
+                        MimiNode,
+                        delegate* unmanaged<MimiNode, void*, void*, void>,
+                        void*,
+                        MimiResult>)function
+                    : null;
         fixed (byte* name = "mimiCreateQtViewROP"u8)
-            _mimiCreateQtViewROP = mimiGetInstanceProcAddr(instance, name, &function) == MimiResult.MIMI_SUCCESS ? (delegate* unmanaged<MimiInstance, MimiQtViewCreateInfoROP*, MimiNode*, MimiResult>)function : null;
+            _mimiCreateQtViewROP =
+                mimiGetInstanceProcAddr(instance, name, &function) == MimiResult.MIMI_SUCCESS
+                    ? (delegate* unmanaged<
+                        MimiInstance,
+                        MimiQtViewCreateInfoROP*,
+                        MimiNode*,
+                        MimiResult>)function
+                    : null;
         fixed (byte* name = "mimiLoadQmlROP"u8)
-            _mimiLoadQmlROP = mimiGetInstanceProcAddr(instance, name, &function) == MimiResult.MIMI_SUCCESS ? (delegate* unmanaged<MimiInstance, byte*, void**, MimiResult>)function : null;
+            _mimiLoadQmlROP =
+                mimiGetInstanceProcAddr(instance, name, &function) == MimiResult.MIMI_SUCCESS
+                    ? (delegate* unmanaged<MimiInstance, byte*, void**, MimiResult>)function
+                    : null;
         fixed (byte* name = "mimiGetWaylandSurfaceROP"u8)
-            _mimiGetWaylandSurfaceROP = mimiGetInstanceProcAddr(instance, name, &function) == MimiResult.MIMI_SUCCESS ? (delegate* unmanaged<MimiSurface, MimiWaylandSurfaceROP*, MimiResult>)function : null;
+            _mimiGetWaylandSurfaceROP =
+                mimiGetInstanceProcAddr(instance, name, &function) == MimiResult.MIMI_SUCCESS
+                    ? (delegate* unmanaged<MimiSurface, MimiWaylandSurfaceROP*, MimiResult>)function
+                    : null;
         fixed (byte* name = "mimiGetWin32SurfaceROP"u8)
-            _mimiGetWin32SurfaceROP = mimiGetInstanceProcAddr(instance, name, &function) == MimiResult.MIMI_SUCCESS ? (delegate* unmanaged<MimiSurface, MimiWin32SurfaceROP*, MimiResult>)function : null;
+            _mimiGetWin32SurfaceROP =
+                mimiGetInstanceProcAddr(instance, name, &function) == MimiResult.MIMI_SUCCESS
+                    ? (delegate* unmanaged<MimiSurface, MimiWin32SurfaceROP*, MimiResult>)function
+                    : null;
         fixed (byte* name = "mimiSetWinUiTweakROP"u8)
-            _mimiSetWinUiTweakROP = mimiGetInstanceProcAddr(instance, name, &function) == MimiResult.MIMI_SUCCESS ? (delegate* unmanaged<MimiNode, delegate* unmanaged<MimiNode, void*, void*, void>, void*, MimiResult>)function : null;
+            _mimiSetWinUiTweakROP =
+                mimiGetInstanceProcAddr(instance, name, &function) == MimiResult.MIMI_SUCCESS
+                    ? (delegate* unmanaged<
+                        MimiNode,
+                        delegate* unmanaged<MimiNode, void*, void*, void>,
+                        void*,
+                        MimiResult>)function
+                    : null;
         fixed (byte* name = "mimiCreateWinUiViewROP"u8)
-            _mimiCreateWinUiViewROP = mimiGetInstanceProcAddr(instance, name, &function) == MimiResult.MIMI_SUCCESS ? (delegate* unmanaged<MimiInstance, MimiWinUiViewCreateInfoROP*, MimiNode*, MimiResult>)function : null;
+            _mimiCreateWinUiViewROP =
+                mimiGetInstanceProcAddr(instance, name, &function) == MimiResult.MIMI_SUCCESS
+                    ? (delegate* unmanaged<
+                        MimiInstance,
+                        MimiWinUiViewCreateInfoROP*,
+                        MimiNode*,
+                        MimiResult>)function
+                    : null;
         fixed (byte* name = "mimiGetXcbSurfaceROP"u8)
-            _mimiGetXcbSurfaceROP = mimiGetInstanceProcAddr(instance, name, &function) == MimiResult.MIMI_SUCCESS ? (delegate* unmanaged<MimiSurface, MimiXcbSurfaceROP*, MimiResult>)function : null;
+            _mimiGetXcbSurfaceROP =
+                mimiGetInstanceProcAddr(instance, name, &function) == MimiResult.MIMI_SUCCESS
+                    ? (delegate* unmanaged<MimiSurface, MimiXcbSurfaceROP*, MimiResult>)function
+                    : null;
         fixed (byte* name = "mimiGetXlibSurfaceROP"u8)
-            _mimiGetXlibSurfaceROP = mimiGetInstanceProcAddr(instance, name, &function) == MimiResult.MIMI_SUCCESS ? (delegate* unmanaged<MimiSurface, MimiXlibSurfaceROP*, MimiResult>)function : null;
+            _mimiGetXlibSurfaceROP =
+                mimiGetInstanceProcAddr(instance, name, &function) == MimiResult.MIMI_SUCCESS
+                    ? (delegate* unmanaged<MimiSurface, MimiXlibSurfaceROP*, MimiResult>)function
+                    : null;
     }
 }

@@ -21,6 +21,11 @@ foreach (var (file, text) in new RawWriter(registry).Write())
 foreach (var (file, text) in new ApiWriter(registry).Write())
     outputs[Path.Combine(root, "src/Mitsuamia/Generated", file)] = text;
 
+// Formatted as CSharpier formats the hand-written code (the same version,
+// pinned in dotnet-tools.json and here), so people can read them.
+foreach (var path in outputs.Keys.ToList())
+    outputs[path] = Format(path, outputs[path]);
+
 var stale = new List<string>();
 foreach (var folder in outputs.Keys.Select(Path.GetDirectoryName).Distinct())
 {
@@ -48,6 +53,23 @@ foreach (var (path, text) in outputs)
 foreach (var path in stale)
     Console.WriteLine($"{(check ? "stale" : "wrote")}: {Path.GetRelativePath(root, path)}");
 return check && stale.Count > 0 ? 1 : 0;
+
+static string Format(string path, string code)
+{
+    var result = CSharpier.Core.CSharp.CSharpFormatter.Format(
+        code,
+        new CSharpier.Core.CodeFormatterOptions
+        {
+            EndOfLine = CSharpier.Core.EndOfLine.LF,
+            IncludeGenerated = true,
+        }
+    );
+    if (result.ErrorDiagnostics.Any())
+        throw new InvalidOperationException(
+            $"{path} doesn't parse: {string.Join("; ", result.ErrorDiagnostics.Select(e => e.ToString()))}"
+        );
+    return result.Code;
+}
 
 static string? FindRoot(string from)
 {

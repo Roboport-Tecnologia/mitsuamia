@@ -43,10 +43,12 @@ public enum MimiPathVerb
 public enum MimiTranslationArgType
 {
     MIMI_TRANSLATION_ARG_TYPE_STRING = 0,
+
     /// <summary>
     /// A number, formatted for the language.
     /// </summary>
     MIMI_TRANSLATION_ARG_TYPE_NUMBER = 1,
+
     /// <summary>
     /// A moment, <c>number</c> seconds since 1970 (UTC), for Fluent's <c>DATETIME</c>.
     /// </summary>
@@ -62,30 +64,37 @@ public enum MimiLengthUnit
     /// As the layout decides: a zeroed length is auto.
     /// </summary>
     MIMI_LENGTH_UNIT_AUTO = 0,
+
     /// <summary>
     /// Points.
     /// </summary>
     MIMI_LENGTH_UNIT_POINTS = 1,
+
     /// <summary>
     /// One of the platform's spacings: <c>value</c> is a <c>MimiSpacing</c>.
     /// </summary>
     MIMI_LENGTH_UNIT_SPACING = 2,
+
     /// <summary>
     /// A percentage of the container's.
     /// </summary>
     MIMI_LENGTH_UNIT_PERCENT = 3,
+
     /// <summary>
     /// The node's font size.
     /// </summary>
     MIMI_LENGTH_UNIT_EM = 4,
+
     /// <summary>
     /// The platform's body font size.
     /// </summary>
     MIMI_LENGTH_UNIT_REM = 5,
+
     /// <summary>
     /// The node's natural size: a list's least or most size, as high as its rows.
     /// </summary>
     MIMI_LENGTH_UNIT_MAX_CONTENT = 6,
+
     /// <summary>
     /// A fraction of a grid's free space: grid tracks only.
     /// </summary>
@@ -103,6 +112,7 @@ public enum MimiSpacing
     MIMI_SPACING_MD = 3,
     MIMI_SPACING_LG = 4,
     MIMI_SPACING_XL = 5,
+
     /// <summary>
     /// A level of indentation, as the platform's forms indent.
     /// </summary>
@@ -161,6 +171,7 @@ public enum MimiPosition
     /// In the flow, moved by <c>inset</c>.
     /// </summary>
     MIMI_POSITION_RELATIVE = 0,
+
     /// <summary>
     /// Out of the flow, <c>inset</c> from its container's edges.
     /// </summary>
@@ -210,14 +221,17 @@ public enum MimiMenuTarget
     /// A node's context menu, shown on the platform's own gestures.
     /// </summary>
     MIMI_MENU_TARGET_CONTEXT_MENU = 1,
+
     /// <summary>
     /// A menu button's or split button's menu.
     /// </summary>
     MIMI_MENU_TARGET_BUTTON_MENU = 2,
+
     /// <summary>
     /// The app's or a window's menu bar.
     /// </summary>
     MIMI_MENU_TARGET_MENU_BAR = 3,
+
     /// <summary>
     /// The tray icon's menu.
     /// </summary>
@@ -244,6 +258,7 @@ public enum MimiNodeKind
     MIMI_NODE_KIND_TEXT_AREA = 10,
     MIMI_NODE_KIND_CHECKBOX = 11,
     MIMI_NODE_KIND_SWITCH = 12,
+
     /// <summary>
     /// A drop-down: one of its options is always chosen.
     /// </summary>
@@ -256,50 +271,62 @@ public enum MimiNodeKind
     MIMI_NODE_KIND_SPINNER = 19,
     MIMI_NODE_KIND_SEPARATOR = 20,
     MIMI_NODE_KIND_IMAGE = 21,
+
     /// <summary>
     /// An icon from the platform's own set, by name, or a vector icon.
     /// </summary>
     MIMI_NODE_KIND_ICON = 22,
+
     /// <summary>
     /// A file's or folder's icon, as the platform's file manager shows it.
     /// </summary>
     MIMI_NODE_KIND_FILE_ICON = 23,
+
     /// <summary>
     /// A titled box around related controls: a column.
     /// </summary>
     MIMI_NODE_KIND_GROUP = 24,
+
     /// <summary>
     /// Two panes the user resizes.
     /// </summary>
     MIMI_NODE_KIND_SPLIT = 25,
+
     /// <summary>
     /// A tab view: each child container is a page.
     /// </summary>
     MIMI_NODE_KIND_TABS = 26,
+
     /// <summary>
     /// A document tab strip: its titles are its tabs.
     /// </summary>
     MIMI_NODE_KIND_DOCUMENT_TABS = 27,
+
     /// <summary>
     /// A container shown over the content, anchored to its parent.
     /// </summary>
     MIMI_NODE_KIND_POPOVER = 28,
+
     /// <summary>
     /// A container in a window's toolbar.
     /// </summary>
     MIMI_NODE_KIND_TOOLBAR_ITEM = 29,
+
     /// <summary>
     /// A window's sidebar.
     /// </summary>
     MIMI_NODE_KIND_SIDEBAR = 30,
+
     /// <summary>
     /// A surface the app draws on with its own GPU API.
     /// </summary>
     MIMI_NODE_KIND_GPU_SURFACE = 31,
+
     /// <summary>
     /// Made by <c>mimiCreateWindow</c>.
     /// </summary>
     MIMI_NODE_KIND_WINDOW = 32,
+
     /// <summary>
     /// Made by <c>mimiCreateScrollView</c>.
     /// </summary>
@@ -307,10 +334,12 @@ public enum MimiNodeKind
     MIMI_NODE_KIND_LIST = 34,
     MIMI_NODE_KIND_TABLE = 35,
     MIMI_NODE_KIND_TREE = 36,
+
     /// <summary>
     /// A widget the app draws.
     /// </summary>
     MIMI_NODE_KIND_DRAWN = 37,
+
     /// <summary>
     /// A view the app made with the platform's own toolkit.
     /// </summary>
@@ -336,54 +365,67 @@ public enum MimiTextProperty
     /// A text's text.
     /// </summary>
     MIMI_TEXT_PROPERTY_TEXT = 1,
+
     /// <summary>
     /// A button's caption; a checkbox's or a switch's label; for controls that show none, the name assistive technology reads.
     /// </summary>
     MIMI_TEXT_PROPERTY_LABEL = 2,
+
     /// <summary>
     /// A window's or a group's title.
     /// </summary>
     MIMI_TEXT_PROPERTY_TITLE = 3,
+
     /// <summary>
     /// A text field's text.
     /// </summary>
     MIMI_TEXT_PROPERTY_VALUE = 4,
+
     /// <summary>
     /// What a text field shows while it's empty.
     /// </summary>
     MIMI_TEXT_PROPERTY_PLACEHOLDER = 5,
+
     /// <summary>
     /// What the platform shows by the pointer when it rests on a control.
     /// </summary>
     MIMI_TEXT_PROPERTY_TOOLTIP = 6,
+
     /// <summary>
     /// An icon's name in the platform's own set: an SF Symbol, a themed icon, a Segoe Fluent Icons glyph.
     /// </summary>
     MIMI_TEXT_PROPERTY_ICON = 7,
+
     /// <summary>
     /// What's wrong with a text field's text; empty: nothing.
     /// </summary>
     MIMI_TEXT_PROPERTY_ERROR = 8,
+
     /// <summary>
     /// The file or folder a file icon shows the icon of.
     /// </summary>
     MIMI_TEXT_PROPERTY_FILE = 9,
+
     /// <summary>
     /// What tests find the node by.
     /// </summary>
     MIMI_TEXT_PROPERTY_TEST_ID = 10,
+
     /// <summary>
     /// The name assistive technology reads.
     /// </summary>
     MIMI_TEXT_PROPERTY_A11Y_LABEL = 11,
+
     /// <summary>
     /// More about the node, read after its name: what a field is for.
     /// </summary>
     MIMI_TEXT_PROPERTY_A11Y_DESCRIPTION = 12,
+
     /// <summary>
     /// Its value as read out ("3 of 5", "50%"), for a control composed of others; empty: the widget's own.
     /// </summary>
     MIMI_TEXT_PROPERTY_A11Y_VALUE = 13,
+
     /// <summary>
     /// The image file an image shows, decoded by the platform: PNG and JPEG everywhere, other formats where the platform reads them. It's read when set; set it again to read a file that changed. Pixels in memory are <c>mimiSetImagePixels</c>'.
     /// </summary>
@@ -399,150 +441,187 @@ public enum MimiBoolProperty
     /// It takes input (nodes are enabled unless set false).
     /// </summary>
     MIMI_BOOL_PROPERTY_ENABLED = 1,
+
     /// <summary>
     /// A checkbox, a switch or a toggle button is on.
     /// </summary>
     MIMI_BOOL_PROPERTY_CHECKED = 2,
+
     /// <summary>
     /// Document tabs' close buttons (and the platform's close keys).
     /// </summary>
     MIMI_BOOL_PROPERTY_TABS_CLOSABLE = 3,
+
     /// <summary>
     /// Document tabs the user can drag to another place.
     /// </summary>
     MIMI_BOOL_PROPERTY_TABS_REORDERABLE = 4,
+
     /// <summary>
     /// Document tabs' new-tab button.
     /// </summary>
     MIMI_BOOL_PROPERTY_NEW_TAB_BUTTON = 5,
+
     /// <summary>
     /// A button shows only its icon; its caption stays its name.
     /// </summary>
     MIMI_BOOL_PROPERTY_ICON_ONLY = 6,
+
     /// <summary>
     /// A container that's its window's header: on macOS a strip in the title bar, under the title, spanning the window; elsewhere the content's top.
     /// </summary>
     MIMI_BOOL_PROPERTY_HEADER = 7,
+
     /// <summary>
     /// A container reports <c>MIMI_TYPE_EVENT_DATA_CLICKED</c> when it, or a label or icon inside it, is clicked (a control inside keeps its clicks). Pointers only.
     /// </summary>
     MIMI_BOOL_PROPERTY_CLICKABLE = 8,
+
     /// <summary>
     /// A container that's a pane down its window's side that navigates: on WinUI under tabs in the title bar, on the chosen tab's layer.
     /// </summary>
     MIMI_BOOL_PROPERTY_SIDEBAR_PANE = 9,
+
     /// <summary>
     /// A text the user can select and copy. Set it before the text is in a window: a platform may not change it afterwards.
     /// </summary>
     MIMI_BOOL_PROPERTY_SELECTABLE = 10,
+
     /// <summary>
     /// A popover is shown by its parent.
     /// </summary>
     MIMI_BOOL_PROPERTY_POPOVER_SHOWN = 11,
+
     /// <summary>
     /// A search field searches on Return (and when cleared), not as the user types.
     /// </summary>
     MIMI_BOOL_PROPERTY_SEARCH_ON_RETURN = 12,
+
     /// <summary>
     /// A container the pointer passes through, with everything in it, to what's under it.
     /// </summary>
     MIMI_BOOL_PROPERTY_CLICK_THROUGH = 13,
+
     /// <summary>
     /// A text field or text area shows its text, which can be selected, but not edited.
     /// </summary>
     MIMI_BOOL_PROPERTY_READ_ONLY = 14,
+
     /// <summary>
     /// A text area's lines wrap to its width (they do unless set false).
     /// </summary>
     MIMI_BOOL_PROPERTY_LINE_WRAP = 15,
+
     /// <summary>
     /// A text area keeps its end in view as its text is set: a log.
     /// </summary>
     MIMI_BOOL_PROPERTY_FOLLOWS_END = 16,
+
     /// <summary>
     /// A container reports the pointer coming over it, or anything inside it, and leaving (<c>MIMI_TYPE_EVENT_DATA_HOVER_CHANGED</c>).
     /// </summary>
     MIMI_BOOL_PROPERTY_REPORTS_HOVER = 17,
+
     /// <summary>
     /// A sidebar is shown beside the window's content, or hidden, as the platform hides one.
     /// </summary>
     MIMI_BOOL_PROPERTY_SIDEBAR_SHOWN = 18,
+
     /// <summary>
     /// A checkbox shows the mixed state (some of what it stands for is on), over <c>CHECKED</c>. A click leaves it wherever the platform lands; the app clears it then.
     /// </summary>
     MIMI_BOOL_PROPERTY_MIXED = 19,
+
     /// <summary>
     /// A number field goes from its maximum to its minimum when stepped past it, and back.
     /// </summary>
     MIMI_BOOL_PROPERTY_WRAP_AROUND = 20,
+
     /// <summary>
     /// A text in italics.
     /// </summary>
     MIMI_BOOL_PROPERTY_ITALIC = 21,
+
     /// <summary>
     /// A spinner spins. Stopped, it shows nothing but keeps its place.
     /// </summary>
     MIMI_BOOL_PROPERTY_RUNNING = 22,
+
     /// <summary>
     /// A scroll view shows its scroll bars, as the platform shows them (it does unless set false). Without them it still scrolls.
     /// </summary>
     MIMI_BOOL_PROPERTY_SCROLL_BARS = 23,
+
     /// <summary>
     /// A container reports <c>MIMI_TYPE_EVENT_DATA_DOUBLE_CLICKED</c> when it, or a label inside it, is double-clicked. Pointers only.
     /// </summary>
     MIMI_BOOL_PROPERTY_DOUBLE_CLICKABLE = 24,
+
     /// <summary>
     /// A file icon shows a preview of what's in the file, where the platform makes one.
     /// </summary>
     MIMI_BOOL_PROPERTY_THUMBNAIL = 25,
+
     /// <summary>
     /// A window fills its screen, the platform's own way.
     /// </summary>
     MIMI_BOOL_PROPERTY_FULL_SCREEN = 26,
+
     /// <summary>
     /// A window fills its screen's work area, as the platform's maximize (on macOS, zoom) does.
     /// </summary>
     MIMI_BOOL_PROPERTY_MAXIMIZED = 27,
+
     /// <summary>
     /// The user can resize a window (they can unless set false).
     /// </summary>
     MIMI_BOOL_PROPERTY_RESIZABLE = 28,
+
     /// <summary>
     /// Leaves the node, and what's in it, out of what assistive technology reads: decoration, or the parts of a control composed of others.
     /// </summary>
     MIMI_BOOL_PROPERTY_A11Y_HIDDEN = 29,
+
     /// <summary>
     /// The node sends <c>MIMI_TYPE_EVENT_DATA_NODE_RESIZED</c> as its laid-out size changes, and once when this is set.
     /// </summary>
     MIMI_BOOL_PROPERTY_REPORTS_SIZE = 30,
+
     /// <summary>
     /// The node's context menu is built each time it opens: the platform opening it sends <c>MIMI_TYPE_EVENT_DATA_MENU_OPENING</c>, and the menu the app sets with <c>mimiSetMenu</c> then is the one shown (it depends on what's selected or under the pointer then).
     /// </summary>
     MIMI_BOOL_PROPERTY_BUILDS_CONTEXT_MENU = 31,
+
     /// <summary>
     /// As <c>BUILDS_CONTEXT_MENU</c>, for a menu button's menu (a split button's is set, not built: AppKit's and WinUI's build theirs before showing).
     /// </summary>
     MIMI_BOOL_PROPERTY_BUILDS_BUTTON_MENU = 32,
+
     /// <summary>
     /// A GPU surface takes focus, keys and the pointer, reporting them as <c>MIMI_TYPE_EVENT_DATA_SURFACE_*</c> input events.
     /// </summary>
     MIMI_BOOL_PROPERTY_TAKES_INPUT = 33,
+
     /// <summary>
     /// A GPU surface hides and holds the cursor, reporting its moves as <c>SURFACE_MOTION</c>; the platform may end it (<c>POINTER_LOCK_ENDED</c>).
     /// </summary>
     MIMI_BOOL_PROPERTY_POINTER_LOCK = 34,
+
     /// <summary>
     /// A GPU surface takes every key, the system's shortcuts too as far as the platform lets an app, while it has focus (<c>KEYBOARD_GRAB_ENDED</c>).
     /// </summary>
     MIMI_BOOL_PROPERTY_KEYBOARD_GRAB = 35,
+
     /// <summary>
     /// A GPU surface that takes input takes text as a text field does: keys report what they type, and input methods compose in it.
     /// </summary>
     MIMI_BOOL_PROPERTY_TEXT_INPUT = 36,
+
     /// <summary>
     /// While a GPU surface takes text, whether the platform's input methods compose in it; on unless set false.
     /// </summary>
     MIMI_BOOL_PROPERTY_INPUT_METHOD = 37,
+
     /// <summary>
     /// Where what the app presents isn't opaque, the window's backdrop shows through the GPU surface (AppKit's vibrancy).
     /// </summary>
@@ -558,18 +637,22 @@ public enum MimiNumberProperty
     /// A progress bar's, a slider's or a number field's value; a split's first pane's length, in points.
     /// </summary>
     MIMI_NUMBER_PROPERTY_VALUE = 1,
+
     /// <summary>
     /// An icon's size, in points.
     /// </summary>
     MIMI_NUMBER_PROPERTY_ICON_SIZE = 2,
+
     /// <summary>
     /// A text's most lines, the last cut off with the platform's ellipsis; 0 shows them all.
     /// </summary>
     MIMI_NUMBER_PROPERTY_MAX_LINES = 3,
+
     /// <summary>
     /// How many lines tall a text area is at its natural size; it scrolls past them.
     /// </summary>
     MIMI_NUMBER_PROPERTY_LINES = 4,
+
     /// <summary>
     /// How far along a progress bar is, from 0 to 1 (clamped); NaN or a negative value: not known, an indeterminate bar the platform animates.
     /// </summary>
@@ -585,70 +668,87 @@ public enum MimiEnumProperty
     /// A <c>MimiTextStyle</c>.
     /// </summary>
     MIMI_ENUM_PROPERTY_TEXT_STYLE = 1,
+
     /// <summary>
     /// A <c>MimiFontWeight</c>.
     /// </summary>
     MIMI_ENUM_PROPERTY_FONT_WEIGHT = 2,
+
     /// <summary>
     /// A <c>MimiTextAlign</c>.
     /// </summary>
     MIMI_ENUM_PROPERTY_TEXT_ALIGN = 3,
+
     /// <summary>
     /// A <c>MimiTextDirection</c>.
     /// </summary>
     MIMI_ENUM_PROPERTY_TEXT_DIRECTION = 4,
+
     /// <summary>
     /// A <c>MimiTruncation</c>.
     /// </summary>
     MIMI_ENUM_PROPERTY_TRUNCATION = 5,
+
     /// <summary>
     /// A <c>MimiButtonRole</c>.
     /// </summary>
     MIMI_ENUM_PROPERTY_BUTTON_ROLE = 6,
+
     /// <summary>
     /// A <c>MimiButtonStyle</c>.
     /// </summary>
     MIMI_ENUM_PROPERTY_BUTTON_STYLE = 7,
+
     /// <summary>
     /// A <c>MimiInputPurpose</c>.
     /// </summary>
     MIMI_ENUM_PROPERTY_INPUT_PURPOSE = 8,
+
     /// <summary>
     /// A <c>MimiOrientation</c>.
     /// </summary>
     MIMI_ENUM_PROPERTY_ORIENTATION = 9,
+
     /// <summary>
     /// A <c>MimiTabsStyle</c>.
     /// </summary>
     MIMI_ENUM_PROPERTY_TABS_STYLE = 10,
+
     /// <summary>
     /// A <c>MimiDocumentTabsStyle</c>.
     /// </summary>
     MIMI_ENUM_PROPERTY_DOCUMENT_TABS_STYLE = 11,
+
     /// <summary>
     /// A <c>MimiHeaderEdge</c>.
     /// </summary>
     MIMI_ENUM_PROPERTY_HEADER_EDGE = 12,
+
     /// <summary>
     /// A <c>MimiSelectionMode</c>.
     /// </summary>
     MIMI_ENUM_PROPERTY_SELECTION_MODE = 13,
+
     /// <summary>
     /// A <c>MimiListStyle</c>.
     /// </summary>
     MIMI_ENUM_PROPERTY_LIST_STYLE = 14,
+
     /// <summary>
     /// A <c>MimiFileLookup</c>.
     /// </summary>
     MIMI_ENUM_PROPERTY_FILE_LOOKUP = 15,
+
     /// <summary>
     /// A <c>MimiImageFit</c>.
     /// </summary>
     MIMI_ENUM_PROPERTY_IMAGE_FIT = 16,
+
     /// <summary>
     /// A <c>MimiPlacement</c>: windows only.
     /// </summary>
     MIMI_ENUM_PROPERTY_PLACEMENT = 17,
+
     /// <summary>
     /// A GPU surface's cursor: <c>MimiCursor</c>. An image of the app's is <c>mimiSetCursorImage</c>'s.
     /// </summary>
@@ -716,14 +816,17 @@ public enum MimiTruncation
 public enum MimiButtonRole
 {
     MIMI_BUTTON_ROLE_NORMAL = 0,
+
     /// <summary>
     /// Return presses it.
     /// </summary>
     MIMI_BUTTON_ROLE_DEFAULT = 1,
+
     /// <summary>
     /// Escape presses it.
     /// </summary>
     MIMI_BUTTON_ROLE_CANCEL = 2,
+
     /// <summary>
     /// It deletes or discards: the platform marks it so.
     /// </summary>
@@ -806,10 +909,12 @@ public enum MimiFileLookup
     /// The file itself, on disk.
     /// </summary>
     MIMI_FILE_LOOKUP_DISK = 0,
+
     /// <summary>
     /// Its name's extension: for files that aren't there.
     /// </summary>
     MIMI_FILE_LOOKUP_FILE_NAME = 1,
+
     /// <summary>
     /// A folder's icon.
     /// </summary>
@@ -849,22 +954,27 @@ public enum MimiCursor
     /// The platform's own: the arrow.
     /// </summary>
     MIMI_CURSOR_DEFAULT = 0,
+
     /// <summary>
     /// None: the pointer still moves, unseen (a machine that draws its own).
     /// </summary>
     MIMI_CURSOR_HIDDEN = 1,
+
     /// <summary>
     /// The I-beam, over text.
     /// </summary>
     MIMI_CURSOR_TEXT = 2,
+
     /// <summary>
     /// Busy: nothing can be done.
     /// </summary>
     MIMI_CURSOR_WAIT = 3,
+
     /// <summary>
     /// Busy, but it can still be used.
     /// </summary>
     MIMI_CURSOR_PROGRESS = 4,
+
     /// <summary>
     /// A link: the pointing hand.
     /// </summary>
@@ -888,6 +998,7 @@ public enum MimiColorProperty
     /// A text's or an icon's colour; an icon in full colour keeps its own.
     /// </summary>
     MIMI_COLOR_PROPERTY_TEXT = 1,
+
     /// <summary>
     /// A colour well's colour: fixed, its alpha ignored.
     /// </summary>
@@ -907,6 +1018,7 @@ public enum MimiSemanticColor
     MIMI_SEMANTIC_COLOR_SECONDARY_LABEL = 2,
     MIMI_SEMANTIC_COLOR_PLACEHOLDER = 3,
     MIMI_SEMANTIC_COLOR_ACCENT = 4,
+
     /// <summary>
     /// Text and icons on the accent colour.
     /// </summary>
@@ -928,10 +1040,12 @@ public enum MimiStringsProperty
     /// A tab view's or document tabs' titles, in order: one per page for a tab view (those past its pages wait for theirs).
     /// </summary>
     MIMI_STRINGS_PROPERTY_TAB_TITLES = 1,
+
     /// <summary>
     /// A drop-down's or radio group's options, in order.
     /// </summary>
     MIMI_STRINGS_PROPERTY_OPTIONS = 2,
+
     /// <summary>
     /// A tab view's icons, a name in the platform's own set per tab, in order (an empty one: none), where the platform's tabs show one.
     /// </summary>
@@ -961,10 +1075,12 @@ public enum MimiKey
     MIMI_KEY_ENTER = 1,
     MIMI_KEY_ESCAPE = 2,
     MIMI_KEY_TAB = 3,
+
     /// <summary>
     /// The key that deletes backwards: Delete (⌫) on Apple keyboards.
     /// </summary>
     MIMI_KEY_BACKSPACE = 4,
+
     /// <summary>
     /// The key that deletes forwards.
     /// </summary>
@@ -977,6 +1093,7 @@ public enum MimiKey
     MIMI_KEY_END = 11,
     MIMI_KEY_PAGE_UP = 12,
     MIMI_KEY_PAGE_DOWN = 13,
+
     /// <summary>
     /// A function key: <c>MimiShortcut.character</c> is its number (1 for F1).
     /// </summary>
@@ -992,6 +1109,7 @@ public enum MimiA11yRole
     /// The widget's own.
     /// </summary>
     MIMI_A11Y_ROLE_DEFAULT = 0,
+
     /// <summary>
     /// Nothing: read out as part of what's around it.
     /// </summary>
@@ -1040,14 +1158,17 @@ public enum MimiRequestOutcome
     /// Done: the answer has what was asked for.
     /// </summary>
     MIMI_REQUEST_OUTCOME_COMPLETED = 0,
+
     /// <summary>
     /// The user cancelled, the app did (<c>mimiCancelRequest</c>), or the instance ended before the platform answered.
     /// </summary>
     MIMI_REQUEST_OUTCOME_CANCELLED = 1,
+
     /// <summary>
     /// The platform can't do it here (no notification server, no trash).
     /// </summary>
     MIMI_REQUEST_OUTCOME_UNAVAILABLE = 2,
+
     /// <summary>
     /// It failed: the event's message says why.
     /// </summary>
@@ -1084,6 +1205,7 @@ public enum MimiLaunchTarget
     /// A file or folder, in the app the platform opens it with.
     /// </summary>
     MIMI_LAUNCH_TARGET_PATH = 0,
+
     /// <summary>
     /// A link, in the user's browser or the app for its scheme.
     /// </summary>
@@ -1096,58 +1218,72 @@ public enum MimiLaunchTarget
 public enum MimiResult
 {
     MIMI_SUCCESS = 0,
+
     /// <summary>
     /// <c>mimiPumpEvents</c> waited its whole timeout and nothing happened.
     /// </summary>
     MIMI_TIMEOUT_EXPIRED = 1,
+
     /// <summary>
     /// An argument is wrong: a NULL that can't be, a struct of the wrong type, a value out of its range, a string that isn't UTF-8.
     /// </summary>
     MIMI_ERROR_VALIDATION_FAILURE = -1,
+
     /// <summary>
     /// Something went wrong inside the library or the platform.
     /// </summary>
     MIMI_ERROR_RUNTIME_FAILURE = -2,
+
     /// <summary>
     /// A handle is <c>MIMI_NULL_HANDLE</c>, or names something destroyed.
     /// </summary>
     MIMI_ERROR_HANDLE_INVALID = -3,
+
     /// <summary>
     /// Called on another thread than the instance's.
     /// </summary>
     MIMI_ERROR_WRONG_THREAD = -4,
+
     /// <summary>
     /// Called when it can't be: before the instance runs, from a callback that rules it out.
     /// </summary>
     MIMI_ERROR_CALL_ORDER_INVALID = -5,
+
     /// <summary>
     /// The buffer given to a two-call function is too small.
     /// </summary>
     MIMI_ERROR_SIZE_INSUFFICIENT = -6,
+
     /// <summary>
     /// Not on this platform, or not in this mode.
     /// </summary>
     MIMI_ERROR_FEATURE_UNSUPPORTED = -7,
+
     /// <summary>
     /// An extension asked for isn't in this library.
     /// </summary>
     MIMI_ERROR_EXTENSION_NOT_PRESENT = -8,
+
     /// <summary>
     /// The function's extension wasn't enabled.
     /// </summary>
     MIMI_ERROR_FUNCTION_UNSUPPORTED = -9,
+
     /// <summary>
     /// The app was written for an API version this library doesn't have.
     /// </summary>
     MIMI_ERROR_API_VERSION_UNSUPPORTED = -10,
+
     /// <summary>
     /// There already is one, of something there's one of.
     /// </summary>
     MIMI_ERROR_LIMIT_REACHED = -11,
+
     /// <summary>
     /// A file couldn't be read or written.
     /// </summary>
     MIMI_ERROR_FILE_ACCESS_ERROR = -12,
+
     /// <summary>
     /// The platform couldn't start.
     /// </summary>
@@ -1163,10 +1299,12 @@ public enum MimiRowDrop
     /// Onto <c>targetRow</c>.
     /// </summary>
     MIMI_ROW_DROP_ONTO_ROW = 0,
+
     /// <summary>
     /// Between rows, before <c>targetRow</c>.
     /// </summary>
     MIMI_ROW_DROP_BEFORE_ROW = 1,
+
     /// <summary>
     /// After the last row; <c>targetRow</c> is 0.
     /// </summary>
@@ -1320,6 +1458,7 @@ public enum MimiMouseButton
     MIMI_MOUSE_BUTTON_MIDDLE = 3,
     MIMI_MOUSE_BUTTON_BACK = 4,
     MIMI_MOUSE_BUTTON_FORWARD = 5,
+
     /// <summary>
     /// Another: the event's <c>otherButton</c> is the platform's number for it.
     /// </summary>
@@ -1335,6 +1474,7 @@ public enum MimiScrollUnit
     /// A wheel's notches (fractions, for high-resolution wheels).
     /// </summary>
     MIMI_SCROLL_UNIT_LINES = 1,
+
     /// <summary>
     /// A trackpad's (or a precise wheel's) distance, in points.
     /// </summary>
@@ -1471,18 +1611,22 @@ public enum MimiWindowSizing
     /// <c>size</c> is its content's size; the user may resize it.
     /// </summary>
     MIMI_WINDOW_SIZING_FIXED = 0,
+
     /// <summary>
     /// <c>size.width</c> wide, and as tall as its content when it shows.
     /// </summary>
     MIMI_WINDOW_SIZING_FIT_CONTENT_HEIGHT = 1,
+
     /// <summary>
     /// <c>size.width</c> wide, and as tall as its content, always, as a dialog.
     /// </summary>
     MIMI_WINDOW_SIZING_FOLLOW_CONTENT_HEIGHT = 2,
+
     /// <summary>
     /// As <c>FOLLOW_CONTENT_HEIGHT</c> until the user resizes it.
     /// </summary>
     MIMI_WINDOW_SIZING_FOLLOW_CONTENT_HEIGHT_UNTIL_RESIZED = 3,
+
     /// <summary>
     /// <c>size</c> is a fraction (0 to 1) of the screen's work area.
     /// </summary>
@@ -1498,6 +1642,7 @@ public enum MimiModality
     /// The owner window: a sheet on macOS. Without an owner, the app.
     /// </summary>
     MIMI_MODALITY_OWNER = 0,
+
     /// <summary>
     /// The whole app.
     /// </summary>
@@ -1511,15 +1656,18 @@ public enum MimiModality
 public enum MimiDrawnActionFlags : ulong
 {
     None = 0,
+
     /// <summary>
     /// Its primary action: press, toggle.
     /// </summary>
     MIMI_DRAWN_ACTION_ACTIVATE_BIT = 0x1,
+
     /// <summary>
     /// Step its value up or down: a slider, a rating.
     /// </summary>
     MIMI_DRAWN_ACTION_INCREMENT_BIT = 0x2,
     MIMI_DRAWN_ACTION_DECREMENT_BIT = 0x4,
+
     /// <summary>
     /// Set its value to a text assistive technology gives.
     /// </summary>
@@ -1533,14 +1681,17 @@ public enum MimiDrawnActionFlags : ulong
 public enum MimiInstanceCreateFlags : ulong
 {
     None = 0,
+
     /// <summary>
     /// One process per app id and user session: launching it again hands the launch to the running one, and the new one ends.
     /// </summary>
     MIMI_INSTANCE_CREATE_SINGLE_INSTANCE_BIT = 0x1,
+
     /// <summary>
     /// It keeps running while no window is open, until <c>mimiRequestExit</c>.
     /// </summary>
     MIMI_INSTANCE_CREATE_RUNS_WITHOUT_WINDOWS_BIT = 0x2,
+
     /// <summary>
     /// The host owns the loop: the platform starts as the instance is made, and the host's loop turns it, the platform's own (a GTK, Qt or AppKit app hosting the windows) or its code through <c>mimiPumpEvents</c>. <c>mimiRunInstance</c> isn't called. Not with <c>MIMI_INSTANCE_CREATE_SINGLE_INSTANCE_BIT</c>: the host's app is the instance.
     /// </summary>
@@ -1557,6 +1708,7 @@ public enum MimiDebugMessageSeverityFlags : ulong
     MIMI_DEBUG_MESSAGE_SEVERITY_VERBOSE_BIT = 0x1,
     MIMI_DEBUG_MESSAGE_SEVERITY_INFO_BIT = 0x10,
     MIMI_DEBUG_MESSAGE_SEVERITY_WARNING_BIT = 0x100,
+
     /// <summary>
     /// A call failed.
     /// </summary>
@@ -1572,6 +1724,7 @@ public enum MimiLayoutFlags : ulong
     None = 0,
     MIMI_LAYOUT_DIRECTION_BIT = 0x1,
     MIMI_LAYOUT_WRAP_BIT = 0x2,
+
     /// <summary>
     /// <c>gap</c> between rows and between columns.
     /// </summary>
@@ -1592,18 +1745,22 @@ public enum MimiLayoutFlags : ulong
     MIMI_LAYOUT_ALIGN_ITEMS_BIT = 0x10000,
     MIMI_LAYOUT_ALIGN_SELF_BIT = 0x20000,
     MIMI_LAYOUT_JUSTIFY_CONTENT_BIT = 0x40000,
+
     /// <summary>
     /// <c>position</c> and <c>inset</c>.
     /// </summary>
     MIMI_LAYOUT_POSITION_BIT = 0x80000,
+
     /// <summary>
     /// <c>gridRowCount</c> and <c>gridRows</c>: makes it a grid.
     /// </summary>
     MIMI_LAYOUT_GRID_ROWS_BIT = 0x100000,
+
     /// <summary>
     /// <c>gridColumnCount</c> and <c>gridColumns</c>: makes it a grid.
     /// </summary>
     MIMI_LAYOUT_GRID_COLUMNS_BIT = 0x200000,
+
     /// <summary>
     /// <c>hidden</c>: a hidden node takes no room, and keeps its layout for when it shows again.
     /// </summary>
@@ -1618,6 +1775,7 @@ public enum MimiFileDropFlags : ulong
 {
     None = 0,
     MIMI_FILE_DROP_FOLDERS_BIT = 0x1,
+
     /// <summary>
     /// Any file, whatever its extension.
     /// </summary>
@@ -1631,11 +1789,13 @@ public enum MimiFileDropFlags : ulong
 public enum MimiShortcutModifierFlags : ulong
 {
     None = 0,
+
     /// <summary>
     /// ⌘ on macOS, Ctrl elsewhere.
     /// </summary>
     MIMI_SHORTCUT_MODIFIER_PRIMARY_BIT = 0x1,
     MIMI_SHORTCUT_MODIFIER_SHIFT_BIT = 0x2,
+
     /// <summary>
     /// ⌥ on macOS, Alt elsewhere.
     /// </summary>
@@ -1649,10 +1809,12 @@ public enum MimiShortcutModifierFlags : ulong
 public enum MimiOpenFileDialogFlags : ulong
 {
     None = 0,
+
     /// <summary>
     /// Folders, not files.
     /// </summary>
     MIMI_OPEN_FILE_DIALOG_FOLDERS_BIT = 0x1,
+
     /// <summary>
     /// More than one.
     /// </summary>
@@ -1666,10 +1828,12 @@ public enum MimiOpenFileDialogFlags : ulong
 public enum MimiRowMoveFlags : ulong
 {
     None = 0,
+
     /// <summary>
     /// Onto another row (into a folder, say).
     /// </summary>
     MIMI_ROW_MOVE_ONTO_ROWS_BIT = 0x1,
+
     /// <summary>
     /// Between rows (to reorder them).
     /// </summary>
@@ -1696,14 +1860,17 @@ public enum MimiKeyModifierFlags : ulong
 public enum MimiTableColumnFlags : ulong
 {
     None = 0,
+
     /// <summary>
     /// It takes the room the table has past its columns' widths, shared with the other columns that do: a file's name, say.
     /// </summary>
     MIMI_TABLE_COLUMN_EXPAND_BIT = 0x1,
+
     /// <summary>
     /// Its cells fill their row, without the platform's padding: as wide as the column and as high as the row (a commit graph whose lines join from row to row).
     /// </summary>
     MIMI_TABLE_COLUMN_FILLS_ROW_BIT = 0x2,
+
     /// <summary>
     /// Pressing its header sorts the table by it: <c>MIMI_TYPE_EVENT_DATA_TABLE_SORT_CHANGED</c>.
     /// </summary>
@@ -1717,6 +1884,7 @@ public enum MimiTableColumnFlags : ulong
 public enum MimiTimerCreateFlags : ulong
 {
     None = 0,
+
     /// <summary>
     /// It fires every interval until destroyed, not once.
     /// </summary>
@@ -1730,6 +1898,7 @@ public enum MimiTimerCreateFlags : ulong
 public enum MimiTreeItemFlags : ulong
 {
     None = 0,
+
     /// <summary>
     /// It opens (a folder, empty or with children not read yet), with the platform's disclosure; without, it never does (a file).
     /// </summary>
@@ -1743,6 +1912,7 @@ public enum MimiTreeItemFlags : ulong
 public enum MimiWindowCreateFlags : ulong
 {
     None = 0,
+
     /// <summary>
     /// The window goes as soon as the user asks to close it, instead of staying until the app destroys it.
     /// </summary>
