@@ -177,6 +177,8 @@ public unsafe partial class Window
     }
     private IReadOnlyList<MenuEntry> _menuBar = [];
 
+    private protected override void OnDestroying() => Menus.Forget(this);
+
     /// <summary>Writes its content as a PNG, as shown.</summary>
     public Task CaptureAsync(string path, CancellationToken token = default) =>
         Requests.Start(

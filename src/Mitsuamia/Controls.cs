@@ -164,13 +164,14 @@ public unsafe partial class GpuSurface
         float scale = 1
     )
     {
+        var pitch = CheckPixels(width, height, rgba, 0);
         fixed (byte* data = rgba)
         {
             var pixels = new MimiImagePixels
             {
                 width = (uint)width,
                 height = (uint)height,
-                rowPitch = (uint)width * 4,
+                rowPitch = (uint)pitch,
                 scale = scale,
                 data = data,
             };

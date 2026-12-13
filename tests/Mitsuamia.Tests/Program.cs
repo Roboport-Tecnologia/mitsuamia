@@ -240,6 +240,37 @@ static partial class Tests
             Expect.Equal(3, ticks);
         });
 
+        yield return ("a timer disposed on another thread stops", async () =>
+        {
+            var ticks = 0;
+            var timer = Application.Every(TimeSpan.FromMilliseconds(5), () => ticks++);
+            await Until(() => ticks > 0, "the timer fired");
+            await Task.Run(timer.Dispose);
+            await After.Turn(() => { });
+            var stopped = ticks;
+            await Task.Delay(30);
+            Expect.Equal(stopped, ticks);
+        });
+
+        yield return ("a request whose answer can't be read fails its task", async () =>
+        {
+            await Clipboard.SetTextAsync("unread");
+            await Expect.ThrowsAsync<FormatException>(() => RawRequests.ClipboardTextUnreadable());
+        });
+
+        yield return ("pixels must hold the size they're given", () =>
+        {
+            var image = new Image();
+            window.Content = image;
+            Expect.Throws<ArgumentException>(() => image.SetPixels(4, 4, new byte[60]));
+            Expect.Throws<ArgumentOutOfRangeException>(() =>
+                image.SetPixels(4, 4, new byte[64], rowPitch: 8)
+            );
+            image.SetPixels(4, 4, new byte[64]);
+            image.SetPixels(2, 2, new byte[24], rowPitch: 16);
+            return Task.CompletedTask;
+        });
+
         yield return ("a request completes its task: capturing a window", async () =>
         {
             window.Content = new Column(new TextBlock("captured")) { Padding = 20 };
@@ -331,6 +362,20 @@ static partial class Tests
             return Task.CompletedTask;
         });
 
+        yield return ("a command's change on another thread reaches its button", async () =>
+        {
+            var command = new Command();
+            var button = new Button("Run") { Command = command };
+            window.Content = button;
+            await Task.Run(() => command.Can = false);
+            await Until(() => !button.IsEnabled, "disabled from the app's thread");
+            // A destroyed button lets go of the view model's command.
+            button.Destroy();
+            await After.Turn(() => { });
+            command.Can = true;
+            Expect.False(command.HasHandlers, "the command has no handlers left");
+        });
+
         yield return ("menus, keys and file drops are accepted", () =>
         {
             var area = new Column();
@@ -411,11 +456,16 @@ static partial class Tests
             return Task.CompletedTask;
         });
 
-        yield return ("the binding's member comes from the getter", () =>
+        yield return ("the binding's members come from the getter", () =>
         {
-            Expect.Equal("Name", Binding.MemberName("() => vm.Name"));
-            Expect.Equal("Name", Binding.MemberName("() => vm.Repo.Name!"));
-            Expect.Equal(null, Binding.MemberName("() => vm.Count + 1"));
+            static string? Names(string path) =>
+                Binding.MemberNames(path) is { } names ? string.Join(",", names) : null;
+            Expect.Equal("Name", Names("() => vm.Name"));
+            Expect.Equal("Repo,Name", Names("() => vm.Repo.Name!"));
+            Expect.Equal("Repo,Name", Names("() => vm.Repo?.Name"));
+            Expect.Equal(null, Names("() => vm.Count + 1"));
+            Expect.Equal(null, Names("() => vm.IsA && vm.IsB"));
+            Expect.Equal(null, Names("() => vm.First + \" \" + vm.Last"));
             return Task.CompletedTask;
         });
 
@@ -443,6 +493,31 @@ static partial class Tests
             await Until(() => built.Contains("four"), "an added item's row built");
             list.SelectedItem = "two";
             Expect.Equal("two", list.SelectedItem);
+        });
+
+        yield return ("equal items are each a row", async () =>
+        {
+            var built = 0;
+            var items = new System.Collections.ObjectModel.ObservableCollection<string>([
+                "same",
+                "same",
+            ]);
+            var list = new ListView<string>(item =>
+            {
+                built++;
+                return new TextBlock(item);
+            })
+            {
+                Items = items,
+                Height = 200,
+            };
+            window.Content = list;
+            await Until(() => built >= 2, "both rows built");
+            items.Add("same");
+            await Until(() => built >= 3, "the third built");
+            items.RemoveAt(0);
+            items.Add("other");
+            await Until(() => built >= 4, "the other built");
         });
 
         yield return ("a list's added and removed items cross alone", async () =>
@@ -730,6 +805,13 @@ static unsafe class RawRequests
                 Mimi.mimiRequestClipboardText(Application.Instance, userData, request),
             e => Utf8.Read(((MimiEventDataClipboardTextReceived*)e)->text)
         );
+
+    public static Task<string> ClipboardTextUnreadable() =>
+        Requests.Start<string>(
+            (userData, request) =>
+                Mimi.mimiRequestClipboardText(Application.Instance, userData, request),
+            _ => throw new FormatException("unreadable")
+        );
 }
 
 static unsafe class AdHocExtras
@@ -805,6 +887,8 @@ sealed class Command : System.Windows.Input.ICommand
         }
     }
     private bool _can = true;
+
+    public bool HasHandlers => CanExecuteChanged is not null;
 
     public bool CanExecute(object? parameter) => _can;
 

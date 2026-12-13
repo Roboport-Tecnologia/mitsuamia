@@ -127,6 +127,13 @@ internal static unsafe class Menus
         Dictionary<uint, Action> actions
     ) => Global[(window?.Handle.Value ?? 0, target)] = actions;
 
+    /// <summary>A window went: its menu bar's actions go with it.</summary>
+    public static void Forget(Window window)
+    {
+        foreach (var target in Global.Keys.Where(k => k.Window == window.Handle.Value).ToArray())
+            Global.Remove(target);
+    }
+
     /// <summary>An item chosen from a menu no node has: the menu bar or the tray's.</summary>
     public static void Chosen(MimiEventDataMenuItemChosen* e)
     {

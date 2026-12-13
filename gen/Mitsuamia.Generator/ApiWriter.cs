@@ -607,6 +607,9 @@ internal sealed partial class ApiWriter(Registry registry)
         w.Line(
             "if (value is not null) { value.CanExecuteChanged += OnCanExecuteChanged; Clicked += ExecuteCommand; }"
         );
+        // The view model's command outlives the node: it lets go as the node goes.
+        w.Line("Destroyed -= ReleaseCommand;");
+        w.Line("if (value is not null) Destroyed += ReleaseCommand;");
         w.Line("OnCanExecuteChanged(null, EventArgs.Empty);");
         w.Close();
         w.Close();
@@ -624,8 +627,13 @@ internal sealed partial class ApiWriter(Registry registry)
         );
         w.Line();
         w.Line(
+            "private void ReleaseCommand() { if (_command is null) return; _command.CanExecuteChanged -= OnCanExecuteChanged; Clicked -= ExecuteCommand; _command = null; }"
+        );
+        w.Line();
+        // A command may say it changed from any thread (an async command's end).
+        w.Line(
             hasEnabled
-                ? "private void OnCanExecuteChanged(object? sender, EventArgs e) => IsEnabled = _command?.CanExecute(_commandParameter) ?? true;"
+                ? "private void OnCanExecuteChanged(object? sender, EventArgs e) { if (IsDestroyed) return; if (!Application.IsUiThread) { Application.Post(() => OnCanExecuteChanged(sender, e)); return; } IsEnabled = _command?.CanExecute(_commandParameter) ?? true; }"
                 : "private void OnCanExecuteChanged(object? sender, EventArgs e) { }"
         );
         w.Line();

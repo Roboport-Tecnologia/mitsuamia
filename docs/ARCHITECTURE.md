@@ -42,17 +42,21 @@ line for line. `samples/Counter.Raw` is mitsuami's `counter.c` on it.
 - Handles are `readonly record struct`s over a `ulong`, so each is its own
   type and passes as C's pointer does.
 - Structs are blittable. `new MimiWindowCreateInfo { ... }` fills its
-  `type` (`default` doesn't). Function pointers are `delegate* unmanaged`,
-  as C# can't name a function pointer type.
+  `type` (`default` doesn't). Function pointers are `delegate* unmanaged[Cdecl]`,
+  as C# can't name a function pointer type; every call and callback says
+  cdecl, libmitsuami's `extern "C"`, which only 32-bit Windows tells apart.
 - C's enums keep their values' names (`MimiNodeKind.MIMI_NODE_KIND_BUTTON`,
   and `MIMI_NODE_KIND_BUTTON` on `Mimi`); a bitmask's bits and its 64-bit
   flags are one `[Flags]` enum.
 - The core's functions are `LibraryImport`s of `mitsuami`, which the
   resolver finds as `MITSUAMI_LIBRARY` names it, else the library of this
   API's major (`libmitsuami.so.1`, `libmitsuami.1.dylib`, `mitsuami.dll`).
-  An extension's come from `mimiGetInstanceProcAddr` through
-  `LoadInstanceFunctions(instance)`; until then, and for an extension not
-  enabled, they return `MIMI_ERROR_FUNCTION_UNSUPPORTED`.
+  A library found by search is taken only if its major is this one's, and
+  never from the working directory. An extension's functions come from
+  `mimiGetInstanceProcAddr` through `LoadInstanceFunctions(instance)`;
+  until then, and for an extension not enabled, they return
+  `MIMI_ERROR_FUNCTION_UNSUPPORTED`. Each call reads its pointer once: a
+  surface's may come from a render thread as the instance ends.
 - **libmitsuami's extensions** are all here: the platforms' native and
   surface ones, mitsuami-extras' (`MIMI_ROP_extras`) and
   `MIMI_ROP_testing`, which finds nodes by their accessible names, reads
@@ -159,11 +163,13 @@ Application.Run("com.example.Counter", "Counter", () =>
   nodes. Items are the same by their equality, or by the view's
   `ItemComparer` (`KeyComparer.By(c => c.Sha)`): a refresh's new object for
   the same commit keeps its row and the selection, which then gives the
-  newest object. What the platform takes as a view is made (an estimated row
+  newest object. Equal items each get a row, so a log can repeat a line.
+  What the platform takes as a view is made (an estimated row
   height, `RowsCreateFlags.NoRowAnimations` for one set again whole) is its
   constructor's. An `ObservableCollection` is followed: its adds and removes cross
   alone (`mimiInsertRows`, `mimiRemoveRows`), as a log or a chat grows,
-  and anything else sets every row again. A tree's children are read when
+  and anything else sets every row again, as do changes from another
+  thread, at most once per turn of the app's loop. A tree's children are read when
   the user first opens an item.
 - **Paths are strings,** in the platform's encoding on their way
   (`path="true"` in the registry): WTF-8 on Windows, so a name's lone
@@ -173,8 +179,11 @@ Application.Run("com.example.Counter", "Counter", () =>
 - **Bindings** (`Binding.cs`): `field.Bind(TextInput.TextProperty, vm,
   () => vm.Url, v => vm.Url = v)`. The view model's property is named by
   the getter's own source (`CallerArgumentExpression`), so there are no
-  strings and no reflection, and it's AOT-safe. Buttons take an `ICommand`,
-  disabled while it can't execute. A binding ends with its node.
+  strings and no reflection, and it's AOT-safe. A getter that's a chain
+  (`vm.Repo.Name`) follows each member of it; anything else follows every
+  change of its source. Buttons take an `ICommand`, disabled while it
+  can't execute, from whatever thread it says so. A binding ends with its
+  node, and so does a button's hold on its command.
 - **Extensions' controls** get a class per create call, generated, in a
   namespace per extension: `Mitsuamia.Extras.TextArea`, whose
   `mimiSetTextAreaValueROP` (`made=` its node) is its `Value`. Controls

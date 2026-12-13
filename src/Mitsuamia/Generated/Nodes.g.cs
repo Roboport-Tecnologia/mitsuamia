@@ -567,6 +567,9 @@ public unsafe partial class Container : Node, IEnumerable<Node>
                 value.CanExecuteChanged += OnCanExecuteChanged;
                 Clicked += ExecuteCommand;
             }
+            Destroyed -= ReleaseCommand;
+            if (value is not null)
+                Destroyed += ReleaseCommand;
             OnCanExecuteChanged(null, EventArgs.Empty);
         }
     }
@@ -588,6 +591,15 @@ public unsafe partial class Container : Node, IEnumerable<Node>
     {
         if (_command?.CanExecute(_commandParameter) == true)
             _command.Execute(_commandParameter);
+    }
+
+    private void ReleaseCommand()
+    {
+        if (_command is null)
+            return;
+        _command.CanExecuteChanged -= OnCanExecuteChanged;
+        Clicked -= ExecuteCommand;
+        _command = null;
     }
 
     private void OnCanExecuteChanged(object? sender, EventArgs e) { }
@@ -1182,6 +1194,9 @@ public unsafe partial class Button : Node
                 value.CanExecuteChanged += OnCanExecuteChanged;
                 Clicked += ExecuteCommand;
             }
+            Destroyed -= ReleaseCommand;
+            if (value is not null)
+                Destroyed += ReleaseCommand;
             OnCanExecuteChanged(null, EventArgs.Empty);
         }
     }
@@ -1205,8 +1220,26 @@ public unsafe partial class Button : Node
             _command.Execute(_commandParameter);
     }
 
-    private void OnCanExecuteChanged(object? sender, EventArgs e) =>
+    private void ReleaseCommand()
+    {
+        if (_command is null)
+            return;
+        _command.CanExecuteChanged -= OnCanExecuteChanged;
+        Clicked -= ExecuteCommand;
+        _command = null;
+    }
+
+    private void OnCanExecuteChanged(object? sender, EventArgs e)
+    {
+        if (IsDestroyed)
+            return;
+        if (!Application.IsUiThread)
+        {
+            Application.Post(() => OnCanExecuteChanged(sender, e));
+            return;
+        }
         IsEnabled = _command?.CanExecute(_commandParameter) ?? true;
+    }
 
     private protected override bool DispatchKind(MimiEventDataBaseHeader* e)
     {
@@ -1488,6 +1521,9 @@ public unsafe partial class ToggleButton : Node
                 value.CanExecuteChanged += OnCanExecuteChanged;
                 Clicked += ExecuteCommand;
             }
+            Destroyed -= ReleaseCommand;
+            if (value is not null)
+                Destroyed += ReleaseCommand;
             OnCanExecuteChanged(null, EventArgs.Empty);
         }
     }
@@ -1511,8 +1547,26 @@ public unsafe partial class ToggleButton : Node
             _command.Execute(_commandParameter);
     }
 
-    private void OnCanExecuteChanged(object? sender, EventArgs e) =>
+    private void ReleaseCommand()
+    {
+        if (_command is null)
+            return;
+        _command.CanExecuteChanged -= OnCanExecuteChanged;
+        Clicked -= ExecuteCommand;
+        _command = null;
+    }
+
+    private void OnCanExecuteChanged(object? sender, EventArgs e)
+    {
+        if (IsDestroyed)
+            return;
+        if (!Application.IsUiThread)
+        {
+            Application.Post(() => OnCanExecuteChanged(sender, e));
+            return;
+        }
         IsEnabled = _command?.CanExecute(_commandParameter) ?? true;
+    }
 
     private protected override bool DispatchKind(MimiEventDataBaseHeader* e)
     {
@@ -1972,6 +2026,9 @@ public unsafe partial class SplitButton : Node
                 value.CanExecuteChanged += OnCanExecuteChanged;
                 Clicked += ExecuteCommand;
             }
+            Destroyed -= ReleaseCommand;
+            if (value is not null)
+                Destroyed += ReleaseCommand;
             OnCanExecuteChanged(null, EventArgs.Empty);
         }
     }
@@ -1995,8 +2052,26 @@ public unsafe partial class SplitButton : Node
             _command.Execute(_commandParameter);
     }
 
-    private void OnCanExecuteChanged(object? sender, EventArgs e) =>
+    private void ReleaseCommand()
+    {
+        if (_command is null)
+            return;
+        _command.CanExecuteChanged -= OnCanExecuteChanged;
+        Clicked -= ExecuteCommand;
+        _command = null;
+    }
+
+    private void OnCanExecuteChanged(object? sender, EventArgs e)
+    {
+        if (IsDestroyed)
+            return;
+        if (!Application.IsUiThread)
+        {
+            Application.Post(() => OnCanExecuteChanged(sender, e));
+            return;
+        }
         IsEnabled = _command?.CanExecute(_commandParameter) ?? true;
+    }
 
     private protected override bool DispatchKind(MimiEventDataBaseHeader* e)
     {
@@ -5087,6 +5162,9 @@ public unsafe partial class Group : Node, IEnumerable<Node>
                 value.CanExecuteChanged += OnCanExecuteChanged;
                 Clicked += ExecuteCommand;
             }
+            Destroyed -= ReleaseCommand;
+            if (value is not null)
+                Destroyed += ReleaseCommand;
             OnCanExecuteChanged(null, EventArgs.Empty);
         }
     }
@@ -5108,6 +5186,15 @@ public unsafe partial class Group : Node, IEnumerable<Node>
     {
         if (_command?.CanExecute(_commandParameter) == true)
             _command.Execute(_commandParameter);
+    }
+
+    private void ReleaseCommand()
+    {
+        if (_command is null)
+            return;
+        _command.CanExecuteChanged -= OnCanExecuteChanged;
+        Clicked -= ExecuteCommand;
+        _command = null;
     }
 
     private void OnCanExecuteChanged(object? sender, EventArgs e) { }

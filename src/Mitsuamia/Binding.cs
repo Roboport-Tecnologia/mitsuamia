@@ -45,7 +45,7 @@ public static class Binding
         [CallerArgumentExpression(nameof(get))] string? path = null
     )
         where TNode : Node =>
-        new Link<TNode, T>(node, property, source, get, null, MemberName(path));
+        new Link<TNode, T>(node, property, source, get, null, MemberNames(path));
 
     /// <summary>Keeps a node's property and a view model's in step: two way. What the
     /// user changes (a field's text, a checkbox) is set on the view model.</summary>
@@ -58,24 +58,31 @@ public static class Binding
         [CallerArgumentExpression(nameof(get))] string? path = null
     )
         where TNode : Node =>
-        new Link<TNode, T>(node, property, source, get, set, MemberName(path));
+        new Link<TNode, T>(node, property, source, get, set, MemberNames(path));
 
-    /// <summary>The member a getter reads last: <c>() =&gt; vm.Repo.Name</c> is <c>Name</c>.
-    /// Anything else (a call, a sum) is null, and every change of the source updates it.</summary>
-    internal static string? MemberName(string? path)
+    /// <summary>The members a getter reads, when it's a chain of them: <c>() =&gt; vm.Repo.Name</c>
+    /// is <c>Repo</c> and <c>Name</c>, as either may change. Anything else (a call, a
+    /// sum, two members) is null, and every change of the source updates it.</summary>
+    internal static string[]? MemberNames(string? path)
     {
         if (path is null)
             return null;
         var arrow = path.IndexOf("=>", StringComparison.Ordinal);
-        var body = (arrow >= 0 ? path[(arrow + 2)..] : path).Trim().TrimEnd('!');
-        var dot = body.LastIndexOf('.');
-        var name = dot >= 0 ? body[(dot + 1)..] : body;
-        return
-            name.Length > 0
-            && (char.IsLetter(name[0]) || name[0] == '_')
-            && name.All(c => char.IsLetterOrDigit(c) || c == '_')
-            ? name
-            : null;
+        var body = (arrow >= 0 ? path[(arrow + 2)..] : path).Trim();
+        var segments = body.Replace("?.", ".", StringComparison.Ordinal).Split('.');
+        for (var i = 0; i < segments.Length; i++)
+        {
+            var name = segments[i].Trim().TrimEnd('!');
+            if (
+                name.Length == 0
+                || !(char.IsLetter(name[0]) || name[0] == '_')
+                || !name.All(c => char.IsLetterOrDigit(c) || c == '_')
+            )
+                return null;
+            segments[i] = name;
+        }
+        // The first is the source itself (vm), unless it's the only one.
+        return segments.Length == 1 ? segments : segments[1..];
     }
 
     private sealed class Link<TNode, T> : IDisposable
@@ -86,7 +93,7 @@ public static class Binding
         private readonly INotifyPropertyChanged _source;
         private readonly Func<T> _get;
         private readonly Action<T>? _set;
-        private readonly string? _name;
+        private readonly string[]? _names;
         private bool _updating;
         private bool _disposed;
 
@@ -96,7 +103,7 @@ public static class Binding
             INotifyPropertyChanged source,
             Func<T> get,
             Action<T>? set,
-            string? name
+            string[]? names
         )
         {
             _node = node;
@@ -104,7 +111,7 @@ public static class Binding
             _source = source;
             _get = get;
             _set = set;
-            _name = name;
+            _names = names;
             _source.PropertyChanged += OnSourceChanged;
             _node.Destroyed += Dispose;
             if (set is not null)
@@ -115,9 +122,9 @@ public static class Binding
         private void OnSourceChanged(object? sender, PropertyChangedEventArgs e)
         {
             if (
-                _name is not null
+                _names is not null
                 && !string.IsNullOrEmpty(e.PropertyName)
-                && e.PropertyName != _name
+                && Array.IndexOf(_names, e.PropertyName) < 0
             )
                 return;
             if (Application.IsUiThread)

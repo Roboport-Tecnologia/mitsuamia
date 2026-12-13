@@ -47,6 +47,20 @@ public static unsafe class Requests
 
         public override void Answer(MimiEventDataRequestHeader* header, MimiEventDataBaseHeader* e)
         {
+            // Reading the answer may throw (the app's own read): the task fails
+            // with it, rather than waiting for an answer that came.
+            try
+            {
+                Settle(header, e);
+            }
+            catch (Exception ex)
+            {
+                Completion.TrySetException(ex);
+            }
+        }
+
+        private void Settle(MimiEventDataRequestHeader* header, MimiEventDataBaseHeader* e)
+        {
             switch (header->outcome)
             {
                 case MimiRequestOutcome.MIMI_REQUEST_OUTCOME_COMPLETED:
@@ -113,8 +127,9 @@ public static unsafe class Requests
         pending.Request = request;
         Waiting.Add(pending);
         if (token.CanBeCanceled)
+            // Once the app has ended there's nothing to cancel: it cancelled them.
             pending.Registration = token.Register(() =>
-                Application.Post(() =>
+                Application.TryPost(() =>
                 {
                     // Its answer, cancelled, still comes, and ends it.
                     if (Waiting.Contains(pending))

@@ -37,17 +37,27 @@ internal sealed unsafe class Timer : IDisposable
     {
         if (e->userData is null || GCHandle.FromIntPtr((nint)e->userData).Target is not Timer timer)
             return;
-        // A one-shot timer ends once it has fired.
+        // A one-shot timer stops once it has fired, but stays the app's until
+        // it's destroyed.
         if (!timer._repeating)
-            timer.Forget();
+            timer.Dispose();
         timer._action();
     }
 
+    /// <summary>Stops it: from any thread, as an <see cref="IDisposable"/> may be.</summary>
     public void Dispose()
     {
         if (_timer.IsNull)
             return;
-        Mimi.mimiDestroyTimer(_timer);
+        // The app ended: its timers went with it, and fire no more.
+        if (!Application.IsUiThread)
+        {
+            if (!Application.TryPost(Dispose))
+                Forget();
+            return;
+        }
+        // Its handle is freed only once nothing can fire for it.
+        MitsuamiException.Check(Mimi.mimiDestroyTimer(_timer), "mimiDestroyTimer");
         Forget();
     }
 
