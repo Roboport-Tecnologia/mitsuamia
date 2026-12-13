@@ -99,6 +99,15 @@ public abstract unsafe partial class Node : INotifyPropertyChanged
         child.Parent = this;
     }
 
+    /// <summary>A child the library put in it: an extension's call made it there, or
+    /// moved it there (<c>parent=</c>, <c>reparents=</c>).</summary>
+    internal void Took(Node child)
+    {
+        child.Parent?._children.Remove(child);
+        _children.Add(child);
+        child.Parent = this;
+    }
+
     private protected void ClearChildren()
     {
         foreach (var child in ChildHost._children.ToArray())

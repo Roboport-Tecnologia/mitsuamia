@@ -129,7 +129,7 @@ internal sealed partial class ApiWriter(Registry registry)
         string Value,
         string Name,
         string Type,
-        string Default,
+        string? Default,
         string[] Kinds,
         string? Enum,
         string? Comment,
@@ -138,6 +138,17 @@ internal sealed partial class ApiWriter(Registry registry)
     {
         /// <summary>A path, in the platform's encoding (<c>path=</c>).</summary>
         public bool Path { get; init; }
+
+        /// <summary>The type's own empty value: what a getter reads while the value is
+        /// the platform's (a null <see cref="Default"/>).</summary>
+        public string Fallback { get; init; } = "default";
+
+        /// <summary>Kinds whose default differs (<c>defaults=</c>): null where it's the platform's.</summary>
+        public Dictionary<string, string?> KindDefaults { get; init; } = [];
+
+        /// <summary>The value before any set on a kind: null when the platform picks it.</summary>
+        public string? DefaultFor(string kind) =>
+            KindDefaults.TryGetValue(kind, out var d) ? d : Default;
     }
 
     private sealed record Event(
@@ -151,6 +162,10 @@ internal sealed partial class ApiWriter(Registry registry)
     private readonly List<Kind> _kinds = [];
     private readonly List<Prop> _props = [];
     private readonly List<Event> _events = [];
+
+    // The properties an extension's setter mirrors, by kind and property value:
+    // their classes let the setter's class update them.
+    private readonly HashSet<(string Kind, string Property)> _mirrored = [];
 
     public Dictionary<string, string> Write()
     {
@@ -184,6 +199,13 @@ internal sealed partial class ApiWriter(Registry registry)
             );
         }
 
+        foreach (var c in registry.Commands)
+        foreach (var p in c.Params.Where(p => p.Mirrors is not null))
+        {
+            var (output, property) = Mirror(c, p);
+            _mirrored.Add((output.Kind!, property));
+        }
+
         // A property that turns an event on is set by the event's handlers.
         var enablers = new Dictionary<string, string>();
         foreach (var s in registry.Structs.Where(s => s.ParentStruct == "MimiEventDataNodeHeader"))
@@ -208,23 +230,18 @@ internal sealed partial class ApiWriter(Registry registry)
                 var bare = v.Name[$"MIMI_{family}_PROPERTY_".Length..];
                 var name = PropertyNames.GetValueOrDefault($"{family}.{bare}")
                     ?? (family == "BOOL" ? BoolName(bare) : Names.Pascal(bare));
-                var propType = type;
-                var propDefault = fallback;
-                if (family == "ENUM")
-                {
-                    propType = EnumName(v.Attr("enum")!);
-                    propDefault = "default";
-                }
-                // The registry says a true default only in words; see docs/ARCHITECTURE.md.
-                if (family == "BOOL" && v.Comment is { } c && UnlessFalse().IsMatch(c))
-                    propDefault = "true";
+                var propType = family == "ENUM" ? EnumName(v.Attr("enum")!) : type;
+                var kindDefaults = (v.Attr("defaults") ?? "")
+                    .Split(' ', StringSplitOptions.RemoveEmptyEntries)
+                    .Select(d => d.Split('=', 2))
+                    .ToDictionary(d => d[0], d => DefaultValue(family, v, d[1]));
                 _props.Add(
                     new Prop(
                         family,
                         v.Name,
                         name,
                         propType,
-                        propDefault,
+                        DefaultValue(family, v, v.Attr("default")),
                         v.List("kinds"),
                         v.Attr("enum"),
                         v.Comment,
@@ -232,6 +249,8 @@ internal sealed partial class ApiWriter(Registry registry)
                     )
                     {
                         Path = v.Attr("path") == "true",
+                        Fallback = family == "ENUM" ? "default" : fallback,
+                        KindDefaults = kindDefaults,
                     }
                 );
             }
@@ -257,6 +276,45 @@ internal sealed partial class ApiWriter(Registry registry)
     }
 
     private static string EventName(StructType s) => s.Name["MimiEventData".Length..];
+
+    /// <summary>A setter's value's <c>mirrors=</c>: the output of the create call its
+    /// node came from (<c>made=</c>), and the property value it is.</summary>
+    private (Field Output, string Property) Mirror(Command setter, Field value)
+    {
+        var made = setter.Params[0].Made!.Split('.');
+        var parts = value.Mirrors!.Split('.', 2);
+        var create = registry.Commands.First(c => c.Name == made[0]);
+        var output = create.Params.First(p => p.Name == parts[0]);
+        if (output.Kind is null)
+            throw new InvalidOperationException(
+                $"{setter.Name}: {parts[0]} mirrors a property, so it needs a kind="
+            );
+        return (output, parts[1]);
+    }
+
+    /// <summary>A property's value before any set (<c>default=</c>) in C#: null when it's
+    /// <c>platform</c>, which picks it.</summary>
+    private string? DefaultValue(string family, EnumValue v, string? value) =>
+        value switch
+        {
+            null => throw new InvalidOperationException($"{v.Name} has no default="),
+            "platform" => null,
+            _ => family switch
+            {
+                "TEXT" => SymbolDisplay(value),
+                "BOOL" => value == "MIMI_TRUE" ? "true" : "false",
+                "NUMBER" or "INDEX" => value,
+                "ENUM" => $"{EnumName(v.Attr("enum")!)}.{EnumValue(v.Attr("enum")!, value)}",
+                "STRINGS" when value.Length == 0 => "[]",
+                _ => throw new InvalidOperationException($"{v.Name}: default=\"{value}\""),
+            },
+        };
+
+    private static string SymbolDisplay(string text) =>
+        "\""
+        + text.Replace("\\", "\\\\", StringComparison.Ordinal)
+            .Replace("\"", "\\\"", StringComparison.Ordinal)
+        + "\"";
 
     /// <summary><c>ENABLED</c>: <c>IsEnabled</c>; a verb or a noun keeps its name.</summary>
     private static string BoolName(string bare) => "Is" + Names.Pascal(bare);
@@ -484,7 +542,7 @@ internal sealed partial class ApiWriter(Registry registry)
         w.Line("}");
     }
 
-    private static void Property(Writer w, Kind kind, Prop p)
+    private void Property(Writer w, Kind kind, Prop p)
     {
         var field = "_" + Names.Lower(p.Name);
         var cls = kind.Class;
@@ -492,9 +550,9 @@ internal sealed partial class ApiWriter(Registry registry)
         w.Open($"public {p.Type} {p.Name}");
         w.Line($"get => {field};");
         w.Open("set");
-        // The value before the first set is a guess (§2.3), so that one always goes.
+        // While the platform picks the value, a set equal to the getter's still goes.
         w.Line(
-            $"if ({field}Set && EqualityComparer<{p.Type}>.Default.Equals({field}, value)) return;"
+            $"if ({field}Known && EqualityComparer<{p.Type}>.Default.Equals({field}, value)) return;"
         );
         w.Line(
             p.Family switch
@@ -510,12 +568,23 @@ internal sealed partial class ApiWriter(Registry registry)
                 _ => throw new InvalidOperationException(p.Family),
             }
         );
-        w.Line($"{field}Set = true;");
+        w.Line($"{field}Known = true;");
         w.Line($"Set(ref {field}, value);");
         w.Close();
         w.Close();
-        w.Line($"private {p.Type} {field} = {p.Default};");
-        w.Line($"private bool {field}Set;");
+        var initial = p.DefaultFor(kind.Name);
+        w.Line($"private {p.Type} {field} = {initial ?? p.Fallback};");
+        w.Line($"private bool {field}Known = {(initial is null ? "false" : "true")};");
+        if (_mirrored.Contains((kind.Name, p.Value)))
+        {
+            w.Line();
+            w.Line(
+                $"/// <summary>{p.Name} as an extension's setter set it, which calls the library itself.</summary>"
+            );
+            w.Line(
+                $"internal void Mirror{p.Name}({p.Type} value) {{ {field}Known = true; Set(ref {field}, value, nameof({p.Name})); }}"
+            );
+        }
         w.Line();
         w.Line($"/// <summary><see cref=\"{p.Name}\"/>, to bind.</summary>");
         w.Line(
@@ -968,9 +1037,36 @@ internal sealed partial class ApiWriter(Registry registry)
             w.Line(
                 $"    {Names.Upper(outputs[i].Name)} = {(OutputClass(outputs[i]) is { } c ? $"({c})" : "")}Adopt(made[{i - 1}]);"
             );
+        // The tree as the call left it: what it made inside an output, and what
+        // it moved there from wherever it was.
+        string Output(string name) => name == outputs[0].Name ? "this" : Names.Upper(name);
+        foreach (var o in outputs.Where(o => o.Parent is not null))
+            w.Line($"    {Output(o.Parent!)}.Took({Names.Upper(o.Name)});");
+        foreach (var m in inputs.Where(m => m.Reparents is not null))
+            w.Line(
+                m.Optional
+                    ? $"    if ({Names.Id(m.Name)} is not null) {Output(m.Reparents!)}.Took({Names.Id(m.Name)});"
+                    : $"    {Output(m.Reparents!)}.Took({Names.Id(m.Name)});"
+            );
         foreach (var m in inputs.Where(m => m.Type.IsCString))
-            if (setters.Any(c => SetterName(c, cls, tag) == Names.Upper(m.Name)))
-                w.Line($"    _{m.Name} = {Names.Id(m.Name)} ?? \"\";");
+            if (
+                setters.FirstOrDefault(c => SetterName(c, cls, tag) == Names.Upper(m.Name)) is { } s
+            )
+            {
+                if (s.Params[1].Mirrors is not null)
+                {
+                    var (output, property) = Mirror(s, s.Params[1]);
+                    var prop = _props.First(p => p.Value == property).Name;
+                    var target = Output(output.Name);
+                    w.Line($"    {target}.Mirror{prop}({Names.Id(m.Name)} ?? \"\");");
+                    // The user's edits are the output's, and this property's too.
+                    w.Line(
+                        $"    {target}.PropertyChanged += (_, e) => {{ if (e.PropertyName == nameof({OutputClass(output)}.{prop})) Changed(nameof({Names.Upper(m.Name)})); }};"
+                    );
+                }
+                else
+                    w.Line($"    _{m.Name} = {Names.Id(m.Name)} ?? \"\";");
+            }
         w.Line("}");
         w.Line();
         w.Open(
@@ -1018,7 +1114,24 @@ internal sealed partial class ApiWriter(Registry registry)
             var value = c.Params[1];
             var field = "_" + Names.Lower(name);
             w.Doc(c.Comment);
-            if (value.Type.IsCString)
+            if (value.Type.IsCString && value.Mirrors is not null)
+            {
+                // What the user edits is the output's: read it there.
+                var (output, property) = Mirror(c, value);
+                var prop = _props.First(p => p.Value == property).Name;
+                var target = Names.Upper(output.Name);
+                w.Open($"public string {name}");
+                w.Line($"get => {target}.{prop};");
+                w.Open("set");
+                var bytes = value.Path ? "Utf8.PathBytes" : "Utf8.Bytes";
+                w.Line(
+                    $"fixed (byte* v = {bytes}(value)) Check(Mimi.{c.Name}(Handle, v), \"{c.Name}\");"
+                );
+                w.Line($"{target}.Mirror{prop}(value);");
+                w.Close();
+                w.Close();
+            }
+            else if (value.Type.IsCString)
             {
                 w.Open($"public string {name}");
                 w.Line($"get => {field};");
@@ -1105,7 +1218,4 @@ internal sealed partial class ApiWriter(Registry registry)
 
     [GeneratedRegex("[A-Z][a-z0-9]*")]
     private static partial Regex Words();
-
-    [GeneratedRegex(@"\bunless set false\b")]
-    private static partial Regex UnlessFalse();
 }

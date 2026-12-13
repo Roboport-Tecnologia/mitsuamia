@@ -551,7 +551,7 @@ public static unsafe partial class Mimi
     );
 
     /// <summary>
-    /// Whether <c>node</c> exists: made and not destroyed, by the app or with its window, its row or its parent. It asks quietly: the answer is the result, and nothing goes to the messenger either way, so an app can check that a node it kept (for a timer, a request's answer) is still there. <c>MIMI_FALSE</c> on another thread than the instance's, and once the node is destroyed, before its <c>NODE_DESTROYED</c> too.
+    /// Whether <c>node</c> exists: made and not destroyed, by the app or with its window, its row or its parent. It asks quietly: the answer is the result, and nothing goes to the messenger either way, so an app can check that a node it kept (for a timer, a request's answer) is still there. <c>MIMI_FALSE</c> on another thread than the instance's, once the node is destroyed (before its <c>NODE_DESTROYED</c> too), and where no call can ask about nodes: from a tweak, a native view's <c>pfnCreate</c>, or <c>pfnDraw</c>.
     /// </summary>
     [LibraryImport(LibraryName, EntryPoint = "mimiIsNodeValid")]
     [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
@@ -1033,7 +1033,7 @@ public static unsafe partial class Mimi
     public static partial MimiResult mimiResultToString(MimiResult value, byte* buffer);
 
     /// <summary>
-    /// Selects the rows with these keys in a list, table or tree; none: no row is selected. Keys it doesn't have are kept, and selected once it has them. Not reported back as <c>ROW_SELECTION_CHANGED</c>.
+    /// Selects the rows with these keys in a list, table or tree; none: no row is selected. Keys it doesn't have are kept until its rows next change, and selected if they come with that change. Not reported back as <c>ROW_SELECTION_CHANGED</c>, nor are selected rows the app's changes of rows take out.
     /// <para/>
     /// <c>rows</c> points to <c>rowCount</c> keys.
     /// <para/>

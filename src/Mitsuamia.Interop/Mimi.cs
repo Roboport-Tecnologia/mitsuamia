@@ -47,34 +47,6 @@ public static unsafe partial class Mimi
     /// <summary>Whether a result is <c>MIMI_SUCCESS</c> itself.</summary>
     public static bool MIMI_UNQUALIFIED_SUCCESS(MimiResult result) => result == 0;
 
-    // The header's inline helpers, which the registry doesn't list.
-
-    /// <summary>A length in points.</summary>
-    public static MimiLength mimiLengthPoints(float points) =>
-        new() { unit = MimiLengthUnit.MIMI_LENGTH_UNIT_POINTS, value = points };
-
-    /// <summary>One of the platform's spacings.</summary>
-    public static MimiLength mimiLengthSpacing(MimiSpacing spacing) =>
-        new() { unit = MimiLengthUnit.MIMI_LENGTH_UNIT_SPACING, value = (float)spacing };
-
-    /// <summary>A percentage of the container's length.</summary>
-    public static MimiLength mimiLengthPercent(float percent) =>
-        new() { unit = MimiLengthUnit.MIMI_LENGTH_UNIT_PERCENT, value = percent };
-
-    /// <summary>A fraction of a grid's free space.</summary>
-    public static MimiLength mimiLengthFr(float fraction) =>
-        new() { unit = MimiLengthUnit.MIMI_LENGTH_UNIT_FR, value = fraction };
-
-    /// <summary>The same length on every side.</summary>
-    public static MimiEdges mimiEdgesAll(MimiLength length) =>
-        new()
-        {
-            top = length,
-            end = length,
-            bottom = length,
-            start = length,
-        };
-
     private static readonly List<Action<MimiInstance>> Loaders = [];
     private static MimiInstance _loaded;
 

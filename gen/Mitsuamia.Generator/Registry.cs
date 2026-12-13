@@ -32,7 +32,27 @@ internal sealed record Field(
 
     /// <summary>A path, in the platform's own encoding rather than UTF-8.</summary>
     public bool Path { get; init; }
+
+    /// <summary>For a create call's node output: the output it's made a child of.</summary>
+    public string? Parent { get; init; }
+
+    /// <summary>For a create info's node: the output the call moves it into.</summary>
+    public string? Reparents { get; init; }
+
+    /// <summary>For a setter's value: the output and the property it is
+    /// (<c>area.MIMI_TEXT_PROPERTY_VALUE</c>), which the user may change after.</summary>
+    public string? Mirrors { get; init; }
 }
+
+/// <summary>One of the header's inline functions, which fill in a struct: each
+/// member is set to a value (an enum's) or to a parameter.</summary>
+internal sealed record Helper(
+    string Name,
+    string Returns,
+    string? Comment,
+    IReadOnlyList<Field> Params,
+    IReadOnlyList<(string Member, string? Value, string? Param)> Sets
+);
 
 internal sealed record EnumValue(
     string Name,
@@ -138,6 +158,7 @@ internal sealed partial class Registry
     public List<Constant> Constants { get; } = [];
     public List<Command> Commands { get; } = [];
     public List<Extension> Extensions { get; } = [];
+    public List<Helper> Helpers { get; } = [];
 
     /// <summary><c>MIMI_CURRENT_API_VERSION</c>'s major, minor and patch.</summary>
     public (int Major, int Minor, int Patch) ApiVersion { get; private set; }
@@ -315,6 +336,25 @@ internal sealed partial class Registry
             );
             Enums[name] = type;
         }
+        foreach (var h in root.Element("helpers")?.Elements("helper") ?? [])
+            Helpers.Add(
+                new Helper(
+                    h.Attribute("name")!.Value,
+                    h.Attribute("returns")!.Value,
+                    NonEmpty(h.Attribute("comment")?.Value),
+                    [.. h.Elements("param").Select(ReadField)],
+                    [
+                        .. h.Elements("set")
+                            .Select(s =>
+                                (
+                                    s.Attribute("member")!.Value,
+                                    s.Attribute("value")?.Value,
+                                    s.Attribute("param")?.Value
+                                )
+                            ),
+                    ]
+                )
+            );
         foreach (var c in root.Element("commands")!.Elements("command"))
         {
             var proto = c.Element("proto")!;
@@ -397,6 +437,9 @@ internal sealed partial class Registry
             Kinds = Split(e?.Attribute("kinds")?.Value),
             Kind = e?.Attribute("kind")?.Value,
             Path = e?.Attribute("path")?.Value == "true",
+            Parent = e?.Attribute("parent")?.Value,
+            Reparents = e?.Attribute("reparents")?.Value,
+            Mirrors = e?.Attribute("mirrors")?.Value,
         };
     }
 

@@ -880,7 +880,7 @@ public static unsafe partial class Mimi
         MimiResult> _mimiSetWinUiPropertyROP;
 
     /// <summary>
-    /// Sets a XAML property of an element (a tweak's, or one inside it) by its name, the value in XAML's own syntax (<c>"8"</c>, <c>"True"</c>, <c>"Left"</c>, <c>"4,0,4,0"</c>), as markup sets it: an attached one as <c>"ScrollViewer.IsScrollInertiaEnabled"</c>. XAML resolves the name on the element's type and converts the value, so C needs no COM. A property the type hasn't, or a value that isn't one of it, fails, saying why. A tweak may call it.
+    /// Sets a XAML property of an element (a tweak's, or one inside it) by its name, the value in XAML's own syntax (<c>"8"</c>, <c>"True"</c>, <c>"Left"</c>, <c>"4,0,4,0"</c>), as markup sets it: an attached one as <c>"ScrollViewer.IsScrollInertiaEnabled"</c>. XAML resolves the name on the element's type and converts the value, so C needs no COM. A property the type hasn't, or a value that isn't one of it, fails, saying why. A value starting with <c>{</c> is a markup extension (<c>{ThemeResource …}</c>), as in markup. The app's own classes need XAML metadata C apps haven't: set their properties on the platform's elements inside. A tweak may call it.
     /// <para/>
     /// <c>element</c> is a live <c>IInspectable *</c> on the instance's thread; <c>name</c> and <c>value</c> are NUL-terminated strings.
     /// <para/>
@@ -898,7 +898,7 @@ public static unsafe partial class Mimi
     private static delegate* unmanaged[Cdecl]<void*, byte*, MimiResult> _mimiMergeWinUiResourcesROP;
 
     /// <summary>
-    /// Merges a <c>ResourceDictionary</c>, in XAML, into an element's resources, as markup's <c>MergedDictionaries</c> does: theme resources the element and what's in it then take (a chosen tab in the content's colour). A tweak may call it.
+    /// Merges a <c>ResourceDictionary</c>, in XAML, into an element's resources, as markup's <c>MergedDictionaries</c> does: theme resources the element and what's in it then take (a chosen tab in the content's colour). Each call merges another: merge once per element, in a view's <c>pfnCreate</c> or the first time a tweak runs, not each time (a tweak runs again after its node's props change).
     /// <para/>
     /// <c>element</c> is a live <c>IInspectable *</c> on the instance's thread; <c>resourceDictionaryXaml</c> is a NUL-terminated string.
     /// <para/>

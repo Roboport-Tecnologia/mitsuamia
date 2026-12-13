@@ -18,7 +18,7 @@
             <member optional="true">const <type>void</type>* <name>next</name></member>
             <member optional="true"><type>MimiNode</type> <name>parent</name></member>
             <member optional="true"><type>void</type>* <name>userData</name><comment>Given back in the column's events.</comment></member>
-            <member><type>MimiNode</type> <name>content</name><comment>What goes in the column: the field, or a row with it. It moves there from wherever it was.</comment></member>
+            <member reparents="column"><type>MimiNode</type> <name>content</name><comment>What goes in the column: the field, or a row with it. It moves there from wherever it was.</comment></member>
             <member><type>MimiNode</type> <name>field</name><comment>The text field the error marks: `content` itself, or a node in it.</comment></member>
         </type>
     </types>
@@ -30,7 +30,7 @@
             <param><type>MimiInstance</type> <name>instance</name></param>
             <param>const <type>MimiTextAreaCreateInfoROP</type>* <name>createInfo</name></param>
             <param kind="MIMI_NODE_KIND_CONTAINER"><type>MimiNode</type>* <name>column</name></param>
-            <param kind="MIMI_NODE_KIND_TEXT_AREA"><type>MimiNode</type>* <name>area</name></param>
+            <param kind="MIMI_NODE_KIND_TEXT_AREA" parent="column"><type>MimiNode</type>* <name>area</name></param>
             <comment>Makes a text area with a placeholder on every platform, as `TextAreaWithPlaceholder`: `*column`, sized and placed as any node, holding `*area`, the platform's text area, which grows to fill it. Set the text area's other properties (its accessible name, lines, read only) on `*area`, and its text and placeholder with `mimiSetTextAreaValueROP` and `mimiSetTextAreaPlaceholderROP`, so the hint follows them.
 
 `createInfo` points to a valid `MimiTextAreaCreateInfoROP`; `column` and `area` are valid for writes.</comment>
@@ -38,7 +38,7 @@
         <command successcodes="MIMI_SUCCESS" errorcodes="MIMI_ERROR_VALIDATION_FAILURE,MIMI_ERROR_HANDLE_INVALID,MIMI_ERROR_WRONG_THREAD,MIMI_ERROR_CALL_ORDER_INVALID,MIMI_ERROR_RUNTIME_FAILURE,MIMI_ERROR_FUNCTION_UNSUPPORTED">
             <proto><type>MimiResult</type> <name>mimiSetTextAreaValueROP</name></proto>
             <param made="mimiCreateTextAreaROP.column"><type>MimiNode</type> <name>column</name></param>
-            <param optional="true" len="null-terminated">const <type>char</type>* <name>value</name></param>
+            <param optional="true" len="null-terminated" mirrors="area.MIMI_TEXT_PROPERTY_VALUE">const <type>char</type>* <name>value</name></param>
             <comment>Sets a text area's text, which the user then edits: the hint shows while it's empty. `column` is the one `mimiCreateTextAreaROP` made.
 
 `value` is a NUL-terminated string.</comment>

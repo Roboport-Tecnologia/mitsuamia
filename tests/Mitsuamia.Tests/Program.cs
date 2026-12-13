@@ -687,6 +687,28 @@ static partial class Tests
             return Task.CompletedTask;
         });
 
+        yield return ("an extension's control mirrors its output and holds its children", () =>
+        {
+            var area = new Mitsuamia.Extras.TextArea(value: "hi");
+            // mirrors=: the value is its area's text, which the user edits.
+            Expect.Equal("hi", area.Area.Text);
+            var changed = new List<string?>();
+            area.PropertyChanged += (_, e) => changed.Add(e.PropertyName);
+            area.Value = "bye";
+            Expect.Equal("bye", area.Area.Text);
+            Expect.True(changed.Contains("Value"), "Value said it changed");
+            // parent=: the area is made inside it.
+            Expect.Equal<Node?>(area, area.Area.Parent);
+            // reparents=: the content moves from the row it was in.
+            var field = new TextInput("name");
+            var row = new Row(field);
+            var withError = new Mitsuamia.Extras.FieldWithError(field, field);
+            Expect.Equal<Node?>(withError, field.Parent);
+            Expect.Equal(0, row.Children.Count);
+            window.Content = new Column(area, withError, row);
+            return Task.CompletedTask;
+        });
+
         yield return ("a sidebar takes its sections", () =>
         {
             var sidebar = new Sidebar

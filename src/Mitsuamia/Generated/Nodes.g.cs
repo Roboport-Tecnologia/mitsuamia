@@ -21,15 +21,15 @@ public abstract unsafe partial class Node
         get => _toolTip;
         set
         {
-            if (_toolTipSet && EqualityComparer<string>.Default.Equals(_toolTip, value))
+            if (_toolTipKnown && EqualityComparer<string>.Default.Equals(_toolTip, value))
                 return;
             SetText(MimiTextProperty.MIMI_TEXT_PROPERTY_TOOLTIP, value);
-            _toolTipSet = true;
+            _toolTipKnown = true;
             Set(ref _toolTip, value);
         }
     }
     private string _toolTip = "";
-    private bool _toolTipSet;
+    private bool _toolTipKnown = true;
 
     /// <summary><see cref="ToolTip"/>, to bind.</summary>
     public static readonly NodeProperty<Node, string> ToolTipProperty = new(
@@ -48,15 +48,15 @@ public abstract unsafe partial class Node
         get => _testId;
         set
         {
-            if (_testIdSet && EqualityComparer<string>.Default.Equals(_testId, value))
+            if (_testIdKnown && EqualityComparer<string>.Default.Equals(_testId, value))
                 return;
             SetText(MimiTextProperty.MIMI_TEXT_PROPERTY_TEST_ID, value);
-            _testIdSet = true;
+            _testIdKnown = true;
             Set(ref _testId, value);
         }
     }
     private string _testId = "";
-    private bool _testIdSet;
+    private bool _testIdKnown = true;
 
     /// <summary><see cref="TestId"/>, to bind.</summary>
     public static readonly NodeProperty<Node, string> TestIdProperty = new(
@@ -76,17 +76,17 @@ public abstract unsafe partial class Node
         set
         {
             if (
-                _accessibleNameSet
+                _accessibleNameKnown
                 && EqualityComparer<string>.Default.Equals(_accessibleName, value)
             )
                 return;
             SetText(MimiTextProperty.MIMI_TEXT_PROPERTY_A11Y_LABEL, value);
-            _accessibleNameSet = true;
+            _accessibleNameKnown = true;
             Set(ref _accessibleName, value);
         }
     }
     private string _accessibleName = "";
-    private bool _accessibleNameSet;
+    private bool _accessibleNameKnown = true;
 
     /// <summary><see cref="AccessibleName"/>, to bind.</summary>
     public static readonly NodeProperty<Node, string> AccessibleNameProperty = new(
@@ -106,17 +106,17 @@ public abstract unsafe partial class Node
         set
         {
             if (
-                _accessibleDescriptionSet
+                _accessibleDescriptionKnown
                 && EqualityComparer<string>.Default.Equals(_accessibleDescription, value)
             )
                 return;
             SetText(MimiTextProperty.MIMI_TEXT_PROPERTY_A11Y_DESCRIPTION, value);
-            _accessibleDescriptionSet = true;
+            _accessibleDescriptionKnown = true;
             Set(ref _accessibleDescription, value);
         }
     }
     private string _accessibleDescription = "";
-    private bool _accessibleDescriptionSet;
+    private bool _accessibleDescriptionKnown = true;
 
     /// <summary><see cref="AccessibleDescription"/>, to bind.</summary>
     public static readonly NodeProperty<Node, string> AccessibleDescriptionProperty = new(
@@ -136,17 +136,17 @@ public abstract unsafe partial class Node
         set
         {
             if (
-                _accessibleValueSet
+                _accessibleValueKnown
                 && EqualityComparer<string>.Default.Equals(_accessibleValue, value)
             )
                 return;
             SetText(MimiTextProperty.MIMI_TEXT_PROPERTY_A11Y_VALUE, value);
-            _accessibleValueSet = true;
+            _accessibleValueKnown = true;
             Set(ref _accessibleValue, value);
         }
     }
     private string _accessibleValue = "";
-    private bool _accessibleValueSet;
+    private bool _accessibleValueKnown = true;
 
     /// <summary><see cref="AccessibleValue"/>, to bind.</summary>
     public static readonly NodeProperty<Node, string> AccessibleValueProperty = new(
@@ -166,17 +166,17 @@ public abstract unsafe partial class Node
         set
         {
             if (
-                _isAccessibilityHiddenSet
+                _isAccessibilityHiddenKnown
                 && EqualityComparer<bool>.Default.Equals(_isAccessibilityHidden, value)
             )
                 return;
             SetBool(MimiBoolProperty.MIMI_BOOL_PROPERTY_A11Y_HIDDEN, value);
-            _isAccessibilityHiddenSet = true;
+            _isAccessibilityHiddenKnown = true;
             Set(ref _isAccessibilityHidden, value);
         }
     }
     private bool _isAccessibilityHidden = false;
-    private bool _isAccessibilityHiddenSet;
+    private bool _isAccessibilityHiddenKnown = true;
 
     /// <summary><see cref="IsAccessibilityHidden"/>, to bind.</summary>
     public static readonly NodeProperty<Node, bool> IsAccessibilityHiddenProperty = new(
@@ -219,15 +219,15 @@ public abstract unsafe partial class Node
         get => _textAlign;
         set
         {
-            if (_textAlignSet && EqualityComparer<TextAlign>.Default.Equals(_textAlign, value))
+            if (_textAlignKnown && EqualityComparer<TextAlign>.Default.Equals(_textAlign, value))
                 return;
             SetEnum(MimiEnumProperty.MIMI_ENUM_PROPERTY_TEXT_ALIGN, (int)value);
-            _textAlignSet = true;
+            _textAlignKnown = true;
             Set(ref _textAlign, value);
         }
     }
-    private TextAlign _textAlign = default;
-    private bool _textAlignSet;
+    private TextAlign _textAlign = TextAlign.Start;
+    private bool _textAlignKnown = true;
 
     /// <summary><see cref="TextAlign"/>, to bind.</summary>
     public static readonly NodeProperty<Node, TextAlign> TextAlignProperty = new(
@@ -247,17 +247,17 @@ public abstract unsafe partial class Node
         set
         {
             if (
-                _textDirectionSet
+                _textDirectionKnown
                 && EqualityComparer<TextDirection>.Default.Equals(_textDirection, value)
             )
                 return;
             SetEnum(MimiEnumProperty.MIMI_ENUM_PROPERTY_TEXT_DIRECTION, (int)value);
-            _textDirectionSet = true;
+            _textDirectionKnown = true;
             Set(ref _textDirection, value);
         }
     }
-    private TextDirection _textDirection = default;
-    private bool _textDirectionSet;
+    private TextDirection _textDirection = TextDirection.Inherit;
+    private bool _textDirectionKnown = true;
 
     /// <summary><see cref="TextDirection"/>, to bind.</summary>
     public static readonly NodeProperty<Node, TextDirection> TextDirectionProperty = new(
@@ -389,15 +389,15 @@ public unsafe partial class Container : Node, IEnumerable<Node>
         get => _isHeader;
         set
         {
-            if (_isHeaderSet && EqualityComparer<bool>.Default.Equals(_isHeader, value))
+            if (_isHeaderKnown && EqualityComparer<bool>.Default.Equals(_isHeader, value))
                 return;
             SetBool(MimiBoolProperty.MIMI_BOOL_PROPERTY_HEADER, value);
-            _isHeaderSet = true;
+            _isHeaderKnown = true;
             Set(ref _isHeader, value);
         }
     }
     private bool _isHeader = false;
-    private bool _isHeaderSet;
+    private bool _isHeaderKnown = true;
 
     /// <summary><see cref="IsHeader"/>, to bind.</summary>
     public static readonly NodeProperty<Container, bool> IsHeaderProperty = new(
@@ -428,15 +428,15 @@ public unsafe partial class Container : Node, IEnumerable<Node>
         get => _isSidebarPane;
         set
         {
-            if (_isSidebarPaneSet && EqualityComparer<bool>.Default.Equals(_isSidebarPane, value))
+            if (_isSidebarPaneKnown && EqualityComparer<bool>.Default.Equals(_isSidebarPane, value))
                 return;
             SetBool(MimiBoolProperty.MIMI_BOOL_PROPERTY_SIDEBAR_PANE, value);
-            _isSidebarPaneSet = true;
+            _isSidebarPaneKnown = true;
             Set(ref _isSidebarPane, value);
         }
     }
     private bool _isSidebarPane = false;
-    private bool _isSidebarPaneSet;
+    private bool _isSidebarPaneKnown = true;
 
     /// <summary><see cref="IsSidebarPane"/>, to bind.</summary>
     public static readonly NodeProperty<Container, bool> IsSidebarPaneProperty = new(
@@ -455,15 +455,18 @@ public unsafe partial class Container : Node, IEnumerable<Node>
         get => _isClickThrough;
         set
         {
-            if (_isClickThroughSet && EqualityComparer<bool>.Default.Equals(_isClickThrough, value))
+            if (
+                _isClickThroughKnown
+                && EqualityComparer<bool>.Default.Equals(_isClickThrough, value)
+            )
                 return;
             SetBool(MimiBoolProperty.MIMI_BOOL_PROPERTY_CLICK_THROUGH, value);
-            _isClickThroughSet = true;
+            _isClickThroughKnown = true;
             Set(ref _isClickThrough, value);
         }
     }
     private bool _isClickThrough = false;
-    private bool _isClickThroughSet;
+    private bool _isClickThroughKnown = true;
 
     /// <summary><see cref="IsClickThrough"/>, to bind.</summary>
     public static readonly NodeProperty<Container, bool> IsClickThroughProperty = new(
@@ -506,15 +509,15 @@ public unsafe partial class Container : Node, IEnumerable<Node>
         get => _headerEdge;
         set
         {
-            if (_headerEdgeSet && EqualityComparer<HeaderEdge>.Default.Equals(_headerEdge, value))
+            if (_headerEdgeKnown && EqualityComparer<HeaderEdge>.Default.Equals(_headerEdge, value))
                 return;
             SetEnum(MimiEnumProperty.MIMI_ENUM_PROPERTY_HEADER_EDGE, (int)value);
-            _headerEdgeSet = true;
+            _headerEdgeKnown = true;
             Set(ref _headerEdge, value);
         }
     }
-    private HeaderEdge _headerEdge = default;
-    private bool _headerEdgeSet;
+    private HeaderEdge _headerEdge = HeaderEdge.Automatic;
+    private bool _headerEdgeKnown = true;
 
     /// <summary><see cref="HeaderEdge"/>, to bind.</summary>
     public static readonly NodeProperty<Container, HeaderEdge> HeaderEdgeProperty = new(
@@ -779,15 +782,15 @@ public unsafe partial class TextBlock : Node
         get => _text;
         set
         {
-            if (_textSet && EqualityComparer<string>.Default.Equals(_text, value))
+            if (_textKnown && EqualityComparer<string>.Default.Equals(_text, value))
                 return;
             SetText(MimiTextProperty.MIMI_TEXT_PROPERTY_TEXT, value);
-            _textSet = true;
+            _textKnown = true;
             Set(ref _text, value);
         }
     }
     private string _text = "";
-    private bool _textSet;
+    private bool _textKnown = true;
 
     /// <summary><see cref="Text"/>, to bind.</summary>
     public static readonly NodeProperty<TextBlock, string> TextProperty = new(
@@ -806,15 +809,15 @@ public unsafe partial class TextBlock : Node
         get => _isSelectable;
         set
         {
-            if (_isSelectableSet && EqualityComparer<bool>.Default.Equals(_isSelectable, value))
+            if (_isSelectableKnown && EqualityComparer<bool>.Default.Equals(_isSelectable, value))
                 return;
             SetBool(MimiBoolProperty.MIMI_BOOL_PROPERTY_SELECTABLE, value);
-            _isSelectableSet = true;
+            _isSelectableKnown = true;
             Set(ref _isSelectable, value);
         }
     }
     private bool _isSelectable = false;
-    private bool _isSelectableSet;
+    private bool _isSelectableKnown = true;
 
     /// <summary><see cref="IsSelectable"/>, to bind.</summary>
     public static readonly NodeProperty<TextBlock, bool> IsSelectableProperty = new(
@@ -833,15 +836,15 @@ public unsafe partial class TextBlock : Node
         get => _isItalic;
         set
         {
-            if (_isItalicSet && EqualityComparer<bool>.Default.Equals(_isItalic, value))
+            if (_isItalicKnown && EqualityComparer<bool>.Default.Equals(_isItalic, value))
                 return;
             SetBool(MimiBoolProperty.MIMI_BOOL_PROPERTY_ITALIC, value);
-            _isItalicSet = true;
+            _isItalicKnown = true;
             Set(ref _isItalic, value);
         }
     }
     private bool _isItalic = false;
-    private bool _isItalicSet;
+    private bool _isItalicKnown = true;
 
     /// <summary><see cref="IsItalic"/>, to bind.</summary>
     public static readonly NodeProperty<TextBlock, bool> IsItalicProperty = new(
@@ -860,15 +863,15 @@ public unsafe partial class TextBlock : Node
         get => _maxLines;
         set
         {
-            if (_maxLinesSet && EqualityComparer<double>.Default.Equals(_maxLines, value))
+            if (_maxLinesKnown && EqualityComparer<double>.Default.Equals(_maxLines, value))
                 return;
             SetNumber(MimiNumberProperty.MIMI_NUMBER_PROPERTY_MAX_LINES, value);
-            _maxLinesSet = true;
+            _maxLinesKnown = true;
             Set(ref _maxLines, value);
         }
     }
     private double _maxLines = 0;
-    private bool _maxLinesSet;
+    private bool _maxLinesKnown = true;
 
     /// <summary><see cref="MaxLines"/>, to bind.</summary>
     public static readonly NodeProperty<TextBlock, double> MaxLinesProperty = new(
@@ -887,15 +890,15 @@ public unsafe partial class TextBlock : Node
         get => _textStyle;
         set
         {
-            if (_textStyleSet && EqualityComparer<TextStyle>.Default.Equals(_textStyle, value))
+            if (_textStyleKnown && EqualityComparer<TextStyle>.Default.Equals(_textStyle, value))
                 return;
             SetEnum(MimiEnumProperty.MIMI_ENUM_PROPERTY_TEXT_STYLE, (int)value);
-            _textStyleSet = true;
+            _textStyleKnown = true;
             Set(ref _textStyle, value);
         }
     }
-    private TextStyle _textStyle = default;
-    private bool _textStyleSet;
+    private TextStyle _textStyle = TextStyle.Body;
+    private bool _textStyleKnown = true;
 
     /// <summary><see cref="TextStyle"/>, to bind.</summary>
     public static readonly NodeProperty<TextBlock, TextStyle> TextStyleProperty = new(
@@ -914,15 +917,15 @@ public unsafe partial class TextBlock : Node
         get => _fontWeight;
         set
         {
-            if (_fontWeightSet && EqualityComparer<FontWeight>.Default.Equals(_fontWeight, value))
+            if (_fontWeightKnown && EqualityComparer<FontWeight>.Default.Equals(_fontWeight, value))
                 return;
             SetEnum(MimiEnumProperty.MIMI_ENUM_PROPERTY_FONT_WEIGHT, (int)value);
-            _fontWeightSet = true;
+            _fontWeightKnown = true;
             Set(ref _fontWeight, value);
         }
     }
-    private FontWeight _fontWeight = default;
-    private bool _fontWeightSet;
+    private FontWeight _fontWeight = FontWeight.Regular;
+    private bool _fontWeightKnown = true;
 
     /// <summary><see cref="FontWeight"/>, to bind.</summary>
     public static readonly NodeProperty<TextBlock, FontWeight> FontWeightProperty = new(
@@ -941,15 +944,15 @@ public unsafe partial class TextBlock : Node
         get => _truncation;
         set
         {
-            if (_truncationSet && EqualityComparer<Truncation>.Default.Equals(_truncation, value))
+            if (_truncationKnown && EqualityComparer<Truncation>.Default.Equals(_truncation, value))
                 return;
             SetEnum(MimiEnumProperty.MIMI_ENUM_PROPERTY_TRUNCATION, (int)value);
-            _truncationSet = true;
+            _truncationKnown = true;
             Set(ref _truncation, value);
         }
     }
-    private Truncation _truncation = default;
-    private bool _truncationSet;
+    private Truncation _truncation = Truncation.End;
+    private bool _truncationKnown = true;
 
     /// <summary><see cref="Truncation"/>, to bind.</summary>
     public static readonly NodeProperty<TextBlock, Truncation> TruncationProperty = new(
@@ -968,15 +971,15 @@ public unsafe partial class TextBlock : Node
         get => _textColor;
         set
         {
-            if (_textColorSet && EqualityComparer<Color>.Default.Equals(_textColor, value))
+            if (_textColorKnown && EqualityComparer<Color>.Default.Equals(_textColor, value))
                 return;
             SetColor(MimiColorProperty.MIMI_COLOR_PROPERTY_TEXT, value);
-            _textColorSet = true;
+            _textColorKnown = true;
             Set(ref _textColor, value);
         }
     }
     private Color _textColor = default;
-    private bool _textColorSet;
+    private bool _textColorKnown = false;
 
     /// <summary><see cref="TextColor"/>, to bind.</summary>
     public static readonly NodeProperty<TextBlock, Color> TextColorProperty = new(
@@ -1046,15 +1049,15 @@ public unsafe partial class Button : Node
         get => _label;
         set
         {
-            if (_labelSet && EqualityComparer<string>.Default.Equals(_label, value))
+            if (_labelKnown && EqualityComparer<string>.Default.Equals(_label, value))
                 return;
             SetText(MimiTextProperty.MIMI_TEXT_PROPERTY_LABEL, value);
-            _labelSet = true;
+            _labelKnown = true;
             Set(ref _label, value);
         }
     }
     private string _label = "";
-    private bool _labelSet;
+    private bool _labelKnown = true;
 
     /// <summary><see cref="Label"/>, to bind.</summary>
     public static readonly NodeProperty<Button, string> LabelProperty = new(
@@ -1073,15 +1076,15 @@ public unsafe partial class Button : Node
         get => _icon;
         set
         {
-            if (_iconSet && EqualityComparer<string>.Default.Equals(_icon, value))
+            if (_iconKnown && EqualityComparer<string>.Default.Equals(_icon, value))
                 return;
             SetText(MimiTextProperty.MIMI_TEXT_PROPERTY_ICON, value);
-            _iconSet = true;
+            _iconKnown = true;
             Set(ref _icon, value);
         }
     }
     private string _icon = "";
-    private bool _iconSet;
+    private bool _iconKnown = true;
 
     /// <summary><see cref="Icon"/>, to bind.</summary>
     public static readonly NodeProperty<Button, string> IconProperty = new(
@@ -1100,15 +1103,15 @@ public unsafe partial class Button : Node
         get => _isEnabled;
         set
         {
-            if (_isEnabledSet && EqualityComparer<bool>.Default.Equals(_isEnabled, value))
+            if (_isEnabledKnown && EqualityComparer<bool>.Default.Equals(_isEnabled, value))
                 return;
             SetBool(MimiBoolProperty.MIMI_BOOL_PROPERTY_ENABLED, value);
-            _isEnabledSet = true;
+            _isEnabledKnown = true;
             Set(ref _isEnabled, value);
         }
     }
     private bool _isEnabled = true;
-    private bool _isEnabledSet;
+    private bool _isEnabledKnown = true;
 
     /// <summary><see cref="IsEnabled"/>, to bind.</summary>
     public static readonly NodeProperty<Button, bool> IsEnabledProperty = new(
@@ -1127,15 +1130,15 @@ public unsafe partial class Button : Node
         get => _isIconOnly;
         set
         {
-            if (_isIconOnlySet && EqualityComparer<bool>.Default.Equals(_isIconOnly, value))
+            if (_isIconOnlyKnown && EqualityComparer<bool>.Default.Equals(_isIconOnly, value))
                 return;
             SetBool(MimiBoolProperty.MIMI_BOOL_PROPERTY_ICON_ONLY, value);
-            _isIconOnlySet = true;
+            _isIconOnlyKnown = true;
             Set(ref _isIconOnly, value);
         }
     }
     private bool _isIconOnly = false;
-    private bool _isIconOnlySet;
+    private bool _isIconOnlyKnown = true;
 
     /// <summary><see cref="IsIconOnly"/>, to bind.</summary>
     public static readonly NodeProperty<Button, bool> IsIconOnlyProperty = new(
@@ -1154,15 +1157,15 @@ public unsafe partial class Button : Node
         get => _role;
         set
         {
-            if (_roleSet && EqualityComparer<ButtonRole>.Default.Equals(_role, value))
+            if (_roleKnown && EqualityComparer<ButtonRole>.Default.Equals(_role, value))
                 return;
             SetEnum(MimiEnumProperty.MIMI_ENUM_PROPERTY_BUTTON_ROLE, (int)value);
-            _roleSet = true;
+            _roleKnown = true;
             Set(ref _role, value);
         }
     }
-    private ButtonRole _role = default;
-    private bool _roleSet;
+    private ButtonRole _role = ButtonRole.Normal;
+    private bool _roleKnown = true;
 
     /// <summary><see cref="Role"/>, to bind.</summary>
     public static readonly NodeProperty<Button, ButtonRole> RoleProperty = new(
@@ -1181,15 +1184,15 @@ public unsafe partial class Button : Node
         get => _style;
         set
         {
-            if (_styleSet && EqualityComparer<ButtonStyle>.Default.Equals(_style, value))
+            if (_styleKnown && EqualityComparer<ButtonStyle>.Default.Equals(_style, value))
                 return;
             SetEnum(MimiEnumProperty.MIMI_ENUM_PROPERTY_BUTTON_STYLE, (int)value);
-            _styleSet = true;
+            _styleKnown = true;
             Set(ref _style, value);
         }
     }
-    private ButtonStyle _style = default;
-    private bool _styleSet;
+    private ButtonStyle _style = ButtonStyle.Automatic;
+    private bool _styleKnown = true;
 
     /// <summary><see cref="Style"/>, to bind.</summary>
     public static readonly NodeProperty<Button, ButtonStyle> StyleProperty = new(
@@ -1208,15 +1211,15 @@ public unsafe partial class Button : Node
         get => _textColor;
         set
         {
-            if (_textColorSet && EqualityComparer<Color>.Default.Equals(_textColor, value))
+            if (_textColorKnown && EqualityComparer<Color>.Default.Equals(_textColor, value))
                 return;
             SetColor(MimiColorProperty.MIMI_COLOR_PROPERTY_TEXT, value);
-            _textColorSet = true;
+            _textColorKnown = true;
             Set(ref _textColor, value);
         }
     }
     private Color _textColor = default;
-    private bool _textColorSet;
+    private bool _textColorKnown = false;
 
     /// <summary><see cref="TextColor"/>, to bind.</summary>
     public static readonly NodeProperty<Button, Color> TextColorProperty = new(
@@ -1374,15 +1377,15 @@ public unsafe partial class ToggleButton : Node
         get => _label;
         set
         {
-            if (_labelSet && EqualityComparer<string>.Default.Equals(_label, value))
+            if (_labelKnown && EqualityComparer<string>.Default.Equals(_label, value))
                 return;
             SetText(MimiTextProperty.MIMI_TEXT_PROPERTY_LABEL, value);
-            _labelSet = true;
+            _labelKnown = true;
             Set(ref _label, value);
         }
     }
     private string _label = "";
-    private bool _labelSet;
+    private bool _labelKnown = true;
 
     /// <summary><see cref="Label"/>, to bind.</summary>
     public static readonly NodeProperty<ToggleButton, string> LabelProperty = new(
@@ -1401,15 +1404,15 @@ public unsafe partial class ToggleButton : Node
         get => _icon;
         set
         {
-            if (_iconSet && EqualityComparer<string>.Default.Equals(_icon, value))
+            if (_iconKnown && EqualityComparer<string>.Default.Equals(_icon, value))
                 return;
             SetText(MimiTextProperty.MIMI_TEXT_PROPERTY_ICON, value);
-            _iconSet = true;
+            _iconKnown = true;
             Set(ref _icon, value);
         }
     }
     private string _icon = "";
-    private bool _iconSet;
+    private bool _iconKnown = true;
 
     /// <summary><see cref="Icon"/>, to bind.</summary>
     public static readonly NodeProperty<ToggleButton, string> IconProperty = new(
@@ -1428,15 +1431,15 @@ public unsafe partial class ToggleButton : Node
         get => _isEnabled;
         set
         {
-            if (_isEnabledSet && EqualityComparer<bool>.Default.Equals(_isEnabled, value))
+            if (_isEnabledKnown && EqualityComparer<bool>.Default.Equals(_isEnabled, value))
                 return;
             SetBool(MimiBoolProperty.MIMI_BOOL_PROPERTY_ENABLED, value);
-            _isEnabledSet = true;
+            _isEnabledKnown = true;
             Set(ref _isEnabled, value);
         }
     }
     private bool _isEnabled = true;
-    private bool _isEnabledSet;
+    private bool _isEnabledKnown = true;
 
     /// <summary><see cref="IsEnabled"/>, to bind.</summary>
     public static readonly NodeProperty<ToggleButton, bool> IsEnabledProperty = new(
@@ -1455,15 +1458,15 @@ public unsafe partial class ToggleButton : Node
         get => _isChecked;
         set
         {
-            if (_isCheckedSet && EqualityComparer<bool>.Default.Equals(_isChecked, value))
+            if (_isCheckedKnown && EqualityComparer<bool>.Default.Equals(_isChecked, value))
                 return;
             SetBool(MimiBoolProperty.MIMI_BOOL_PROPERTY_CHECKED, value);
-            _isCheckedSet = true;
+            _isCheckedKnown = true;
             Set(ref _isChecked, value);
         }
     }
     private bool _isChecked = false;
-    private bool _isCheckedSet;
+    private bool _isCheckedKnown = true;
 
     /// <summary><see cref="IsChecked"/>, to bind.</summary>
     public static readonly NodeProperty<ToggleButton, bool> IsCheckedProperty = new(
@@ -1482,15 +1485,15 @@ public unsafe partial class ToggleButton : Node
         get => _isIconOnly;
         set
         {
-            if (_isIconOnlySet && EqualityComparer<bool>.Default.Equals(_isIconOnly, value))
+            if (_isIconOnlyKnown && EqualityComparer<bool>.Default.Equals(_isIconOnly, value))
                 return;
             SetBool(MimiBoolProperty.MIMI_BOOL_PROPERTY_ICON_ONLY, value);
-            _isIconOnlySet = true;
+            _isIconOnlyKnown = true;
             Set(ref _isIconOnly, value);
         }
     }
     private bool _isIconOnly = false;
-    private bool _isIconOnlySet;
+    private bool _isIconOnlyKnown = true;
 
     /// <summary><see cref="IsIconOnly"/>, to bind.</summary>
     public static readonly NodeProperty<ToggleButton, bool> IsIconOnlyProperty = new(
@@ -1509,15 +1512,15 @@ public unsafe partial class ToggleButton : Node
         get => _style;
         set
         {
-            if (_styleSet && EqualityComparer<ButtonStyle>.Default.Equals(_style, value))
+            if (_styleKnown && EqualityComparer<ButtonStyle>.Default.Equals(_style, value))
                 return;
             SetEnum(MimiEnumProperty.MIMI_ENUM_PROPERTY_BUTTON_STYLE, (int)value);
-            _styleSet = true;
+            _styleKnown = true;
             Set(ref _style, value);
         }
     }
-    private ButtonStyle _style = default;
-    private bool _styleSet;
+    private ButtonStyle _style = ButtonStyle.Automatic;
+    private bool _styleKnown = true;
 
     /// <summary><see cref="Style"/>, to bind.</summary>
     public static readonly NodeProperty<ToggleButton, ButtonStyle> StyleProperty = new(
@@ -1536,15 +1539,15 @@ public unsafe partial class ToggleButton : Node
         get => _textColor;
         set
         {
-            if (_textColorSet && EqualityComparer<Color>.Default.Equals(_textColor, value))
+            if (_textColorKnown && EqualityComparer<Color>.Default.Equals(_textColor, value))
                 return;
             SetColor(MimiColorProperty.MIMI_COLOR_PROPERTY_TEXT, value);
-            _textColorSet = true;
+            _textColorKnown = true;
             Set(ref _textColor, value);
         }
     }
     private Color _textColor = default;
-    private bool _textColorSet;
+    private bool _textColorKnown = false;
 
     /// <summary><see cref="TextColor"/>, to bind.</summary>
     public static readonly NodeProperty<ToggleButton, Color> TextColorProperty = new(
@@ -1722,15 +1725,15 @@ public unsafe partial class MenuButton : Node
         get => _label;
         set
         {
-            if (_labelSet && EqualityComparer<string>.Default.Equals(_label, value))
+            if (_labelKnown && EqualityComparer<string>.Default.Equals(_label, value))
                 return;
             SetText(MimiTextProperty.MIMI_TEXT_PROPERTY_LABEL, value);
-            _labelSet = true;
+            _labelKnown = true;
             Set(ref _label, value);
         }
     }
     private string _label = "";
-    private bool _labelSet;
+    private bool _labelKnown = true;
 
     /// <summary><see cref="Label"/>, to bind.</summary>
     public static readonly NodeProperty<MenuButton, string> LabelProperty = new(
@@ -1749,15 +1752,15 @@ public unsafe partial class MenuButton : Node
         get => _icon;
         set
         {
-            if (_iconSet && EqualityComparer<string>.Default.Equals(_icon, value))
+            if (_iconKnown && EqualityComparer<string>.Default.Equals(_icon, value))
                 return;
             SetText(MimiTextProperty.MIMI_TEXT_PROPERTY_ICON, value);
-            _iconSet = true;
+            _iconKnown = true;
             Set(ref _icon, value);
         }
     }
     private string _icon = "";
-    private bool _iconSet;
+    private bool _iconKnown = true;
 
     /// <summary><see cref="Icon"/>, to bind.</summary>
     public static readonly NodeProperty<MenuButton, string> IconProperty = new(
@@ -1776,15 +1779,15 @@ public unsafe partial class MenuButton : Node
         get => _isEnabled;
         set
         {
-            if (_isEnabledSet && EqualityComparer<bool>.Default.Equals(_isEnabled, value))
+            if (_isEnabledKnown && EqualityComparer<bool>.Default.Equals(_isEnabled, value))
                 return;
             SetBool(MimiBoolProperty.MIMI_BOOL_PROPERTY_ENABLED, value);
-            _isEnabledSet = true;
+            _isEnabledKnown = true;
             Set(ref _isEnabled, value);
         }
     }
     private bool _isEnabled = true;
-    private bool _isEnabledSet;
+    private bool _isEnabledKnown = true;
 
     /// <summary><see cref="IsEnabled"/>, to bind.</summary>
     public static readonly NodeProperty<MenuButton, bool> IsEnabledProperty = new(
@@ -1803,15 +1806,15 @@ public unsafe partial class MenuButton : Node
         get => _isIconOnly;
         set
         {
-            if (_isIconOnlySet && EqualityComparer<bool>.Default.Equals(_isIconOnly, value))
+            if (_isIconOnlyKnown && EqualityComparer<bool>.Default.Equals(_isIconOnly, value))
                 return;
             SetBool(MimiBoolProperty.MIMI_BOOL_PROPERTY_ICON_ONLY, value);
-            _isIconOnlySet = true;
+            _isIconOnlyKnown = true;
             Set(ref _isIconOnly, value);
         }
     }
     private bool _isIconOnly = false;
-    private bool _isIconOnlySet;
+    private bool _isIconOnlyKnown = true;
 
     /// <summary><see cref="IsIconOnly"/>, to bind.</summary>
     public static readonly NodeProperty<MenuButton, bool> IsIconOnlyProperty = new(
@@ -1830,15 +1833,15 @@ public unsafe partial class MenuButton : Node
         get => _style;
         set
         {
-            if (_styleSet && EqualityComparer<ButtonStyle>.Default.Equals(_style, value))
+            if (_styleKnown && EqualityComparer<ButtonStyle>.Default.Equals(_style, value))
                 return;
             SetEnum(MimiEnumProperty.MIMI_ENUM_PROPERTY_BUTTON_STYLE, (int)value);
-            _styleSet = true;
+            _styleKnown = true;
             Set(ref _style, value);
         }
     }
-    private ButtonStyle _style = default;
-    private bool _styleSet;
+    private ButtonStyle _style = ButtonStyle.Automatic;
+    private bool _styleKnown = true;
 
     /// <summary><see cref="Style"/>, to bind.</summary>
     public static readonly NodeProperty<MenuButton, ButtonStyle> StyleProperty = new(
@@ -1857,15 +1860,15 @@ public unsafe partial class MenuButton : Node
         get => _textColor;
         set
         {
-            if (_textColorSet && EqualityComparer<Color>.Default.Equals(_textColor, value))
+            if (_textColorKnown && EqualityComparer<Color>.Default.Equals(_textColor, value))
                 return;
             SetColor(MimiColorProperty.MIMI_COLOR_PROPERTY_TEXT, value);
-            _textColorSet = true;
+            _textColorKnown = true;
             Set(ref _textColor, value);
         }
     }
     private Color _textColor = default;
-    private bool _textColorSet;
+    private bool _textColorKnown = false;
 
     /// <summary><see cref="TextColor"/>, to bind.</summary>
     public static readonly NodeProperty<MenuButton, Color> TextColorProperty = new(
@@ -1941,15 +1944,15 @@ public unsafe partial class SplitButton : Node
         get => _label;
         set
         {
-            if (_labelSet && EqualityComparer<string>.Default.Equals(_label, value))
+            if (_labelKnown && EqualityComparer<string>.Default.Equals(_label, value))
                 return;
             SetText(MimiTextProperty.MIMI_TEXT_PROPERTY_LABEL, value);
-            _labelSet = true;
+            _labelKnown = true;
             Set(ref _label, value);
         }
     }
     private string _label = "";
-    private bool _labelSet;
+    private bool _labelKnown = true;
 
     /// <summary><see cref="Label"/>, to bind.</summary>
     public static readonly NodeProperty<SplitButton, string> LabelProperty = new(
@@ -1968,15 +1971,15 @@ public unsafe partial class SplitButton : Node
         get => _icon;
         set
         {
-            if (_iconSet && EqualityComparer<string>.Default.Equals(_icon, value))
+            if (_iconKnown && EqualityComparer<string>.Default.Equals(_icon, value))
                 return;
             SetText(MimiTextProperty.MIMI_TEXT_PROPERTY_ICON, value);
-            _iconSet = true;
+            _iconKnown = true;
             Set(ref _icon, value);
         }
     }
     private string _icon = "";
-    private bool _iconSet;
+    private bool _iconKnown = true;
 
     /// <summary><see cref="Icon"/>, to bind.</summary>
     public static readonly NodeProperty<SplitButton, string> IconProperty = new(
@@ -1995,15 +1998,15 @@ public unsafe partial class SplitButton : Node
         get => _isEnabled;
         set
         {
-            if (_isEnabledSet && EqualityComparer<bool>.Default.Equals(_isEnabled, value))
+            if (_isEnabledKnown && EqualityComparer<bool>.Default.Equals(_isEnabled, value))
                 return;
             SetBool(MimiBoolProperty.MIMI_BOOL_PROPERTY_ENABLED, value);
-            _isEnabledSet = true;
+            _isEnabledKnown = true;
             Set(ref _isEnabled, value);
         }
     }
     private bool _isEnabled = true;
-    private bool _isEnabledSet;
+    private bool _isEnabledKnown = true;
 
     /// <summary><see cref="IsEnabled"/>, to bind.</summary>
     public static readonly NodeProperty<SplitButton, bool> IsEnabledProperty = new(
@@ -2022,15 +2025,15 @@ public unsafe partial class SplitButton : Node
         get => _isIconOnly;
         set
         {
-            if (_isIconOnlySet && EqualityComparer<bool>.Default.Equals(_isIconOnly, value))
+            if (_isIconOnlyKnown && EqualityComparer<bool>.Default.Equals(_isIconOnly, value))
                 return;
             SetBool(MimiBoolProperty.MIMI_BOOL_PROPERTY_ICON_ONLY, value);
-            _isIconOnlySet = true;
+            _isIconOnlyKnown = true;
             Set(ref _isIconOnly, value);
         }
     }
     private bool _isIconOnly = false;
-    private bool _isIconOnlySet;
+    private bool _isIconOnlyKnown = true;
 
     /// <summary><see cref="IsIconOnly"/>, to bind.</summary>
     public static readonly NodeProperty<SplitButton, bool> IsIconOnlyProperty = new(
@@ -2049,15 +2052,15 @@ public unsafe partial class SplitButton : Node
         get => _style;
         set
         {
-            if (_styleSet && EqualityComparer<ButtonStyle>.Default.Equals(_style, value))
+            if (_styleKnown && EqualityComparer<ButtonStyle>.Default.Equals(_style, value))
                 return;
             SetEnum(MimiEnumProperty.MIMI_ENUM_PROPERTY_BUTTON_STYLE, (int)value);
-            _styleSet = true;
+            _styleKnown = true;
             Set(ref _style, value);
         }
     }
-    private ButtonStyle _style = default;
-    private bool _styleSet;
+    private ButtonStyle _style = ButtonStyle.Automatic;
+    private bool _styleKnown = true;
 
     /// <summary><see cref="Style"/>, to bind.</summary>
     public static readonly NodeProperty<SplitButton, ButtonStyle> StyleProperty = new(
@@ -2076,15 +2079,15 @@ public unsafe partial class SplitButton : Node
         get => _textColor;
         set
         {
-            if (_textColorSet && EqualityComparer<Color>.Default.Equals(_textColor, value))
+            if (_textColorKnown && EqualityComparer<Color>.Default.Equals(_textColor, value))
                 return;
             SetColor(MimiColorProperty.MIMI_COLOR_PROPERTY_TEXT, value);
-            _textColorSet = true;
+            _textColorKnown = true;
             Set(ref _textColor, value);
         }
     }
     private Color _textColor = default;
-    private bool _textColorSet;
+    private bool _textColorKnown = false;
 
     /// <summary><see cref="TextColor"/>, to bind.</summary>
     public static readonly NodeProperty<SplitButton, Color> TextColorProperty = new(
@@ -2242,15 +2245,15 @@ public unsafe partial class TextInput : Node
         get => _text;
         set
         {
-            if (_textSet && EqualityComparer<string>.Default.Equals(_text, value))
+            if (_textKnown && EqualityComparer<string>.Default.Equals(_text, value))
                 return;
             SetText(MimiTextProperty.MIMI_TEXT_PROPERTY_VALUE, value);
-            _textSet = true;
+            _textKnown = true;
             Set(ref _text, value);
         }
     }
     private string _text = "";
-    private bool _textSet;
+    private bool _textKnown = true;
 
     /// <summary><see cref="Text"/>, to bind.</summary>
     public static readonly NodeProperty<TextInput, string> TextProperty = new(
@@ -2269,15 +2272,15 @@ public unsafe partial class TextInput : Node
         get => _placeholder;
         set
         {
-            if (_placeholderSet && EqualityComparer<string>.Default.Equals(_placeholder, value))
+            if (_placeholderKnown && EqualityComparer<string>.Default.Equals(_placeholder, value))
                 return;
             SetText(MimiTextProperty.MIMI_TEXT_PROPERTY_PLACEHOLDER, value);
-            _placeholderSet = true;
+            _placeholderKnown = true;
             Set(ref _placeholder, value);
         }
     }
     private string _placeholder = "";
-    private bool _placeholderSet;
+    private bool _placeholderKnown = true;
 
     /// <summary><see cref="Placeholder"/>, to bind.</summary>
     public static readonly NodeProperty<TextInput, string> PlaceholderProperty = new(
@@ -2296,15 +2299,15 @@ public unsafe partial class TextInput : Node
         get => _error;
         set
         {
-            if (_errorSet && EqualityComparer<string>.Default.Equals(_error, value))
+            if (_errorKnown && EqualityComparer<string>.Default.Equals(_error, value))
                 return;
             SetText(MimiTextProperty.MIMI_TEXT_PROPERTY_ERROR, value);
-            _errorSet = true;
+            _errorKnown = true;
             Set(ref _error, value);
         }
     }
     private string _error = "";
-    private bool _errorSet;
+    private bool _errorKnown = true;
 
     /// <summary><see cref="Error"/>, to bind.</summary>
     public static readonly NodeProperty<TextInput, string> ErrorProperty = new(
@@ -2323,15 +2326,15 @@ public unsafe partial class TextInput : Node
         get => _isEnabled;
         set
         {
-            if (_isEnabledSet && EqualityComparer<bool>.Default.Equals(_isEnabled, value))
+            if (_isEnabledKnown && EqualityComparer<bool>.Default.Equals(_isEnabled, value))
                 return;
             SetBool(MimiBoolProperty.MIMI_BOOL_PROPERTY_ENABLED, value);
-            _isEnabledSet = true;
+            _isEnabledKnown = true;
             Set(ref _isEnabled, value);
         }
     }
     private bool _isEnabled = true;
-    private bool _isEnabledSet;
+    private bool _isEnabledKnown = true;
 
     /// <summary><see cref="IsEnabled"/>, to bind.</summary>
     public static readonly NodeProperty<TextInput, bool> IsEnabledProperty = new(
@@ -2350,15 +2353,15 @@ public unsafe partial class TextInput : Node
         get => _isReadOnly;
         set
         {
-            if (_isReadOnlySet && EqualityComparer<bool>.Default.Equals(_isReadOnly, value))
+            if (_isReadOnlyKnown && EqualityComparer<bool>.Default.Equals(_isReadOnly, value))
                 return;
             SetBool(MimiBoolProperty.MIMI_BOOL_PROPERTY_READ_ONLY, value);
-            _isReadOnlySet = true;
+            _isReadOnlyKnown = true;
             Set(ref _isReadOnly, value);
         }
     }
     private bool _isReadOnly = false;
-    private bool _isReadOnlySet;
+    private bool _isReadOnlyKnown = true;
 
     /// <summary><see cref="IsReadOnly"/>, to bind.</summary>
     public static readonly NodeProperty<TextInput, bool> IsReadOnlyProperty = new(
@@ -2377,15 +2380,15 @@ public unsafe partial class TextInput : Node
         get => _textStyle;
         set
         {
-            if (_textStyleSet && EqualityComparer<TextStyle>.Default.Equals(_textStyle, value))
+            if (_textStyleKnown && EqualityComparer<TextStyle>.Default.Equals(_textStyle, value))
                 return;
             SetEnum(MimiEnumProperty.MIMI_ENUM_PROPERTY_TEXT_STYLE, (int)value);
-            _textStyleSet = true;
+            _textStyleKnown = true;
             Set(ref _textStyle, value);
         }
     }
-    private TextStyle _textStyle = default;
-    private bool _textStyleSet;
+    private TextStyle _textStyle = TextStyle.Body;
+    private bool _textStyleKnown = true;
 
     /// <summary><see cref="TextStyle"/>, to bind.</summary>
     public static readonly NodeProperty<TextInput, TextStyle> TextStyleProperty = new(
@@ -2405,17 +2408,17 @@ public unsafe partial class TextInput : Node
         set
         {
             if (
-                _inputPurposeSet
+                _inputPurposeKnown
                 && EqualityComparer<InputPurpose>.Default.Equals(_inputPurpose, value)
             )
                 return;
             SetEnum(MimiEnumProperty.MIMI_ENUM_PROPERTY_INPUT_PURPOSE, (int)value);
-            _inputPurposeSet = true;
+            _inputPurposeKnown = true;
             Set(ref _inputPurpose, value);
         }
     }
-    private InputPurpose _inputPurpose = default;
-    private bool _inputPurposeSet;
+    private InputPurpose _inputPurpose = InputPurpose.Text;
+    private bool _inputPurposeKnown = true;
 
     /// <summary><see cref="InputPurpose"/>, to bind.</summary>
     public static readonly NodeProperty<TextInput, InputPurpose> InputPurposeProperty = new(
@@ -2537,15 +2540,15 @@ public unsafe partial class PasswordInput : Node
         get => _text;
         set
         {
-            if (_textSet && EqualityComparer<string>.Default.Equals(_text, value))
+            if (_textKnown && EqualityComparer<string>.Default.Equals(_text, value))
                 return;
             SetText(MimiTextProperty.MIMI_TEXT_PROPERTY_VALUE, value);
-            _textSet = true;
+            _textKnown = true;
             Set(ref _text, value);
         }
     }
     private string _text = "";
-    private bool _textSet;
+    private bool _textKnown = true;
 
     /// <summary><see cref="Text"/>, to bind.</summary>
     public static readonly NodeProperty<PasswordInput, string> TextProperty = new(
@@ -2564,15 +2567,15 @@ public unsafe partial class PasswordInput : Node
         get => _placeholder;
         set
         {
-            if (_placeholderSet && EqualityComparer<string>.Default.Equals(_placeholder, value))
+            if (_placeholderKnown && EqualityComparer<string>.Default.Equals(_placeholder, value))
                 return;
             SetText(MimiTextProperty.MIMI_TEXT_PROPERTY_PLACEHOLDER, value);
-            _placeholderSet = true;
+            _placeholderKnown = true;
             Set(ref _placeholder, value);
         }
     }
     private string _placeholder = "";
-    private bool _placeholderSet;
+    private bool _placeholderKnown = true;
 
     /// <summary><see cref="Placeholder"/>, to bind.</summary>
     public static readonly NodeProperty<PasswordInput, string> PlaceholderProperty = new(
@@ -2591,15 +2594,15 @@ public unsafe partial class PasswordInput : Node
         get => _error;
         set
         {
-            if (_errorSet && EqualityComparer<string>.Default.Equals(_error, value))
+            if (_errorKnown && EqualityComparer<string>.Default.Equals(_error, value))
                 return;
             SetText(MimiTextProperty.MIMI_TEXT_PROPERTY_ERROR, value);
-            _errorSet = true;
+            _errorKnown = true;
             Set(ref _error, value);
         }
     }
     private string _error = "";
-    private bool _errorSet;
+    private bool _errorKnown = true;
 
     /// <summary><see cref="Error"/>, to bind.</summary>
     public static readonly NodeProperty<PasswordInput, string> ErrorProperty = new(
@@ -2618,15 +2621,15 @@ public unsafe partial class PasswordInput : Node
         get => _isEnabled;
         set
         {
-            if (_isEnabledSet && EqualityComparer<bool>.Default.Equals(_isEnabled, value))
+            if (_isEnabledKnown && EqualityComparer<bool>.Default.Equals(_isEnabled, value))
                 return;
             SetBool(MimiBoolProperty.MIMI_BOOL_PROPERTY_ENABLED, value);
-            _isEnabledSet = true;
+            _isEnabledKnown = true;
             Set(ref _isEnabled, value);
         }
     }
     private bool _isEnabled = true;
-    private bool _isEnabledSet;
+    private bool _isEnabledKnown = true;
 
     /// <summary><see cref="IsEnabled"/>, to bind.</summary>
     public static readonly NodeProperty<PasswordInput, bool> IsEnabledProperty = new(
@@ -2645,15 +2648,15 @@ public unsafe partial class PasswordInput : Node
         get => _textStyle;
         set
         {
-            if (_textStyleSet && EqualityComparer<TextStyle>.Default.Equals(_textStyle, value))
+            if (_textStyleKnown && EqualityComparer<TextStyle>.Default.Equals(_textStyle, value))
                 return;
             SetEnum(MimiEnumProperty.MIMI_ENUM_PROPERTY_TEXT_STYLE, (int)value);
-            _textStyleSet = true;
+            _textStyleKnown = true;
             Set(ref _textStyle, value);
         }
     }
-    private TextStyle _textStyle = default;
-    private bool _textStyleSet;
+    private TextStyle _textStyle = TextStyle.Body;
+    private bool _textStyleKnown = true;
 
     /// <summary><see cref="TextStyle"/>, to bind.</summary>
     public static readonly NodeProperty<PasswordInput, TextStyle> TextStyleProperty = new(
@@ -2759,15 +2762,15 @@ public unsafe partial class SearchInput : Node
         get => _text;
         set
         {
-            if (_textSet && EqualityComparer<string>.Default.Equals(_text, value))
+            if (_textKnown && EqualityComparer<string>.Default.Equals(_text, value))
                 return;
             SetText(MimiTextProperty.MIMI_TEXT_PROPERTY_VALUE, value);
-            _textSet = true;
+            _textKnown = true;
             Set(ref _text, value);
         }
     }
     private string _text = "";
-    private bool _textSet;
+    private bool _textKnown = true;
 
     /// <summary><see cref="Text"/>, to bind.</summary>
     public static readonly NodeProperty<SearchInput, string> TextProperty = new(
@@ -2786,15 +2789,15 @@ public unsafe partial class SearchInput : Node
         get => _placeholder;
         set
         {
-            if (_placeholderSet && EqualityComparer<string>.Default.Equals(_placeholder, value))
+            if (_placeholderKnown && EqualityComparer<string>.Default.Equals(_placeholder, value))
                 return;
             SetText(MimiTextProperty.MIMI_TEXT_PROPERTY_PLACEHOLDER, value);
-            _placeholderSet = true;
+            _placeholderKnown = true;
             Set(ref _placeholder, value);
         }
     }
     private string _placeholder = "";
-    private bool _placeholderSet;
+    private bool _placeholderKnown = true;
 
     /// <summary><see cref="Placeholder"/>, to bind.</summary>
     public static readonly NodeProperty<SearchInput, string> PlaceholderProperty = new(
@@ -2813,15 +2816,15 @@ public unsafe partial class SearchInput : Node
         get => _isEnabled;
         set
         {
-            if (_isEnabledSet && EqualityComparer<bool>.Default.Equals(_isEnabled, value))
+            if (_isEnabledKnown && EqualityComparer<bool>.Default.Equals(_isEnabled, value))
                 return;
             SetBool(MimiBoolProperty.MIMI_BOOL_PROPERTY_ENABLED, value);
-            _isEnabledSet = true;
+            _isEnabledKnown = true;
             Set(ref _isEnabled, value);
         }
     }
     private bool _isEnabled = true;
-    private bool _isEnabledSet;
+    private bool _isEnabledKnown = true;
 
     /// <summary><see cref="IsEnabled"/>, to bind.</summary>
     public static readonly NodeProperty<SearchInput, bool> IsEnabledProperty = new(
@@ -2841,17 +2844,17 @@ public unsafe partial class SearchInput : Node
         set
         {
             if (
-                _searchesOnReturnSet
+                _searchesOnReturnKnown
                 && EqualityComparer<bool>.Default.Equals(_searchesOnReturn, value)
             )
                 return;
             SetBool(MimiBoolProperty.MIMI_BOOL_PROPERTY_SEARCH_ON_RETURN, value);
-            _searchesOnReturnSet = true;
+            _searchesOnReturnKnown = true;
             Set(ref _searchesOnReturn, value);
         }
     }
     private bool _searchesOnReturn = false;
-    private bool _searchesOnReturnSet;
+    private bool _searchesOnReturnKnown = true;
 
     /// <summary><see cref="SearchesOnReturn"/>, to bind.</summary>
     public static readonly NodeProperty<SearchInput, bool> SearchesOnReturnProperty = new(
@@ -2870,15 +2873,15 @@ public unsafe partial class SearchInput : Node
         get => _textStyle;
         set
         {
-            if (_textStyleSet && EqualityComparer<TextStyle>.Default.Equals(_textStyle, value))
+            if (_textStyleKnown && EqualityComparer<TextStyle>.Default.Equals(_textStyle, value))
                 return;
             SetEnum(MimiEnumProperty.MIMI_ENUM_PROPERTY_TEXT_STYLE, (int)value);
-            _textStyleSet = true;
+            _textStyleKnown = true;
             Set(ref _textStyle, value);
         }
     }
-    private TextStyle _textStyle = default;
-    private bool _textStyleSet;
+    private TextStyle _textStyle = TextStyle.Body;
+    private bool _textStyleKnown = true;
 
     /// <summary><see cref="TextStyle"/>, to bind.</summary>
     public static readonly NodeProperty<SearchInput, TextStyle> TextStyleProperty = new(
@@ -3038,15 +3041,22 @@ public unsafe partial class TextArea : Node
         get => _text;
         set
         {
-            if (_textSet && EqualityComparer<string>.Default.Equals(_text, value))
+            if (_textKnown && EqualityComparer<string>.Default.Equals(_text, value))
                 return;
             SetText(MimiTextProperty.MIMI_TEXT_PROPERTY_VALUE, value);
-            _textSet = true;
+            _textKnown = true;
             Set(ref _text, value);
         }
     }
     private string _text = "";
-    private bool _textSet;
+    private bool _textKnown = true;
+
+    /// <summary>Text as an extension's setter set it, which calls the library itself.</summary>
+    internal void MirrorText(string value)
+    {
+        _textKnown = true;
+        Set(ref _text, value, nameof(Text));
+    }
 
     /// <summary><see cref="Text"/>, to bind.</summary>
     public static readonly NodeProperty<TextArea, string> TextProperty = new(
@@ -3065,15 +3075,15 @@ public unsafe partial class TextArea : Node
         get => _placeholder;
         set
         {
-            if (_placeholderSet && EqualityComparer<string>.Default.Equals(_placeholder, value))
+            if (_placeholderKnown && EqualityComparer<string>.Default.Equals(_placeholder, value))
                 return;
             SetText(MimiTextProperty.MIMI_TEXT_PROPERTY_PLACEHOLDER, value);
-            _placeholderSet = true;
+            _placeholderKnown = true;
             Set(ref _placeholder, value);
         }
     }
     private string _placeholder = "";
-    private bool _placeholderSet;
+    private bool _placeholderKnown = true;
 
     /// <summary><see cref="Placeholder"/>, to bind.</summary>
     public static readonly NodeProperty<TextArea, string> PlaceholderProperty = new(
@@ -3092,15 +3102,15 @@ public unsafe partial class TextArea : Node
         get => _error;
         set
         {
-            if (_errorSet && EqualityComparer<string>.Default.Equals(_error, value))
+            if (_errorKnown && EqualityComparer<string>.Default.Equals(_error, value))
                 return;
             SetText(MimiTextProperty.MIMI_TEXT_PROPERTY_ERROR, value);
-            _errorSet = true;
+            _errorKnown = true;
             Set(ref _error, value);
         }
     }
     private string _error = "";
-    private bool _errorSet;
+    private bool _errorKnown = true;
 
     /// <summary><see cref="Error"/>, to bind.</summary>
     public static readonly NodeProperty<TextArea, string> ErrorProperty = new(
@@ -3119,15 +3129,15 @@ public unsafe partial class TextArea : Node
         get => _isEnabled;
         set
         {
-            if (_isEnabledSet && EqualityComparer<bool>.Default.Equals(_isEnabled, value))
+            if (_isEnabledKnown && EqualityComparer<bool>.Default.Equals(_isEnabled, value))
                 return;
             SetBool(MimiBoolProperty.MIMI_BOOL_PROPERTY_ENABLED, value);
-            _isEnabledSet = true;
+            _isEnabledKnown = true;
             Set(ref _isEnabled, value);
         }
     }
     private bool _isEnabled = true;
-    private bool _isEnabledSet;
+    private bool _isEnabledKnown = true;
 
     /// <summary><see cref="IsEnabled"/>, to bind.</summary>
     public static readonly NodeProperty<TextArea, bool> IsEnabledProperty = new(
@@ -3146,15 +3156,15 @@ public unsafe partial class TextArea : Node
         get => _isReadOnly;
         set
         {
-            if (_isReadOnlySet && EqualityComparer<bool>.Default.Equals(_isReadOnly, value))
+            if (_isReadOnlyKnown && EqualityComparer<bool>.Default.Equals(_isReadOnly, value))
                 return;
             SetBool(MimiBoolProperty.MIMI_BOOL_PROPERTY_READ_ONLY, value);
-            _isReadOnlySet = true;
+            _isReadOnlyKnown = true;
             Set(ref _isReadOnly, value);
         }
     }
     private bool _isReadOnly = false;
-    private bool _isReadOnlySet;
+    private bool _isReadOnlyKnown = true;
 
     /// <summary><see cref="IsReadOnly"/>, to bind.</summary>
     public static readonly NodeProperty<TextArea, bool> IsReadOnlyProperty = new(
@@ -3173,15 +3183,15 @@ public unsafe partial class TextArea : Node
         get => _wrapsLines;
         set
         {
-            if (_wrapsLinesSet && EqualityComparer<bool>.Default.Equals(_wrapsLines, value))
+            if (_wrapsLinesKnown && EqualityComparer<bool>.Default.Equals(_wrapsLines, value))
                 return;
             SetBool(MimiBoolProperty.MIMI_BOOL_PROPERTY_LINE_WRAP, value);
-            _wrapsLinesSet = true;
+            _wrapsLinesKnown = true;
             Set(ref _wrapsLines, value);
         }
     }
     private bool _wrapsLines = true;
-    private bool _wrapsLinesSet;
+    private bool _wrapsLinesKnown = true;
 
     /// <summary><see cref="WrapsLines"/>, to bind.</summary>
     public static readonly NodeProperty<TextArea, bool> WrapsLinesProperty = new(
@@ -3200,15 +3210,15 @@ public unsafe partial class TextArea : Node
         get => _followsEnd;
         set
         {
-            if (_followsEndSet && EqualityComparer<bool>.Default.Equals(_followsEnd, value))
+            if (_followsEndKnown && EqualityComparer<bool>.Default.Equals(_followsEnd, value))
                 return;
             SetBool(MimiBoolProperty.MIMI_BOOL_PROPERTY_FOLLOWS_END, value);
-            _followsEndSet = true;
+            _followsEndKnown = true;
             Set(ref _followsEnd, value);
         }
     }
     private bool _followsEnd = false;
-    private bool _followsEndSet;
+    private bool _followsEndKnown = true;
 
     /// <summary><see cref="FollowsEnd"/>, to bind.</summary>
     public static readonly NodeProperty<TextArea, bool> FollowsEndProperty = new(
@@ -3227,15 +3237,15 @@ public unsafe partial class TextArea : Node
         get => _lines;
         set
         {
-            if (_linesSet && EqualityComparer<double>.Default.Equals(_lines, value))
+            if (_linesKnown && EqualityComparer<double>.Default.Equals(_lines, value))
                 return;
             SetNumber(MimiNumberProperty.MIMI_NUMBER_PROPERTY_LINES, value);
-            _linesSet = true;
+            _linesKnown = true;
             Set(ref _lines, value);
         }
     }
-    private double _lines = 0;
-    private bool _linesSet;
+    private double _lines = 3;
+    private bool _linesKnown = true;
 
     /// <summary><see cref="Lines"/>, to bind.</summary>
     public static readonly NodeProperty<TextArea, double> LinesProperty = new(
@@ -3254,15 +3264,15 @@ public unsafe partial class TextArea : Node
         get => _textStyle;
         set
         {
-            if (_textStyleSet && EqualityComparer<TextStyle>.Default.Equals(_textStyle, value))
+            if (_textStyleKnown && EqualityComparer<TextStyle>.Default.Equals(_textStyle, value))
                 return;
             SetEnum(MimiEnumProperty.MIMI_ENUM_PROPERTY_TEXT_STYLE, (int)value);
-            _textStyleSet = true;
+            _textStyleKnown = true;
             Set(ref _textStyle, value);
         }
     }
-    private TextStyle _textStyle = default;
-    private bool _textStyleSet;
+    private TextStyle _textStyle = TextStyle.Body;
+    private bool _textStyleKnown = true;
 
     /// <summary><see cref="TextStyle"/>, to bind.</summary>
     public static readonly NodeProperty<TextArea, TextStyle> TextStyleProperty = new(
@@ -3352,15 +3362,15 @@ public unsafe partial class CheckBox : Node
         get => _label;
         set
         {
-            if (_labelSet && EqualityComparer<string>.Default.Equals(_label, value))
+            if (_labelKnown && EqualityComparer<string>.Default.Equals(_label, value))
                 return;
             SetText(MimiTextProperty.MIMI_TEXT_PROPERTY_LABEL, value);
-            _labelSet = true;
+            _labelKnown = true;
             Set(ref _label, value);
         }
     }
     private string _label = "";
-    private bool _labelSet;
+    private bool _labelKnown = true;
 
     /// <summary><see cref="Label"/>, to bind.</summary>
     public static readonly NodeProperty<CheckBox, string> LabelProperty = new(
@@ -3379,15 +3389,15 @@ public unsafe partial class CheckBox : Node
         get => _isEnabled;
         set
         {
-            if (_isEnabledSet && EqualityComparer<bool>.Default.Equals(_isEnabled, value))
+            if (_isEnabledKnown && EqualityComparer<bool>.Default.Equals(_isEnabled, value))
                 return;
             SetBool(MimiBoolProperty.MIMI_BOOL_PROPERTY_ENABLED, value);
-            _isEnabledSet = true;
+            _isEnabledKnown = true;
             Set(ref _isEnabled, value);
         }
     }
     private bool _isEnabled = true;
-    private bool _isEnabledSet;
+    private bool _isEnabledKnown = true;
 
     /// <summary><see cref="IsEnabled"/>, to bind.</summary>
     public static readonly NodeProperty<CheckBox, bool> IsEnabledProperty = new(
@@ -3406,15 +3416,15 @@ public unsafe partial class CheckBox : Node
         get => _isChecked;
         set
         {
-            if (_isCheckedSet && EqualityComparer<bool>.Default.Equals(_isChecked, value))
+            if (_isCheckedKnown && EqualityComparer<bool>.Default.Equals(_isChecked, value))
                 return;
             SetBool(MimiBoolProperty.MIMI_BOOL_PROPERTY_CHECKED, value);
-            _isCheckedSet = true;
+            _isCheckedKnown = true;
             Set(ref _isChecked, value);
         }
     }
     private bool _isChecked = false;
-    private bool _isCheckedSet;
+    private bool _isCheckedKnown = true;
 
     /// <summary><see cref="IsChecked"/>, to bind.</summary>
     public static readonly NodeProperty<CheckBox, bool> IsCheckedProperty = new(
@@ -3433,15 +3443,15 @@ public unsafe partial class CheckBox : Node
         get => _isMixed;
         set
         {
-            if (_isMixedSet && EqualityComparer<bool>.Default.Equals(_isMixed, value))
+            if (_isMixedKnown && EqualityComparer<bool>.Default.Equals(_isMixed, value))
                 return;
             SetBool(MimiBoolProperty.MIMI_BOOL_PROPERTY_MIXED, value);
-            _isMixedSet = true;
+            _isMixedKnown = true;
             Set(ref _isMixed, value);
         }
     }
     private bool _isMixed = false;
-    private bool _isMixedSet;
+    private bool _isMixedKnown = true;
 
     /// <summary><see cref="IsMixed"/>, to bind.</summary>
     public static readonly NodeProperty<CheckBox, bool> IsMixedProperty = new(
@@ -3531,15 +3541,15 @@ public unsafe partial class Switch : Node
         get => _label;
         set
         {
-            if (_labelSet && EqualityComparer<string>.Default.Equals(_label, value))
+            if (_labelKnown && EqualityComparer<string>.Default.Equals(_label, value))
                 return;
             SetText(MimiTextProperty.MIMI_TEXT_PROPERTY_LABEL, value);
-            _labelSet = true;
+            _labelKnown = true;
             Set(ref _label, value);
         }
     }
     private string _label = "";
-    private bool _labelSet;
+    private bool _labelKnown = true;
 
     /// <summary><see cref="Label"/>, to bind.</summary>
     public static readonly NodeProperty<Switch, string> LabelProperty = new(
@@ -3558,15 +3568,15 @@ public unsafe partial class Switch : Node
         get => _isEnabled;
         set
         {
-            if (_isEnabledSet && EqualityComparer<bool>.Default.Equals(_isEnabled, value))
+            if (_isEnabledKnown && EqualityComparer<bool>.Default.Equals(_isEnabled, value))
                 return;
             SetBool(MimiBoolProperty.MIMI_BOOL_PROPERTY_ENABLED, value);
-            _isEnabledSet = true;
+            _isEnabledKnown = true;
             Set(ref _isEnabled, value);
         }
     }
     private bool _isEnabled = true;
-    private bool _isEnabledSet;
+    private bool _isEnabledKnown = true;
 
     /// <summary><see cref="IsEnabled"/>, to bind.</summary>
     public static readonly NodeProperty<Switch, bool> IsEnabledProperty = new(
@@ -3585,15 +3595,15 @@ public unsafe partial class Switch : Node
         get => _isChecked;
         set
         {
-            if (_isCheckedSet && EqualityComparer<bool>.Default.Equals(_isChecked, value))
+            if (_isCheckedKnown && EqualityComparer<bool>.Default.Equals(_isChecked, value))
                 return;
             SetBool(MimiBoolProperty.MIMI_BOOL_PROPERTY_CHECKED, value);
-            _isCheckedSet = true;
+            _isCheckedKnown = true;
             Set(ref _isChecked, value);
         }
     }
     private bool _isChecked = false;
-    private bool _isCheckedSet;
+    private bool _isCheckedKnown = true;
 
     /// <summary><see cref="IsChecked"/>, to bind.</summary>
     public static readonly NodeProperty<Switch, bool> IsCheckedProperty = new(
@@ -3678,15 +3688,15 @@ public unsafe partial class Select : Node
         get => _label;
         set
         {
-            if (_labelSet && EqualityComparer<string>.Default.Equals(_label, value))
+            if (_labelKnown && EqualityComparer<string>.Default.Equals(_label, value))
                 return;
             SetText(MimiTextProperty.MIMI_TEXT_PROPERTY_LABEL, value);
-            _labelSet = true;
+            _labelKnown = true;
             Set(ref _label, value);
         }
     }
     private string _label = "";
-    private bool _labelSet;
+    private bool _labelKnown = true;
 
     /// <summary><see cref="Label"/>, to bind.</summary>
     public static readonly NodeProperty<Select, string> LabelProperty = new(
@@ -3705,15 +3715,15 @@ public unsafe partial class Select : Node
         get => _isEnabled;
         set
         {
-            if (_isEnabledSet && EqualityComparer<bool>.Default.Equals(_isEnabled, value))
+            if (_isEnabledKnown && EqualityComparer<bool>.Default.Equals(_isEnabled, value))
                 return;
             SetBool(MimiBoolProperty.MIMI_BOOL_PROPERTY_ENABLED, value);
-            _isEnabledSet = true;
+            _isEnabledKnown = true;
             Set(ref _isEnabled, value);
         }
     }
     private bool _isEnabled = true;
-    private bool _isEnabledSet;
+    private bool _isEnabledKnown = true;
 
     /// <summary><see cref="IsEnabled"/>, to bind.</summary>
     public static readonly NodeProperty<Select, bool> IsEnabledProperty = new(
@@ -3733,17 +3743,17 @@ public unsafe partial class Select : Node
         set
         {
             if (
-                _optionsSet
+                _optionsKnown
                 && EqualityComparer<IReadOnlyList<string>>.Default.Equals(_options, value)
             )
                 return;
             SetStrings(MimiStringsProperty.MIMI_STRINGS_PROPERTY_OPTIONS, value);
-            _optionsSet = true;
+            _optionsKnown = true;
             Set(ref _options, value);
         }
     }
     private IReadOnlyList<string> _options = [];
-    private bool _optionsSet;
+    private bool _optionsKnown = true;
 
     /// <summary><see cref="Options"/>, to bind.</summary>
     public static readonly NodeProperty<Select, IReadOnlyList<string>> OptionsProperty = new(
@@ -3762,15 +3772,15 @@ public unsafe partial class Select : Node
         get => _selectedIndex;
         set
         {
-            if (_selectedIndexSet && EqualityComparer<int>.Default.Equals(_selectedIndex, value))
+            if (_selectedIndexKnown && EqualityComparer<int>.Default.Equals(_selectedIndex, value))
                 return;
             SetIndex(MimiIndexProperty.MIMI_INDEX_PROPERTY_SELECTED, value);
-            _selectedIndexSet = true;
+            _selectedIndexKnown = true;
             Set(ref _selectedIndex, value);
         }
     }
     private int _selectedIndex = 0;
-    private bool _selectedIndexSet;
+    private bool _selectedIndexKnown = true;
 
     /// <summary><see cref="SelectedIndex"/>, to bind.</summary>
     public static readonly NodeProperty<Select, int> SelectedIndexProperty = new(
@@ -3853,15 +3863,15 @@ public unsafe partial class RadioGroup : Node
         get => _label;
         set
         {
-            if (_labelSet && EqualityComparer<string>.Default.Equals(_label, value))
+            if (_labelKnown && EqualityComparer<string>.Default.Equals(_label, value))
                 return;
             SetText(MimiTextProperty.MIMI_TEXT_PROPERTY_LABEL, value);
-            _labelSet = true;
+            _labelKnown = true;
             Set(ref _label, value);
         }
     }
     private string _label = "";
-    private bool _labelSet;
+    private bool _labelKnown = true;
 
     /// <summary><see cref="Label"/>, to bind.</summary>
     public static readonly NodeProperty<RadioGroup, string> LabelProperty = new(
@@ -3880,15 +3890,15 @@ public unsafe partial class RadioGroup : Node
         get => _isEnabled;
         set
         {
-            if (_isEnabledSet && EqualityComparer<bool>.Default.Equals(_isEnabled, value))
+            if (_isEnabledKnown && EqualityComparer<bool>.Default.Equals(_isEnabled, value))
                 return;
             SetBool(MimiBoolProperty.MIMI_BOOL_PROPERTY_ENABLED, value);
-            _isEnabledSet = true;
+            _isEnabledKnown = true;
             Set(ref _isEnabled, value);
         }
     }
     private bool _isEnabled = true;
-    private bool _isEnabledSet;
+    private bool _isEnabledKnown = true;
 
     /// <summary><see cref="IsEnabled"/>, to bind.</summary>
     public static readonly NodeProperty<RadioGroup, bool> IsEnabledProperty = new(
@@ -3908,17 +3918,17 @@ public unsafe partial class RadioGroup : Node
         set
         {
             if (
-                _optionsSet
+                _optionsKnown
                 && EqualityComparer<IReadOnlyList<string>>.Default.Equals(_options, value)
             )
                 return;
             SetStrings(MimiStringsProperty.MIMI_STRINGS_PROPERTY_OPTIONS, value);
-            _optionsSet = true;
+            _optionsKnown = true;
             Set(ref _options, value);
         }
     }
     private IReadOnlyList<string> _options = [];
-    private bool _optionsSet;
+    private bool _optionsKnown = true;
 
     /// <summary><see cref="Options"/>, to bind.</summary>
     public static readonly NodeProperty<RadioGroup, IReadOnlyList<string>> OptionsProperty = new(
@@ -3937,15 +3947,15 @@ public unsafe partial class RadioGroup : Node
         get => _selectedIndex;
         set
         {
-            if (_selectedIndexSet && EqualityComparer<int>.Default.Equals(_selectedIndex, value))
+            if (_selectedIndexKnown && EqualityComparer<int>.Default.Equals(_selectedIndex, value))
                 return;
             SetIndex(MimiIndexProperty.MIMI_INDEX_PROPERTY_SELECTED, value);
-            _selectedIndexSet = true;
+            _selectedIndexKnown = true;
             Set(ref _selectedIndex, value);
         }
     }
-    private int _selectedIndex = 0;
-    private bool _selectedIndexSet;
+    private int _selectedIndex = -1;
+    private bool _selectedIndexKnown = true;
 
     /// <summary><see cref="SelectedIndex"/>, to bind.</summary>
     public static readonly NodeProperty<RadioGroup, int> SelectedIndexProperty = new(
@@ -4028,15 +4038,15 @@ public unsafe partial class Slider : Node
         get => _label;
         set
         {
-            if (_labelSet && EqualityComparer<string>.Default.Equals(_label, value))
+            if (_labelKnown && EqualityComparer<string>.Default.Equals(_label, value))
                 return;
             SetText(MimiTextProperty.MIMI_TEXT_PROPERTY_LABEL, value);
-            _labelSet = true;
+            _labelKnown = true;
             Set(ref _label, value);
         }
     }
     private string _label = "";
-    private bool _labelSet;
+    private bool _labelKnown = true;
 
     /// <summary><see cref="Label"/>, to bind.</summary>
     public static readonly NodeProperty<Slider, string> LabelProperty = new(
@@ -4055,15 +4065,15 @@ public unsafe partial class Slider : Node
         get => _isEnabled;
         set
         {
-            if (_isEnabledSet && EqualityComparer<bool>.Default.Equals(_isEnabled, value))
+            if (_isEnabledKnown && EqualityComparer<bool>.Default.Equals(_isEnabled, value))
                 return;
             SetBool(MimiBoolProperty.MIMI_BOOL_PROPERTY_ENABLED, value);
-            _isEnabledSet = true;
+            _isEnabledKnown = true;
             Set(ref _isEnabled, value);
         }
     }
     private bool _isEnabled = true;
-    private bool _isEnabledSet;
+    private bool _isEnabledKnown = true;
 
     /// <summary><see cref="IsEnabled"/>, to bind.</summary>
     public static readonly NodeProperty<Slider, bool> IsEnabledProperty = new(
@@ -4082,15 +4092,15 @@ public unsafe partial class Slider : Node
         get => _value;
         set
         {
-            if (_valueSet && EqualityComparer<double>.Default.Equals(_value, value))
+            if (_valueKnown && EqualityComparer<double>.Default.Equals(_value, value))
                 return;
             SetNumber(MimiNumberProperty.MIMI_NUMBER_PROPERTY_VALUE, value);
-            _valueSet = true;
+            _valueKnown = true;
             Set(ref _value, value);
         }
     }
     private double _value = 0;
-    private bool _valueSet;
+    private bool _valueKnown = true;
 
     /// <summary><see cref="Value"/>, to bind.</summary>
     public static readonly NodeProperty<Slider, double> ValueProperty = new(
@@ -4110,16 +4120,17 @@ public unsafe partial class Slider : Node
         set
         {
             if (
-                _orientationSet && EqualityComparer<Orientation>.Default.Equals(_orientation, value)
+                _orientationKnown
+                && EqualityComparer<Orientation>.Default.Equals(_orientation, value)
             )
                 return;
             SetEnum(MimiEnumProperty.MIMI_ENUM_PROPERTY_ORIENTATION, (int)value);
-            _orientationSet = true;
+            _orientationKnown = true;
             Set(ref _orientation, value);
         }
     }
-    private Orientation _orientation = default;
-    private bool _orientationSet;
+    private Orientation _orientation = Orientation.Horizontal;
+    private bool _orientationKnown = true;
 
     /// <summary><see cref="Orientation"/>, to bind.</summary>
     public static readonly NodeProperty<Slider, Orientation> OrientationProperty = new(
@@ -4202,15 +4213,15 @@ public unsafe partial class NumberInput : Node
         get => _label;
         set
         {
-            if (_labelSet && EqualityComparer<string>.Default.Equals(_label, value))
+            if (_labelKnown && EqualityComparer<string>.Default.Equals(_label, value))
                 return;
             SetText(MimiTextProperty.MIMI_TEXT_PROPERTY_LABEL, value);
-            _labelSet = true;
+            _labelKnown = true;
             Set(ref _label, value);
         }
     }
     private string _label = "";
-    private bool _labelSet;
+    private bool _labelKnown = true;
 
     /// <summary><see cref="Label"/>, to bind.</summary>
     public static readonly NodeProperty<NumberInput, string> LabelProperty = new(
@@ -4229,15 +4240,15 @@ public unsafe partial class NumberInput : Node
         get => _isEnabled;
         set
         {
-            if (_isEnabledSet && EqualityComparer<bool>.Default.Equals(_isEnabled, value))
+            if (_isEnabledKnown && EqualityComparer<bool>.Default.Equals(_isEnabled, value))
                 return;
             SetBool(MimiBoolProperty.MIMI_BOOL_PROPERTY_ENABLED, value);
-            _isEnabledSet = true;
+            _isEnabledKnown = true;
             Set(ref _isEnabled, value);
         }
     }
     private bool _isEnabled = true;
-    private bool _isEnabledSet;
+    private bool _isEnabledKnown = true;
 
     /// <summary><see cref="IsEnabled"/>, to bind.</summary>
     public static readonly NodeProperty<NumberInput, bool> IsEnabledProperty = new(
@@ -4256,15 +4267,15 @@ public unsafe partial class NumberInput : Node
         get => _wrapsAround;
         set
         {
-            if (_wrapsAroundSet && EqualityComparer<bool>.Default.Equals(_wrapsAround, value))
+            if (_wrapsAroundKnown && EqualityComparer<bool>.Default.Equals(_wrapsAround, value))
                 return;
             SetBool(MimiBoolProperty.MIMI_BOOL_PROPERTY_WRAP_AROUND, value);
-            _wrapsAroundSet = true;
+            _wrapsAroundKnown = true;
             Set(ref _wrapsAround, value);
         }
     }
     private bool _wrapsAround = false;
-    private bool _wrapsAroundSet;
+    private bool _wrapsAroundKnown = true;
 
     /// <summary><see cref="WrapsAround"/>, to bind.</summary>
     public static readonly NodeProperty<NumberInput, bool> WrapsAroundProperty = new(
@@ -4283,15 +4294,15 @@ public unsafe partial class NumberInput : Node
         get => _value;
         set
         {
-            if (_valueSet && EqualityComparer<double>.Default.Equals(_value, value))
+            if (_valueKnown && EqualityComparer<double>.Default.Equals(_value, value))
                 return;
             SetNumber(MimiNumberProperty.MIMI_NUMBER_PROPERTY_VALUE, value);
-            _valueSet = true;
+            _valueKnown = true;
             Set(ref _value, value);
         }
     }
     private double _value = 0;
-    private bool _valueSet;
+    private bool _valueKnown = true;
 
     /// <summary><see cref="Value"/>, to bind.</summary>
     public static readonly NodeProperty<NumberInput, double> ValueProperty = new(
@@ -4374,15 +4385,15 @@ public unsafe partial class ColorWell : Node
         get => _label;
         set
         {
-            if (_labelSet && EqualityComparer<string>.Default.Equals(_label, value))
+            if (_labelKnown && EqualityComparer<string>.Default.Equals(_label, value))
                 return;
             SetText(MimiTextProperty.MIMI_TEXT_PROPERTY_LABEL, value);
-            _labelSet = true;
+            _labelKnown = true;
             Set(ref _label, value);
         }
     }
     private string _label = "";
-    private bool _labelSet;
+    private bool _labelKnown = true;
 
     /// <summary><see cref="Label"/>, to bind.</summary>
     public static readonly NodeProperty<ColorWell, string> LabelProperty = new(
@@ -4401,15 +4412,15 @@ public unsafe partial class ColorWell : Node
         get => _isEnabled;
         set
         {
-            if (_isEnabledSet && EqualityComparer<bool>.Default.Equals(_isEnabled, value))
+            if (_isEnabledKnown && EqualityComparer<bool>.Default.Equals(_isEnabled, value))
                 return;
             SetBool(MimiBoolProperty.MIMI_BOOL_PROPERTY_ENABLED, value);
-            _isEnabledSet = true;
+            _isEnabledKnown = true;
             Set(ref _isEnabled, value);
         }
     }
     private bool _isEnabled = true;
-    private bool _isEnabledSet;
+    private bool _isEnabledKnown = true;
 
     /// <summary><see cref="IsEnabled"/>, to bind.</summary>
     public static readonly NodeProperty<ColorWell, bool> IsEnabledProperty = new(
@@ -4428,15 +4439,15 @@ public unsafe partial class ColorWell : Node
         get => _color;
         set
         {
-            if (_colorSet && EqualityComparer<Color>.Default.Equals(_color, value))
+            if (_colorKnown && EqualityComparer<Color>.Default.Equals(_color, value))
                 return;
             SetColor(MimiColorProperty.MIMI_COLOR_PROPERTY_COLOR_WELL, value);
-            _colorSet = true;
+            _colorKnown = true;
             Set(ref _color, value);
         }
     }
     private Color _color = default;
-    private bool _colorSet;
+    private bool _colorKnown = false;
 
     /// <summary><see cref="Color"/>, to bind.</summary>
     public static readonly NodeProperty<ColorWell, Color> ColorProperty = new(
@@ -4519,15 +4530,15 @@ public unsafe partial class ProgressBar : Node
         get => _label;
         set
         {
-            if (_labelSet && EqualityComparer<string>.Default.Equals(_label, value))
+            if (_labelKnown && EqualityComparer<string>.Default.Equals(_label, value))
                 return;
             SetText(MimiTextProperty.MIMI_TEXT_PROPERTY_LABEL, value);
-            _labelSet = true;
+            _labelKnown = true;
             Set(ref _label, value);
         }
     }
     private string _label = "";
-    private bool _labelSet;
+    private bool _labelKnown = true;
 
     /// <summary><see cref="Label"/>, to bind.</summary>
     public static readonly NodeProperty<ProgressBar, string> LabelProperty = new(
@@ -4546,15 +4557,15 @@ public unsafe partial class ProgressBar : Node
         get => _value;
         set
         {
-            if (_valueSet && EqualityComparer<double>.Default.Equals(_value, value))
+            if (_valueKnown && EqualityComparer<double>.Default.Equals(_value, value))
                 return;
             SetNumber(MimiNumberProperty.MIMI_NUMBER_PROPERTY_PROGRESS, value);
-            _valueSet = true;
+            _valueKnown = true;
             Set(ref _value, value);
         }
     }
-    private double _value = 0;
-    private bool _valueSet;
+    private double _value = -1;
+    private bool _valueKnown = true;
 
     /// <summary><see cref="Value"/>, to bind.</summary>
     public static readonly NodeProperty<ProgressBar, double> ValueProperty = new(
@@ -4617,15 +4628,15 @@ public unsafe partial class Spinner : Node
         get => _label;
         set
         {
-            if (_labelSet && EqualityComparer<string>.Default.Equals(_label, value))
+            if (_labelKnown && EqualityComparer<string>.Default.Equals(_label, value))
                 return;
             SetText(MimiTextProperty.MIMI_TEXT_PROPERTY_LABEL, value);
-            _labelSet = true;
+            _labelKnown = true;
             Set(ref _label, value);
         }
     }
     private string _label = "";
-    private bool _labelSet;
+    private bool _labelKnown = true;
 
     /// <summary><see cref="Label"/>, to bind.</summary>
     public static readonly NodeProperty<Spinner, string> LabelProperty = new(
@@ -4644,15 +4655,15 @@ public unsafe partial class Spinner : Node
         get => _isRunning;
         set
         {
-            if (_isRunningSet && EqualityComparer<bool>.Default.Equals(_isRunning, value))
+            if (_isRunningKnown && EqualityComparer<bool>.Default.Equals(_isRunning, value))
                 return;
             SetBool(MimiBoolProperty.MIMI_BOOL_PROPERTY_RUNNING, value);
-            _isRunningSet = true;
+            _isRunningKnown = true;
             Set(ref _isRunning, value);
         }
     }
-    private bool _isRunning = false;
-    private bool _isRunningSet;
+    private bool _isRunning = true;
+    private bool _isRunningKnown = true;
 
     /// <summary><see cref="IsRunning"/>, to bind.</summary>
     public static readonly NodeProperty<Spinner, bool> IsRunningProperty = new(
@@ -4716,16 +4727,17 @@ public unsafe partial class Separator : Node
         set
         {
             if (
-                _orientationSet && EqualityComparer<Orientation>.Default.Equals(_orientation, value)
+                _orientationKnown
+                && EqualityComparer<Orientation>.Default.Equals(_orientation, value)
             )
                 return;
             SetEnum(MimiEnumProperty.MIMI_ENUM_PROPERTY_ORIENTATION, (int)value);
-            _orientationSet = true;
+            _orientationKnown = true;
             Set(ref _orientation, value);
         }
     }
-    private Orientation _orientation = default;
-    private bool _orientationSet;
+    private Orientation _orientation = Orientation.Horizontal;
+    private bool _orientationKnown = true;
 
     /// <summary><see cref="Orientation"/>, to bind.</summary>
     public static readonly NodeProperty<Separator, Orientation> OrientationProperty = new(
@@ -4788,15 +4800,15 @@ public unsafe partial class Image : Node
         get => _label;
         set
         {
-            if (_labelSet && EqualityComparer<string>.Default.Equals(_label, value))
+            if (_labelKnown && EqualityComparer<string>.Default.Equals(_label, value))
                 return;
             SetText(MimiTextProperty.MIMI_TEXT_PROPERTY_LABEL, value);
-            _labelSet = true;
+            _labelKnown = true;
             Set(ref _label, value);
         }
     }
     private string _label = "";
-    private bool _labelSet;
+    private bool _labelKnown = true;
 
     /// <summary><see cref="Label"/>, to bind.</summary>
     public static readonly NodeProperty<Image, string> LabelProperty = new(
@@ -4815,15 +4827,15 @@ public unsafe partial class Image : Node
         get => _file;
         set
         {
-            if (_fileSet && EqualityComparer<string>.Default.Equals(_file, value))
+            if (_fileKnown && EqualityComparer<string>.Default.Equals(_file, value))
                 return;
             SetPath(MimiTextProperty.MIMI_TEXT_PROPERTY_IMAGE_FILE, value);
-            _fileSet = true;
+            _fileKnown = true;
             Set(ref _file, value);
         }
     }
     private string _file = "";
-    private bool _fileSet;
+    private bool _fileKnown = true;
 
     /// <summary><see cref="File"/>, to bind.</summary>
     public static readonly NodeProperty<Image, string> FileProperty = new(
@@ -4842,15 +4854,15 @@ public unsafe partial class Image : Node
         get => _imageFit;
         set
         {
-            if (_imageFitSet && EqualityComparer<ImageFit>.Default.Equals(_imageFit, value))
+            if (_imageFitKnown && EqualityComparer<ImageFit>.Default.Equals(_imageFit, value))
                 return;
             SetEnum(MimiEnumProperty.MIMI_ENUM_PROPERTY_IMAGE_FIT, (int)value);
-            _imageFitSet = true;
+            _imageFitKnown = true;
             Set(ref _imageFit, value);
         }
     }
-    private ImageFit _imageFit = default;
-    private bool _imageFitSet;
+    private ImageFit _imageFit = ImageFit.Contain;
+    private bool _imageFitKnown = true;
 
     /// <summary><see cref="ImageFit"/>, to bind.</summary>
     public static readonly NodeProperty<Image, ImageFit> ImageFitProperty = new(
@@ -4933,15 +4945,15 @@ public unsafe partial class SymbolIcon : Node
         get => _label;
         set
         {
-            if (_labelSet && EqualityComparer<string>.Default.Equals(_label, value))
+            if (_labelKnown && EqualityComparer<string>.Default.Equals(_label, value))
                 return;
             SetText(MimiTextProperty.MIMI_TEXT_PROPERTY_LABEL, value);
-            _labelSet = true;
+            _labelKnown = true;
             Set(ref _label, value);
         }
     }
     private string _label = "";
-    private bool _labelSet;
+    private bool _labelKnown = true;
 
     /// <summary><see cref="Label"/>, to bind.</summary>
     public static readonly NodeProperty<SymbolIcon, string> LabelProperty = new(
@@ -4960,15 +4972,15 @@ public unsafe partial class SymbolIcon : Node
         get => _icon;
         set
         {
-            if (_iconSet && EqualityComparer<string>.Default.Equals(_icon, value))
+            if (_iconKnown && EqualityComparer<string>.Default.Equals(_icon, value))
                 return;
             SetText(MimiTextProperty.MIMI_TEXT_PROPERTY_ICON, value);
-            _iconSet = true;
+            _iconKnown = true;
             Set(ref _icon, value);
         }
     }
     private string _icon = "";
-    private bool _iconSet;
+    private bool _iconKnown = true;
 
     /// <summary><see cref="Icon"/>, to bind.</summary>
     public static readonly NodeProperty<SymbolIcon, string> IconProperty = new(
@@ -4987,15 +4999,15 @@ public unsafe partial class SymbolIcon : Node
         get => _iconSize;
         set
         {
-            if (_iconSizeSet && EqualityComparer<double>.Default.Equals(_iconSize, value))
+            if (_iconSizeKnown && EqualityComparer<double>.Default.Equals(_iconSize, value))
                 return;
             SetNumber(MimiNumberProperty.MIMI_NUMBER_PROPERTY_ICON_SIZE, value);
-            _iconSizeSet = true;
+            _iconSizeKnown = true;
             Set(ref _iconSize, value);
         }
     }
     private double _iconSize = 0;
-    private bool _iconSizeSet;
+    private bool _iconSizeKnown = false;
 
     /// <summary><see cref="IconSize"/>, to bind.</summary>
     public static readonly NodeProperty<SymbolIcon, double> IconSizeProperty = new(
@@ -5014,15 +5026,15 @@ public unsafe partial class SymbolIcon : Node
         get => _textColor;
         set
         {
-            if (_textColorSet && EqualityComparer<Color>.Default.Equals(_textColor, value))
+            if (_textColorKnown && EqualityComparer<Color>.Default.Equals(_textColor, value))
                 return;
             SetColor(MimiColorProperty.MIMI_COLOR_PROPERTY_TEXT, value);
-            _textColorSet = true;
+            _textColorKnown = true;
             Set(ref _textColor, value);
         }
     }
     private Color _textColor = default;
-    private bool _textColorSet;
+    private bool _textColorKnown = false;
 
     /// <summary><see cref="TextColor"/>, to bind.</summary>
     public static readonly NodeProperty<SymbolIcon, Color> TextColorProperty = new(
@@ -5100,15 +5112,15 @@ public unsafe partial class FileIcon : Node
         get => _label;
         set
         {
-            if (_labelSet && EqualityComparer<string>.Default.Equals(_label, value))
+            if (_labelKnown && EqualityComparer<string>.Default.Equals(_label, value))
                 return;
             SetText(MimiTextProperty.MIMI_TEXT_PROPERTY_LABEL, value);
-            _labelSet = true;
+            _labelKnown = true;
             Set(ref _label, value);
         }
     }
     private string _label = "";
-    private bool _labelSet;
+    private bool _labelKnown = true;
 
     /// <summary><see cref="Label"/>, to bind.</summary>
     public static readonly NodeProperty<FileIcon, string> LabelProperty = new(
@@ -5127,15 +5139,15 @@ public unsafe partial class FileIcon : Node
         get => _path;
         set
         {
-            if (_pathSet && EqualityComparer<string>.Default.Equals(_path, value))
+            if (_pathKnown && EqualityComparer<string>.Default.Equals(_path, value))
                 return;
             SetPath(MimiTextProperty.MIMI_TEXT_PROPERTY_FILE, value);
-            _pathSet = true;
+            _pathKnown = true;
             Set(ref _path, value);
         }
     }
     private string _path = "";
-    private bool _pathSet;
+    private bool _pathKnown = true;
 
     /// <summary><see cref="Path"/>, to bind.</summary>
     public static readonly NodeProperty<FileIcon, string> PathProperty = new(
@@ -5154,15 +5166,18 @@ public unsafe partial class FileIcon : Node
         get => _showsThumbnail;
         set
         {
-            if (_showsThumbnailSet && EqualityComparer<bool>.Default.Equals(_showsThumbnail, value))
+            if (
+                _showsThumbnailKnown
+                && EqualityComparer<bool>.Default.Equals(_showsThumbnail, value)
+            )
                 return;
             SetBool(MimiBoolProperty.MIMI_BOOL_PROPERTY_THUMBNAIL, value);
-            _showsThumbnailSet = true;
+            _showsThumbnailKnown = true;
             Set(ref _showsThumbnail, value);
         }
     }
     private bool _showsThumbnail = false;
-    private bool _showsThumbnailSet;
+    private bool _showsThumbnailKnown = true;
 
     /// <summary><see cref="ShowsThumbnail"/>, to bind.</summary>
     public static readonly NodeProperty<FileIcon, bool> ShowsThumbnailProperty = new(
@@ -5181,15 +5196,15 @@ public unsafe partial class FileIcon : Node
         get => _iconSize;
         set
         {
-            if (_iconSizeSet && EqualityComparer<double>.Default.Equals(_iconSize, value))
+            if (_iconSizeKnown && EqualityComparer<double>.Default.Equals(_iconSize, value))
                 return;
             SetNumber(MimiNumberProperty.MIMI_NUMBER_PROPERTY_ICON_SIZE, value);
-            _iconSizeSet = true;
+            _iconSizeKnown = true;
             Set(ref _iconSize, value);
         }
     }
     private double _iconSize = 0;
-    private bool _iconSizeSet;
+    private bool _iconSizeKnown = false;
 
     /// <summary><see cref="IconSize"/>, to bind.</summary>
     public static readonly NodeProperty<FileIcon, double> IconSizeProperty = new(
@@ -5208,15 +5223,15 @@ public unsafe partial class FileIcon : Node
         get => _fileLookup;
         set
         {
-            if (_fileLookupSet && EqualityComparer<FileLookup>.Default.Equals(_fileLookup, value))
+            if (_fileLookupKnown && EqualityComparer<FileLookup>.Default.Equals(_fileLookup, value))
                 return;
             SetEnum(MimiEnumProperty.MIMI_ENUM_PROPERTY_FILE_LOOKUP, (int)value);
-            _fileLookupSet = true;
+            _fileLookupKnown = true;
             Set(ref _fileLookup, value);
         }
     }
-    private FileLookup _fileLookup = default;
-    private bool _fileLookupSet;
+    private FileLookup _fileLookup = FileLookup.Disk;
+    private bool _fileLookupKnown = true;
 
     /// <summary><see cref="FileLookup"/>, to bind.</summary>
     public static readonly NodeProperty<FileIcon, FileLookup> FileLookupProperty = new(
@@ -5288,15 +5303,15 @@ public unsafe partial class Group : Node, IEnumerable<Node>
         get => _title;
         set
         {
-            if (_titleSet && EqualityComparer<string>.Default.Equals(_title, value))
+            if (_titleKnown && EqualityComparer<string>.Default.Equals(_title, value))
                 return;
             SetText(MimiTextProperty.MIMI_TEXT_PROPERTY_TITLE, value);
-            _titleSet = true;
+            _titleKnown = true;
             Set(ref _title, value);
         }
     }
     private string _title = "";
-    private bool _titleSet;
+    private bool _titleKnown = true;
 
     /// <summary><see cref="Title"/>, to bind.</summary>
     public static readonly NodeProperty<Group, string> TitleProperty = new(
@@ -5592,15 +5607,15 @@ public unsafe partial class SplitView : Node, IEnumerable<Node>
         get => _value;
         set
         {
-            if (_valueSet && EqualityComparer<double>.Default.Equals(_value, value))
+            if (_valueKnown && EqualityComparer<double>.Default.Equals(_value, value))
                 return;
             SetNumber(MimiNumberProperty.MIMI_NUMBER_PROPERTY_VALUE, value);
-            _valueSet = true;
+            _valueKnown = true;
             Set(ref _value, value);
         }
     }
     private double _value = 0;
-    private bool _valueSet;
+    private bool _valueKnown = false;
 
     /// <summary><see cref="Value"/>, to bind.</summary>
     public static readonly NodeProperty<SplitView, double> ValueProperty = new(
@@ -5620,16 +5635,17 @@ public unsafe partial class SplitView : Node, IEnumerable<Node>
         set
         {
             if (
-                _orientationSet && EqualityComparer<Orientation>.Default.Equals(_orientation, value)
+                _orientationKnown
+                && EqualityComparer<Orientation>.Default.Equals(_orientation, value)
             )
                 return;
             SetEnum(MimiEnumProperty.MIMI_ENUM_PROPERTY_ORIENTATION, (int)value);
-            _orientationSet = true;
+            _orientationKnown = true;
             Set(ref _orientation, value);
         }
     }
-    private Orientation _orientation = default;
-    private bool _orientationSet;
+    private Orientation _orientation = Orientation.Horizontal;
+    private bool _orientationKnown = true;
 
     /// <summary><see cref="Orientation"/>, to bind.</summary>
     public static readonly NodeProperty<SplitView, Orientation> OrientationProperty = new(
@@ -5736,15 +5752,15 @@ public unsafe partial class TabView : Node, IEnumerable<Node>
         get => _tabsStyle;
         set
         {
-            if (_tabsStyleSet && EqualityComparer<TabsStyle>.Default.Equals(_tabsStyle, value))
+            if (_tabsStyleKnown && EqualityComparer<TabsStyle>.Default.Equals(_tabsStyle, value))
                 return;
             SetEnum(MimiEnumProperty.MIMI_ENUM_PROPERTY_TABS_STYLE, (int)value);
-            _tabsStyleSet = true;
+            _tabsStyleKnown = true;
             Set(ref _tabsStyle, value);
         }
     }
-    private TabsStyle _tabsStyle = default;
-    private bool _tabsStyleSet;
+    private TabsStyle _tabsStyle = TabsStyle.Automatic;
+    private bool _tabsStyleKnown = true;
 
     /// <summary><see cref="TabsStyle"/>, to bind.</summary>
     public static readonly NodeProperty<TabView, TabsStyle> TabsStyleProperty = new(
@@ -5764,17 +5780,17 @@ public unsafe partial class TabView : Node, IEnumerable<Node>
         set
         {
             if (
-                _tabTitlesSet
+                _tabTitlesKnown
                 && EqualityComparer<IReadOnlyList<string>>.Default.Equals(_tabTitles, value)
             )
                 return;
             SetStrings(MimiStringsProperty.MIMI_STRINGS_PROPERTY_TAB_TITLES, value);
-            _tabTitlesSet = true;
+            _tabTitlesKnown = true;
             Set(ref _tabTitles, value);
         }
     }
     private IReadOnlyList<string> _tabTitles = [];
-    private bool _tabTitlesSet;
+    private bool _tabTitlesKnown = true;
 
     /// <summary><see cref="TabTitles"/>, to bind.</summary>
     public static readonly NodeProperty<TabView, IReadOnlyList<string>> TabTitlesProperty = new(
@@ -5794,17 +5810,17 @@ public unsafe partial class TabView : Node, IEnumerable<Node>
         set
         {
             if (
-                _tabIconsSet
+                _tabIconsKnown
                 && EqualityComparer<IReadOnlyList<string>>.Default.Equals(_tabIcons, value)
             )
                 return;
             SetStrings(MimiStringsProperty.MIMI_STRINGS_PROPERTY_TAB_ICONS, value);
-            _tabIconsSet = true;
+            _tabIconsKnown = true;
             Set(ref _tabIcons, value);
         }
     }
     private IReadOnlyList<string> _tabIcons = [];
-    private bool _tabIconsSet;
+    private bool _tabIconsKnown = true;
 
     /// <summary><see cref="TabIcons"/>, to bind.</summary>
     public static readonly NodeProperty<TabView, IReadOnlyList<string>> TabIconsProperty = new(
@@ -5823,15 +5839,15 @@ public unsafe partial class TabView : Node, IEnumerable<Node>
         get => _selectedIndex;
         set
         {
-            if (_selectedIndexSet && EqualityComparer<int>.Default.Equals(_selectedIndex, value))
+            if (_selectedIndexKnown && EqualityComparer<int>.Default.Equals(_selectedIndex, value))
                 return;
             SetIndex(MimiIndexProperty.MIMI_INDEX_PROPERTY_SELECTED, value);
-            _selectedIndexSet = true;
+            _selectedIndexKnown = true;
             Set(ref _selectedIndex, value);
         }
     }
     private int _selectedIndex = 0;
-    private bool _selectedIndexSet;
+    private bool _selectedIndexKnown = true;
 
     /// <summary><see cref="SelectedIndex"/>, to bind.</summary>
     public static readonly NodeProperty<TabView, int> SelectedIndexProperty = new(
@@ -5938,15 +5954,15 @@ public unsafe partial class DocumentTabs : Node
         get => _canCloseTabs;
         set
         {
-            if (_canCloseTabsSet && EqualityComparer<bool>.Default.Equals(_canCloseTabs, value))
+            if (_canCloseTabsKnown && EqualityComparer<bool>.Default.Equals(_canCloseTabs, value))
                 return;
             SetBool(MimiBoolProperty.MIMI_BOOL_PROPERTY_TABS_CLOSABLE, value);
-            _canCloseTabsSet = true;
+            _canCloseTabsKnown = true;
             Set(ref _canCloseTabs, value);
         }
     }
     private bool _canCloseTabs = false;
-    private bool _canCloseTabsSet;
+    private bool _canCloseTabsKnown = true;
 
     /// <summary><see cref="CanCloseTabs"/>, to bind.</summary>
     public static readonly NodeProperty<DocumentTabs, bool> CanCloseTabsProperty = new(
@@ -5965,15 +5981,18 @@ public unsafe partial class DocumentTabs : Node
         get => _canReorderTabs;
         set
         {
-            if (_canReorderTabsSet && EqualityComparer<bool>.Default.Equals(_canReorderTabs, value))
+            if (
+                _canReorderTabsKnown
+                && EqualityComparer<bool>.Default.Equals(_canReorderTabs, value)
+            )
                 return;
             SetBool(MimiBoolProperty.MIMI_BOOL_PROPERTY_TABS_REORDERABLE, value);
-            _canReorderTabsSet = true;
+            _canReorderTabsKnown = true;
             Set(ref _canReorderTabs, value);
         }
     }
     private bool _canReorderTabs = false;
-    private bool _canReorderTabsSet;
+    private bool _canReorderTabsKnown = true;
 
     /// <summary><see cref="CanReorderTabs"/>, to bind.</summary>
     public static readonly NodeProperty<DocumentTabs, bool> CanReorderTabsProperty = new(
@@ -5993,17 +6012,17 @@ public unsafe partial class DocumentTabs : Node
         set
         {
             if (
-                _showsNewTabButtonSet
+                _showsNewTabButtonKnown
                 && EqualityComparer<bool>.Default.Equals(_showsNewTabButton, value)
             )
                 return;
             SetBool(MimiBoolProperty.MIMI_BOOL_PROPERTY_NEW_TAB_BUTTON, value);
-            _showsNewTabButtonSet = true;
+            _showsNewTabButtonKnown = true;
             Set(ref _showsNewTabButton, value);
         }
     }
     private bool _showsNewTabButton = false;
-    private bool _showsNewTabButtonSet;
+    private bool _showsNewTabButtonKnown = true;
 
     /// <summary><see cref="ShowsNewTabButton"/>, to bind.</summary>
     public static readonly NodeProperty<DocumentTabs, bool> ShowsNewTabButtonProperty = new(
@@ -6023,17 +6042,17 @@ public unsafe partial class DocumentTabs : Node
         set
         {
             if (
-                _documentTabsStyleSet
+                _documentTabsStyleKnown
                 && EqualityComparer<DocumentTabsStyle>.Default.Equals(_documentTabsStyle, value)
             )
                 return;
             SetEnum(MimiEnumProperty.MIMI_ENUM_PROPERTY_DOCUMENT_TABS_STYLE, (int)value);
-            _documentTabsStyleSet = true;
+            _documentTabsStyleKnown = true;
             Set(ref _documentTabsStyle, value);
         }
     }
-    private DocumentTabsStyle _documentTabsStyle = default;
-    private bool _documentTabsStyleSet;
+    private DocumentTabsStyle _documentTabsStyle = DocumentTabsStyle.Automatic;
+    private bool _documentTabsStyleKnown = true;
 
     /// <summary><see cref="DocumentTabsStyle"/>, to bind.</summary>
     public static readonly NodeProperty<DocumentTabs, DocumentTabsStyle> DocumentTabsStyleProperty =
@@ -6054,17 +6073,17 @@ public unsafe partial class DocumentTabs : Node
         set
         {
             if (
-                _tabTitlesSet
+                _tabTitlesKnown
                 && EqualityComparer<IReadOnlyList<string>>.Default.Equals(_tabTitles, value)
             )
                 return;
             SetStrings(MimiStringsProperty.MIMI_STRINGS_PROPERTY_TAB_TITLES, value);
-            _tabTitlesSet = true;
+            _tabTitlesKnown = true;
             Set(ref _tabTitles, value);
         }
     }
     private IReadOnlyList<string> _tabTitles = [];
-    private bool _tabTitlesSet;
+    private bool _tabTitlesKnown = true;
 
     /// <summary><see cref="TabTitles"/>, to bind.</summary>
     public static readonly NodeProperty<DocumentTabs, IReadOnlyList<string>> TabTitlesProperty =
@@ -6080,15 +6099,15 @@ public unsafe partial class DocumentTabs : Node
         get => _selectedIndex;
         set
         {
-            if (_selectedIndexSet && EqualityComparer<int>.Default.Equals(_selectedIndex, value))
+            if (_selectedIndexKnown && EqualityComparer<int>.Default.Equals(_selectedIndex, value))
                 return;
             SetIndex(MimiIndexProperty.MIMI_INDEX_PROPERTY_SELECTED, value);
-            _selectedIndexSet = true;
+            _selectedIndexKnown = true;
             Set(ref _selectedIndex, value);
         }
     }
     private int _selectedIndex = 0;
-    private bool _selectedIndexSet;
+    private bool _selectedIndexKnown = true;
 
     /// <summary><see cref="SelectedIndex"/>, to bind.</summary>
     public static readonly NodeProperty<DocumentTabs, int> SelectedIndexProperty = new(
@@ -6228,15 +6247,15 @@ public unsafe partial class Popover : Node, IEnumerable<Node>
         get => _isShown;
         set
         {
-            if (_isShownSet && EqualityComparer<bool>.Default.Equals(_isShown, value))
+            if (_isShownKnown && EqualityComparer<bool>.Default.Equals(_isShown, value))
                 return;
             SetBool(MimiBoolProperty.MIMI_BOOL_PROPERTY_POPOVER_SHOWN, value);
-            _isShownSet = true;
+            _isShownKnown = true;
             Set(ref _isShown, value);
         }
     }
     private bool _isShown = false;
-    private bool _isShownSet;
+    private bool _isShownKnown = true;
 
     /// <summary><see cref="IsShown"/>, to bind.</summary>
     public static readonly NodeProperty<Popover, bool> IsShownProperty = new(
@@ -6411,15 +6430,18 @@ public unsafe partial class Sidebar : Node
         get => _isSidebarShown;
         set
         {
-            if (_isSidebarShownSet && EqualityComparer<bool>.Default.Equals(_isSidebarShown, value))
+            if (
+                _isSidebarShownKnown
+                && EqualityComparer<bool>.Default.Equals(_isSidebarShown, value)
+            )
                 return;
             SetBool(MimiBoolProperty.MIMI_BOOL_PROPERTY_SIDEBAR_SHOWN, value);
-            _isSidebarShownSet = true;
+            _isSidebarShownKnown = true;
             Set(ref _isSidebarShown, value);
         }
     }
-    private bool _isSidebarShown = false;
-    private bool _isSidebarShownSet;
+    private bool _isSidebarShown = true;
+    private bool _isSidebarShownKnown = true;
 
     /// <summary><see cref="IsSidebarShown"/>, to bind.</summary>
     public static readonly NodeProperty<Sidebar, bool> IsSidebarShownProperty = new(
@@ -6438,15 +6460,15 @@ public unsafe partial class Sidebar : Node
         get => _selectedIndex;
         set
         {
-            if (_selectedIndexSet && EqualityComparer<int>.Default.Equals(_selectedIndex, value))
+            if (_selectedIndexKnown && EqualityComparer<int>.Default.Equals(_selectedIndex, value))
                 return;
             SetIndex(MimiIndexProperty.MIMI_INDEX_PROPERTY_SELECTED, value);
-            _selectedIndexSet = true;
+            _selectedIndexKnown = true;
             Set(ref _selectedIndex, value);
         }
     }
-    private int _selectedIndex = 0;
-    private bool _selectedIndexSet;
+    private int _selectedIndex = -1;
+    private bool _selectedIndexKnown = true;
 
     /// <summary><see cref="SelectedIndex"/>, to bind.</summary>
     public static readonly NodeProperty<Sidebar, int> SelectedIndexProperty = new(
@@ -6570,15 +6592,15 @@ public unsafe partial class GpuSurface : Node
         get => _label;
         set
         {
-            if (_labelSet && EqualityComparer<string>.Default.Equals(_label, value))
+            if (_labelKnown && EqualityComparer<string>.Default.Equals(_label, value))
                 return;
             SetText(MimiTextProperty.MIMI_TEXT_PROPERTY_LABEL, value);
-            _labelSet = true;
+            _labelKnown = true;
             Set(ref _label, value);
         }
     }
     private string _label = "";
-    private bool _labelSet;
+    private bool _labelKnown = true;
 
     /// <summary><see cref="Label"/>, to bind.</summary>
     public static readonly NodeProperty<GpuSurface, string> LabelProperty = new(
@@ -6597,15 +6619,15 @@ public unsafe partial class GpuSurface : Node
         get => _takesInput;
         set
         {
-            if (_takesInputSet && EqualityComparer<bool>.Default.Equals(_takesInput, value))
+            if (_takesInputKnown && EqualityComparer<bool>.Default.Equals(_takesInput, value))
                 return;
             SetBool(MimiBoolProperty.MIMI_BOOL_PROPERTY_TAKES_INPUT, value);
-            _takesInputSet = true;
+            _takesInputKnown = true;
             Set(ref _takesInput, value);
         }
     }
     private bool _takesInput = false;
-    private bool _takesInputSet;
+    private bool _takesInputKnown = true;
 
     /// <summary><see cref="TakesInput"/>, to bind.</summary>
     public static readonly NodeProperty<GpuSurface, bool> TakesInputProperty = new(
@@ -6625,17 +6647,17 @@ public unsafe partial class GpuSurface : Node
         set
         {
             if (
-                _isPointerLockedSet
+                _isPointerLockedKnown
                 && EqualityComparer<bool>.Default.Equals(_isPointerLocked, value)
             )
                 return;
             SetBool(MimiBoolProperty.MIMI_BOOL_PROPERTY_POINTER_LOCK, value);
-            _isPointerLockedSet = true;
+            _isPointerLockedKnown = true;
             Set(ref _isPointerLocked, value);
         }
     }
     private bool _isPointerLocked = false;
-    private bool _isPointerLockedSet;
+    private bool _isPointerLockedKnown = true;
 
     /// <summary><see cref="IsPointerLocked"/>, to bind.</summary>
     public static readonly NodeProperty<GpuSurface, bool> IsPointerLockedProperty = new(
@@ -6655,17 +6677,17 @@ public unsafe partial class GpuSurface : Node
         set
         {
             if (
-                _isKeyboardGrabbedSet
+                _isKeyboardGrabbedKnown
                 && EqualityComparer<bool>.Default.Equals(_isKeyboardGrabbed, value)
             )
                 return;
             SetBool(MimiBoolProperty.MIMI_BOOL_PROPERTY_KEYBOARD_GRAB, value);
-            _isKeyboardGrabbedSet = true;
+            _isKeyboardGrabbedKnown = true;
             Set(ref _isKeyboardGrabbed, value);
         }
     }
     private bool _isKeyboardGrabbed = false;
-    private bool _isKeyboardGrabbedSet;
+    private bool _isKeyboardGrabbedKnown = true;
 
     /// <summary><see cref="IsKeyboardGrabbed"/>, to bind.</summary>
     public static readonly NodeProperty<GpuSurface, bool> IsKeyboardGrabbedProperty = new(
@@ -6684,15 +6706,15 @@ public unsafe partial class GpuSurface : Node
         get => _takesText;
         set
         {
-            if (_takesTextSet && EqualityComparer<bool>.Default.Equals(_takesText, value))
+            if (_takesTextKnown && EqualityComparer<bool>.Default.Equals(_takesText, value))
                 return;
             SetBool(MimiBoolProperty.MIMI_BOOL_PROPERTY_TEXT_INPUT, value);
-            _takesTextSet = true;
+            _takesTextKnown = true;
             Set(ref _takesText, value);
         }
     }
     private bool _takesText = false;
-    private bool _takesTextSet;
+    private bool _takesTextKnown = true;
 
     /// <summary><see cref="TakesText"/>, to bind.</summary>
     public static readonly NodeProperty<GpuSurface, bool> TakesTextProperty = new(
@@ -6712,17 +6734,17 @@ public unsafe partial class GpuSurface : Node
         set
         {
             if (
-                _usesInputMethodSet
+                _usesInputMethodKnown
                 && EqualityComparer<bool>.Default.Equals(_usesInputMethod, value)
             )
                 return;
             SetBool(MimiBoolProperty.MIMI_BOOL_PROPERTY_INPUT_METHOD, value);
-            _usesInputMethodSet = true;
+            _usesInputMethodKnown = true;
             Set(ref _usesInputMethod, value);
         }
     }
     private bool _usesInputMethod = true;
-    private bool _usesInputMethodSet;
+    private bool _usesInputMethodKnown = true;
 
     /// <summary><see cref="UsesInputMethod"/>, to bind.</summary>
     public static readonly NodeProperty<GpuSurface, bool> UsesInputMethodProperty = new(
@@ -6741,15 +6763,15 @@ public unsafe partial class GpuSurface : Node
         get => _isTransparent;
         set
         {
-            if (_isTransparentSet && EqualityComparer<bool>.Default.Equals(_isTransparent, value))
+            if (_isTransparentKnown && EqualityComparer<bool>.Default.Equals(_isTransparent, value))
                 return;
             SetBool(MimiBoolProperty.MIMI_BOOL_PROPERTY_TRANSPARENT, value);
-            _isTransparentSet = true;
+            _isTransparentKnown = true;
             Set(ref _isTransparent, value);
         }
     }
     private bool _isTransparent = false;
-    private bool _isTransparentSet;
+    private bool _isTransparentKnown = true;
 
     /// <summary><see cref="IsTransparent"/>, to bind.</summary>
     public static readonly NodeProperty<GpuSurface, bool> IsTransparentProperty = new(
@@ -6768,15 +6790,15 @@ public unsafe partial class GpuSurface : Node
         get => _cursor;
         set
         {
-            if (_cursorSet && EqualityComparer<Cursor>.Default.Equals(_cursor, value))
+            if (_cursorKnown && EqualityComparer<Cursor>.Default.Equals(_cursor, value))
                 return;
             SetEnum(MimiEnumProperty.MIMI_ENUM_PROPERTY_CURSOR, (int)value);
-            _cursorSet = true;
+            _cursorKnown = true;
             Set(ref _cursor, value);
         }
     }
-    private Cursor _cursor = default;
-    private bool _cursorSet;
+    private Cursor _cursor = Cursor.Default;
+    private bool _cursorKnown = true;
 
     /// <summary><see cref="Cursor"/>, to bind.</summary>
     public static readonly NodeProperty<GpuSurface, Cursor> CursorProperty = new(
@@ -7106,15 +7128,15 @@ public unsafe partial class Window : Node, IEnumerable<Node>
         get => _title;
         set
         {
-            if (_titleSet && EqualityComparer<string>.Default.Equals(_title, value))
+            if (_titleKnown && EqualityComparer<string>.Default.Equals(_title, value))
                 return;
             SetText(MimiTextProperty.MIMI_TEXT_PROPERTY_TITLE, value);
-            _titleSet = true;
+            _titleKnown = true;
             Set(ref _title, value);
         }
     }
     private string _title = "";
-    private bool _titleSet;
+    private bool _titleKnown = true;
 
     /// <summary><see cref="Title"/>, to bind.</summary>
     public static readonly NodeProperty<Window, string> TitleProperty = new(
@@ -7133,15 +7155,15 @@ public unsafe partial class Window : Node, IEnumerable<Node>
         get => _isFullScreen;
         set
         {
-            if (_isFullScreenSet && EqualityComparer<bool>.Default.Equals(_isFullScreen, value))
+            if (_isFullScreenKnown && EqualityComparer<bool>.Default.Equals(_isFullScreen, value))
                 return;
             SetBool(MimiBoolProperty.MIMI_BOOL_PROPERTY_FULL_SCREEN, value);
-            _isFullScreenSet = true;
+            _isFullScreenKnown = true;
             Set(ref _isFullScreen, value);
         }
     }
     private bool _isFullScreen = false;
-    private bool _isFullScreenSet;
+    private bool _isFullScreenKnown = true;
 
     /// <summary><see cref="IsFullScreen"/>, to bind.</summary>
     public static readonly NodeProperty<Window, bool> IsFullScreenProperty = new(
@@ -7160,15 +7182,15 @@ public unsafe partial class Window : Node, IEnumerable<Node>
         get => _isMaximized;
         set
         {
-            if (_isMaximizedSet && EqualityComparer<bool>.Default.Equals(_isMaximized, value))
+            if (_isMaximizedKnown && EqualityComparer<bool>.Default.Equals(_isMaximized, value))
                 return;
             SetBool(MimiBoolProperty.MIMI_BOOL_PROPERTY_MAXIMIZED, value);
-            _isMaximizedSet = true;
+            _isMaximizedKnown = true;
             Set(ref _isMaximized, value);
         }
     }
     private bool _isMaximized = false;
-    private bool _isMaximizedSet;
+    private bool _isMaximizedKnown = true;
 
     /// <summary><see cref="IsMaximized"/>, to bind.</summary>
     public static readonly NodeProperty<Window, bool> IsMaximizedProperty = new(
@@ -7187,15 +7209,15 @@ public unsafe partial class Window : Node, IEnumerable<Node>
         get => _isResizable;
         set
         {
-            if (_isResizableSet && EqualityComparer<bool>.Default.Equals(_isResizable, value))
+            if (_isResizableKnown && EqualityComparer<bool>.Default.Equals(_isResizable, value))
                 return;
             SetBool(MimiBoolProperty.MIMI_BOOL_PROPERTY_RESIZABLE, value);
-            _isResizableSet = true;
+            _isResizableKnown = true;
             Set(ref _isResizable, value);
         }
     }
     private bool _isResizable = true;
-    private bool _isResizableSet;
+    private bool _isResizableKnown = true;
 
     /// <summary><see cref="IsResizable"/>, to bind.</summary>
     public static readonly NodeProperty<Window, bool> IsResizableProperty = new(
@@ -7214,15 +7236,15 @@ public unsafe partial class Window : Node, IEnumerable<Node>
         get => _placement;
         set
         {
-            if (_placementSet && EqualityComparer<Placement>.Default.Equals(_placement, value))
+            if (_placementKnown && EqualityComparer<Placement>.Default.Equals(_placement, value))
                 return;
             SetEnum(MimiEnumProperty.MIMI_ENUM_PROPERTY_PLACEMENT, (int)value);
-            _placementSet = true;
+            _placementKnown = true;
             Set(ref _placement, value);
         }
     }
-    private Placement _placement = default;
-    private bool _placementSet;
+    private Placement _placement = Placement.System;
+    private bool _placementKnown = true;
 
     /// <summary><see cref="Placement"/>, to bind.</summary>
     public static readonly NodeProperty<Window, Placement> PlacementProperty = new(
@@ -7382,17 +7404,17 @@ public unsafe partial class ScrollView : Node, IEnumerable<Node>
         set
         {
             if (
-                _showsScrollBarsSet
+                _showsScrollBarsKnown
                 && EqualityComparer<bool>.Default.Equals(_showsScrollBars, value)
             )
                 return;
             SetBool(MimiBoolProperty.MIMI_BOOL_PROPERTY_SCROLL_BARS, value);
-            _showsScrollBarsSet = true;
+            _showsScrollBarsKnown = true;
             Set(ref _showsScrollBars, value);
         }
     }
     private bool _showsScrollBars = true;
-    private bool _showsScrollBarsSet;
+    private bool _showsScrollBarsKnown = true;
 
     /// <summary><see cref="ShowsScrollBars"/>, to bind.</summary>
     public static readonly NodeProperty<ScrollView, bool> ShowsScrollBarsProperty = new(
@@ -7494,17 +7516,17 @@ public unsafe partial class ListView : Node
         set
         {
             if (
-                _selectionModeSet
+                _selectionModeKnown
                 && EqualityComparer<SelectionMode>.Default.Equals(_selectionMode, value)
             )
                 return;
             SetEnum(MimiEnumProperty.MIMI_ENUM_PROPERTY_SELECTION_MODE, (int)value);
-            _selectionModeSet = true;
+            _selectionModeKnown = true;
             Set(ref _selectionMode, value);
         }
     }
-    private SelectionMode _selectionMode = default;
-    private bool _selectionModeSet;
+    private SelectionMode _selectionMode = SelectionMode.Single;
+    private bool _selectionModeKnown = true;
 
     /// <summary><see cref="SelectionMode"/>, to bind.</summary>
     public static readonly NodeProperty<ListView, SelectionMode> SelectionModeProperty = new(
@@ -7523,15 +7545,15 @@ public unsafe partial class ListView : Node
         get => _listStyle;
         set
         {
-            if (_listStyleSet && EqualityComparer<ListStyle>.Default.Equals(_listStyle, value))
+            if (_listStyleKnown && EqualityComparer<ListStyle>.Default.Equals(_listStyle, value))
                 return;
             SetEnum(MimiEnumProperty.MIMI_ENUM_PROPERTY_LIST_STYLE, (int)value);
-            _listStyleSet = true;
+            _listStyleKnown = true;
             Set(ref _listStyle, value);
         }
     }
-    private ListStyle _listStyle = default;
-    private bool _listStyleSet;
+    private ListStyle _listStyle = ListStyle.Automatic;
+    private bool _listStyleKnown = true;
 
     /// <summary><see cref="ListStyle"/>, to bind.</summary>
     public static readonly NodeProperty<ListView, ListStyle> ListStyleProperty = new(
@@ -7627,17 +7649,17 @@ public unsafe partial class TableView : Node
         set
         {
             if (
-                _selectionModeSet
+                _selectionModeKnown
                 && EqualityComparer<SelectionMode>.Default.Equals(_selectionMode, value)
             )
                 return;
             SetEnum(MimiEnumProperty.MIMI_ENUM_PROPERTY_SELECTION_MODE, (int)value);
-            _selectionModeSet = true;
+            _selectionModeKnown = true;
             Set(ref _selectionMode, value);
         }
     }
-    private SelectionMode _selectionMode = default;
-    private bool _selectionModeSet;
+    private SelectionMode _selectionMode = SelectionMode.Single;
+    private bool _selectionModeKnown = true;
 
     /// <summary><see cref="SelectionMode"/>, to bind.</summary>
     public static readonly NodeProperty<TableView, SelectionMode> SelectionModeProperty = new(
@@ -7656,15 +7678,15 @@ public unsafe partial class TableView : Node
         get => _listStyle;
         set
         {
-            if (_listStyleSet && EqualityComparer<ListStyle>.Default.Equals(_listStyle, value))
+            if (_listStyleKnown && EqualityComparer<ListStyle>.Default.Equals(_listStyle, value))
                 return;
             SetEnum(MimiEnumProperty.MIMI_ENUM_PROPERTY_LIST_STYLE, (int)value);
-            _listStyleSet = true;
+            _listStyleKnown = true;
             Set(ref _listStyle, value);
         }
     }
-    private ListStyle _listStyle = default;
-    private bool _listStyleSet;
+    private ListStyle _listStyle = ListStyle.Automatic;
+    private bool _listStyleKnown = true;
 
     /// <summary><see cref="ListStyle"/>, to bind.</summary>
     public static readonly NodeProperty<TableView, ListStyle> ListStyleProperty = new(
@@ -7760,17 +7782,17 @@ public unsafe partial class TreeView : Node
         set
         {
             if (
-                _selectionModeSet
+                _selectionModeKnown
                 && EqualityComparer<SelectionMode>.Default.Equals(_selectionMode, value)
             )
                 return;
             SetEnum(MimiEnumProperty.MIMI_ENUM_PROPERTY_SELECTION_MODE, (int)value);
-            _selectionModeSet = true;
+            _selectionModeKnown = true;
             Set(ref _selectionMode, value);
         }
     }
-    private SelectionMode _selectionMode = default;
-    private bool _selectionModeSet;
+    private SelectionMode _selectionMode = SelectionMode.Single;
+    private bool _selectionModeKnown = true;
 
     /// <summary><see cref="SelectionMode"/>, to bind.</summary>
     public static readonly NodeProperty<TreeView, SelectionMode> SelectionModeProperty = new(
@@ -7789,15 +7811,15 @@ public unsafe partial class TreeView : Node
         get => _listStyle;
         set
         {
-            if (_listStyleSet && EqualityComparer<ListStyle>.Default.Equals(_listStyle, value))
+            if (_listStyleKnown && EqualityComparer<ListStyle>.Default.Equals(_listStyle, value))
                 return;
             SetEnum(MimiEnumProperty.MIMI_ENUM_PROPERTY_LIST_STYLE, (int)value);
-            _listStyleSet = true;
+            _listStyleKnown = true;
             Set(ref _listStyle, value);
         }
     }
-    private ListStyle _listStyle = default;
-    private bool _listStyleSet;
+    private ListStyle _listStyle = ListStyle.Automatic;
+    private bool _listStyleKnown = true;
 
     /// <summary><see cref="ListStyle"/>, to bind.</summary>
     public static readonly NodeProperty<TreeView, ListStyle> ListStyleProperty = new(

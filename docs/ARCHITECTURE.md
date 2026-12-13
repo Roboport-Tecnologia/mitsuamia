@@ -81,9 +81,9 @@ line for line. `samples/Counter.Raw` is mitsuami's `counter.c` on it.
   its `failure` reading the message a `FAILED` answer carries; `Utf8` has
   the strings and paths in the C API's encodings; and
   `MitsuamiException.ThrowIfFailed` throws with the library's message.
-- The header's inline helpers (`mimiLengthSpacing`, `mimiEdgesAll`…) and
-  macros (`MIMI_MAKE_VERSION`, `MIMI_SUCCEEDED`…) are written by hand: the
-  registry doesn't list the helpers.
+- The header's inline helpers (`mimiLengthSpacing`, `mimiColorRgba`…)
+  are generated from the registry's `<helpers>`; its macros
+  (`MIMI_MAKE_VERSION`, `MIMI_SUCCEEDED`…) are written by hand.
 
 ### 2.2 Mitsuamia
 
@@ -130,7 +130,10 @@ Application.Run("com.example.Counter", "Counter", () =>
   file that imports both writes `using Container = Mitsuamia.Container;`.
 - **Properties read back** what was last set, or what the user changed
   where an event reports it (a field's text, a checkbox's state): the C
-  API has no getters. Every node raises `PropertyChanged`, so nodes bind as
+  API has no getters. Before the first set they read the registry's
+  default (`default=`, per kind with `defaults=`), and a set equal to it
+  is skipped; where the platform picks the value (`platform`), the getter
+  reads the type's empty value and the first set always goes. Every node raises `PropertyChanged`, so nodes bind as
   view models do.
 - **Events are C# events** taking the event's fields
   (`TextChanged += text => ...`). One that a property turns on (a box's
@@ -188,7 +191,11 @@ Application.Run("com.example.Counter", "Counter", () =>
   node, and so does a button's hold on its command.
 - **Extensions' controls** get a class per create call, generated, in a
   namespace per extension: `Mitsuamia.Extras.TextArea`, whose
-  `mimiSetTextAreaValueROP` (`made=` its node) is its `Value`. Controls
+  `mimiSetTextAreaValueROP` (`made=` its node) is its `Value`. That value
+  mirrors its `Area`'s text (`mirrors=`), so it reads the user's edits
+  there and raises `PropertyChanged` for them. What the call makes inside
+  its node (`parent=`) and moves into it (`reparents=`) are its children,
+  as `Children` and `Destroy` see them. Controls
   made with a callback (a platform's native view) are made through
   `Mitsuamia.Interop` and adopted (`new ForeignNode(handle)`).
 - **Drawn views:** `new DrawnView(size, (canvas, size) => ...)` draws with
@@ -203,27 +210,11 @@ Application.Run("com.example.Counter", "Counter", () =>
 
 ### 2.3 What the registry doesn't say yet
 
-Found while generating these layers (2026-12-12), for mitsuami-ffi-gen.
-Which kinds a call takes and makes, found then too, came with mitsuami
-c-api `608b48d`.
-
-- **Defaults.** A property's value before it's set isn't a fact: a
-  getter starts at false, 0 or empty. A few bool properties say "unless
-  set false" in their comment, which the generator reads for now
-  (`ENABLED`, `RESIZABLE`, `LINE_WRAP`, `SCROLL_BARS`, `INPUT_METHOD`).
-  So a property's first set always reaches the library, even one equal
-  to the guess: a sidebar starts with none selected, not index 0.
-- **The header's inline helpers** (`mimiLengthSpacing`…) aren't listed.
-- **Which output a setter mirrors.** Extras' `TextArea.Value` is the text
-  its `Area` output edits, but nothing says so: `Value` reads back the
-  last value set, not the user's edits, and doesn't raise
-  `PropertyChanged` for them. `Area.Text` follows them.
-- **Which inputs an extension's call reparents.** `FieldWithError`'s
-  content is moved into it, but the class can't tell its old parent's
-  `Children`, and a made output (`TextArea.Area`) isn't its child here, so
-  destroying the column doesn't mark it destroyed until `NODE_DESTROYED`.
-- `MimiEventDataRequestFinished`'s comment "Which kind of request it was"
-  is on `outcome`; it's `requestType`'s.
+Nothing known now. What was found while generating these layers
+(2026-12-12) came with mitsuami c-api: which kinds a call takes and makes
+with `608b48d`; property defaults, the header's inline helpers, a setter
+that mirrors an output's property, and an extension's outputs and inputs
+in the tree with `2625f5b` (libmitsuami `650ac28`).
 
 ## 3. The XAML converter
 

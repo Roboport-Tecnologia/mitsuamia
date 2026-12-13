@@ -1100,10 +1100,18 @@ public unsafe partial struct MimiEventDataRequestFinished
     public void* userData;
 
     /// <summary>
-    /// Which kind of request it was.
+    /// How it went.
     /// </summary>
     public MimiRequestOutcome outcome;
+
+    /// <summary>
+    /// Which kind of request it was.
+    /// </summary>
     public MimiRequestType requestType;
+
+    /// <summary>
+    /// With <c>MIMI_REQUEST_OUTCOME_FAILED</c>, why; else NULL.
+    /// </summary>
     public byte* message;
 }
 
@@ -1987,7 +1995,7 @@ public unsafe partial struct MimiNotificationInfo
 }
 
 /// <summary>
-/// The user changed which rows are selected: all of them, in the order of the rows. The keys live until the callback returns. Not sent for the app's own <c>mimiSetRowSelection</c>.
+/// The user changed which rows are selected: all of them, in the order of the rows. The keys live until the callback returns. Not sent for the app's own <c>mimiSetRowSelection</c>, nor for selected rows its changes of rows take out.
 /// </summary>
 [StructLayout(LayoutKind.Sequential)]
 public unsafe partial struct MimiEventDataRowSelectionChanged

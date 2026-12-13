@@ -21,7 +21,54 @@ internal sealed class RawWriter(Registry registry)
             ["Structs.g.cs"] = Structs(),
             ["Commands.g.cs"] = Commands(),
             ["Extensions.g.cs"] = Extensions(),
+            ["Helpers.g.cs"] = Helpers(),
         };
+
+    /// <summary>The header's inline helpers: a struct filled in, member by member.</summary>
+    private string Helpers()
+    {
+        var w = new Writer("The header's inline helpers.");
+        w.Line($"namespace {Namespace};");
+        w.Line();
+        w.Open("public static partial class Mimi");
+        foreach (var h in registry.Helpers)
+        {
+            var returns = registry.Struct(h.Returns);
+            w.Doc(h.Comment);
+            var parameters = string.Join(
+                ", ",
+                h.Params.Select(p => $"{Type(p.Type)} {Names.Id(p.Name)}")
+            );
+            w.Line($"public static {h.Returns} {h.Name}({parameters}) =>");
+            w.Line("    new()");
+            w.Line("    {");
+            foreach (var (member, value, param) in h.Sets)
+            {
+                var type = Type(returns.Members.First(m => m.Name == member).Type);
+                string expression;
+                if (param is not null)
+                {
+                    var given = h.Params.First(p => p.Name == param);
+                    // C converts an enum to a float as it's assigned: C# says so.
+                    expression =
+                        Type(given.Type) == type ? Names.Id(param) : $"({type}){Names.Id(param)}";
+                }
+                // A number, or an enum's value.
+                else if (
+                    registry.Enums.Values.FirstOrDefault(e => e.Values.Any(v => v.Name == value)) is
+                    { } owner
+                )
+                    expression = $"{EnumTypeName(owner)}.{value}";
+                else
+                    expression = value!;
+                w.Line($"        {Names.Id(member)} = {expression},");
+            }
+            w.Line("    };");
+            w.Line();
+        }
+        w.Close();
+        return w.ToString();
+    }
 
     /// <summary>A C type in C#: pointers stay pointers, <c>char</c> is a UTF-8 byte, and a
     /// function pointer type is spelled out, as C# can't name one.</summary>

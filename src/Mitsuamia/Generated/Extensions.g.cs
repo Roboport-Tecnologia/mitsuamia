@@ -19,8 +19,14 @@ namespace Mitsuamia.Extras
             : base(Create(placeholder, value, out var made))
         {
             Area = (Mitsuamia.TextArea)Adopt(made[0]);
+            this.Took(Area);
             _placeholder = placeholder ?? "";
-            _value = value ?? "";
+            Area.MirrorText(value ?? "");
+            Area.PropertyChanged += (_, e) =>
+            {
+                if (e.PropertyName == nameof(Mitsuamia.TextArea.Text))
+                    Changed(nameof(Value));
+            };
         }
 
         private static MimiNode Create(string? placeholder, string? value, out MimiNode[] made)
@@ -64,15 +70,14 @@ namespace Mitsuamia.Extras
         /// </summary>
         public string Value
         {
-            get => _value;
+            get => Area.Text;
             set
             {
                 fixed (byte* v = Utf8.Bytes(value))
                     Check(Mimi.mimiSetTextAreaValueROP(Handle, v), "mimiSetTextAreaValueROP");
-                Set(ref _value, value);
+                Area.MirrorText(value);
             }
         }
-        private string _value = "";
 
         /// <summary>
         /// Sets a text area's placeholder.
@@ -103,7 +108,10 @@ namespace Mitsuamia.Extras
     public sealed unsafe class FieldWithError : Node
     {
         public FieldWithError(Node content, Node field)
-            : base(Create(content, field, out var made)) { }
+            : base(Create(content, field, out var made))
+        {
+            this.Took(content);
+        }
 
         private static MimiNode Create(Node content, Node field, out MimiNode[] made)
         {
