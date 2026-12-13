@@ -2100,6 +2100,66 @@ public enum MimiFileDragROP
     MIMI_FILE_DRAG_DROP_ROP = 1000011443,
 }
 
+[Flags]
+public enum MimiA11yStateFlagsROP : ulong
+{
+    None = 0,
+
+    /// <summary>
+    /// It's in what assistive technology reads: shown, not hidden. Without it, the rest is empty.
+    /// </summary>
+    MIMI_A11Y_STATE_SHOWN_BIT_ROP = 0x1,
+    MIMI_A11Y_STATE_ENABLED_BIT_ROP = 0x2,
+
+    /// <summary>
+    /// It has the keyboard focus, as the platform says.
+    /// </summary>
+    MIMI_A11Y_STATE_FOCUSED_BIT_ROP = 0x4,
+
+    /// <summary>
+    /// It checks (a checkbox, a switch, a toggle button): <c>CHECKED</c> says how.
+    /// </summary>
+    MIMI_A11Y_STATE_CHECKABLE_BIT_ROP = 0x8,
+    MIMI_A11Y_STATE_CHECKED_BIT_ROP = 0x10,
+
+    /// <summary>
+    /// A checkbox in the mixed state, whatever <c>CHECKED</c> says.
+    /// </summary>
+    MIMI_A11Y_STATE_MIXED_BIT_ROP = 0x20,
+
+    /// <summary>
+    /// A row, which <c>SELECTED</c> says is selected or not.
+    /// </summary>
+    MIMI_A11Y_STATE_SELECTABLE_BIT_ROP = 0x40,
+    MIMI_A11Y_STATE_SELECTED_BIT_ROP = 0x80,
+
+    /// <summary>
+    /// A tree's item that opens, which <c>EXPANDED</c> says is open or not.
+    /// </summary>
+    MIMI_A11Y_STATE_EXPANDABLE_BIT_ROP = 0x100,
+    MIMI_A11Y_STATE_EXPANDED_BIT_ROP = 0x200,
+
+    /// <summary>
+    /// A text field shown but not editable.
+    /// </summary>
+    MIMI_A11Y_STATE_READ_ONLY_BIT_ROP = 0x400,
+
+    /// <summary>
+    /// A text field that hides its text, which isn't its value.
+    /// </summary>
+    MIMI_A11Y_STATE_PASSWORD_BIT_ROP = 0x800,
+
+    /// <summary>
+    /// A text field with an error, which is its description.
+    /// </summary>
+    MIMI_A11Y_STATE_INVALID_BIT_ROP = 0x1000,
+
+    /// <summary>
+    /// A tree's item whose children are being read.
+    /// </summary>
+    MIMI_A11Y_STATE_BUSY_BIT_ROP = 0x2000,
+}
+
 /// <summary>
 /// Where the app's windows put the menu bar <c>mimiSetMenuBar</c> gives them, as <c>mitsuami::winui::MenuBarPlace</c>. Its values are in the extension's thousand, as all its values are.
 /// </summary>

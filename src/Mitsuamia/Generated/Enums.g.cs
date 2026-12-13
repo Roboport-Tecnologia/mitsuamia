@@ -1431,6 +1431,66 @@ public enum FileDragROP
     DropRop = 1000011443,
 }
 
+[Flags]
+public enum A11yStateFlagsROP : ulong
+{
+    None = 0,
+
+    /// <summary>
+    /// It's in what assistive technology reads: shown, not hidden. Without it, the rest is empty.
+    /// </summary>
+    ShownBitRop = 0x1,
+    EnabledBitRop = 0x2,
+
+    /// <summary>
+    /// It has the keyboard focus, as the platform says.
+    /// </summary>
+    FocusedBitRop = 0x4,
+
+    /// <summary>
+    /// It checks (a checkbox, a switch, a toggle button): <c>CHECKED</c> says how.
+    /// </summary>
+    CheckableBitRop = 0x8,
+    CheckedBitRop = 0x10,
+
+    /// <summary>
+    /// A checkbox in the mixed state, whatever <c>CHECKED</c> says.
+    /// </summary>
+    MixedBitRop = 0x20,
+
+    /// <summary>
+    /// A row, which <c>SELECTED</c> says is selected or not.
+    /// </summary>
+    SelectableBitRop = 0x40,
+    SelectedBitRop = 0x80,
+
+    /// <summary>
+    /// A tree's item that opens, which <c>EXPANDED</c> says is open or not.
+    /// </summary>
+    ExpandableBitRop = 0x100,
+    ExpandedBitRop = 0x200,
+
+    /// <summary>
+    /// A text field shown but not editable.
+    /// </summary>
+    ReadOnlyBitRop = 0x400,
+
+    /// <summary>
+    /// A text field that hides its text, which isn't its value.
+    /// </summary>
+    PasswordBitRop = 0x800,
+
+    /// <summary>
+    /// A text field with an error, which is its description.
+    /// </summary>
+    InvalidBitRop = 0x1000,
+
+    /// <summary>
+    /// A tree's item whose children are being read.
+    /// </summary>
+    BusyBitRop = 0x2000,
+}
+
 /// <summary>
 /// Where the app's windows put the menu bar <c>mimiSetMenuBar</c> gives them, as <c>mitsuami::winui::MenuBarPlace</c>. Its values are in the extension's thousand, as all its values are.
 /// </summary>

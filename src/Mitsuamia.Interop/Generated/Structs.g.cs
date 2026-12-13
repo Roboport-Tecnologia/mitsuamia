@@ -2940,7 +2940,7 @@ public unsafe partial struct MimiA11yStateROP
 
     public MimiStructureType type;
     public void* next;
-    public uint flags;
+    public MimiA11yStateFlagsROP flags;
 
     /// <summary>
     /// What it reads out as; <c>MIMI_A11Y_ROLE_NONE</c> when not shown.
