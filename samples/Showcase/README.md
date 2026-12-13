@@ -52,6 +52,8 @@ samples/Showcase/capture.sh <folder> [title]   # every page (or one) to NN.png
   Where the tweak isn't set (another toolkit), the caption is
   `Ui.NotHere`. A tweak runs again after each property change: keep it
   idempotent.
+- GPU surface is left out: its scene is a graphics port of its own (wgpu in
+  Rust, OpenGL in C), not a test of the layer.
 - Only Linux runs here, on GTK. The other platforms' code is written to the
   Rust page's calls and checked by compiling only.
 
