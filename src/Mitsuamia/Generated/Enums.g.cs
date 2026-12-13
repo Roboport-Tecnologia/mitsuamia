@@ -1288,6 +1288,62 @@ public enum WindowCreateFlags : ulong
 }
 
 /// <summary>
+/// What <c>mimiPerformA11yActionROP</c> does, as assistive technology does it. Its values are in the extension's thousand.
+/// </summary>
+public enum A11yActionROP
+{
+    /// <summary>
+    /// Press, click or toggle: the control's own action.
+    /// </summary>
+    ActivateRop = 1000011401,
+    FocusRop = 1000011402,
+
+    /// <summary>
+    /// Replace a field's text, choose an option or a tab by its text, move a slider or a number to a number, or set a colour (<c>#rrggbb</c>): <c>value</c>.
+    /// </summary>
+    SetValueRop = 1000011403,
+
+    /// <summary>
+    /// Step a slider or a number input up or down.
+    /// </summary>
+    IncrementRop = 1000011404,
+    DecrementRop = 1000011405,
+    ScrollIntoViewRop = 1000011406,
+
+    /// <summary>
+    /// Open or close a tree's row.
+    /// </summary>
+    ExpandRop = 1000011407,
+    CollapseRop = 1000011408,
+
+    /// <summary>
+    /// Select a list's or table's row.
+    /// </summary>
+    SelectRop = 1000011409,
+
+    /// <summary>
+    /// Press the header of a table's column <c>index</c>.
+    /// </summary>
+    PressHeaderRop = 1000011410,
+
+    /// <summary>
+    /// Close document tab <c>index</c>.
+    /// </summary>
+    CloseTabRop = 1000011411,
+
+    /// <summary>
+    /// Choose the item with id <c>index</c> of the node's context menu, or of a menu or split button's menu, without the menu opening.
+    /// </summary>
+    ContextMenuItemRop = 1000011412,
+    MenuItemRop = 1000011413,
+
+    /// <summary>
+    /// Choose a search field's suggestion <c>index</c>.
+    /// </summary>
+    ChooseSuggestionRop = 1000011414,
+}
+
+/// <summary>
 /// Where the app's windows put the menu bar <c>mimiSetMenuBar</c> gives them, as <c>mitsuami::winui::MenuBarPlace</c>. Its values are in the extension's thousand, as all its values are.
 /// </summary>
 public enum MenuBarPlaceROP

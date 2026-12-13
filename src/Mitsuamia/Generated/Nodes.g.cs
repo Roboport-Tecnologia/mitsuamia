@@ -1699,6 +1699,31 @@ public unsafe partial class MenuButton : Node
     );
 
     /// <summary>
+    /// A text's or an icon's colour; an icon in full colour keeps its own.
+    /// <para/>
+    /// <c>MIMI_COLOR_PROPERTY_TEXT</c>.
+    /// </summary>
+    public Color TextColor
+    {
+        get => _textColor;
+        set
+        {
+            if (EqualityComparer<Color>.Default.Equals(_textColor, value))
+                return;
+            SetColor(MimiColorProperty.MIMI_COLOR_PROPERTY_TEXT, value);
+            Set(ref _textColor, value);
+        }
+    }
+    private Color _textColor = default;
+
+    /// <summary><see cref="TextColor"/>, to bind.</summary>
+    public static readonly NodeProperty<MenuButton, Color> TextColorProperty = new(
+        nameof(TextColor),
+        static n => n.TextColor,
+        static (n, v) => n.TextColor = v
+    );
+
+    /// <summary>
     /// The node took the keyboard focus, or lost it.
     /// <para/>
     /// Its handlers take <c>focused</c>.
@@ -1878,6 +1903,31 @@ public unsafe partial class SplitButton : Node
         nameof(Style),
         static n => n.Style,
         static (n, v) => n.Style = v
+    );
+
+    /// <summary>
+    /// A text's or an icon's colour; an icon in full colour keeps its own.
+    /// <para/>
+    /// <c>MIMI_COLOR_PROPERTY_TEXT</c>.
+    /// </summary>
+    public Color TextColor
+    {
+        get => _textColor;
+        set
+        {
+            if (EqualityComparer<Color>.Default.Equals(_textColor, value))
+                return;
+            SetColor(MimiColorProperty.MIMI_COLOR_PROPERTY_TEXT, value);
+            Set(ref _textColor, value);
+        }
+    }
+    private Color _textColor = default;
+
+    /// <summary><see cref="TextColor"/>, to bind.</summary>
+    public static readonly NodeProperty<SplitButton, Color> TextColorProperty = new(
+        nameof(TextColor),
+        static n => n.TextColor,
+        static (n, v) => n.TextColor = v
     );
 
     /// <summary>
@@ -3439,7 +3489,7 @@ public unsafe partial class Select : Node
     );
 
     /// <summary>
-    /// The chosen option, tab or document tab.
+    /// The chosen option, tab, document tab or sidebar item; none (-1) only where the platform can show none (a sidebar can, though GTK chooses its first item as the window shows, which the app hears as the user's choice: <c>SELECTION_CHANGED</c>).
     /// <para/>
     /// <c>MIMI_INDEX_PROPERTY_SELECTED</c>.
     /// </summary>
@@ -3464,7 +3514,7 @@ public unsafe partial class Select : Node
     );
 
     /// <summary>
-    /// The user chose an option of a drop-down or a radio group, a tab, or a document tab: <c>index</c> is which.
+    /// The user chose an option of a drop-down or a radio group, a tab, a document tab, or a sidebar's item: <c>index</c> is which (a sidebar's counts its items across its sections). Not sent for the app's own <c>MIMI_INDEX_PROPERTY_SELECTED</c>. A sidebar with no item chosen when its window shows may send it for its first item on GTK, which focuses a window's first control as it shows it, and a list that takes focus selects the row focus lands on, as the user's choice: the app hears it as one.
     /// <para/>
     /// Its handlers take <c>index</c>.
     /// </summary>
@@ -3603,7 +3653,7 @@ public unsafe partial class RadioGroup : Node
     );
 
     /// <summary>
-    /// The chosen option, tab or document tab.
+    /// The chosen option, tab, document tab or sidebar item; none (-1) only where the platform can show none (a sidebar can, though GTK chooses its first item as the window shows, which the app hears as the user's choice: <c>SELECTION_CHANGED</c>).
     /// <para/>
     /// <c>MIMI_INDEX_PROPERTY_SELECTED</c>.
     /// </summary>
@@ -3628,7 +3678,7 @@ public unsafe partial class RadioGroup : Node
     );
 
     /// <summary>
-    /// The user chose an option of a drop-down or a radio group, a tab, or a document tab: <c>index</c> is which.
+    /// The user chose an option of a drop-down or a radio group, a tab, a document tab, or a sidebar's item: <c>index</c> is which (a sidebar's counts its items across its sections). Not sent for the app's own <c>MIMI_INDEX_PROPERTY_SELECTED</c>. A sidebar with no item chosen when its window shows may send it for its first item on GTK, which focuses a window's first control as it shows it, and a list that takes focus selects the row focus lands on, as the user's choice: the app hears it as one.
     /// <para/>
     /// Its handlers take <c>index</c>.
     /// </summary>
@@ -5393,7 +5443,7 @@ public unsafe partial class TabView : Node, IEnumerable<Node>
     );
 
     /// <summary>
-    /// The chosen option, tab or document tab.
+    /// The chosen option, tab, document tab or sidebar item; none (-1) only where the platform can show none (a sidebar can, though GTK chooses its first item as the window shows, which the app hears as the user's choice: <c>SELECTION_CHANGED</c>).
     /// <para/>
     /// <c>MIMI_INDEX_PROPERTY_SELECTED</c>.
     /// </summary>
@@ -5418,7 +5468,7 @@ public unsafe partial class TabView : Node, IEnumerable<Node>
     );
 
     /// <summary>
-    /// The user chose an option of a drop-down or a radio group, a tab, or a document tab: <c>index</c> is which.
+    /// The user chose an option of a drop-down or a radio group, a tab, a document tab, or a sidebar's item: <c>index</c> is which (a sidebar's counts its items across its sections). Not sent for the app's own <c>MIMI_INDEX_PROPERTY_SELECTED</c>. A sidebar with no item chosen when its window shows may send it for its first item on GTK, which focuses a window's first control as it shows it, and a list that takes focus selects the row focus lands on, as the user's choice: the app hears it as one.
     /// <para/>
     /// Its handlers take <c>index</c>.
     /// </summary>
@@ -5629,7 +5679,7 @@ public unsafe partial class DocumentTabs : Node
         new(nameof(TabTitles), static n => n.TabTitles, static (n, v) => n.TabTitles = v);
 
     /// <summary>
-    /// The chosen option, tab or document tab.
+    /// The chosen option, tab, document tab or sidebar item; none (-1) only where the platform can show none (a sidebar can, though GTK chooses its first item as the window shows, which the app hears as the user's choice: <c>SELECTION_CHANGED</c>).
     /// <para/>
     /// <c>MIMI_INDEX_PROPERTY_SELECTED</c>.
     /// </summary>
@@ -5654,7 +5704,7 @@ public unsafe partial class DocumentTabs : Node
     );
 
     /// <summary>
-    /// The user chose an option of a drop-down or a radio group, a tab, or a document tab: <c>index</c> is which.
+    /// The user chose an option of a drop-down or a radio group, a tab, a document tab, or a sidebar's item: <c>index</c> is which (a sidebar's counts its items across its sections). Not sent for the app's own <c>MIMI_INDEX_PROPERTY_SELECTED</c>. A sidebar with no item chosen when its window shows may send it for its first item on GTK, which focuses a window's first control as it shows it, and a list that takes focus selects the row focus lands on, as the user's choice: the app hears it as one.
     /// <para/>
     /// Its handlers take <c>index</c>.
     /// </summary>
@@ -5981,7 +6031,7 @@ public unsafe partial class Sidebar : Node
     );
 
     /// <summary>
-    /// The chosen option, tab or document tab.
+    /// The chosen option, tab, document tab or sidebar item; none (-1) only where the platform can show none (a sidebar can, though GTK chooses its first item as the window shows, which the app hears as the user's choice: <c>SELECTION_CHANGED</c>).
     /// <para/>
     /// <c>MIMI_INDEX_PROPERTY_SELECTED</c>.
     /// </summary>
@@ -6006,7 +6056,7 @@ public unsafe partial class Sidebar : Node
     );
 
     /// <summary>
-    /// The user chose an option of a drop-down or a radio group, a tab, or a document tab: <c>index</c> is which.
+    /// The user chose an option of a drop-down or a radio group, a tab, a document tab, or a sidebar's item: <c>index</c> is which (a sidebar's counts its items across its sections). Not sent for the app's own <c>MIMI_INDEX_PROPERTY_SELECTED</c>. A sidebar with no item chosen when its window shows may send it for its first item on GTK, which focuses a window's first control as it shows it, and a list that takes focus selects the row focus lands on, as the user's choice: the app hears it as one.
     /// <para/>
     /// Its handlers take <c>index</c>.
     /// </summary>

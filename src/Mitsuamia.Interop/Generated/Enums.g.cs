@@ -1058,7 +1058,7 @@ public enum MimiStringsProperty
 public enum MimiIndexProperty
 {
     /// <summary>
-    /// The chosen option, tab or document tab.
+    /// The chosen option, tab, document tab or sidebar item; none (-1) only where the platform can show none (a sidebar can, though GTK chooses its first item as the window shows, which the app hears as the user's choice: <c>SELECTION_CHANGED</c>).
     /// </summary>
     MIMI_INDEX_PROPERTY_SELECTED = 1,
 }
@@ -1952,6 +1952,62 @@ public enum MimiWindowCreateFlags : ulong
     /// The window goes as soon as the user asks to close it, instead of staying until the app destroys it.
     /// </summary>
     MIMI_WINDOW_CREATE_DESTROY_ON_CLOSE_BIT = 0x1,
+}
+
+/// <summary>
+/// What <c>mimiPerformA11yActionROP</c> does, as assistive technology does it. Its values are in the extension's thousand.
+/// </summary>
+public enum MimiA11yActionROP
+{
+    /// <summary>
+    /// Press, click or toggle: the control's own action.
+    /// </summary>
+    MIMI_A11Y_ACTION_ACTIVATE_ROP = 1000011401,
+    MIMI_A11Y_ACTION_FOCUS_ROP = 1000011402,
+
+    /// <summary>
+    /// Replace a field's text, choose an option or a tab by its text, move a slider or a number to a number, or set a colour (<c>#rrggbb</c>): <c>value</c>.
+    /// </summary>
+    MIMI_A11Y_ACTION_SET_VALUE_ROP = 1000011403,
+
+    /// <summary>
+    /// Step a slider or a number input up or down.
+    /// </summary>
+    MIMI_A11Y_ACTION_INCREMENT_ROP = 1000011404,
+    MIMI_A11Y_ACTION_DECREMENT_ROP = 1000011405,
+    MIMI_A11Y_ACTION_SCROLL_INTO_VIEW_ROP = 1000011406,
+
+    /// <summary>
+    /// Open or close a tree's row.
+    /// </summary>
+    MIMI_A11Y_ACTION_EXPAND_ROP = 1000011407,
+    MIMI_A11Y_ACTION_COLLAPSE_ROP = 1000011408,
+
+    /// <summary>
+    /// Select a list's or table's row.
+    /// </summary>
+    MIMI_A11Y_ACTION_SELECT_ROP = 1000011409,
+
+    /// <summary>
+    /// Press the header of a table's column <c>index</c>.
+    /// </summary>
+    MIMI_A11Y_ACTION_PRESS_HEADER_ROP = 1000011410,
+
+    /// <summary>
+    /// Close document tab <c>index</c>.
+    /// </summary>
+    MIMI_A11Y_ACTION_CLOSE_TAB_ROP = 1000011411,
+
+    /// <summary>
+    /// Choose the item with id <c>index</c> of the node's context menu, or of a menu or split button's menu, without the menu opening.
+    /// </summary>
+    MIMI_A11Y_ACTION_CONTEXT_MENU_ITEM_ROP = 1000011412,
+    MIMI_A11Y_ACTION_MENU_ITEM_ROP = 1000011413,
+
+    /// <summary>
+    /// Choose a search field's suggestion <c>index</c>.
+    /// </summary>
+    MIMI_A11Y_ACTION_CHOOSE_SUGGESTION_ROP = 1000011414,
 }
 
 /// <summary>

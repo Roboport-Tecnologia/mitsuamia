@@ -363,6 +363,67 @@ public static unsafe partial class Mimi
             : _mimiFindQtObjectROP(@object, property, value, found);
 
     private static delegate* unmanaged<
+        MimiNode,
+        byte*,
+        MimiNode*,
+        MimiResult> _mimiFindNodeByA11yLabelROP;
+
+    /// <summary>
+    /// The first node in <c>window</c> (in reading order) that assistive technology reads by <c>label</c>, as a screen reader's search finds it: <c>*node</c> is it, or <c>MIMI_NULL_HANDLE</c> when none is. A control's own name: a button's label, a field's accessible label, a text's text.
+    /// <para/>
+    /// <c>label</c> is a NUL-terminated string; <c>node</c> is valid for a write.
+    /// <para/>
+    /// Fails with <c>MIMI_ERROR_VALIDATION_FAILURE</c>, <c>MIMI_ERROR_HANDLE_INVALID</c>, <c>MIMI_ERROR_WRONG_THREAD</c>, <c>MIMI_ERROR_CALL_ORDER_INVALID</c>, <c>MIMI_ERROR_RUNTIME_FAILURE</c>, <c>MIMI_ERROR_FUNCTION_UNSUPPORTED</c>.
+    /// </summary>
+    /// <remarks>From <c>MIMI_ROP_testing</c>: <c>MIMI_ERROR_FUNCTION_UNSUPPORTED</c> until <see cref="LoadInstanceFunctions"/> finds it.</remarks>
+    public static MimiResult mimiFindNodeByA11yLabelROP(
+        MimiNode window,
+        byte* label,
+        MimiNode* node
+    ) =>
+        _mimiFindNodeByA11yLabelROP is null
+            ? MimiResult.MIMI_ERROR_FUNCTION_UNSUPPORTED
+            : _mimiFindNodeByA11yLabelROP(window, label, node);
+
+    private static delegate* unmanaged<
+        MimiNode,
+        MimiA11yActionROP,
+        uint,
+        byte*,
+        MimiResult> _mimiPerformA11yActionROP;
+
+    /// <summary>
+    /// Acts on a node as assistive technology does, through the platform's own accessibility (its click, its value set, its row selected), so the app hears what the user's doing it would send. <c>index</c> and <c>value</c> are the action's, where it takes one (see <c>MimiA11yActionROP</c>); else 0 and NULL. Its events come during the call.
+    /// <para/>
+    /// <c>value</c> is null or a NUL-terminated string.
+    /// <para/>
+    /// Fails with <c>MIMI_ERROR_VALIDATION_FAILURE</c>, <c>MIMI_ERROR_HANDLE_INVALID</c>, <c>MIMI_ERROR_WRONG_THREAD</c>, <c>MIMI_ERROR_CALL_ORDER_INVALID</c>, <c>MIMI_ERROR_RUNTIME_FAILURE</c>, <c>MIMI_ERROR_FUNCTION_UNSUPPORTED</c>, <c>MIMI_ERROR_FEATURE_UNSUPPORTED</c>.
+    /// </summary>
+    /// <remarks>From <c>MIMI_ROP_testing</c>: <c>MIMI_ERROR_FUNCTION_UNSUPPORTED</c> until <see cref="LoadInstanceFunctions"/> finds it.</remarks>
+    public static MimiResult mimiPerformA11yActionROP(
+        MimiNode node,
+        MimiA11yActionROP action,
+        uint index,
+        byte* value
+    ) =>
+        _mimiPerformA11yActionROP is null
+            ? MimiResult.MIMI_ERROR_FUNCTION_UNSUPPORTED
+            : _mimiPerformA11yActionROP(node, action, index, value);
+
+    private static delegate* unmanaged<MimiNode, MimiResult> _mimiRequestWindowCloseROP;
+
+    /// <summary>
+    /// Asks a window to close as its close button does: the app hears <c>MIMI_TYPE_EVENT_DATA_WINDOW_CLOSE_REQUESTED</c>, and decides.
+    /// <para/>
+    /// Fails with <c>MIMI_ERROR_VALIDATION_FAILURE</c>, <c>MIMI_ERROR_HANDLE_INVALID</c>, <c>MIMI_ERROR_WRONG_THREAD</c>, <c>MIMI_ERROR_CALL_ORDER_INVALID</c>, <c>MIMI_ERROR_RUNTIME_FAILURE</c>, <c>MIMI_ERROR_FUNCTION_UNSUPPORTED</c>.
+    /// </summary>
+    /// <remarks>From <c>MIMI_ROP_testing</c>: <c>MIMI_ERROR_FUNCTION_UNSUPPORTED</c> until <see cref="LoadInstanceFunctions"/> finds it.</remarks>
+    public static MimiResult mimiRequestWindowCloseROP(MimiNode window) =>
+        _mimiRequestWindowCloseROP is null
+            ? MimiResult.MIMI_ERROR_FUNCTION_UNSUPPORTED
+            : _mimiRequestWindowCloseROP(window);
+
+    private static delegate* unmanaged<
         MimiSurface,
         MimiWaylandSurfaceROP*,
         MimiResult> _mimiGetWaylandSurfaceROP;
@@ -466,6 +527,39 @@ public static unsafe partial class Mimi
         _mimiSetMenuBarPlaceROP is null
             ? MimiResult.MIMI_ERROR_FUNCTION_UNSUPPORTED
             : _mimiSetMenuBarPlaceROP(instance, place);
+
+    private static delegate* unmanaged<void*, byte*, byte*, MimiResult> _mimiSetWinUiPropertyROP;
+
+    /// <summary>
+    /// Sets a XAML property of an element (a tweak's, or one inside it) by its name, the value in XAML's own syntax (<c>"8"</c>, <c>"True"</c>, <c>"Left"</c>, <c>"4,0,4,0"</c>), as markup sets it: an attached one as <c>"ScrollViewer.IsScrollInertiaEnabled"</c>. XAML resolves the name on the element's type and converts the value, so C needs no COM. A property the type hasn't, or a value that isn't one of it, fails, saying why. A tweak may call it.
+    /// <para/>
+    /// <c>element</c> is a live <c>IInspectable *</c> on the instance's thread; <c>name</c> and <c>value</c> are NUL-terminated strings.
+    /// <para/>
+    /// Fails with <c>MIMI_ERROR_VALIDATION_FAILURE</c>, <c>MIMI_ERROR_HANDLE_INVALID</c>, <c>MIMI_ERROR_WRONG_THREAD</c>, <c>MIMI_ERROR_CALL_ORDER_INVALID</c>, <c>MIMI_ERROR_RUNTIME_FAILURE</c>, <c>MIMI_ERROR_FUNCTION_UNSUPPORTED</c>.
+    /// </summary>
+    /// <remarks>From <c>MIMI_ROP_winui_native</c>: <c>MIMI_ERROR_FUNCTION_UNSUPPORTED</c> until <see cref="LoadInstanceFunctions"/> finds it.</remarks>
+    public static MimiResult mimiSetWinUiPropertyROP(void* element, byte* name, byte* value) =>
+        _mimiSetWinUiPropertyROP is null
+            ? MimiResult.MIMI_ERROR_FUNCTION_UNSUPPORTED
+            : _mimiSetWinUiPropertyROP(element, name, value);
+
+    private static delegate* unmanaged<void*, byte*, MimiResult> _mimiMergeWinUiResourcesROP;
+
+    /// <summary>
+    /// Merges a <c>ResourceDictionary</c>, in XAML, into an element's resources, as markup's <c>MergedDictionaries</c> does: theme resources the element and what's in it then take (a chosen tab in the content's colour). A tweak may call it.
+    /// <para/>
+    /// <c>element</c> is a live <c>IInspectable *</c> on the instance's thread; <c>resourceDictionaryXaml</c> is a NUL-terminated string.
+    /// <para/>
+    /// Fails with <c>MIMI_ERROR_VALIDATION_FAILURE</c>, <c>MIMI_ERROR_HANDLE_INVALID</c>, <c>MIMI_ERROR_WRONG_THREAD</c>, <c>MIMI_ERROR_CALL_ORDER_INVALID</c>, <c>MIMI_ERROR_RUNTIME_FAILURE</c>, <c>MIMI_ERROR_FUNCTION_UNSUPPORTED</c>.
+    /// </summary>
+    /// <remarks>From <c>MIMI_ROP_winui_native</c>: <c>MIMI_ERROR_FUNCTION_UNSUPPORTED</c> until <see cref="LoadInstanceFunctions"/> finds it.</remarks>
+    public static MimiResult mimiMergeWinUiResourcesROP(
+        void* element,
+        byte* resourceDictionaryXaml
+    ) =>
+        _mimiMergeWinUiResourcesROP is null
+            ? MimiResult.MIMI_ERROR_FUNCTION_UNSUPPORTED
+            : _mimiMergeWinUiResourcesROP(element, resourceDictionaryXaml);
 
     private static delegate* unmanaged<
         MimiSurface,
@@ -657,6 +751,29 @@ public static unsafe partial class Mimi
                 && mimiGetInstanceProcAddr(instance, name, &function) == MimiResult.MIMI_SUCCESS
                     ? (delegate* unmanaged<void*, byte*, byte*, void**, MimiResult>)function
                     : null;
+        fixed (byte* name = "mimiFindNodeByA11yLabelROP"u8)
+            _mimiFindNodeByA11yLabelROP =
+                !instance.IsNull
+                && mimiGetInstanceProcAddr(instance, name, &function) == MimiResult.MIMI_SUCCESS
+                    ? (delegate* unmanaged<MimiNode, byte*, MimiNode*, MimiResult>)function
+                    : null;
+        fixed (byte* name = "mimiPerformA11yActionROP"u8)
+            _mimiPerformA11yActionROP =
+                !instance.IsNull
+                && mimiGetInstanceProcAddr(instance, name, &function) == MimiResult.MIMI_SUCCESS
+                    ? (delegate* unmanaged<
+                        MimiNode,
+                        MimiA11yActionROP,
+                        uint,
+                        byte*,
+                        MimiResult>)function
+                    : null;
+        fixed (byte* name = "mimiRequestWindowCloseROP"u8)
+            _mimiRequestWindowCloseROP =
+                !instance.IsNull
+                && mimiGetInstanceProcAddr(instance, name, &function) == MimiResult.MIMI_SUCCESS
+                    ? (delegate* unmanaged<MimiNode, MimiResult>)function
+                    : null;
         fixed (byte* name = "mimiGetWaylandSurfaceROP"u8)
             _mimiGetWaylandSurfaceROP =
                 !instance.IsNull
@@ -694,6 +811,18 @@ public static unsafe partial class Mimi
                 !instance.IsNull
                 && mimiGetInstanceProcAddr(instance, name, &function) == MimiResult.MIMI_SUCCESS
                     ? (delegate* unmanaged<MimiInstance, MimiMenuBarPlaceROP, MimiResult>)function
+                    : null;
+        fixed (byte* name = "mimiSetWinUiPropertyROP"u8)
+            _mimiSetWinUiPropertyROP =
+                !instance.IsNull
+                && mimiGetInstanceProcAddr(instance, name, &function) == MimiResult.MIMI_SUCCESS
+                    ? (delegate* unmanaged<void*, byte*, byte*, MimiResult>)function
+                    : null;
+        fixed (byte* name = "mimiMergeWinUiResourcesROP"u8)
+            _mimiMergeWinUiResourcesROP =
+                !instance.IsNull
+                && mimiGetInstanceProcAddr(instance, name, &function) == MimiResult.MIMI_SUCCESS
+                    ? (delegate* unmanaged<void*, byte*, MimiResult>)function
                     : null;
         fixed (byte* name = "mimiGetXcbSurfaceROP"u8)
             _mimiGetXcbSurfaceROP =

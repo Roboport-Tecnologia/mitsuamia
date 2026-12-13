@@ -1019,6 +1019,34 @@ public static partial class Mimi
         MimiTreeItemFlags.MIMI_TREE_ITEM_OPENS_BIT;
     public const MimiWindowCreateFlags MIMI_WINDOW_CREATE_DESTROY_ON_CLOSE_BIT =
         MimiWindowCreateFlags.MIMI_WINDOW_CREATE_DESTROY_ON_CLOSE_BIT;
+    public const MimiA11yActionROP MIMI_A11Y_ACTION_ACTIVATE_ROP =
+        MimiA11yActionROP.MIMI_A11Y_ACTION_ACTIVATE_ROP;
+    public const MimiA11yActionROP MIMI_A11Y_ACTION_FOCUS_ROP =
+        MimiA11yActionROP.MIMI_A11Y_ACTION_FOCUS_ROP;
+    public const MimiA11yActionROP MIMI_A11Y_ACTION_SET_VALUE_ROP =
+        MimiA11yActionROP.MIMI_A11Y_ACTION_SET_VALUE_ROP;
+    public const MimiA11yActionROP MIMI_A11Y_ACTION_INCREMENT_ROP =
+        MimiA11yActionROP.MIMI_A11Y_ACTION_INCREMENT_ROP;
+    public const MimiA11yActionROP MIMI_A11Y_ACTION_DECREMENT_ROP =
+        MimiA11yActionROP.MIMI_A11Y_ACTION_DECREMENT_ROP;
+    public const MimiA11yActionROP MIMI_A11Y_ACTION_SCROLL_INTO_VIEW_ROP =
+        MimiA11yActionROP.MIMI_A11Y_ACTION_SCROLL_INTO_VIEW_ROP;
+    public const MimiA11yActionROP MIMI_A11Y_ACTION_EXPAND_ROP =
+        MimiA11yActionROP.MIMI_A11Y_ACTION_EXPAND_ROP;
+    public const MimiA11yActionROP MIMI_A11Y_ACTION_COLLAPSE_ROP =
+        MimiA11yActionROP.MIMI_A11Y_ACTION_COLLAPSE_ROP;
+    public const MimiA11yActionROP MIMI_A11Y_ACTION_SELECT_ROP =
+        MimiA11yActionROP.MIMI_A11Y_ACTION_SELECT_ROP;
+    public const MimiA11yActionROP MIMI_A11Y_ACTION_PRESS_HEADER_ROP =
+        MimiA11yActionROP.MIMI_A11Y_ACTION_PRESS_HEADER_ROP;
+    public const MimiA11yActionROP MIMI_A11Y_ACTION_CLOSE_TAB_ROP =
+        MimiA11yActionROP.MIMI_A11Y_ACTION_CLOSE_TAB_ROP;
+    public const MimiA11yActionROP MIMI_A11Y_ACTION_CONTEXT_MENU_ITEM_ROP =
+        MimiA11yActionROP.MIMI_A11Y_ACTION_CONTEXT_MENU_ITEM_ROP;
+    public const MimiA11yActionROP MIMI_A11Y_ACTION_MENU_ITEM_ROP =
+        MimiA11yActionROP.MIMI_A11Y_ACTION_MENU_ITEM_ROP;
+    public const MimiA11yActionROP MIMI_A11Y_ACTION_CHOOSE_SUGGESTION_ROP =
+        MimiA11yActionROP.MIMI_A11Y_ACTION_CHOOSE_SUGGESTION_ROP;
     public const MimiMenuBarPlaceROP MIMI_MENU_BAR_PLACE_BELOW_TITLE_BAR_ROP =
         MimiMenuBarPlaceROP.MIMI_MENU_BAR_PLACE_BELOW_TITLE_BAR_ROP;
     public const MimiMenuBarPlaceROP MIMI_MENU_BAR_PLACE_IN_TITLE_BAR_ROP =
@@ -1049,6 +1077,10 @@ public static partial class Mimi
 
     /// <summary>MIMI_ROP_qt_native's name, NUL-terminated UTF-8.</summary>
     public static ReadOnlySpan<byte> MIMI_ROP_QT_NATIVE_EXTENSION_NAME => "MIMI_ROP_qt_native"u8;
+    public const uint MIMI_ROP_testing_SPEC_VERSION = 1;
+
+    /// <summary>MIMI_ROP_testing's name, NUL-terminated UTF-8.</summary>
+    public static ReadOnlySpan<byte> MIMI_ROP_TESTING_EXTENSION_NAME => "MIMI_ROP_testing"u8;
     public const uint MIMI_ROP_wayland_surface_SPEC_VERSION = 1;
 
     /// <summary>MIMI_ROP_wayland_surface's name, NUL-terminated UTF-8.</summary>

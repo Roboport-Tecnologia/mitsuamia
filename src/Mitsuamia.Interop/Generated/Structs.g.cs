@@ -356,7 +356,7 @@ public unsafe partial struct MimiEventDataNumberChanged
 }
 
 /// <summary>
-/// The user chose an option of a drop-down or a radio group, a tab, or a document tab: <c>index</c> is which.
+/// The user chose an option of a drop-down or a radio group, a tab, a document tab, or a sidebar's item: <c>index</c> is which (a sidebar's counts its items across its sections). Not sent for the app's own <c>MIMI_INDEX_PROPERTY_SELECTED</c>. A sidebar with no item chosen when its window shows may send it for its first item on GTK, which focuses a window's first control as it shows it, and a list that takes focus selects the row focus lands on, as the user's choice: the app hears it as one.
 /// </summary>
 [StructLayout(LayoutKind.Sequential)]
 public unsafe partial struct MimiEventDataSelectionChanged
