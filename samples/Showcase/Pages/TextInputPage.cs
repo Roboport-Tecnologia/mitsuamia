@@ -163,21 +163,21 @@ internal static unsafe class TextInputPage
         var tweaked = new TextInput { AccessibleName = "Tweaked", Placeholder = "Tweaked" };
         var about = Ui.Toolkit switch
         {
-            NativeToolkit.AppKit
+            Toolkit.AppKit
                 when tweaked.SetNativeTweak(
-                    NativeToolkit.AppKit,
+                    Toolkit.AppKit,
                     // NO.
                     field => ObjC.SendPointer(field, "setBezeled:", 0)
                 ) =>
                 "AppKit: bezeled off draws the field without its border, as fields edited in place are.",
-            NativeToolkit.Gtk when SearchIcon(tweaked) =>
+            Toolkit.Gtk when SearchIcon(tweaked) =>
                 "GTK: an entry can show icons at either end; this one a search icon.",
-            NativeToolkit.Qt
-                when tweaked.SetNativeTweak(NativeToolkit.Qt, item =>
+            Toolkit.Qt
+                when tweaked.SetNativeTweak(Toolkit.Qt, item =>
                     Ui.QtInt(item, "maximumLength", 8)
                 ) => "Qt Quick: maximumLength stops the field at 8 characters: type to see.",
-            NativeToolkit.WinUI
-                when tweaked.SetNativeTweak(NativeToolkit.WinUI, element =>
+            Toolkit.WinUI
+                when tweaked.SetNativeTweak(Toolkit.WinUI, element =>
                     Ui.WinUiProperty(element, "Header", "Name")
                 ) =>
                 "WinUI: Header draws a caption above the text box, WinUI's own way to label it.",
@@ -196,7 +196,7 @@ internal static unsafe class TextInputPage
     private static bool SearchIcon(TextInput input)
     {
         var setIcon = Ui.GtkFunction("gtk_entry_set_icon_from_icon_name");
-        return setIcon != 0 && input.SetNativeTweak(NativeToolkit.Gtk, entry =>
+        return setIcon != 0 && input.SetNativeTweak(Toolkit.Gtk, entry =>
             {
                 // GTK_ENTRY_ICON_PRIMARY.
                 fixed (byte* icon = "system-search-symbolic"u8)

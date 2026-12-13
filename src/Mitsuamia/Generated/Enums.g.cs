@@ -38,6 +38,32 @@ public enum PathVerb
 }
 
 /// <summary>
+/// The toolkit a library shows its UI with, fixed as it was built: what an app picks the platform's own strings by, such as icons' names (an SF Symbol, a symbolic theme icon, a Breeze icon, a Segoe Fluent Icons glyph). Rust apps choose at compile time (<c>platform!</c>'s <c>macos</c>, <c>windows</c>, <c>gtk</c> and <c>kde</c> arms).
+/// </summary>
+public enum Toolkit
+{
+    /// <summary>
+    /// AppKit, on macOS.
+    /// </summary>
+    AppKit = 1,
+
+    /// <summary>
+    /// WinUI 3, on Windows.
+    /// </summary>
+    WinUI = 2,
+
+    /// <summary>
+    /// GTK 4 and libadwaita, on Linux.
+    /// </summary>
+    Gtk = 3,
+
+    /// <summary>
+    /// Qt Quick and Kirigami, on Linux: a build with mitsuami's <c>kde</c> feature.
+    /// </summary>
+    Qt = 4,
+}
+
+/// <summary>
 /// What a translation's argument is.
 /// </summary>
 public enum TranslationArgType
@@ -236,6 +262,11 @@ public enum MenuTarget
     /// The tray icon's menu.
     /// </summary>
     Tray = 4,
+
+    /// <summary>
+    /// The menu of one of a sidebar's items (<c>MimiSidebarItem.menuItems</c>), chosen from the sidebar: apart from the sidebar's own context menu. Set with the sidebar's sections, not by <c>mimiSetMenu</c>.
+    /// </summary>
+    SidebarItem = 5,
 }
 
 /// <summary>
@@ -773,7 +804,7 @@ public enum SurfacePlatform
     Wayland = 1,
     Xcb = 2,
     Xlib = 3,
-    Appkit = 4,
+    AppKit = 4,
     Win32 = 5,
 }
 

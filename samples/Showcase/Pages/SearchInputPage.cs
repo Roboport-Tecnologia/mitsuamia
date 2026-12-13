@@ -218,21 +218,20 @@ internal static class SearchInputPage
         };
         var about = Ui.Toolkit switch
         {
-            NativeToolkit.AppKit
-                when tweaked.SetNativeTweak(NativeToolkit.AppKit, field =>
+            Toolkit.AppKit
+                when tweaked.SetNativeTweak(Toolkit.AppKit, field =>
                     ObjC.SendPointer(field, "setSendsSearchStringImmediately:", 1)
                 ) =>
                 "AppKit: sendsSearchStringImmediately searches on every keystroke, without waiting for a pause.",
-            NativeToolkit.Gtk
-                when Ui.GtkSetInt(tweaked, "gtk_search_entry_set_search_delay", 1000) =>
+            Toolkit.Gtk when Ui.GtkSetInt(tweaked, "gtk_search_entry_set_search_delay", 1000) =>
                 "GTK: search-delay waits a second after typing stops before it searches, not 150 ms.",
-            NativeToolkit.Qt
-                when tweaked.SetNativeTweak(NativeToolkit.Qt, item =>
+            Toolkit.Qt
+                when tweaked.SetNativeTweak(Toolkit.Qt, item =>
                     Ui.QtBool(item, "delaySearch", true)
                 ) =>
                 "Kirigami: delaySearch waits 2 seconds after typing stops before it searches, for slow searches.",
-            NativeToolkit.WinUI
-                when tweaked.SetNativeTweak(NativeToolkit.WinUI, box =>
+            Toolkit.WinUI
+                when tweaked.SetNativeTweak(Toolkit.WinUI, box =>
                     Ui.WinUiProperty(box, "Header", "Find in mail")
                 ) =>
                 "WinUI: Header draws a caption above the search box, WinUI's own way to label it.",

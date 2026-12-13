@@ -235,21 +235,21 @@ internal static class TextAreaPage
         var tweaked = new TextArea(Sample) { AccessibleName = "Tweaked" };
         var about = Ui.Toolkit switch
         {
-            NativeToolkit.AppKit
-                when tweaked.SetNativeTweak(NativeToolkit.AppKit, view =>
+            Toolkit.AppKit
+                when tweaked.SetNativeTweak(Toolkit.AppKit, view =>
                     ObjC.SendPointer(view, "setContinuousSpellCheckingEnabled:", 1)
                 ) => "AppKit: continuous spell checking underlines words as you type.",
-            NativeToolkit.Gtk when Ui.GtkSetInt(tweaked, "gtk_text_view_set_monospace", 1) =>
+            Toolkit.Gtk when Ui.GtkSetInt(tweaked, "gtk_text_view_set_monospace", 1) =>
                 "GTK: monospace sets the text in the fixed-width font.",
-            NativeToolkit.Qt
+            Toolkit.Qt
                 when tweaked.SetNativeTweak(
-                    NativeToolkit.Qt,
+                    Toolkit.Qt,
                     // TextEdit.WrapAnywhere.
                     item => Ui.QtInt(item, "wrapMode", 3)
                 ) =>
                 "Qt Quick: wrapMode WrapAnywhere breaks lines anywhere, even inside a word, instead of between words.",
-            NativeToolkit.WinUI
-                when tweaked.SetNativeTweak(NativeToolkit.WinUI, box =>
+            Toolkit.WinUI
+                when tweaked.SetNativeTweak(Toolkit.WinUI, box =>
                     Ui.WinUiProperty(box, "Header", "Message")
                 ) =>
                 "WinUI: Header draws a caption above the text box, WinUI's own way to label it.",

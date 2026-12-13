@@ -44,6 +44,10 @@ public static partial class Mimi
     public const MimiPathVerb MIMI_PATH_VERB_LINE_TO = MimiPathVerb.MIMI_PATH_VERB_LINE_TO;
     public const MimiPathVerb MIMI_PATH_VERB_CUBIC_TO = MimiPathVerb.MIMI_PATH_VERB_CUBIC_TO;
     public const MimiPathVerb MIMI_PATH_VERB_CLOSE = MimiPathVerb.MIMI_PATH_VERB_CLOSE;
+    public const MimiToolkit MIMI_TOOLKIT_APPKIT = MimiToolkit.MIMI_TOOLKIT_APPKIT;
+    public const MimiToolkit MIMI_TOOLKIT_WINUI = MimiToolkit.MIMI_TOOLKIT_WINUI;
+    public const MimiToolkit MIMI_TOOLKIT_GTK = MimiToolkit.MIMI_TOOLKIT_GTK;
+    public const MimiToolkit MIMI_TOOLKIT_QT = MimiToolkit.MIMI_TOOLKIT_QT;
     public const MimiTranslationArgType MIMI_TRANSLATION_ARG_TYPE_STRING =
         MimiTranslationArgType.MIMI_TRANSLATION_ARG_TYPE_STRING;
     public const MimiTranslationArgType MIMI_TRANSLATION_ARG_TYPE_NUMBER =
@@ -112,6 +116,8 @@ public static partial class Mimi
     public const MimiMenuTarget MIMI_MENU_TARGET_MENU_BAR =
         MimiMenuTarget.MIMI_MENU_TARGET_MENU_BAR;
     public const MimiMenuTarget MIMI_MENU_TARGET_TRAY = MimiMenuTarget.MIMI_MENU_TARGET_TRAY;
+    public const MimiMenuTarget MIMI_MENU_TARGET_SIDEBAR_ITEM =
+        MimiMenuTarget.MIMI_MENU_TARGET_SIDEBAR_ITEM;
     public const MimiNodeKind MIMI_NODE_KIND_CONTAINER = MimiNodeKind.MIMI_NODE_KIND_CONTAINER;
     public const MimiNodeKind MIMI_NODE_KIND_TEXT = MimiNodeKind.MIMI_NODE_KIND_TEXT;
     public const MimiNodeKind MIMI_NODE_KIND_BUTTON = MimiNodeKind.MIMI_NODE_KIND_BUTTON;

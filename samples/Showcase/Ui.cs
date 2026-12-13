@@ -61,19 +61,8 @@ internal static unsafe class Ui
 
     // ── The platform ────────────────────────────────────────────────────────
 
-    /// <summary>The toolkit the library runs on: the one whose native extension
-    /// it has, which the showcase enables.</summary>
-    public static NativeToolkit? Toolkit { get; } = FindToolkit();
-
-    private static NativeToolkit? FindToolkit()
-    {
-        var names = Application.Extensions.Select(x => x.Name).ToHashSet();
-        return names.Contains("MIMI_ROP_appkit_native") ? NativeToolkit.AppKit
-            : names.Contains("MIMI_ROP_winui_native") ? NativeToolkit.WinUI
-            : names.Contains("MIMI_ROP_qt_native") ? NativeToolkit.Qt
-            : names.Contains("MIMI_ROP_gtk_native") ? NativeToolkit.Gtk
-            : null;
-    }
+    /// <summary>The toolkit the library runs on.</summary>
+    public static Toolkit Toolkit => Application.Toolkit;
 
     /// <summary>An icon's name on each platform, as the Rust pages' <c>platform!</c>
     /// has them: an SF Symbol, a GTK symbolic name, a Breeze name, a Segoe Fluent
@@ -81,9 +70,9 @@ internal static unsafe class Ui
     public static string Icon(string macos, string gtk, string kde, string windows) =>
         Toolkit switch
         {
-            NativeToolkit.AppKit => macos,
-            NativeToolkit.Qt => kde,
-            NativeToolkit.WinUI => windows,
+            Toolkit.AppKit => macos,
+            Toolkit.Qt => kde,
+            Toolkit.WinUI => windows,
             _ => gtk,
         };
 
@@ -96,15 +85,15 @@ internal static unsafe class Ui
     {
         // 70% of NavigationView's default pane (320): the examples' titles are
         // short.
-        if (Toolkit == NativeToolkit.WinUI)
-            sidebar.SetNativeTweak(NativeToolkit.WinUI, view =>
+        if (Toolkit == Toolkit.WinUI)
+            sidebar.SetNativeTweak(Toolkit.WinUI, view =>
                 WinUiProperty(view, "OpenPaneLength", "224")
             );
         // Wider than AppKit's narrowest sidebar (140), which a window this size
         // gets. The split view is the window's, which the table is in once the
         // window takes it.
-        if (Toolkit == NativeToolkit.AppKit)
-            sidebar.SetNativeTweak(NativeToolkit.AppKit, table =>
+        if (Toolkit == Toolkit.AppKit)
+            sidebar.SetNativeTweak(Toolkit.AppKit, table =>
             {
                 var window = ObjC.Send(table, "window");
                 var split = window == 0 ? 0 : ObjC.Send(window, "contentViewController");
@@ -137,7 +126,7 @@ internal static unsafe class Ui
     /// <summary>Adds a CSS class to a node's widget: GTK's style classes.</summary>
     public static bool GtkAddClass(Node node, string cssClass) =>
         GtkFunction("gtk_widget_add_css_class") is var add and not 0
-        && node.SetNativeTweak(NativeToolkit.Gtk, widget =>
+        && node.SetNativeTweak(Toolkit.Gtk, widget =>
         {
             fixed (byte* c = Utf8.Bytes(cssClass))
                 ((delegate* unmanaged[Cdecl]<nint, byte*, void>)add)(widget, c);
@@ -147,7 +136,7 @@ internal static unsafe class Ui
     /// or a gboolean.</summary>
     public static bool GtkSetInt(Node node, string function, int value) =>
         GtkFunction(function) is var set and not 0
-        && node.SetNativeTweak(NativeToolkit.Gtk, widget =>
+        && node.SetNativeTweak(Toolkit.Gtk, widget =>
             ((delegate* unmanaged[Cdecl]<nint, int, void>)set)(widget, value)
         );
 

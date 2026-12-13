@@ -305,6 +305,10 @@ public static unsafe class Application
         }
     }
 
+    /// <summary>The toolkit the library shows the app with, fixed when it was built:
+    /// for what differs by toolkit, an icon's name among them. Any thread may ask.</summary>
+    public static Toolkit Toolkit => (Toolkit)Mimi.mimiGetToolkit();
+
     /// <summary>The platform's metrics now: its scale, its text styles' sizes, and
     /// whether it's dark, in high contrast or reducing motion. Read it again when
     /// they may have changed: the platform says nothing when they do.</summary>

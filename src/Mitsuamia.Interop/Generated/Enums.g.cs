@@ -38,6 +38,32 @@ public enum MimiPathVerb
 }
 
 /// <summary>
+/// The toolkit a library shows its UI with, fixed as it was built: what an app picks the platform's own strings by, such as icons' names (an SF Symbol, a symbolic theme icon, a Breeze icon, a Segoe Fluent Icons glyph). Rust apps choose at compile time (<c>platform!</c>'s <c>macos</c>, <c>windows</c>, <c>gtk</c> and <c>kde</c> arms).
+/// </summary>
+public enum MimiToolkit
+{
+    /// <summary>
+    /// AppKit, on macOS.
+    /// </summary>
+    MIMI_TOOLKIT_APPKIT = 1,
+
+    /// <summary>
+    /// WinUI 3, on Windows.
+    /// </summary>
+    MIMI_TOOLKIT_WINUI = 2,
+
+    /// <summary>
+    /// GTK 4 and libadwaita, on Linux.
+    /// </summary>
+    MIMI_TOOLKIT_GTK = 3,
+
+    /// <summary>
+    /// Qt Quick and Kirigami, on Linux: a build with mitsuami's <c>kde</c> feature.
+    /// </summary>
+    MIMI_TOOLKIT_QT = 4,
+}
+
+/// <summary>
 /// What a translation's argument is.
 /// </summary>
 public enum MimiTranslationArgType
@@ -236,6 +262,11 @@ public enum MimiMenuTarget
     /// The tray icon's menu.
     /// </summary>
     MIMI_MENU_TARGET_TRAY = 4,
+
+    /// <summary>
+    /// The menu of one of a sidebar's items (<c>MimiSidebarItem.menuItems</c>), chosen from the sidebar: apart from the sidebar's own context menu. Set with the sidebar's sections, not by <c>mimiSetMenu</c>.
+    /// </summary>
+    MIMI_MENU_TARGET_SIDEBAR_ITEM = 5,
 }
 
 /// <summary>

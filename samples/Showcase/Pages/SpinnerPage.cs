@@ -80,23 +80,23 @@ internal static class SpinnerPage
         var tweaked = new Spinner { Label = "Tweaked", IsRunning = true };
         var about = Ui.Toolkit switch
         {
-            NativeToolkit.AppKit
+            Toolkit.AppKit
                 when tweaked.SetNativeTweak(
-                    NativeToolkit.AppKit,
+                    Toolkit.AppKit,
                     // NSControlSizeSmall.
                     spinner => ObjC.SendPointer(spinner, "setControlSize:", 1)
                 ) => "AppKit: controlSize small, as in a text field or a list row.",
-            NativeToolkit.Gtk
+            Toolkit.Gtk
                 when Ui.GtkFunction("gtk_widget_set_size_request") is var request and not 0
-                    && tweaked.SetNativeTweak(NativeToolkit.Gtk, widget =>
+                    && tweaked.SetNativeTweak(Toolkit.Gtk, widget =>
                         ((delegate* unmanaged[Cdecl]<nint, int, int, void>)request)(widget, 32, 32)
                     ) => "GTK: a 32 px size request, as GNOME shows a page that's loading.",
-            NativeToolkit.Qt when tweaked.SetNativeTweak(NativeToolkit.Qt, item =>
+            Toolkit.Qt when tweaked.SetNativeTweak(Toolkit.Qt, item =>
                 {
                     Ui.QtReal(item, "implicitWidth", 48);
                     Ui.QtReal(item, "implicitHeight", 48);
                 }) => "Qt Quick: a larger implicit size, as Kirigami pages show one while loading.",
-            NativeToolkit.WinUI when tweaked.SetNativeTweak(NativeToolkit.WinUI, ring =>
+            Toolkit.WinUI when tweaked.SetNativeTweak(Toolkit.WinUI, ring =>
                 {
                     Ui.WinUiProperty(ring, "IsIndeterminate", "False");
                     Ui.WinUiProperty(ring, "Value", "60");

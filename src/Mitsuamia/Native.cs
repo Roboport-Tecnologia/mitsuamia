@@ -4,15 +4,6 @@ using Mitsuamia.Interop;
 
 namespace Mitsuamia;
 
-/// <summary>A platform's toolkit, for the escape hatches past mitsuami's props.</summary>
-public enum NativeToolkit
-{
-    AppKit,
-    Gtk,
-    Qt,
-    WinUI,
-}
-
 public abstract unsafe partial class Node
 {
     private GCHandle _tweak;
@@ -22,11 +13,12 @@ public abstract unsafe partial class Node
     /// its other properties are set and again whenever they change, so what it sets
     /// wins: keep it idempotent. The object is borrowed for the call: an
     /// <c>NSView*</c> (AppKit), a <c>GtkWidget*</c> (GTK), a <c>QObject*</c> (Qt) or an
-    /// <c>IInspectable*</c> (WinUI). Null takes it away. False when the app runs on
-    /// another toolkit, or didn't enable its <c>MIMI_ROP_*_native</c> extension
-    /// (<c>ApplicationOptions.Extensions</c>): nothing is set then.
+    /// <c>IInspectable*</c> (WinUI). Null takes it away. False when the library runs on
+    /// another toolkit (<see cref="Application.Toolkit"/>), or the app didn't enable its
+    /// <c>MIMI_ROP_*_native</c> extension (<c>ApplicationOptions.Extensions</c>):
+    /// nothing is set then.
     /// </summary>
-    public bool SetNativeTweak(NativeToolkit toolkit, Action<nint>? tweak)
+    public bool SetNativeTweak(Toolkit toolkit, Action<nint>? tweak)
     {
         var handle = tweak is null ? default : GCHandle.Alloc(tweak);
         delegate* unmanaged[Cdecl]<MimiNode, void*, void*, void> callback = tweak is null
@@ -35,10 +27,10 @@ public abstract unsafe partial class Node
         var user = tweak is null ? null : (void*)GCHandle.ToIntPtr(handle);
         var result = toolkit switch
         {
-            NativeToolkit.AppKit => Mimi.mimiSetAppKitTweakROP(Handle, callback, user),
-            NativeToolkit.Gtk => Mimi.mimiSetGtkTweakROP(Handle, callback, user),
-            NativeToolkit.Qt => Mimi.mimiSetQtTweakROP(Handle, callback, user),
-            NativeToolkit.WinUI => Mimi.mimiSetWinUiTweakROP(Handle, callback, user),
+            Toolkit.AppKit => Mimi.mimiSetAppKitTweakROP(Handle, callback, user),
+            Toolkit.Gtk => Mimi.mimiSetGtkTweakROP(Handle, callback, user),
+            Toolkit.Qt => Mimi.mimiSetQtTweakROP(Handle, callback, user),
+            Toolkit.WinUI => Mimi.mimiSetWinUiTweakROP(Handle, callback, user),
             _ => throw new ArgumentOutOfRangeException(nameof(toolkit)),
         };
         if (result == MimiResult.MIMI_ERROR_FUNCTION_UNSUPPORTED)

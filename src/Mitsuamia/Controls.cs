@@ -100,8 +100,14 @@ internal static class TextSelection
     }
 }
 
-/// <summary>An item of a sidebar.</summary>
-public sealed record SidebarItem(string Title, string? Icon = null, string? Subtitle = null);
+/// <summary>An item of a sidebar, and its menu, shown on the platform's gestures for it
+/// (right-click, a long press).</summary>
+public sealed record SidebarItem(
+    string Title,
+    string? Icon = null,
+    string? Subtitle = null,
+    IReadOnlyList<MenuEntry>? Menu = null
+);
 
 /// <summary>A sidebar's section: a title over its items.</summary>
 public sealed record SidebarSection(string Title, params IReadOnlyList<SidebarItem> Items);
@@ -116,6 +122,8 @@ public unsafe partial class Sidebar
         set
         {
             using var arena = new Arena();
+            // One table for every item's menu: their items' ids differ.
+            var actions = new Dictionary<uint, Action>();
             var sections = arena.Array<MimiSidebarSection>(value.Count);
             for (var i = 0; i < value.Count; i++)
             {
@@ -123,11 +131,17 @@ public unsafe partial class Sidebar
                 for (var j = 0; j < value[i].Items.Count; j++)
                 {
                     var item = value[i].Items[j];
+                    uint menuCount = 0;
+                    var menu = item.Menu is { Count: > 0 } m
+                        ? Menus.Items(m, arena, actions, out menuCount)
+                        : null;
                     items[j] = new MimiSidebarItem
                     {
                         title = arena.String(item.Title),
                         icon = arena.String(item.Icon),
                         subtitle = arena.String(item.Subtitle),
+                        menuItemCount = menuCount,
+                        menuItems = menu,
                     };
                 }
                 sections[i] = new MimiSidebarSection
@@ -138,6 +152,8 @@ public unsafe partial class Sidebar
                 };
             }
             Check(Mimi.mimiSetSidebarSections(Handle, (uint)value.Count, sections));
+            // Chosen items come as MIMI_MENU_TARGET_SIDEBAR_ITEM.
+            SetMenuActions(MimiMenuTarget.MIMI_MENU_TARGET_SIDEBAR_ITEM, actions);
             _sections = value;
         }
     }

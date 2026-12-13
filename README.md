@@ -42,7 +42,10 @@ MITSUAMI_LIBRARY=../libmitsuami/target/release/libmitsuami.so dotnet run --proje
 ```
 
 `samples/Counter.Raw` is the same counter on Mitsuamia.Interop alone, and
-`samples/Clone` a form on a CommunityToolkit.Mvvm view model.
+`samples/Clone` a form on a CommunityToolkit.Mvvm view model, and
+`samples/Showcase` mitsuami's showcase: every control and feature, a page
+each, as the Rust and C showcases have them (its `README.md` says how to
+run and capture it).
 
 ## Extensions Mitsuamia.Interop doesn't have
 

@@ -104,7 +104,7 @@ internal static class TablePage
             // room for the sort glyph.
             new("Lane", f => Lane(ColorFor(f.Kind)))
             {
-                Width = Ui.Toolkit == NativeToolkit.WinUI ? 72 : 44,
+                Width = Ui.Toolkit == Toolkit.WinUI ? 72 : 44,
                 Flags = TableColumnFlags.FillsRow,
             },
             new("Name", f => new Row(
@@ -276,20 +276,19 @@ internal static class TablePage
         table.SelectionMode = SelectionMode.None;
         var about = Ui.Toolkit switch
         {
-            NativeToolkit.AppKit when table.SetNativeTweak(NativeToolkit.AppKit, view =>
+            Toolkit.AppKit when table.SetNativeTweak(Toolkit.AppKit, view =>
                 {
                     if (ObjC.IsKindOf(view, "NSTableView"))
                         ObjC.SendPointer(view, "setUsesAlternatingRowBackgroundColors:", 1);
                 }) => "AppKit: usesAlternatingRowBackgroundColors stripes the rows.",
-            NativeToolkit.Gtk
-                when Ui.GtkSetInt(table, "gtk_column_view_set_show_column_separators", 1) =>
+            Toolkit.Gtk when Ui.GtkSetInt(table, "gtk_column_view_set_show_column_separators", 1) =>
                 "GTK: show-column-separators draws a line between columns.",
-            NativeToolkit.Qt
-                when table.SetNativeTweak(NativeToolkit.Qt, view =>
+            Toolkit.Qt
+                when table.SetNativeTweak(Toolkit.Qt, view =>
                     Ui.QtBool(view, "alternatingRows", true)
                 ) => "Qt Quick: alternatingRows stripes the rows.",
-            NativeToolkit.WinUI
-                when table.SetNativeTweak(NativeToolkit.WinUI, view =>
+            Toolkit.WinUI
+                when table.SetNativeTweak(Toolkit.WinUI, view =>
                     Ui.WinUiProperty(view, "SingleSelectionFollowsFocus", "False")
                 ) =>
                 "WinUI: SingleSelectionFollowsFocus off lets the arrow keys move without selecting; Space selects.",

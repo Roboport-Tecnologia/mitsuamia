@@ -88,7 +88,10 @@ line for line. `samples/Counter.Raw` is mitsuami's `counter.c` on it.
 ### 2.2 Mitsuamia
 
 What people write. `samples/Counter` is the counter on it;
-`samples/Clone` a form on a CommunityToolkit.Mvvm view model.
+`samples/Clone` a form on a CommunityToolkit.Mvvm view model;
+`samples/Showcase` every page of mitsuami's showcase, which is how this
+layer finds what it lacks: a page that needs something the layer doesn't
+have waits for it, and the layer gains it.
 
 ```csharp
 Application.Run("com.example.Counter", "Counter", () =>
@@ -199,6 +202,15 @@ Application.Run("com.example.Counter", "Counter", () =>
   yet ("Reserved: 0") are no input; they become one when a bit comes. Controls
   made with a callback (a platform's native view) are made through
   `Mitsuamia.Interop` and adopted (`new ForeignNode(handle)`).
+- **The platform underneath.** `Application.Toolkit` is the toolkit the
+  library was built for (`mimiGetToolkit`), for what differs by toolkit,
+  as an icon's name. `Node.SetNativeTweak(toolkit, view => ...)` runs on
+  the node's own `NSView*`, `GtkWidget*`, `QObject*` or WinUI element
+  after its properties, through the native extension the app enabled.
+  `Application.Metrics` has the platform's scale, text sizes and
+  appearance.
+- **Sidebar items' menus** come with the sections (`SidebarItem.Menu`),
+  one table of actions for all of them: their items' ids differ.
 - **Drawn views:** `new DrawnView(size, (canvas, size) => ...)` draws with
   the canvas' rectangles, ellipses and paths, in the platform's colours.
 - **macOS's current controls need the current SDK.** AppKit gives an app

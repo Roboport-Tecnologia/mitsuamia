@@ -105,20 +105,19 @@ internal static class CheckboxPage
         var tweaked = new CheckBox("Tweaked") { IsChecked = true };
         var about = Ui.Toolkit switch
         {
-            NativeToolkit.AppKit
+            Toolkit.AppKit
                 when tweaked.SetNativeTweak(
-                    NativeToolkit.AppKit,
+                    Toolkit.AppKit,
                     // NSImageTrailing: the box after its label.
                     button => ObjC.SendPointer(button, "setImagePosition:", 8)
                 ) => "AppKit: imagePosition trailing puts the box after its label.",
-            NativeToolkit.Gtk when Ui.GtkAddClass(tweaked, "selection-mode") =>
+            Toolkit.Gtk when Ui.GtkAddClass(tweaked, "selection-mode") =>
                 "GTK: the selection-mode style class, which themes draw as a round check.",
-            NativeToolkit.Qt
-                when tweaked.SetNativeTweak(NativeToolkit.Qt, item =>
-                    Ui.QtReal(item, "spacing", 24)
-                ) => "Qt Quick: a spacing of 24 puts more room between the box and its label.",
-            NativeToolkit.WinUI
-                when tweaked.SetNativeTweak(NativeToolkit.WinUI, box =>
+            Toolkit.Qt
+                when tweaked.SetNativeTweak(Toolkit.Qt, item => Ui.QtReal(item, "spacing", 24)) =>
+                "Qt Quick: a spacing of 24 puts more room between the box and its label.",
+            Toolkit.WinUI
+                when tweaked.SetNativeTweak(Toolkit.WinUI, box =>
                     Ui.WinUiProperty(box, "CornerRadius", "10")
                 ) => "WinUI: a CornerRadius of 10 makes the box round.",
             _ => Ui.NotHere,

@@ -843,7 +843,7 @@ public unsafe partial struct MimiEventDataNodeResized
 }
 
 /// <summary>
-/// The user chose a menu item: by a click or its shortcut. <c>node</c> is the node whose context menu or button menu it was, the window whose menu bar, or <c>MIMI_NULL_HANDLE</c> for the app's menu bar and the tray.
+/// The user chose a menu item: by a click or its shortcut. <c>node</c> is the node whose context menu or button menu it was, the sidebar whose item's, the window whose menu bar, or <c>MIMI_NULL_HANDLE</c> for the app's menu bar and the tray. <c>menu</c> says which of them: each has its own ids.
 /// </summary>
 [StructLayout(LayoutKind.Sequential)]
 public unsafe partial struct MimiEventDataMenuItemChosen
@@ -2147,7 +2147,7 @@ public unsafe partial struct MimiSidebarItem
     public byte* subtitle;
 
     /// <summary>
-    /// Its context menu (none: no menu), shown the platform's way on the item. Choosing an item sends <c>MIMI_TYPE_EVENT_DATA_MENU_ITEM_CHOSEN</c> from the sidebar, so ids are unique across its items.
+    /// Its context menu (none: no menu), shown the platform's way on the item. Choosing an item sends <c>MIMI_TYPE_EVENT_DATA_MENU_ITEM_CHOSEN</c> from the sidebar, with <c>MIMI_MENU_TARGET_SIDEBAR_ITEM</c>: ids are unique across its items, and apart from the sidebar's own context menu's.
     /// </summary>
     public uint menuItemCount;
     public MimiMenuItem* menuItems;

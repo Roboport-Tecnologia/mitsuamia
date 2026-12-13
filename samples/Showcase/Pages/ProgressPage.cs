@@ -107,19 +107,19 @@ internal static class ProgressPage
         var tweaked = new ProgressBar { Label = "Tweaked", Value = 0.6 };
         var about = Ui.Toolkit switch
         {
-            NativeToolkit.AppKit
+            Toolkit.AppKit
                 when tweaked.SetNativeTweak(
-                    NativeToolkit.AppKit,
+                    Toolkit.AppKit,
                     // NSControlSizeSmall.
                     bar => ObjC.SendPointer(bar, "setControlSize:", 1)
                 ) =>
                 "AppKit: controlSize small draws a thinner bar, as in a status bar or a list row.",
-            NativeToolkit.Gtk when Ui.GtkSetInt(tweaked, "gtk_progress_bar_set_show_text", 1) =>
+            Toolkit.Gtk when Ui.GtkSetInt(tweaked, "gtk_progress_bar_set_show_text", 1) =>
                 "GTK: show-text draws the percentage with the bar.",
-            NativeToolkit.Qt when tweaked.SetNativeTweak(NativeToolkit.Qt, Highlight) =>
+            Toolkit.Qt when tweaked.SetNativeTweak(Toolkit.Qt, Highlight) =>
                 "Qt Quick: palette.highlight colours the filled part, in styles that draw it with the palette.",
-            NativeToolkit.WinUI
-                when tweaked.SetNativeTweak(NativeToolkit.WinUI, bar =>
+            Toolkit.WinUI
+                when tweaked.SetNativeTweak(Toolkit.WinUI, bar =>
                     Ui.WinUiProperty(bar, "ShowPaused", "True")
                 ) => "WinUI: ShowPaused draws the bar in its paused state.",
             _ => Ui.NotHere,

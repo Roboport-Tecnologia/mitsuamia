@@ -108,21 +108,20 @@ internal static unsafe class SelectPage
         };
         var about = Ui.Toolkit switch
         {
-            NativeToolkit.AppKit
+            Toolkit.AppKit
                 when tweaked.SetNativeTweak(
-                    NativeToolkit.AppKit,
+                    Toolkit.AppKit,
                     // NO.
                     popup => ObjC.SendPointer(popup, "setBordered:", 0)
                 ) =>
                 "AppKit: bordered off makes a borderless pop-up, as in toolbars and \"Sort by\" menus.",
-            NativeToolkit.Gtk when Ui.GtkSetInt(tweaked, "gtk_drop_down_set_enable_search", 1) =>
+            Toolkit.Gtk when Ui.GtkSetInt(tweaked, "gtk_drop_down_set_enable_search", 1) =>
                 "GTK: enable-search puts a search entry in the pop-up: open it to see.",
-            NativeToolkit.Qt
-                when tweaked.SetNativeTweak(NativeToolkit.Qt, item =>
-                    Ui.QtBool(item, "flat", true)
-                ) => "Qt Quick: flat draws the combo box without a frame until hovered.",
-            NativeToolkit.WinUI
-                when tweaked.SetNativeTweak(NativeToolkit.WinUI, element =>
+            Toolkit.Qt
+                when tweaked.SetNativeTweak(Toolkit.Qt, item => Ui.QtBool(item, "flat", true)) =>
+                "Qt Quick: flat draws the combo box without a frame until hovered.",
+            Toolkit.WinUI
+                when tweaked.SetNativeTweak(Toolkit.WinUI, element =>
                     Ui.WinUiProperty(element, "Header", "Size")
                 ) =>
                 "WinUI: Header draws a caption above the combo box, WinUI's own way to label it.",

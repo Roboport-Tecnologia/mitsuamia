@@ -56,10 +56,25 @@ internal static unsafe class Menus
         string function
     )
     {
-        var flat = new List<MenuEntry?>();
-        Flatten(menu, flat);
         var actions = new Dictionary<uint, Action>();
         using var arena = new Arena();
+        var items = Items(menu, arena, actions, out var count);
+        MitsuamiException.Check(set(count, (nint)items), function);
+        return actions;
+    }
+
+    /// <summary>A menu in the C API's flat form, in <paramref name="arena"/>: its items'
+    /// ids follow those <paramref name="actions"/> has, so menus that share an event
+    /// (a sidebar's items') tell their items apart.</summary>
+    public static MimiMenuItem* Items(
+        IReadOnlyList<MenuEntry> menu,
+        Arena arena,
+        Dictionary<uint, Action> actions,
+        out uint count
+    )
+    {
+        var flat = new List<MenuEntry?>();
+        Flatten(menu, flat);
         var items = arena.Array<MimiMenuItem>(flat.Count);
         for (var i = 0; i < flat.Count; i++)
         {
@@ -82,8 +97,8 @@ internal static unsafe class Menus
             else if (flat[i] is MenuItem)
                 actions[items[i].id] = static () => { };
         }
-        MitsuamiException.Check(set((uint)flat.Count, (nint)items), function);
-        return actions;
+        count = (uint)flat.Count;
+        return items;
     }
 
     private static MimiMenuItem Item(MenuItem item, uint id, Arena arena) =>
@@ -175,6 +190,13 @@ public abstract unsafe partial class Node
                 MimiBoolProperty.MIMI_BOOL_PROPERTY_BUILDS_CONTEXT_MENU,
                 value
             );
+    }
+
+    /// <summary>What a menu the node's own call set (a sidebar's items') does.</summary>
+    private protected void SetMenuActions(MimiMenuTarget target, Dictionary<uint, Action> actions)
+    {
+        _menuActions ??= [];
+        _menuActions[target] = actions;
     }
 
     private protected void SetMenu(MimiMenuTarget target, IReadOnlyList<MenuEntry> menu)

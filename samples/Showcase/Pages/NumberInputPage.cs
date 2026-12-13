@@ -113,18 +113,18 @@ internal static unsafe class NumberInputPage
         tweaked.NumberChanged += v => value.Text = $"{v:F0}";
         var about = Ui.Toolkit switch
         {
-            NativeToolkit.AppKit when tweaked.SetNativeTweak(NativeToolkit.AppKit, Rounded) =>
+            Toolkit.AppKit when tweaked.SetNativeTweak(Toolkit.AppKit, Rounded) =>
                 "AppKit: the rounded bezel style gives the field round ends.",
             // GTK_ORIENTATION_VERTICAL.
-            NativeToolkit.Gtk when Ui.GtkSetInt(tweaked, "gtk_orientable_set_orientation", 1) =>
+            Toolkit.Gtk when Ui.GtkSetInt(tweaked, "gtk_orientable_set_orientation", 1) =>
                 "GTK: a vertical spin button puts its buttons above and below the number.",
-            NativeToolkit.Qt
-                when tweaked.SetNativeTweak(NativeToolkit.Qt, item =>
+            Toolkit.Qt
+                when tweaked.SetNativeTweak(Toolkit.Qt, item =>
                     Ui.QtBool(item, "wheelEnabled", true)
                 ) =>
                 "Qt Quick: wheelEnabled lets the mouse wheel change the number under the pointer.",
-            NativeToolkit.WinUI
-                when tweaked.SetNativeTweak(NativeToolkit.WinUI, element =>
+            Toolkit.WinUI
+                when tweaked.SetNativeTweak(Toolkit.WinUI, element =>
                     Ui.WinUiProperty(element, "SpinButtonPlacementMode", "Compact")
                 ) => "WinUI: compact spin buttons show in a pop-up while the box has focus.",
             _ => Ui.NotHere,

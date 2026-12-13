@@ -88,21 +88,20 @@ internal static unsafe class ColorWellPage
         tweaked.ColorChanged += c => hex.Text = Hex(c);
         var about = Ui.Toolkit switch
         {
-            NativeToolkit.AppKit
+            Toolkit.AppKit
                 when tweaked.SetNativeTweak(
-                    NativeToolkit.AppKit,
+                    Toolkit.AppKit,
                     // NSColorWellStyleExpanded.
                     view => ObjC.SendPointer(view, "setColorWellStyle:", 2)
                 ) =>
                 "AppKit: the expanded style adds a button for the colour panel beside the swatch.",
-            NativeToolkit.Gtk when DialogTitle(tweaked, "Pick a Highlight") =>
+            Toolkit.Gtk when DialogTitle(tweaked, "Pick a Highlight") =>
                 "GTK: the colour dialog takes the app's title.",
-            NativeToolkit.Qt
-                when tweaked.SetNativeTweak(NativeToolkit.Qt, item =>
-                    Ui.QtBool(item, "flat", true)
-                ) => "Qt Quick: a flat button shows only its swatch until the pointer is over it.",
-            NativeToolkit.WinUI
-                when tweaked.SetNativeTweak(NativeToolkit.WinUI, element =>
+            Toolkit.Qt
+                when tweaked.SetNativeTweak(Toolkit.Qt, item => Ui.QtBool(item, "flat", true)) =>
+                "Qt Quick: a flat button shows only its swatch until the pointer is over it.",
+            Toolkit.WinUI
+                when tweaked.SetNativeTweak(Toolkit.WinUI, element =>
                     Ui.WinUiProperty(element, "CornerRadius", "16")
                 ) => "WinUI: a corner radius makes the button a pill.",
             _ => Ui.NotHere,
@@ -115,7 +114,7 @@ internal static unsafe class ColorWellPage
     {
         var getDialog = Ui.GtkFunction("gtk_color_dialog_button_get_dialog");
         var setTitle = Ui.GtkFunction("gtk_color_dialog_set_title");
-        return getDialog != 0 && setTitle != 0 && well.SetNativeTweak(NativeToolkit.Gtk, button =>
+        return getDialog != 0 && setTitle != 0 && well.SetNativeTweak(Toolkit.Gtk, button =>
             {
                 var dialog = ((delegate* unmanaged[Cdecl]<nint, nint>)getDialog)(button);
                 if (dialog == 0)

@@ -49,19 +49,19 @@ internal static class GroupPage
         var option = new Group("A platform option");
         var about = Ui.Toolkit switch
         {
-            NativeToolkit.AppKit
+            Toolkit.AppKit
                 when option.SetNativeTweak(
-                    NativeToolkit.AppKit,
+                    Toolkit.AppKit,
                     // NSAtBottom.
                     box => ObjC.SendPointer(box, "setTitlePosition:", 5)
                 ) => "AppKit: titlePosition puts the heading at the bottom of the box.",
-            NativeToolkit.Gtk when Ui.GtkAddClass(option, "activatable") =>
+            Toolkit.Gtk when Ui.GtkAddClass(option, "activatable") =>
                 "GTK: the activatable class highlights the card under the pointer.",
-            NativeToolkit.Qt
-                when option.SetNativeTweak(NativeToolkit.Qt, box => Ui.QtBool(box, "flat", true)) =>
+            Toolkit.Qt
+                when option.SetNativeTweak(Toolkit.Qt, box => Ui.QtBool(box, "flat", true)) =>
                 "Qt Quick: flat draws the group box without its frame.",
-            NativeToolkit.WinUI
-                when option.SetNativeTweak(NativeToolkit.WinUI, card =>
+            Toolkit.WinUI
+                when option.SetNativeTweak(Toolkit.WinUI, card =>
                     Ui.WinUiProperty(card, "CornerRadius", "0")
                 ) => "WinUI: CornerRadius squares the card's corners.",
             _ => Ui.NotHere,

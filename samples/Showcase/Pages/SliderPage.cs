@@ -38,7 +38,7 @@ internal static unsafe class SliderPage
     /// WinUI and AppKit's wheels are their own.</summary>
     private static Slider Wheel(Slider slider, double page, bool drawValue = false)
     {
-        if (Ui.Toolkit == NativeToolkit.Gtk)
+        if (Ui.Toolkit == Toolkit.Gtk)
             SetPage(slider, page, drawValue);
         return slider;
     }
@@ -51,7 +51,7 @@ internal static unsafe class SliderPage
         return adjustment != 0
             && setIncrement != 0
             && draw != 0
-            && slider.SetNativeTweak(NativeToolkit.Gtk, scale =>
+            && slider.SetNativeTweak(Toolkit.Gtk, scale =>
             {
                 ((delegate* unmanaged[Cdecl]<nint, double, void>)setIncrement)(
                     ((delegate* unmanaged[Cdecl]<nint, nint>)adjustment)(scale),
@@ -135,28 +135,28 @@ internal static unsafe class SliderPage
         var tweaked = Make("Tweaked", 4, step: 1, max: 10);
         // As wide as the row, as sliders take their length from the layout;
         // AppKit's dial has a size of its own.
-        tweaked.Grow = Ui.Toolkit == NativeToolkit.AppKit ? 0 : 1;
+        tweaked.Grow = Ui.Toolkit == Toolkit.AppKit ? 0 : 1;
         var value = new TextBlock("4");
         tweaked.NumberChanged += v => value.Text = $"{v:F0}";
         var about = Ui.Toolkit switch
         {
-            NativeToolkit.AppKit
+            Toolkit.AppKit
                 when tweaked.SetNativeTweak(
-                    NativeToolkit.AppKit,
+                    Toolkit.AppKit,
                     // NSSliderTypeCircular.
                     slider => ObjC.SendPointer(slider, "setSliderType:", 1)
                 ) => "AppKit: sliderType circular makes a dial, turned around its centre.",
             // A step per wheel notch too, as the others have.
-            NativeToolkit.Gtk when SetPage(tweaked, 1, drawValue: true) =>
+            Toolkit.Gtk when SetPage(tweaked, 1, drawValue: true) =>
                 "GTK: draw-value shows the value beside the scale.",
-            NativeToolkit.Qt
+            Toolkit.Qt
                 when tweaked.SetNativeTweak(
-                    NativeToolkit.Qt,
+                    Toolkit.Qt,
                     // Slider.SnapAlways.
                     item => Ui.QtInt(item, "snapMode", 1)
                 ) =>
                 "Qt Quick: snapMode SnapAlways makes the handle jump from step to step while dragged.",
-            NativeToolkit.WinUI when tweaked.SetNativeTweak(NativeToolkit.WinUI, element =>
+            Toolkit.WinUI when tweaked.SetNativeTweak(Toolkit.WinUI, element =>
                 {
                     Ui.WinUiProperty(element, "TickFrequency", "1");
                     Ui.WinUiProperty(element, "TickPlacement", "Outside");

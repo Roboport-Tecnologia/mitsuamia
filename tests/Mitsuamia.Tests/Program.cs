@@ -729,7 +729,7 @@ static partial class Tests
                     new SidebarSection(
                         "Places",
                         new SidebarItem("Home", "house"),
-                        new SidebarItem("Trash")
+                        new SidebarItem("Trash", Menu: [new MenuItem("Empty Trash", () => { })])
                     ),
                 ],
                 SelectedIndex = 1,
@@ -823,6 +823,31 @@ static partial class Tests
                 await Until(() => built >= 2, "rows built");
             }
         );
+
+        yield return ("the toolkit is the library's", () =>
+        {
+            // The tests run on GTK (Broadway).
+            Expect.Equal(Toolkit.Gtk, Application.Toolkit);
+            return Task.CompletedTask;
+        });
+
+        yield return ("a tree says which rows are open", async () =>
+        {
+            var tree = new TreeView<string>(
+                s => new TextBlock(s),
+                s => s.Length < 3 ? [s + "a", s + "b"] : null
+            )
+            {
+                Roots = ["a"],
+                Height = 200,
+            };
+            window.Content = tree;
+            tree.Expand(["a"]);
+            Expect.Equal("a", string.Join(",", tree.ExpandedItems));
+            // New roots keep an open row open, its children read again.
+            tree.Roots = ["a"];
+            await After.Turn(() => Expect.Equal("a", string.Join(",", tree.ExpandedItems)));
+        });
 
         yield return ("extensions are listed", () =>
         {

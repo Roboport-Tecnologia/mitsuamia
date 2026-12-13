@@ -134,20 +134,20 @@ internal static class ListPage
         var list = FruitList(ListStyle.Framed);
         var about = Ui.Toolkit switch
         {
-            NativeToolkit.AppKit when list.SetNativeTweak(NativeToolkit.AppKit, view =>
+            Toolkit.AppKit when list.SetNativeTweak(Toolkit.AppKit, view =>
                 {
                     if (ObjC.IsKindOf(view, "NSTableView"))
                         ObjC.SendPointer(view, "setUsesAlternatingRowBackgroundColors:", 1);
                 }) => "AppKit: usesAlternatingRowBackgroundColors stripes the rows.",
-            NativeToolkit.Gtk when Ui.GtkSetInt(list, "gtk_list_view_set_show_separators", 1) =>
+            Toolkit.Gtk when Ui.GtkSetInt(list, "gtk_list_view_set_show_separators", 1) =>
                 "GTK: show-separators draws a line between rows.",
-            NativeToolkit.Qt
-                when list.SetNativeTweak(NativeToolkit.Qt, view =>
+            Toolkit.Qt
+                when list.SetNativeTweak(Toolkit.Qt, view =>
                     Ui.QtBool(view, "keyNavigationWraps", true)
                 ) =>
                 "Qt Quick: keyNavigationWraps moves from the last row to the first with the arrow keys, and back.",
-            NativeToolkit.WinUI
-                when list.SetNativeTweak(NativeToolkit.WinUI, view =>
+            Toolkit.WinUI
+                when list.SetNativeTweak(Toolkit.WinUI, view =>
                     Ui.WinUiProperty(view, "SingleSelectionFollowsFocus", "False")
                 ) =>
                 "WinUI: SingleSelectionFollowsFocus off lets the arrow keys move without selecting; Space selects.",

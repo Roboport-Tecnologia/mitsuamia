@@ -86,19 +86,19 @@ internal static unsafe class SwitchPage
         var tweaked = new Switch("Tweaked") { IsChecked = true };
         var about = Ui.Toolkit switch
         {
-            NativeToolkit.AppKit
+            Toolkit.AppKit
                 when tweaked.SetNativeTweak(
-                    NativeToolkit.AppKit,
+                    Toolkit.AppKit,
                     // NSControlSizeSmall.
                     view => ObjC.SendPointer(view, "setControlSize:", 1)
                 ) => "AppKit: controlSize small, as macOS uses in dense settings lists.",
-            NativeToolkit.Gtk when DelayState(tweaked) =>
+            Toolkit.Gtk when DelayState(tweaked) =>
                 "GTK: state-set delays the switch's state by a second after it's flipped, as GNOME shows a setting that takes time to apply.",
-            NativeToolkit.Qt
-                when tweaked.SetNativeTweak(NativeToolkit.Qt, item =>
+            Toolkit.Qt
+                when tweaked.SetNativeTweak(Toolkit.Qt, item =>
                     Ui.QtString(item, "text", "Tweaked")
                 ) => "Qt Quick: a Switch draws its own text beside the track.",
-            NativeToolkit.WinUI when tweaked.SetNativeTweak(NativeToolkit.WinUI, element =>
+            Toolkit.WinUI when tweaked.SetNativeTweak(Toolkit.WinUI, element =>
                 {
                     Ui.WinUiProperty(element, "OnContent", "On");
                     Ui.WinUiProperty(element, "OffContent", "Off");
@@ -132,7 +132,7 @@ internal static unsafe class SwitchPage
             || Ui.GtkFunction("gtk_switch_set_state") == 0
         )
             return false;
-        return control.SetNativeTweak(NativeToolkit.Gtk, widget =>
+        return control.SetNativeTweak(Toolkit.Gtk, widget =>
         {
             // Once: a tweak runs again whenever the props change.
             var name = Marshal.PtrToStringUTF8(

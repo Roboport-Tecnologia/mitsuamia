@@ -121,21 +121,20 @@ internal static class ImagePage
         tweaked.SetPixels(24, 12, Checkerboard(24, 12, 4, [30, 30, 30, 255], [250, 200, 40, 255]));
         var about = Ui.Toolkit switch
         {
-            NativeToolkit.AppKit
+            Toolkit.AppKit
                 when tweaked.SetNativeTweak(
-                    NativeToolkit.AppKit,
+                    Toolkit.AppKit,
                     // NSImageFramePhoto.
                     view => ObjC.SendPointer(view, "setImageFrameStyle:", 1)
                 ) => "AppKit: imageFrameStyle photo draws a photo's frame and shadow around it.",
             // GTK_CONTENT_FIT_COVER.
-            NativeToolkit.Gtk when Ui.GtkSetInt(tweaked, "gtk_picture_set_content_fit", 2) =>
+            Toolkit.Gtk when Ui.GtkSetInt(tweaked, "gtk_picture_set_content_fit", 2) =>
                 "GTK: content-fit cover fills the frame, cropping what doesn't fit.",
-            NativeToolkit.Qt
-                when tweaked.SetNativeTweak(NativeToolkit.Qt, item =>
-                    Ui.QtBool(item, "smooth", false)
-                ) => "Qt Quick: smooth off scales it pixel by pixel, sharp edges and all.",
-            NativeToolkit.WinUI
-                when tweaked.SetNativeTweak(NativeToolkit.WinUI, image =>
+            Toolkit.Qt
+                when tweaked.SetNativeTweak(Toolkit.Qt, item => Ui.QtBool(item, "smooth", false)) =>
+                "Qt Quick: smooth off scales it pixel by pixel, sharp edges and all.",
+            Toolkit.WinUI
+                when tweaked.SetNativeTweak(Toolkit.WinUI, image =>
                     Ui.WinUiProperty(image, "Stretch", "UniformToFill")
                 ) => "WinUI: Stretch UniformToFill fills the frame, cropping what doesn't fit.",
             _ => Ui.NotHere,

@@ -101,19 +101,19 @@ internal static class ScrollViewPage
         var tweaked = RowsView(20, 160, 120);
         var about = Ui.Toolkit switch
         {
-            NativeToolkit.AppKit
+            Toolkit.AppKit
                 when tweaked.SetNativeTweak(
-                    NativeToolkit.AppKit,
+                    Toolkit.AppKit,
                     // NSBezelBorder.
                     view => ObjC.SendPointer(view, "setBorderType:", 2)
                 ) => "AppKit: borderType bezel draws a sunken border around the scroll view.",
-            NativeToolkit.Gtk
+            Toolkit.Gtk
                 when Ui.GtkSetInt(tweaked, "gtk_scrolled_window_set_overlay_scrolling", 0) =>
                 "GTK: overlay-scrolling off gives classic scroll bars, beside the content and always shown.",
-            NativeToolkit.Qt when tweaked.SetNativeTweak(NativeToolkit.Qt, OneLine) =>
+            Toolkit.Qt when tweaked.SetNativeTweak(Toolkit.Qt, OneLine) =>
                 "Kirigami: WheelHandler's verticalStepSize sets how far a wheel notch scrolls: one line here, instead of the system's three.",
-            NativeToolkit.WinUI
-                when tweaked.SetNativeTweak(NativeToolkit.WinUI, view =>
+            Toolkit.WinUI
+                when tweaked.SetNativeTweak(Toolkit.WinUI, view =>
                     Ui.WinUiProperty(view, "ScrollViewer.IsScrollInertiaEnabled", "False")
                 ) =>
                 "WinUI: IsScrollInertiaEnabled off stops a touch or touchpad scroll as soon as you let go.",

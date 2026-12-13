@@ -176,11 +176,24 @@ internal static class Names
         var b = new StringBuilder();
         foreach (var word in upper.Split('_', StringSplitOptions.RemoveEmptyEntries))
         {
+            if (Words.TryGetValue(word, out var spelled))
+            {
+                b.Append(spelled);
+                continue;
+            }
             b.Append(char.ToUpperInvariant(word[0]));
             b.Append(word[1..].ToLowerInvariant());
         }
         return b.ToString();
     }
+
+    /// <summary>Words a name spells as its owner does, not as a capitalised word:
+    /// <c>MIMI_TOOLKIT_APPKIT</c> is <c>Toolkit.AppKit</c>.</summary>
+    private static readonly Dictionary<string, string> Words = new()
+    {
+        ["APPKIT"] = "AppKit",
+        ["WINUI"] = "WinUI",
+    };
 
     /// <summary><c>userData</c>: <c>UserData</c>.</summary>
     public static string Upper(string camel) => char.ToUpperInvariant(camel[0]) + camel[1..];

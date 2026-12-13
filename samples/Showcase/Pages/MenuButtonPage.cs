@@ -141,21 +141,20 @@ internal static unsafe class MenuButtonPage
         var tweaked = new MenuButton("Tweaked") { Menu = menu };
         var about = Ui.Toolkit switch
         {
-            NativeToolkit.AppKit
+            Toolkit.AppKit
                 when tweaked.SetNativeTweak(
-                    NativeToolkit.AppKit,
+                    Toolkit.AppKit,
                     // NSControlSizeLarge.
                     popup => ObjC.SendPointer(popup, "setControlSize:", 3)
                 ) => "AppKit: a large control size, as prominent toolbar and sheet buttons use.",
             // GTK_ARROW_UP.
-            NativeToolkit.Gtk when Ui.GtkSetInt(tweaked, "gtk_menu_button_set_direction", 0) =>
+            Toolkit.Gtk when Ui.GtkSetInt(tweaked, "gtk_menu_button_set_direction", 0) =>
                 "GTK: direction up opens the popover above the button, and turns its arrow.",
-            NativeToolkit.Qt
-                when tweaked.SetNativeTweak(NativeToolkit.Qt, item =>
-                    Ui.QtBool(item, "flat", true)
-                ) => "Qt Quick: flat draws the button without a frame until hovered.",
-            NativeToolkit.WinUI
-                when tweaked.SetNativeTweak(NativeToolkit.WinUI, element =>
+            Toolkit.Qt
+                when tweaked.SetNativeTweak(Toolkit.Qt, item => Ui.QtBool(item, "flat", true)) =>
+                "Qt Quick: flat draws the button without a frame until hovered.",
+            Toolkit.WinUI
+                when tweaked.SetNativeTweak(Toolkit.WinUI, element =>
                     Ui.WinUiProperty(element, "CornerRadius", "16")
                 ) => "WinUI: CornerRadius rounds the button into a pill.",
             _ => Ui.NotHere,

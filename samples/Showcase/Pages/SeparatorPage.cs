@@ -63,19 +63,19 @@ internal static class SeparatorPage
         var tweaked = new Separator();
         var about = Ui.Toolkit switch
         {
-            NativeToolkit.AppKit
-                when tweaked.SetNativeTweak(NativeToolkit.AppKit, box =>
+            Toolkit.AppKit
+                when tweaked.SetNativeTweak(Toolkit.AppKit, box =>
                     ObjC.SendPointer(box, "setTransparent:", 1)
                 ) => "AppKit: transparent keeps the separator's room but draws nothing.",
-            NativeToolkit.Gtk when Ui.GtkAddClass(tweaked, "spacer") =>
+            Toolkit.Gtk when Ui.GtkAddClass(tweaked, "spacer") =>
                 "GTK: the spacer class keeps the separator's room but draws nothing, as libadwaita spaces groups.",
-            NativeToolkit.Qt
+            Toolkit.Qt
                 when tweaked.SetNativeTweak(
-                    NativeToolkit.Qt,
+                    Toolkit.Qt,
                     // Kirigami.Separator.Weight.Light.
                     separator => Ui.QtInt(separator, "weight", 0)
                 ) => "Kirigami: the light weight, as inside lists and cards.",
-            NativeToolkit.WinUI => "WinUI: none; Fluent's divider is a plain line.",
+            Toolkit.WinUI => "WinUI: none; Fluent's divider is a plain line.",
             _ => Ui.NotHere,
         };
         return Ui.Section(

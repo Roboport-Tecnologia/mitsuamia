@@ -158,6 +158,15 @@ public static unsafe partial class Mimi
     public static partial ulong mimiGetApiVersion();
 
     /// <summary>
+    /// The toolkit this library was built for: any thread may ask, with or without an instance. Each platform's extension (<c>MIMI_ROP_appkit_native</c>, <c>…_winui_native</c>, <c>…_gtk_native</c>, <c>…_qt_native</c>) is its toolkit's.
+    /// <para/>
+    /// Any thread may call it.
+    /// </summary>
+    [LibraryImport(LibraryName, EntryPoint = "mimiGetToolkit")]
+    [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
+    public static partial MimiToolkit mimiGetToolkit();
+
+    /// <summary>
     /// The extensions this library has, by the two-call idiom: those its crate lists, each with its version. Any thread may call it, with or without an instance. <c>MIMI_ERROR_INITIALIZATION_FAILED</c>: the library lists two extensions with one name or number.
     /// <para/>
     /// <c>propertyCountOutput</c> is valid for a write; <c>properties</c> holds <c>propertyCapacityInput</c> structs, their <c>type</c> set.

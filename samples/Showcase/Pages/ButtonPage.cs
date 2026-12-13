@@ -184,21 +184,20 @@ internal static class ButtonPage
         var tweaked = new Button("Tweaked") { Role = ButtonRole.Default };
         var about = Ui.Toolkit switch
         {
-            NativeToolkit.AppKit
+            Toolkit.AppKit
                 when tweaked.SetNativeTweak(
-                    NativeToolkit.AppKit,
+                    Toolkit.AppKit,
                     // NSControlSizeLarge.
                     button => ObjC.SendPointer(button, "setControlSize:", 3)
                 ) =>
                 "AppKit: controlSize large makes a larger button, as macOS uses in sheets and onboarding.",
-            NativeToolkit.Gtk when Ui.GtkAddClass(tweaked, "circular") =>
+            Toolkit.Gtk when Ui.GtkAddClass(tweaked, "circular") =>
                 "GTK: the circular style class rounds the button's ends.",
-            NativeToolkit.Qt
-                when tweaked.SetNativeTweak(NativeToolkit.Qt, item =>
-                    Ui.QtReal(item, "padding", 16)
-                ) => "Qt Quick: a padding of 16 puts more room around the caption.",
-            NativeToolkit.WinUI
-                when tweaked.SetNativeTweak(NativeToolkit.WinUI, button =>
+            Toolkit.Qt
+                when tweaked.SetNativeTweak(Toolkit.Qt, item => Ui.QtReal(item, "padding", 16)) =>
+                "Qt Quick: a padding of 16 puts more room around the caption.",
+            Toolkit.WinUI
+                when tweaked.SetNativeTweak(Toolkit.WinUI, button =>
                     Ui.WinUiProperty(button, "CornerRadius", "16")
                 ) => "WinUI: a CornerRadius of 16 rounds the button's ends.",
             _ => Ui.NotHere,

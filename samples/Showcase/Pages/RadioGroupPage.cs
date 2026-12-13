@@ -107,21 +107,20 @@ internal static unsafe class RadioGroupPage
         };
         var about = Ui.Toolkit switch
         {
-            NativeToolkit.AppKit
+            Toolkit.AppKit
                 when tweaked.SetNativeTweak(
-                    NativeToolkit.AppKit,
+                    Toolkit.AppKit,
                     // NSUserInterfaceLayoutOrientationHorizontal.
                     stack => ObjC.SendPointer(stack, "setOrientation:", 0)
                 ) => "AppKit: a horizontal stack view puts the buttons side by side.",
             // GTK_ORIENTATION_HORIZONTAL: the group's GtkBox is a GtkOrientable.
-            NativeToolkit.Gtk when Ui.GtkSetInt(tweaked, "gtk_orientable_set_orientation", 0) =>
+            Toolkit.Gtk when Ui.GtkSetInt(tweaked, "gtk_orientable_set_orientation", 0) =>
                 "GTK: a horizontal box puts the buttons side by side.",
-            NativeToolkit.Qt
-                when tweaked.SetNativeTweak(NativeToolkit.Qt, item =>
-                    Ui.QtInt(item, "spacing", 0)
-                ) => "Qt Quick: the column's spacing, here none.",
-            NativeToolkit.WinUI
-                when tweaked.SetNativeTweak(NativeToolkit.WinUI, element =>
+            Toolkit.Qt
+                when tweaked.SetNativeTweak(Toolkit.Qt, item => Ui.QtInt(item, "spacing", 0)) =>
+                "Qt Quick: the column's spacing, here none.",
+            Toolkit.WinUI
+                when tweaked.SetNativeTweak(Toolkit.WinUI, element =>
                     Ui.WinUiProperty(element, "Header", "Size")
                 ) =>
                 "WinUI: Header draws a caption above the buttons, WinUI's own way to label them.",

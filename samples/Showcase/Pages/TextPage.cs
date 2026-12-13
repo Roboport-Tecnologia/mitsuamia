@@ -180,31 +180,31 @@ internal static unsafe class TextPage
         // is. On AppKit, a line too long to fit, for the tooltip.
         var sample = Ui.Toolkit switch
         {
-            NativeToolkit.AppKit =>
+            Toolkit.AppKit =>
                 "text, cut off where the line ends: hover over it to read the rest, as Finder shows a file name too long for its column",
-            NativeToolkit.Qt => "text, with **some** of it _marked up_",
+            Toolkit.Qt => "text, with **some** of it _marked up_",
             _ => "text, as the tweak shows it",
         };
         var tweaked = new TextBlock($"Tweaked {sample}") { MaxLines = 1 };
         var about = Ui.Toolkit switch
         {
-            NativeToolkit.AppKit
+            Toolkit.AppKit
                 when tweaked.SetNativeTweak(
-                    NativeToolkit.AppKit,
+                    Toolkit.AppKit,
                     // YES.
                     field => ObjC.SendPointer(field, "setAllowsExpansionToolTips:", 1)
                 ) =>
                 "AppKit: allowsExpansionToolTips shows the whole text in a tooltip, under the pointer, when it's cut off.",
-            NativeToolkit.Gtk when Underline(tweaked) =>
+            Toolkit.Gtk when Underline(tweaked) =>
                 "GTK: Pango attributes style runs of the text, here all of it underlined.",
-            NativeToolkit.Qt
+            Toolkit.Qt
                 when tweaked.SetNativeTweak(
-                    NativeToolkit.Qt,
+                    Toolkit.Qt,
                     // Text.MarkdownText.
                     item => Ui.QtInt(item, "textFormat", 3)
                 ) => "Qt Quick: textFormat MarkdownText renders the text as Markdown.",
-            NativeToolkit.WinUI
-                when tweaked.SetNativeTweak(NativeToolkit.WinUI, element =>
+            Toolkit.WinUI
+                when tweaked.SetNativeTweak(Toolkit.WinUI, element =>
                     Ui.WinUiProperty(element, "CharacterSpacing", "200")
                 ) => "WinUI: CharacterSpacing spreads the letters, in thousandths of an em.",
             _ => Ui.NotHere,
@@ -231,7 +231,7 @@ internal static unsafe class TextPage
             && insert != 0
             && setAttributes != 0
             && unref != 0
-            && text.SetNativeTweak(NativeToolkit.Gtk, label =>
+            && text.SetNativeTweak(Toolkit.Gtk, label =>
             {
                 var attributes = ((delegate* unmanaged[Cdecl]<nint>)listNew)();
                 // PANGO_UNDERLINE_SINGLE; the list takes the attribute.

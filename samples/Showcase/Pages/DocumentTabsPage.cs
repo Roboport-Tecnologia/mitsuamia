@@ -168,7 +168,7 @@ internal static class DocumentTabsPage
         };
         var row = Ui.Row(new TextBlock("Tabs"), styleSelect);
         var body = new Column(area, empty, row) { Gap = Spacing.Md, Grow = 1 };
-        if (Ui.Toolkit == NativeToolkit.WinUI)
+        if (Ui.Toolkit == Toolkit.WinUI)
         {
             const string chosen = "Chosen tab in the content's colour";
             var tweak = new Switch(chosen);
@@ -218,7 +218,7 @@ internal static class DocumentTabsPage
             + "</ResourceDictionary>";
         // A tweak runs again after each property change: merge once.
         nint merged = 0;
-        tabs.SetNativeTweak(NativeToolkit.WinUI, view =>
+        tabs.SetNativeTweak(Toolkit.WinUI, view =>
         {
             if (view == merged)
                 return;

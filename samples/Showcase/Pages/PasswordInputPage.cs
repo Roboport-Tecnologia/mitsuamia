@@ -87,18 +87,17 @@ internal static unsafe class PasswordInputPage
         var tweaked = new PasswordInput("correct horse") { AccessibleName = "Tweaked" };
         var about = Ui.Toolkit switch
         {
-            NativeToolkit.AppKit when tweaked.SetNativeTweak(NativeToolkit.AppKit, NoBullets) =>
+            Toolkit.AppKit when tweaked.SetNativeTweak(Toolkit.AppKit, NoBullets) =>
                 "AppKit: echosBullets off shows nothing as you type, not even bullets.",
-            NativeToolkit.Gtk
-                when Ui.GtkSetInt(tweaked, "gtk_password_entry_set_show_peek_icon", 1) =>
+            Toolkit.Gtk when Ui.GtkSetInt(tweaked, "gtk_password_entry_set_show_peek_icon", 1) =>
                 "GTK: show-peek-icon adds the eye button that shows the password.",
-            NativeToolkit.Qt
-                when tweaked.SetNativeTweak(NativeToolkit.Qt, item =>
+            Toolkit.Qt
+                when tweaked.SetNativeTweak(Toolkit.Qt, item =>
                     Ui.QtBool(item, "showPassword", true)
                 ) =>
                 "Kirigami: showPassword starts with the password shown; the eye button hides it.",
-            NativeToolkit.WinUI
-                when tweaked.SetNativeTweak(NativeToolkit.WinUI, element =>
+            Toolkit.WinUI
+                when tweaked.SetNativeTweak(Toolkit.WinUI, element =>
                     Ui.WinUiProperty(element, "PasswordChar", "*")
                 ) => "WinUI: PasswordChar hides the text behind asterisks instead of dots.",
             _ => Ui.NotHere,
