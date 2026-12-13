@@ -147,6 +147,41 @@ static partial class Tests
             return Task.CompletedTask;
         });
 
+        yield return ("a grid's child goes to the row and column it's given", async () =>
+        {
+            var placed = new TextBlock("placed")
+            {
+                GridRow = 2,
+                GridColumn = GridPlacement.Spanning(2, 1),
+                JustifySelf = Align.End,
+            };
+            var square = new Container
+            {
+                GridRow = 1,
+                GridColumn = 1,
+                Width = 40,
+                AspectRatio = 1,
+            };
+            var grid = new Container(square, placed)
+            {
+                GridColumns = [100, 100],
+                GridRows = [Length.Auto, Length.Auto],
+                Width = 200,
+            };
+            window.Content = new Column(grid) { AlignItems = Align.Start };
+            await Until(() => placed.Frame.Width > 0 && square.Frame.Height > 0, "laid out");
+            Expect.True(placed.Frame.X >= 100, $"in the second column ({placed.Frame})");
+            Expect.True(
+                placed.Frame.Y >= square.Frame.Height,
+                $"in the second row ({placed.Frame})"
+            );
+            Expect.Equal(2, placed.GridRow.Start);
+            Expect.True(
+                Math.Abs(square.Frame.Height - square.Frame.Width) < 1,
+                $"square by its aspect ratio ({square.Frame})"
+            );
+        });
+
         yield return ("a refused call throws the library's message", () =>
         {
             var text = new TextBlock("t");

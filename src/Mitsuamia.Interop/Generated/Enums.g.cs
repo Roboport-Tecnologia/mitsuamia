@@ -1786,6 +1786,26 @@ public enum MimiLayoutFlags : ulong
     /// <c>hidden</c>: a hidden node takes no room, and keeps its layout for when it shows again.
     /// </summary>
     MIMI_LAYOUT_HIDDEN_BIT = 0x400000,
+
+    /// <summary>
+    /// <c>gridRow</c>: the grid rows a child of a grid takes.
+    /// </summary>
+    MIMI_LAYOUT_GRID_ROW_BIT = 0x800000,
+
+    /// <summary>
+    /// <c>gridColumn</c>: the grid columns a child of a grid takes.
+    /// </summary>
+    MIMI_LAYOUT_GRID_COLUMN_BIT = 0x1000000,
+
+    /// <summary>
+    /// <c>aspectRatio</c>: its width over its height, kept as it's laid out.
+    /// </summary>
+    MIMI_LAYOUT_ASPECT_RATIO_BIT = 0x2000000,
+
+    /// <summary>
+    /// <c>justifySelf</c>: where a grid's child sits across its cell.
+    /// </summary>
+    MIMI_LAYOUT_JUSTIFY_SELF_BIT = 0x4000000,
 }
 
 /// <summary>
@@ -2034,4 +2054,54 @@ public enum MimiMenuBarPlaceROP
     /// A button at the title bar's start that opens the menus, as Visual Studio's compact menu, leaving the title bar room for document tabs.
     /// </summary>
     MIMI_MENU_BAR_PLACE_BUTTON_IN_TITLE_BAR_ROP = 1000003404,
+}
+
+/// <summary>
+/// Where the app's windows put their toolbar, as <c>mitsuami::winui::ToolbarPlace</c>.
+/// </summary>
+public enum MimiToolbarPlaceROP
+{
+    /// <summary>
+    /// On its own row under the title bar, after the menu bar: the default.
+    /// </summary>
+    MIMI_TOOLBAR_PLACE_BELOW_TITLE_BAR_ROP = 1000003411,
+
+    /// <summary>
+    /// In the title bar, between the title and the caption buttons, as File Explorer's: after the title, in the middle, or at the end.
+    /// </summary>
+    MIMI_TOOLBAR_PLACE_IN_TITLE_BAR_START_ROP = 1000003412,
+    MIMI_TOOLBAR_PLACE_IN_TITLE_BAR_CENTER_ROP = 1000003413,
+    MIMI_TOOLBAR_PLACE_IN_TITLE_BAR_END_ROP = 1000003414,
+}
+
+/// <summary>
+/// Where the app's windows open, as <c>mitsuami::winui::WindowPlacement</c>.
+/// </summary>
+public enum MimiWindowPlacementROP
+{
+    /// <summary>
+    /// Where Windows puts a new window, cascading them: the default.
+    /// </summary>
+    MIMI_WINDOW_PLACEMENT_SYSTEM_ROP = 1000003421,
+
+    /// <summary>
+    /// Centred on the display's work area, as AppKit opens windows.
+    /// </summary>
+    MIMI_WINDOW_PLACEMENT_CENTRED_ROP = 1000003422,
+}
+
+/// <summary>
+/// A menu bar in the title bar in full screen, as <c>mitsuami::winui::FullScreenMenuBar</c>.
+/// </summary>
+public enum MimiFullScreenMenuBarROP
+{
+    /// <summary>
+    /// Hidden with the title bar: the default.
+    /// </summary>
+    MIMI_FULL_SCREEN_MENU_BAR_HIDDEN_ROP = 1000003431,
+
+    /// <summary>
+    /// Shown over the content while the pointer is at the screen's top edge, as macOS shows its menu bar in full screen.
+    /// </summary>
+    MIMI_FULL_SCREEN_MENU_BAR_AT_TOP_EDGE_ROP = 1000003432,
 }

@@ -363,6 +363,25 @@ public static unsafe partial class Mimi
             : _mimiFindQtObjectROP(@object, property, value, found);
 
     private static delegate* unmanaged<
+        void*,
+        byte*,
+        void**,
+        MimiResult> _mimiGetQtObjectPropertyROP;
+
+    /// <summary>
+    /// The object an object-valued property of a QML object holds (<c>palette</c>, which Qt makes with no parent, so no find reaches it): <c>*value</c> is its <c>QObject *</c>, for the setters, or NULL when the property holds none, as Rust's <c>QmlObject::object</c>. A tweak may call it.
+    /// <para/>
+    /// <c>object</c> is a live <c>QObject *</c> on the instance's thread; <c>name</c> is a NUL-terminated string; <c>value</c> is valid for a write.
+    /// <para/>
+    /// Fails with <c>MIMI_ERROR_VALIDATION_FAILURE</c>, <c>MIMI_ERROR_HANDLE_INVALID</c>, <c>MIMI_ERROR_WRONG_THREAD</c>, <c>MIMI_ERROR_CALL_ORDER_INVALID</c>, <c>MIMI_ERROR_RUNTIME_FAILURE</c>, <c>MIMI_ERROR_FUNCTION_UNSUPPORTED</c>.
+    /// </summary>
+    /// <remarks>From <c>MIMI_ROP_qt_native</c>: <c>MIMI_ERROR_FUNCTION_UNSUPPORTED</c> until <see cref="LoadInstanceFunctions"/> finds it.</remarks>
+    public static MimiResult mimiGetQtObjectPropertyROP(void* @object, byte* name, void** value) =>
+        _mimiGetQtObjectPropertyROP is null
+            ? MimiResult.MIMI_ERROR_FUNCTION_UNSUPPORTED
+            : _mimiGetQtObjectPropertyROP(@object, name, value);
+
+    private static delegate* unmanaged<
         MimiNode,
         byte*,
         MimiNode*,
@@ -562,6 +581,63 @@ public static unsafe partial class Mimi
             : _mimiMergeWinUiResourcesROP(element, resourceDictionaryXaml);
 
     private static delegate* unmanaged<
+        MimiInstance,
+        MimiToolbarPlaceROP,
+        MimiResult> _mimiSetToolbarPlaceROP;
+
+    /// <summary>
+    /// Where the app's windows put their toolbar, for all of them: set it after making the instance and before running it, as the menu bar's place.
+    /// <para/>
+    /// Fails with <c>MIMI_ERROR_VALIDATION_FAILURE</c>, <c>MIMI_ERROR_HANDLE_INVALID</c>, <c>MIMI_ERROR_WRONG_THREAD</c>, <c>MIMI_ERROR_CALL_ORDER_INVALID</c>, <c>MIMI_ERROR_RUNTIME_FAILURE</c>, <c>MIMI_ERROR_FUNCTION_UNSUPPORTED</c>.
+    /// </summary>
+    /// <remarks>From <c>MIMI_ROP_winui_native</c>: <c>MIMI_ERROR_FUNCTION_UNSUPPORTED</c> until <see cref="LoadInstanceFunctions"/> finds it.</remarks>
+    public static MimiResult mimiSetToolbarPlaceROP(
+        MimiInstance instance,
+        MimiToolbarPlaceROP place
+    ) =>
+        _mimiSetToolbarPlaceROP is null
+            ? MimiResult.MIMI_ERROR_FUNCTION_UNSUPPORTED
+            : _mimiSetToolbarPlaceROP(instance, place);
+
+    private static delegate* unmanaged<
+        MimiInstance,
+        MimiWindowPlacementROP,
+        MimiResult> _mimiSetWindowPlacementROP;
+
+    /// <summary>
+    /// Where the app's windows open, for all of them: set it after making the instance and before running it. Dialogs are centred on their owner either way.
+    /// <para/>
+    /// Fails with <c>MIMI_ERROR_VALIDATION_FAILURE</c>, <c>MIMI_ERROR_HANDLE_INVALID</c>, <c>MIMI_ERROR_WRONG_THREAD</c>, <c>MIMI_ERROR_CALL_ORDER_INVALID</c>, <c>MIMI_ERROR_RUNTIME_FAILURE</c>, <c>MIMI_ERROR_FUNCTION_UNSUPPORTED</c>.
+    /// </summary>
+    /// <remarks>From <c>MIMI_ROP_winui_native</c>: <c>MIMI_ERROR_FUNCTION_UNSUPPORTED</c> until <see cref="LoadInstanceFunctions"/> finds it.</remarks>
+    public static MimiResult mimiSetWindowPlacementROP(
+        MimiInstance instance,
+        MimiWindowPlacementROP placement
+    ) =>
+        _mimiSetWindowPlacementROP is null
+            ? MimiResult.MIMI_ERROR_FUNCTION_UNSUPPORTED
+            : _mimiSetWindowPlacementROP(instance, placement);
+
+    private static delegate* unmanaged<
+        MimiInstance,
+        MimiFullScreenMenuBarROP,
+        MimiResult> _mimiSetFullScreenMenuBarROP;
+
+    /// <summary>
+    /// Whether a menu bar in the title bar (<c>mimiSetMenuBarPlaceROP</c>) shows in full screen when the pointer reaches the top edge: set it after making the instance and before running it.
+    /// <para/>
+    /// Fails with <c>MIMI_ERROR_VALIDATION_FAILURE</c>, <c>MIMI_ERROR_HANDLE_INVALID</c>, <c>MIMI_ERROR_WRONG_THREAD</c>, <c>MIMI_ERROR_CALL_ORDER_INVALID</c>, <c>MIMI_ERROR_RUNTIME_FAILURE</c>, <c>MIMI_ERROR_FUNCTION_UNSUPPORTED</c>.
+    /// </summary>
+    /// <remarks>From <c>MIMI_ROP_winui_native</c>: <c>MIMI_ERROR_FUNCTION_UNSUPPORTED</c> until <see cref="LoadInstanceFunctions"/> finds it.</remarks>
+    public static MimiResult mimiSetFullScreenMenuBarROP(
+        MimiInstance instance,
+        MimiFullScreenMenuBarROP menuBar
+    ) =>
+        _mimiSetFullScreenMenuBarROP is null
+            ? MimiResult.MIMI_ERROR_FUNCTION_UNSUPPORTED
+            : _mimiSetFullScreenMenuBarROP(instance, menuBar);
+
+    private static delegate* unmanaged<
         MimiSurface,
         MimiXcbSurfaceROP*,
         MimiResult> _mimiGetXcbSurfaceROP;
@@ -751,6 +827,12 @@ public static unsafe partial class Mimi
                 && mimiGetInstanceProcAddr(instance, name, &function) == MimiResult.MIMI_SUCCESS
                     ? (delegate* unmanaged<void*, byte*, byte*, void**, MimiResult>)function
                     : null;
+        fixed (byte* name = "mimiGetQtObjectPropertyROP"u8)
+            _mimiGetQtObjectPropertyROP =
+                !instance.IsNull
+                && mimiGetInstanceProcAddr(instance, name, &function) == MimiResult.MIMI_SUCCESS
+                    ? (delegate* unmanaged<void*, byte*, void**, MimiResult>)function
+                    : null;
         fixed (byte* name = "mimiFindNodeByA11yLabelROP"u8)
             _mimiFindNodeByA11yLabelROP =
                 !instance.IsNull
@@ -823,6 +905,30 @@ public static unsafe partial class Mimi
                 !instance.IsNull
                 && mimiGetInstanceProcAddr(instance, name, &function) == MimiResult.MIMI_SUCCESS
                     ? (delegate* unmanaged<void*, byte*, MimiResult>)function
+                    : null;
+        fixed (byte* name = "mimiSetToolbarPlaceROP"u8)
+            _mimiSetToolbarPlaceROP =
+                !instance.IsNull
+                && mimiGetInstanceProcAddr(instance, name, &function) == MimiResult.MIMI_SUCCESS
+                    ? (delegate* unmanaged<MimiInstance, MimiToolbarPlaceROP, MimiResult>)function
+                    : null;
+        fixed (byte* name = "mimiSetWindowPlacementROP"u8)
+            _mimiSetWindowPlacementROP =
+                !instance.IsNull
+                && mimiGetInstanceProcAddr(instance, name, &function) == MimiResult.MIMI_SUCCESS
+                    ? (delegate* unmanaged<
+                        MimiInstance,
+                        MimiWindowPlacementROP,
+                        MimiResult>)function
+                    : null;
+        fixed (byte* name = "mimiSetFullScreenMenuBarROP"u8)
+            _mimiSetFullScreenMenuBarROP =
+                !instance.IsNull
+                && mimiGetInstanceProcAddr(instance, name, &function) == MimiResult.MIMI_SUCCESS
+                    ? (delegate* unmanaged<
+                        MimiInstance,
+                        MimiFullScreenMenuBarROP,
+                        MimiResult>)function
                     : null;
         fixed (byte* name = "mimiGetXcbSurfaceROP"u8)
             _mimiGetXcbSurfaceROP =

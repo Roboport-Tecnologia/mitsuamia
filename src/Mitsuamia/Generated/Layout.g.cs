@@ -364,6 +364,70 @@ public abstract unsafe partial class Node
         }
     }
 
+    /// <summary>
+    /// <c>gridRow</c>: the grid rows a child of a grid takes.
+    /// <para/>
+    /// <c>MimiLayoutInfo.gridRow</c>.
+    /// </summary>
+    public GridPlacement GridRow
+    {
+        get => (GridPlacement)_layout.gridRow;
+        set
+        {
+            _layout.gridRow = (MimiGridPlacement)value;
+            SetLayout(MimiLayoutFlags.MIMI_LAYOUT_GRID_ROW_BIT);
+            Changed(nameof(GridRow));
+        }
+    }
+
+    /// <summary>
+    /// <c>gridColumn</c>: the grid columns a child of a grid takes.
+    /// <para/>
+    /// <c>MimiLayoutInfo.gridColumn</c>.
+    /// </summary>
+    public GridPlacement GridColumn
+    {
+        get => (GridPlacement)_layout.gridColumn;
+        set
+        {
+            _layout.gridColumn = (MimiGridPlacement)value;
+            SetLayout(MimiLayoutFlags.MIMI_LAYOUT_GRID_COLUMN_BIT);
+            Changed(nameof(GridColumn));
+        }
+    }
+
+    /// <summary>
+    /// Its width over its height (16/9: 1.78), which a side the layout leaves free follows; 0: none.
+    /// <para/>
+    /// <c>MimiLayoutInfo.aspectRatio</c>.
+    /// </summary>
+    public float AspectRatio
+    {
+        get => _layout.aspectRatio;
+        set
+        {
+            _layout.aspectRatio = value;
+            SetLayout(MimiLayoutFlags.MIMI_LAYOUT_ASPECT_RATIO_BIT);
+            Changed(nameof(AspectRatio));
+        }
+    }
+
+    /// <summary>
+    /// In a grid's cell, where it sits along the row (<c>alignSelf</c> is along the column).
+    /// <para/>
+    /// <c>MimiLayoutInfo.justifySelf</c>.
+    /// </summary>
+    public Align JustifySelf
+    {
+        get => (Align)_layout.justifySelf;
+        set
+        {
+            _layout.justifySelf = (MimiAlign)value;
+            SetLayout(MimiLayoutFlags.MIMI_LAYOUT_JUSTIFY_SELF_BIT);
+            Changed(nameof(JustifySelf));
+        }
+    }
+
     private void SetLayout(MimiLayoutFlags bit)
     {
         var info = _layout;

@@ -979,6 +979,14 @@ public static partial class Mimi
     public const MimiLayoutFlags MIMI_LAYOUT_GRID_COLUMNS_BIT =
         MimiLayoutFlags.MIMI_LAYOUT_GRID_COLUMNS_BIT;
     public const MimiLayoutFlags MIMI_LAYOUT_HIDDEN_BIT = MimiLayoutFlags.MIMI_LAYOUT_HIDDEN_BIT;
+    public const MimiLayoutFlags MIMI_LAYOUT_GRID_ROW_BIT =
+        MimiLayoutFlags.MIMI_LAYOUT_GRID_ROW_BIT;
+    public const MimiLayoutFlags MIMI_LAYOUT_GRID_COLUMN_BIT =
+        MimiLayoutFlags.MIMI_LAYOUT_GRID_COLUMN_BIT;
+    public const MimiLayoutFlags MIMI_LAYOUT_ASPECT_RATIO_BIT =
+        MimiLayoutFlags.MIMI_LAYOUT_ASPECT_RATIO_BIT;
+    public const MimiLayoutFlags MIMI_LAYOUT_JUSTIFY_SELF_BIT =
+        MimiLayoutFlags.MIMI_LAYOUT_JUSTIFY_SELF_BIT;
     public const MimiFileDropFlags MIMI_FILE_DROP_FOLDERS_BIT =
         MimiFileDropFlags.MIMI_FILE_DROP_FOLDERS_BIT;
     public const MimiFileDropFlags MIMI_FILE_DROP_ANY_FILE_BIT =
@@ -1055,6 +1063,22 @@ public static partial class Mimi
         MimiMenuBarPlaceROP.MIMI_MENU_BAR_PLACE_IN_TITLE_BAR_START_ROP;
     public const MimiMenuBarPlaceROP MIMI_MENU_BAR_PLACE_BUTTON_IN_TITLE_BAR_ROP =
         MimiMenuBarPlaceROP.MIMI_MENU_BAR_PLACE_BUTTON_IN_TITLE_BAR_ROP;
+    public const MimiToolbarPlaceROP MIMI_TOOLBAR_PLACE_BELOW_TITLE_BAR_ROP =
+        MimiToolbarPlaceROP.MIMI_TOOLBAR_PLACE_BELOW_TITLE_BAR_ROP;
+    public const MimiToolbarPlaceROP MIMI_TOOLBAR_PLACE_IN_TITLE_BAR_START_ROP =
+        MimiToolbarPlaceROP.MIMI_TOOLBAR_PLACE_IN_TITLE_BAR_START_ROP;
+    public const MimiToolbarPlaceROP MIMI_TOOLBAR_PLACE_IN_TITLE_BAR_CENTER_ROP =
+        MimiToolbarPlaceROP.MIMI_TOOLBAR_PLACE_IN_TITLE_BAR_CENTER_ROP;
+    public const MimiToolbarPlaceROP MIMI_TOOLBAR_PLACE_IN_TITLE_BAR_END_ROP =
+        MimiToolbarPlaceROP.MIMI_TOOLBAR_PLACE_IN_TITLE_BAR_END_ROP;
+    public const MimiWindowPlacementROP MIMI_WINDOW_PLACEMENT_SYSTEM_ROP =
+        MimiWindowPlacementROP.MIMI_WINDOW_PLACEMENT_SYSTEM_ROP;
+    public const MimiWindowPlacementROP MIMI_WINDOW_PLACEMENT_CENTRED_ROP =
+        MimiWindowPlacementROP.MIMI_WINDOW_PLACEMENT_CENTRED_ROP;
+    public const MimiFullScreenMenuBarROP MIMI_FULL_SCREEN_MENU_BAR_HIDDEN_ROP =
+        MimiFullScreenMenuBarROP.MIMI_FULL_SCREEN_MENU_BAR_HIDDEN_ROP;
+    public const MimiFullScreenMenuBarROP MIMI_FULL_SCREEN_MENU_BAR_AT_TOP_EDGE_ROP =
+        MimiFullScreenMenuBarROP.MIMI_FULL_SCREEN_MENU_BAR_AT_TOP_EDGE_ROP;
     public const uint MIMI_ROP_appkit_native_SPEC_VERSION = 1;
 
     /// <summary>MIMI_ROP_appkit_native's name, NUL-terminated UTF-8.</summary>

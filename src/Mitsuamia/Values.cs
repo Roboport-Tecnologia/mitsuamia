@@ -87,6 +87,25 @@ public readonly record struct Edges(Length Top, Length End, Length Bottom, Lengt
 
 /// <summary>A grid's row or column: between its least and its most. A single
 /// length is both.</summary>
+/// <summary>Where a grid's child goes along one axis, as CSS's <c>grid-row</c> and
+/// <c>grid-column</c>: from line <paramref name="Start"/> (1 is the first; a negative one
+/// counts from the end; 0: where the grid's flow puts it), across <paramref name="Span"/>
+/// tracks (0: one). A number is its line: <c>GridColumn = 2</c>.</summary>
+public readonly record struct GridPlacement(int Start, uint Span = 1)
+{
+    /// <summary>Line <paramref name="line"/>, one track.</summary>
+    public static implicit operator GridPlacement(int line) => new(line);
+
+    /// <summary>From line <paramref name="start"/> across <paramref name="span"/> tracks.</summary>
+    public static GridPlacement Spanning(int start, uint span) => new(start, span);
+
+    public static explicit operator MimiGridPlacement(GridPlacement placement) =>
+        new() { start = placement.Start, span = placement.Span };
+
+    public static explicit operator GridPlacement(MimiGridPlacement placement) =>
+        new(placement.start, placement.span);
+}
+
 public readonly record struct Track(Length Min, Length Max)
 {
     public static implicit operator Track(Length length) => new(length, length);

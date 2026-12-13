@@ -1454,6 +1454,16 @@ public unsafe partial struct MimiTrack
 }
 
 /// <summary>
+/// Where a grid's child goes along one of its axes, as CSS's <c>grid-row</c> and <c>grid-column</c>: from line <c>start</c> (1 is the first; a negative one counts from the end; 0: where the grid's flow puts it), across <c>span</c> tracks (0: one).
+/// </summary>
+[StructLayout(LayoutKind.Sequential)]
+public unsafe partial struct MimiGridPlacement
+{
+    public int start;
+    public uint span;
+}
+
+/// <summary>
 /// Part of a node's layout: the fields <c>mask</c> names, as flexbox and CSS grid have them. Fields it doesn't name are left as they were, and aren't read. Chained on a <c>MimiNodeCreateInfo</c>, the node is made with it.
 /// <para/>
 /// Chained on a <see cref="MimiNodeCreateInfo"/>'s <c>next</c>.
@@ -1504,6 +1514,18 @@ public unsafe partial struct MimiLayoutInfo
     public uint gridColumnCount;
     public MimiTrack* gridColumns;
     public MimiBool32 hidden;
+    public MimiGridPlacement gridRow;
+    public MimiGridPlacement gridColumn;
+
+    /// <summary>
+    /// Its width over its height (16/9: 1.78), which a side the layout leaves free follows; 0: none.
+    /// </summary>
+    public float aspectRatio;
+
+    /// <summary>
+    /// In a grid's cell, where it sits along the row (<c>alignSelf</c> is along the column).
+    /// </summary>
+    public MimiAlign justifySelf;
 }
 
 /// <summary>
