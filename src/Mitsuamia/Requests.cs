@@ -25,9 +25,12 @@ internal static unsafe class Requests
         public abstract void Abandon();
     }
 
-    private sealed class Pending<T>(Read<T> read, Func<T>? cancelled, CancellationToken token) : Pending
+    private sealed class Pending<T>(Read<T> read, Func<T>? cancelled, CancellationToken token)
+        : Pending
     {
-        public readonly TaskCompletionSource<T> Completion = new(TaskCreationOptions.RunContinuationsAsynchronously);
+        public readonly TaskCompletionSource<T> Completion = new(
+            TaskCreationOptions.RunContinuationsAsynchronously
+        );
 
         public override void Answer(MimiEventDataRequestHeader* header, MimiEventDataBaseHeader* e)
         {
@@ -36,7 +39,8 @@ internal static unsafe class Requests
                 case MimiRequestOutcome.MIMI_REQUEST_OUTCOME_COMPLETED:
                     Completion.TrySetResult(read(e));
                     break;
-                case MimiRequestOutcome.MIMI_REQUEST_OUTCOME_CANCELLED when token.IsCancellationRequested || cancelled is null:
+                case MimiRequestOutcome.MIMI_REQUEST_OUTCOME_CANCELLED
+                    when token.IsCancellationRequested || cancelled is null:
                     Completion.TrySetCanceled(token);
                     break;
                 case MimiRequestOutcome.MIMI_REQUEST_OUTCOME_CANCELLED:
@@ -44,12 +48,15 @@ internal static unsafe class Requests
                     Completion.TrySetResult(cancelled!());
                     break;
                 case MimiRequestOutcome.MIMI_REQUEST_OUTCOME_UNAVAILABLE:
-                    Completion.TrySetException(new PlatformNotSupportedException("The platform can't do this here."));
+                    Completion.TrySetException(
+                        new PlatformNotSupportedException("The platform can't do this here.")
+                    );
                     break;
                 default:
-                    var message = e->type == MimiStructureType.MIMI_TYPE_EVENT_DATA_REQUEST_FINISHED
-                        ? Utf8.Read(((MimiEventDataRequestFinished*)e)->message)
-                        : "The request failed.";
+                    var message =
+                        e->type == MimiStructureType.MIMI_TYPE_EVENT_DATA_REQUEST_FINISHED
+                            ? Utf8.Read(((MimiEventDataRequestFinished*)e)->message)
+                            : "The request failed.";
                     Completion.TrySetException(new IOException(message));
                     break;
             }
@@ -62,7 +69,12 @@ internal static unsafe class Requests
 
     /// <summary>Asks, and gives the task its answer completes. <paramref name="cancelled"/>
     /// is the result when the user cancels; without it, cancelling cancels the task.</summary>
-    public static Task<T> Start<T>(Ask ask, Read<T> read, CancellationToken token = default, Func<T>? cancelled = null)
+    public static Task<T> Start<T>(
+        Ask ask,
+        Read<T> read,
+        Func<T>? cancelled = null,
+        CancellationToken token = default
+    )
     {
         Application.VerifyAccess();
         token.ThrowIfCancellationRequested();
@@ -78,20 +90,25 @@ internal static unsafe class Requests
         pending.Request = request;
         Waiting.Add(pending);
         if (token.CanBeCanceled)
-            pending.Registration = token.Register(() => Application.Post(() =>
-            {
-                // Its answer, cancelled, still comes, and ends it.
-                if (Waiting.Contains(pending)) Mimi.mimiCancelRequest(pending.Request);
-            }));
+            pending.Registration = token.Register(() =>
+                Application.Post(() =>
+                {
+                    // Its answer, cancelled, still comes, and ends it.
+                    if (Waiting.Contains(pending))
+                        Mimi.mimiCancelRequest(pending.Request);
+                })
+            );
         return pending.Completion.Task;
     }
 
     /// <summary>A request's answer, from the instance's callback.</summary>
     public static void Answer(MimiEventDataRequestHeader* header, MimiEventDataBaseHeader* e)
     {
-        if (header->userData is null) return;
+        if (header->userData is null)
+            return;
         var handle = GCHandle.FromIntPtr((nint)header->userData);
-        if (handle.Target is not Pending pending) return;
+        if (handle.Target is not Pending pending)
+            return;
         Waiting.Remove(pending);
         pending.Registration.Dispose();
         handle.Free();
@@ -128,79 +145,126 @@ public static unsafe class Dialogs
 {
     /// <summary>Shows an alert, and gives the index of the button the user chose.
     /// Without buttons it has the platform's OK.</summary>
-    public static Task<int> AlertAsync(string title, string? message = null, AlertStyle style = AlertStyle.Info,
-        IReadOnlyList<AlertButton>? buttons = null, Window? owner = null, CancellationToken token = default)
+    public static Task<int> AlertAsync(
+        string title,
+        string? message = null,
+        AlertStyle style = AlertStyle.Info,
+        IReadOnlyList<AlertButton>? buttons = null,
+        Window? owner = null,
+        CancellationToken token = default
+    )
     {
         buttons ??= [];
-        return Requests.Start((userData, request) =>
-        {
-            using var arena = new Arena();
-            var native = arena.Array<MimiAlertButton>(buttons.Count);
-            for (var i = 0; i < buttons.Count; i++)
-                native[i] = new MimiAlertButton { title = arena.String(buttons[i].Title), destructive = buttons[i].IsDestructive };
-            var info = new MimiAlertInfo
+        return Requests.Start(
+            (userData, request) =>
             {
-                window = owner?.Handle ?? default,
-                userData = userData,
-                title = arena.String(title),
-                message = arena.String(message),
-                style = (MimiAlertStyle)style,
-                buttonCount = (uint)buttons.Count,
-                buttons = native,
-            };
-            return Mimi.mimiShowAlert(Application.Instance, &info, request);
-        }, e => (int)((MimiEventDataAlertAnswered*)e)->buttonIndex, token);
+                using var arena = new Arena();
+                var native = arena.Array<MimiAlertButton>(buttons.Count);
+                for (var i = 0; i < buttons.Count; i++)
+                    native[i] = new MimiAlertButton
+                    {
+                        title = arena.String(buttons[i].Title),
+                        destructive = buttons[i].IsDestructive,
+                    };
+                var info = new MimiAlertInfo
+                {
+                    window = owner?.Handle ?? default,
+                    userData = userData,
+                    title = arena.String(title),
+                    message = arena.String(message),
+                    style = (MimiAlertStyle)style,
+                    buttonCount = (uint)buttons.Count,
+                    buttons = native,
+                };
+                return Mimi.mimiShowAlert(Application.Instance, &info, request);
+            },
+            e => (int)((MimiEventDataAlertAnswered*)e)->buttonIndex,
+            token: token
+        );
     }
 
     /// <summary>Asks for a file to open; null if the user cancelled.</summary>
-    public static Task<string?> OpenFileAsync(string? title = null, IReadOnlyList<FileFilter>? filters = null,
-        string? startFolder = null, Window? owner = null, CancellationToken token = default) =>
-        First.Of(Open(OpenFileDialogFlags.None, title, filters, startFolder, owner, token));
+    public static Task<string?> OpenFileAsync(
+        string? title = null,
+        IReadOnlyList<FileFilter>? filters = null,
+        string? startFolder = null,
+        Window? owner = null,
+        CancellationToken token = default
+    ) => First.Of(Open(OpenFileDialogFlags.None, title, filters, startFolder, owner, token));
 
     /// <summary>Asks for files to open; none if the user cancelled.</summary>
-    public static Task<IReadOnlyList<string>> OpenFilesAsync(string? title = null, IReadOnlyList<FileFilter>? filters = null,
-        string? startFolder = null, Window? owner = null, CancellationToken token = default) =>
-        Open(OpenFileDialogFlags.Multiple, title, filters, startFolder, owner, token);
+    public static Task<IReadOnlyList<string>> OpenFilesAsync(
+        string? title = null,
+        IReadOnlyList<FileFilter>? filters = null,
+        string? startFolder = null,
+        Window? owner = null,
+        CancellationToken token = default
+    ) => Open(OpenFileDialogFlags.Multiple, title, filters, startFolder, owner, token);
 
     /// <summary>Asks for a folder; null if the user cancelled.</summary>
-    public static Task<string?> OpenFolderAsync(string? title = null, string? startFolder = null,
-        Window? owner = null, CancellationToken token = default) =>
-        First.Of(Open(OpenFileDialogFlags.Folders, title, null, startFolder, owner, token));
+    public static Task<string?> OpenFolderAsync(
+        string? title = null,
+        string? startFolder = null,
+        Window? owner = null,
+        CancellationToken token = default
+    ) => First.Of(Open(OpenFileDialogFlags.Folders, title, null, startFolder, owner, token));
 
-    private static Task<IReadOnlyList<string>> Open(OpenFileDialogFlags flags, string? title, IReadOnlyList<FileFilter>? filters,
-        string? startFolder, Window? owner, CancellationToken token) =>
-        Requests.Start<IReadOnlyList<string>>((userData, request) =>
-        {
-            using var arena = new Arena();
-            var info = new MimiOpenFileDialogInfo
+    private static Task<IReadOnlyList<string>> Open(
+        OpenFileDialogFlags flags,
+        string? title,
+        IReadOnlyList<FileFilter>? filters,
+        string? startFolder,
+        Window? owner,
+        CancellationToken token
+    ) =>
+        Requests.Start<IReadOnlyList<string>>(
+            (userData, request) =>
             {
-                window = owner?.Handle ?? default,
-                userData = userData,
-                flags = (MimiOpenFileDialogFlags)flags,
-                title = arena.String(title),
-                startFolder = arena.String(startFolder),
-            };
-            info.filters = Filters(arena, filters, out info.filterCount);
-            return Mimi.mimiShowOpenFileDialog(Application.Instance, &info, request);
-        }, Paths, token, cancelled: static () => []);
+                using var arena = new Arena();
+                var info = new MimiOpenFileDialogInfo
+                {
+                    window = owner?.Handle ?? default,
+                    userData = userData,
+                    flags = (MimiOpenFileDialogFlags)flags,
+                    title = arena.String(title),
+                    startFolder = arena.String(startFolder),
+                };
+                info.filters = Filters(arena, filters, out info.filterCount);
+                return Mimi.mimiShowOpenFileDialog(Application.Instance, &info, request);
+            },
+            Paths,
+            cancelled: static () => [],
+            token: token
+        );
 
     /// <summary>Asks where to save; null if the user cancelled.</summary>
-    public static Task<string?> SaveFileAsync(string? title = null, string? name = null, IReadOnlyList<FileFilter>? filters = null,
-        string? startFolder = null, Window? owner = null, CancellationToken token = default) =>
-        Requests.Start<string?>((userData, request) =>
-        {
-            using var arena = new Arena();
-            var info = new MimiSaveFileDialogInfo
+    public static Task<string?> SaveFileAsync(
+        string? title = null,
+        string? name = null,
+        IReadOnlyList<FileFilter>? filters = null,
+        string? startFolder = null,
+        Window? owner = null,
+        CancellationToken token = default
+    ) =>
+        Requests.Start<string?>(
+            (userData, request) =>
             {
-                window = owner?.Handle ?? default,
-                userData = userData,
-                title = arena.String(title),
-                name = arena.String(name),
-                startFolder = arena.String(startFolder),
-            };
-            info.filters = Filters(arena, filters, out info.filterCount);
-            return Mimi.mimiShowSaveFileDialog(Application.Instance, &info, request);
-        }, e => Paths(e).FirstOrDefault(), token, cancelled: static () => null);
+                using var arena = new Arena();
+                var info = new MimiSaveFileDialogInfo
+                {
+                    window = owner?.Handle ?? default,
+                    userData = userData,
+                    title = arena.String(title),
+                    name = arena.String(name),
+                    startFolder = arena.String(startFolder),
+                };
+                info.filters = Filters(arena, filters, out info.filterCount);
+                return Mimi.mimiShowSaveFileDialog(Application.Instance, &info, request);
+            },
+            e => Paths(e) is [var path, ..] ? path : null,
+            cancelled: static () => null,
+            token: token
+        );
 
     private static IReadOnlyList<string> Paths(MimiEventDataBaseHeader* e)
     {
@@ -208,10 +272,15 @@ public static unsafe class Dialogs
         return Utf8.Read(answer->paths, answer->pathCount);
     }
 
-    private static MimiFileFilter* Filters(Arena arena, IReadOnlyList<FileFilter>? filters, out uint count)
+    private static MimiFileFilter* Filters(
+        Arena arena,
+        IReadOnlyList<FileFilter>? filters,
+        out uint count
+    )
     {
         count = (uint)(filters?.Count ?? 0);
-        if (filters is null) return null;
+        if (filters is null)
+            return null;
         var native = arena.Array<MimiFileFilter>(filters.Count);
         for (var i = 0; i < filters.Count; i++)
             native[i] = new MimiFileFilter
@@ -240,51 +309,86 @@ public static unsafe class Clipboard
     {
         Application.VerifyAccess();
         fixed (byte* t = Utf8.Bytes(text))
-            MitsuamiException.Check(Mimi.mimiSetClipboardText(Application.Instance, t), "mimiSetClipboardText");
+            MitsuamiException.Check(
+                Mimi.mimiSetClipboardText(Application.Instance, t),
+                "mimiSetClipboardText"
+            );
     }
 
     /// <summary>The clipboard's text; empty if it has none.</summary>
     public static Task<string> GetTextAsync(CancellationToken token = default) =>
         Requests.Start(
-            (userData, request) => Mimi.mimiRequestClipboardText(Application.Instance, userData, request),
-            e => Utf8.Read(((MimiEventDataClipboardTextReceived*)e)->text), token);
+            (userData, request) =>
+                Mimi.mimiRequestClipboardText(Application.Instance, userData, request),
+            e => Utf8.Read(((MimiEventDataClipboardTextReceived*)e)->text),
+            token: token
+        );
 }
 
 /// <summary>Opening files and links in other apps, and the trash.</summary>
 public static unsafe class Launcher
 {
     /// <summary>Opens a file or folder in the app the platform opens it with.</summary>
-    public static Task OpenAsync(string path, Window? owner = null, CancellationToken token = default) =>
-        Launch(MimiLaunchTarget.MIMI_LAUNCH_TARGET_PATH, path, owner, token);
+    public static Task OpenAsync(
+        string path,
+        Window? owner = null,
+        CancellationToken token = default
+    ) => Launch(MimiLaunchTarget.MIMI_LAUNCH_TARGET_PATH, path, owner, token);
 
     /// <summary>Opens a link in the user's browser, or the app for its scheme.</summary>
-    public static Task OpenAsync(Uri uri, Window? owner = null, CancellationToken token = default) =>
-        Launch(MimiLaunchTarget.MIMI_LAUNCH_TARGET_URL, uri.ToString(), owner, token);
+    public static Task OpenAsync(
+        Uri uri,
+        Window? owner = null,
+        CancellationToken token = default
+    ) => Launch(MimiLaunchTarget.MIMI_LAUNCH_TARGET_URL, uri.ToString(), owner, token);
 
-    private static Task Launch(MimiLaunchTarget target, string what, Window? owner, CancellationToken token) =>
-        Requests.Start((userData, request) =>
-        {
-            fixed (byte* t = Utf8.Bytes(what))
+    private static Task<bool> Launch(
+        MimiLaunchTarget target,
+        string what,
+        Window? owner,
+        CancellationToken token
+    ) =>
+        Requests.Start(
+            (userData, request) =>
             {
-                var info = new MimiLaunchInfo { window = owner?.Handle ?? default, userData = userData, targetType = target, target = t };
-                return Mimi.mimiLaunch(Application.Instance, &info, request);
-            }
-        }, static _ => true, token);
+                fixed (byte* t = Utf8.Bytes(what))
+                {
+                    var info = new MimiLaunchInfo
+                    {
+                        window = owner?.Handle ?? default,
+                        userData = userData,
+                        targetType = target,
+                        target = t,
+                    };
+                    return Mimi.mimiLaunch(Application.Instance, &info, request);
+                }
+            },
+            static _ => true,
+            token: token
+        );
 
     /// <summary>Moves files and folders to the trash.</summary>
-    public static Task MoveToTrashAsync(IReadOnlyList<string> paths, Window? owner = null, CancellationToken token = default) =>
-        Requests.Start((userData, request) =>
-        {
-            using var arena = new Arena();
-            var info = new MimiTrashInfo
+    public static Task MoveToTrashAsync(
+        IReadOnlyList<string> paths,
+        Window? owner = null,
+        CancellationToken token = default
+    ) =>
+        Requests.Start(
+            (userData, request) =>
             {
-                window = owner?.Handle ?? default,
-                userData = userData,
-                pathCount = (uint)paths.Count,
-                paths = arena.Strings(paths.ToArray()),
-            };
-            return Mimi.mimiMoveToTrash(Application.Instance, &info, request);
-        }, static _ => true, token);
+                using var arena = new Arena();
+                var info = new MimiTrashInfo
+                {
+                    window = owner?.Handle ?? default,
+                    userData = userData,
+                    pathCount = (uint)paths.Count,
+                    paths = arena.Strings(paths.ToArray()),
+                };
+                return Mimi.mimiMoveToTrash(Application.Instance, &info, request);
+            },
+            static _ => true,
+            token: token
+        );
 }
 
 /// <summary>The platform's notifications. Clicking one raises
@@ -292,25 +396,44 @@ public static unsafe class Launcher
 public static unsafe class Notifications
 {
     /// <summary>Shows a notification; one with the same id replaces it.</summary>
-    public static Task ShowAsync(string id, string title, string? body = null, CancellationToken token = default) =>
-        Requests.Start((userData, request) =>
-        {
-            using var arena = new Arena();
-            var info = new MimiNotificationInfo { userData = userData, id = arena.String(id), title = arena.String(title), body = arena.String(body) };
-            return Mimi.mimiShowNotification(Application.Instance, &info, request);
-        }, static _ => true, token);
+    public static Task ShowAsync(
+        string id,
+        string title,
+        string? body = null,
+        CancellationToken token = default
+    ) =>
+        Requests.Start(
+            (userData, request) =>
+            {
+                using var arena = new Arena();
+                var info = new MimiNotificationInfo
+                {
+                    userData = userData,
+                    id = arena.String(id),
+                    title = arena.String(title),
+                    body = arena.String(body),
+                };
+                return Mimi.mimiShowNotification(Application.Instance, &info, request);
+            },
+            static _ => true,
+            token: token
+        );
 
     /// <summary>Takes a notification away.</summary>
     public static void Withdraw(string id)
     {
         Application.VerifyAccess();
         fixed (byte* i = Utf8.Bytes(id))
-            MitsuamiException.Check(Mimi.mimiWithdrawNotification(Application.Instance, i), "mimiWithdrawNotification");
+            MitsuamiException.Check(
+                Mimi.mimiWithdrawNotification(Application.Instance, i),
+                "mimiWithdrawNotification"
+            );
     }
 }
 
 /// <summary>A dialog's one path, out of its list (outside an unsafe class, to await).</summary>
 internal static class First
 {
-    public static async Task<string?> Of(Task<IReadOnlyList<string>> paths) => (await paths).FirstOrDefault();
+    public static async Task<string?> Of(Task<IReadOnlyList<string>> paths) =>
+        await paths is [var first, ..] ? first : null;
 }

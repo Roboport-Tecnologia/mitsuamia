@@ -8,7 +8,7 @@ namespace Mitsuamia.Generator;
 /// registry can't say (how a C# name reads) is the vocabulary below; what it
 /// says (which kind takes what) is never written here.
 /// </summary>
-public sealed partial class ApiWriter(Registry registry)
+internal sealed partial class ApiWriter(Registry registry)
 {
     private const string Namespace = "Mitsuamia";
 
@@ -79,9 +79,18 @@ public sealed partial class ApiWriter(Registry registry)
     /// rows, which need more than a handler.</summary>
     private static readonly HashSet<string> HandWrittenEvents =
     [
-        "NodeDestroyed", "MenuItemChosen", "MenuOpening", "KeyPressed", "FilesDropped",
-        "FileDropHoverChanged", "RowSelectionChanged", "RowActivated", "RowsMoved",
-        "TreeRowExpandedChanged", "TableSortChanged", "WindowCloseRequested",
+        "NodeDestroyed",
+        "MenuItemChosen",
+        "MenuOpening",
+        "KeyPressed",
+        "FilesDropped",
+        "FileDropHoverChanged",
+        "RowSelectionChanged",
+        "RowActivated",
+        "RowsMoved",
+        "TreeRowExpandedChanged",
+        "TableSortChanged",
+        "WindowCloseRequested",
     ];
 
     /// <summary>An event's field that reports a property's new value: the property
@@ -102,17 +111,38 @@ public sealed partial class ApiWriter(Registry registry)
     /// <summary>Enums the API keeps to itself: the property enums, which its
     /// properties replace, and the structure types.</summary>
     private static bool PublicEnum(EnumType e) =>
-        !e.Name.EndsWith("Property", StringComparison.Ordinal) && e.Name is not "MimiStructureType" and not "MimiNodeKind";
+        !e.Name.EndsWith("Property", StringComparison.Ordinal)
+        && e.Name is not "MimiStructureType" and not "MimiNodeKind";
 
     // ── Model ───────────────────────────────────────────────────────────────
 
-    private sealed record Kind(string Name, string Class, string Create, string? TextProperty, string? Comment);
+    private sealed record Kind(
+        string Name,
+        string Class,
+        string Create,
+        string? TextProperty,
+        string? Comment
+    );
 
     private sealed record Prop(
-        string Family, string Value, string Name, string Type, string Default, string[] Kinds, string? Enum,
-        string? Comment, string? Enables);
+        string Family,
+        string Value,
+        string Name,
+        string Type,
+        string Default,
+        string[] Kinds,
+        string? Enum,
+        string? Comment,
+        string? Enables
+    );
 
-    private sealed record Event(StructType Struct, string Name, string[] Kinds, string? Enabler, string? Command);
+    private sealed record Event(
+        StructType Struct,
+        string Name,
+        string[] Kinds,
+        string? Enabler,
+        string? Command
+    );
 
     private readonly List<Kind> _kinds = [];
     private readonly List<Prop> _props = [];
@@ -137,26 +167,37 @@ public sealed partial class ApiWriter(Registry registry)
             var name = v.Name["MIMI_NODE_KIND_".Length..];
             var create = v.Attr("create") ?? "";
             // A kind only an extension makes has its class with that extension.
-            if (create == "extension") continue;
-            _kinds.Add(new Kind(v.Name, KindNames.GetValueOrDefault(name, Names.Pascal(name)), create, v.Attr("text"), v.Comment));
+            if (create == "extension")
+                continue;
+            _kinds.Add(
+                new Kind(
+                    v.Name,
+                    KindNames.GetValueOrDefault(name, Names.Pascal(name)),
+                    create,
+                    v.Attr("text"),
+                    v.Comment
+                )
+            );
         }
 
         // A property that turns an event on is set by the event's handlers.
         var enablers = new Dictionary<string, string>();
         foreach (var s in registry.Structs.Where(s => s.ParentStruct == "MimiEventDataNodeHeader"))
-            foreach (var by in s.EnabledBy.Where(b => b.StartsWith("MIMI_", StringComparison.Ordinal)))
-                enablers[by] = EventName(s);
+        foreach (var by in s.EnabledBy.Where(b => b.StartsWith("MIMI_", StringComparison.Ordinal)))
+            enablers[by] = EventName(s);
 
-        foreach (var (family, enumName, type, fallback) in new[]
-        {
-            ("TEXT", "MimiTextProperty", "string", "\"\""),
-            ("BOOL", "MimiBoolProperty", "bool", "false"),
-            ("NUMBER", "MimiNumberProperty", "double", "0"),
-            ("ENUM", "MimiEnumProperty", "", ""),
-            ("COLOR", "MimiColorProperty", "Color", "default"),
-            ("STRINGS", "MimiStringsProperty", "IReadOnlyList<string>", "[]"),
-            ("INDEX", "MimiIndexProperty", "int", "0"),
-        })
+        foreach (
+            var (family, enumName, type, fallback) in new[]
+            {
+                ("TEXT", "MimiTextProperty", "string", "\"\""),
+                ("BOOL", "MimiBoolProperty", "bool", "false"),
+                ("NUMBER", "MimiNumberProperty", "double", "0"),
+                ("ENUM", "MimiEnumProperty", "", ""),
+                ("COLOR", "MimiColorProperty", "Color", "default"),
+                ("STRINGS", "MimiStringsProperty", "IReadOnlyList<string>", "[]"),
+                ("INDEX", "MimiIndexProperty", "int", "0"),
+            }
+        )
         {
             foreach (var v in registry.Enums[enumName].Values)
             {
@@ -173,16 +214,37 @@ public sealed partial class ApiWriter(Registry registry)
                 // The registry says a true default only in words; see docs/ARCHITECTURE.md.
                 if (family == "BOOL" && v.Comment is { } c && UnlessFalse().IsMatch(c))
                     propDefault = "true";
-                _props.Add(new Prop(family, v.Name, name, propType, propDefault, v.List("kinds"), v.Attr("enum"), v.Comment, enablers.GetValueOrDefault(v.Name)));
+                _props.Add(
+                    new Prop(
+                        family,
+                        v.Name,
+                        name,
+                        propType,
+                        propDefault,
+                        v.List("kinds"),
+                        v.Attr("enum"),
+                        v.Comment,
+                        enablers.GetValueOrDefault(v.Name)
+                    )
+                );
             }
         }
 
-        foreach (var s in registry.Structs.Where(s => s.ParentStruct == "MimiEventDataNodeHeader" && s.Extension is null))
+        foreach (
+            var s in registry.Structs.Where(s =>
+                s.ParentStruct == "MimiEventDataNodeHeader" && s.Extension is null
+            )
+        )
         {
             var name = EventName(s);
-            if (HandWrittenEvents.Contains(name)) continue;
-            var enabler = s.EnabledBy.FirstOrDefault(b => b.StartsWith("MIMI_", StringComparison.Ordinal));
-            var command = s.EnabledBy.FirstOrDefault(b => b.StartsWith("mimi", StringComparison.Ordinal));
+            if (HandWrittenEvents.Contains(name))
+                continue;
+            var enabler = s.EnabledBy.FirstOrDefault(b =>
+                b.StartsWith("MIMI_", StringComparison.Ordinal)
+            );
+            var command = s.EnabledBy.FirstOrDefault(b =>
+                b.StartsWith("mimi", StringComparison.Ordinal)
+            );
             _events.Add(new Event(s, name, s.Kinds, enabler, command));
         }
     }
@@ -193,7 +255,8 @@ public sealed partial class ApiWriter(Registry registry)
     private static string BoolName(string bare) => "Is" + Names.Pascal(bare);
 
     /// <summary><c>MimiTextStyle</c>: <c>TextStyle</c>.</summary>
-    private static string EnumName(string c) => c.StartsWith("Mimi", StringComparison.Ordinal) ? c[4..] : c;
+    private static string EnumName(string c) =>
+        c.StartsWith("Mimi", StringComparison.Ordinal) ? c[4..] : c;
 
     // ── Enums ───────────────────────────────────────────────────────────────
 
@@ -224,9 +287,11 @@ public sealed partial class ApiWriter(Registry registry)
             foreach (var v in e.Values)
             {
                 var bare = v.Name[prefix.Length..];
-                if (e.Bitmask && bare.EndsWith("_BIT", StringComparison.Ordinal)) bare = bare[..^4];
+                if (e.Bitmask && bare.EndsWith("_BIT", StringComparison.Ordinal))
+                    bare = bare[..^4];
                 var name = Names.Pascal(bare);
-                if (char.IsDigit(name[0])) name = "D" + name;
+                if (char.IsDigit(name[0]))
+                    name = "D" + name;
                 w.Doc(v.Comment);
                 w.Line($"{name} = {v.Value},");
             }
@@ -240,7 +305,8 @@ public sealed partial class ApiWriter(Registry registry)
     {
         var e = registry.Enums[enumName];
         var bare = value[Names.Prefix(e).Length..];
-        if (e.Bitmask && bare.EndsWith("_BIT", StringComparison.Ordinal)) bare = bare[..^4];
+        if (e.Bitmask && bare.EndsWith("_BIT", StringComparison.Ordinal))
+            bare = bare[..^4];
         var name = Names.Pascal(bare);
         return char.IsDigit(name[0]) ? "D" + name : name;
     }
@@ -259,7 +325,13 @@ public sealed partial class ApiWriter(Registry registry)
         var common = new Kind("", "Node", "", null, null);
         w.Line();
         w.Open("public abstract unsafe partial class Node");
-        Members(w, common, _props.Where(p => p.Kinds.Contains("all")).ToList(), _events.Where(e => e.Kinds.Contains("all") || EnabledEverywhere(e)).ToList(), root: true);
+        Members(
+            w,
+            common,
+            _props.Where(p => p.Kinds.Contains("all")).ToList(),
+            _events.Where(e => e.Kinds.Contains("all") || EnabledEverywhere(e)).ToList(),
+            root: true
+        );
         Features(w, "all");
         w.Close();
 
@@ -267,7 +339,9 @@ public sealed partial class ApiWriter(Registry registry)
         w.Line();
         w.Open("public abstract unsafe partial class Node");
         w.Line("/// <summary>The node behind a handle, made for it if C# has none yet: a node the");
-        w.Line("/// library made (a scroll view's content, an extension's part), as its kind's class.</summary>");
+        w.Line(
+            "/// library made (a scroll view's content, an extension's part), as its kind's class.</summary>"
+        );
         w.Open("public static Node Adopt(MimiNode handle)");
         w.Line("if (FromHandle(handle) is { } node) return node;");
         w.Line("MimiNodeKind kind;");
@@ -282,24 +356,42 @@ public sealed partial class ApiWriter(Registry registry)
 
         foreach (var kind in _kinds)
         {
-            var props = _props.Where(p => !p.Kinds.Contains("all") && p.Kinds.Contains(kind.Name) && !Hidden(p, kind)).ToList();
-            var events = _events.Where(e => !e.Kinds.Contains("all") && (e.Kinds.Contains(kind.Name) || Enables(e, kind))).ToList();
+            var props = _props
+                .Where(p =>
+                    !p.Kinds.Contains("all") && p.Kinds.Contains(kind.Name) && !Hidden(p, kind)
+                )
+                .ToList();
+            var events = _events
+                .Where(e =>
+                    !e.Kinds.Contains("all") && (e.Kinds.Contains(kind.Name) || Enables(e, kind))
+                )
+                .ToList();
             w.Line();
             w.Doc(kind.Comment, $"A node of kind <c>{kind.Name}</c>.");
             var holds = FeatureKinds("mimiAppendChildren").Contains(kind.Name);
-            w.Open($"public unsafe partial class {kind.Class} : Node{(holds ? ", IEnumerable<Node>" : "")}");
+            w.Open(
+                $"public unsafe partial class {kind.Class} : Node{(holds ? ", IEnumerable<Node>" : "")}"
+            );
             if (kind.Create == "mimiCreateNode")
             {
-                w.Line($"private static MimiNode Create(string? text = null) => CreateNode(MimiNodeKind.{kind.Name}, text);");
+                w.Line(
+                    $"private static MimiNode Create(string? text = null) => CreateNode(MimiNodeKind.{kind.Name}, text);"
+                );
                 w.Line();
-                w.Line($"/// <summary>A new {kind.Class}, in no tree until it's added to one.</summary>");
+                w.Line(
+                    $"/// <summary>A new {kind.Class}, in no tree until it's added to one.</summary>"
+                );
                 w.Line($"public {kind.Class}() : base(Create()) {{ }}");
                 if (kind.TextProperty is { } tp)
                 {
                     var p = _props.First(x => x.Value == tp);
                     w.Line();
-                    w.Line($"/// <summary>A new {kind.Class} with its {p.Name}, in no tree until it's added to one.</summary>");
-                    w.Line($"public {kind.Class}(string {Names.Lower(p.Name)}) : base(Create({Names.Lower(p.Name)})) {{ _{Names.Lower(p.Name)} = {Names.Lower(p.Name)}; }}");
+                    w.Line(
+                        $"/// <summary>A new {kind.Class} with its {p.Name}, in no tree until it's added to one.</summary>"
+                    );
+                    w.Line(
+                        $"public {kind.Class}(string {Names.Lower(p.Name)}) : base(Create({Names.Lower(p.Name)})) {{ _{Names.Lower(p.Name)} = {Names.Lower(p.Name)}; }}"
+                    );
                 }
                 w.Line();
             }
@@ -313,7 +405,7 @@ public sealed partial class ApiWriter(Registry registry)
         return w.ToString();
     }
 
-    private bool Hidden(Prop p, Kind kind) => HiddenProperties.Contains(p.Value);
+    private static bool Hidden(Prop p, Kind kind) => HiddenProperties.Contains(p.Value);
 
     /// <summary>Whether a property every kind takes turns the event on.</summary>
     private bool EnabledEverywhere(Event e) =>
@@ -321,25 +413,33 @@ public sealed partial class ApiWriter(Registry registry)
 
     /// <summary>Whether a kind takes the property that turns an event on.</summary>
     private bool Enables(Event e, Kind kind) =>
-        e.Enabler is { } by && _props.First(p => p.Value == by) is var p && !p.Kinds.Contains("all") && p.Kinds.Contains(kind.Name);
+        e.Enabler is { } by
+        && _props.First(p => p.Value == by) is var p
+        && !p.Kinds.Contains("all")
+        && p.Kinds.Contains(kind.Name);
 
     private void Members(Writer w, Kind kind, List<Prop> props, List<Event> events, bool root)
     {
         foreach (var p in props)
         {
-            if (p.Enables is not null) Enabler(w, p);
-            else Property(w, kind, p);
+            if (p.Enables is not null)
+                Enabler(w, p);
+            else
+                Property(w, kind, p);
         }
-        foreach (var e in events) EventMember(w, kind, e);
+        foreach (var e in events)
+            EventMember(w, kind, e);
 
         // Clicks run a command, as WPF's and WinUI's buttons do.
         if (events.Any(e => e.Name == "Clicked"))
             CommandMember(w, props.Any(p => p.Name == "IsEnabled") || root);
 
         // The dispatch: each event to its handlers, after the property it reports.
-        w.Line(root
-            ? "private protected virtual bool DispatchKind(MimiEventDataBaseHeader* e)"
-            : "private protected override bool DispatchKind(MimiEventDataBaseHeader* e)");
+        w.Line(
+            root
+                ? "private protected virtual bool DispatchKind(MimiEventDataBaseHeader* e)"
+                : "private protected override bool DispatchKind(MimiEventDataBaseHeader* e)"
+        );
         w.Line("{");
         w.Line("    switch (e->type)");
         w.Line("    {");
@@ -354,12 +454,19 @@ public sealed partial class ApiWriter(Registry registry)
             var args = fields.Select(f => FieldValue(f, s)).ToList();
             for (var i = 0; i < fields.Count; i++)
                 w.Line($"            var a{i} = {args[i]};");
-            if (Follows.TryGetValue(e.Name, out var follow) && props.FirstOrDefault(p => p.Name == follow.Property) is { } followed)
+            if (
+                Follows.TryGetValue(e.Name, out var follow)
+                && props.FirstOrDefault(p => p.Name == follow.Property) is { } followed
+            )
             {
                 var i = fields.FindIndex(f => f.Name == follow.Field);
-                w.Line($"            Set(ref _{Names.Lower(followed.Name)}, a{i}, nameof({followed.Name}));");
+                w.Line(
+                    $"            Set(ref _{Names.Lower(followed.Name)}, a{i}, nameof({followed.Name}));"
+                );
             }
-            w.Line($"            _{Names.Lower(name)}?.Invoke({string.Join(", ", Enumerable.Range(0, fields.Count).Select(i => $"a{i}"))});");
+            w.Line(
+                $"            _{Names.Lower(name)}?.Invoke({string.Join(", ", Enumerable.Range(0, fields.Count).Select(i => $"a{i}"))});"
+            );
             w.Line("            return true;");
             w.Line("        }");
         }
@@ -369,7 +476,7 @@ public sealed partial class ApiWriter(Registry registry)
         w.Line("}");
     }
 
-    private void Property(Writer w, Kind kind, Prop p)
+    private static void Property(Writer w, Kind kind, Prop p)
     {
         var field = "_" + Names.Lower(p.Name);
         var cls = kind.Class;
@@ -378,31 +485,37 @@ public sealed partial class ApiWriter(Registry registry)
         w.Line($"get => {field};");
         w.Open("set");
         w.Line($"if (EqualityComparer<{p.Type}>.Default.Equals({field}, value)) return;");
-        w.Line(p.Family switch
-        {
-            "TEXT" => $"SetText(MimiTextProperty.{p.Value}, value);",
-            "BOOL" => $"SetBool(MimiBoolProperty.{p.Value}, value);",
-            "NUMBER" => $"SetNumber(MimiNumberProperty.{p.Value}, value);",
-            "ENUM" => $"SetEnum(MimiEnumProperty.{p.Value}, (int)value);",
-            "COLOR" => $"SetColor(MimiColorProperty.{p.Value}, value);",
-            "STRINGS" => $"SetStrings(MimiStringsProperty.{p.Value}, value);",
-            "INDEX" => $"SetIndex(MimiIndexProperty.{p.Value}, value);",
-            _ => throw new InvalidOperationException(p.Family),
-        });
+        w.Line(
+            p.Family switch
+            {
+                "TEXT" => $"SetText(MimiTextProperty.{p.Value}, value);",
+                "BOOL" => $"SetBool(MimiBoolProperty.{p.Value}, value);",
+                "NUMBER" => $"SetNumber(MimiNumberProperty.{p.Value}, value);",
+                "ENUM" => $"SetEnum(MimiEnumProperty.{p.Value}, (int)value);",
+                "COLOR" => $"SetColor(MimiColorProperty.{p.Value}, value);",
+                "STRINGS" => $"SetStrings(MimiStringsProperty.{p.Value}, value);",
+                "INDEX" => $"SetIndex(MimiIndexProperty.{p.Value}, value);",
+                _ => throw new InvalidOperationException(p.Family),
+            }
+        );
         w.Line($"Set(ref {field}, value);");
         w.Close();
         w.Close();
         w.Line($"private {p.Type} {field} = {p.Default};");
         w.Line();
         w.Line($"/// <summary><see cref=\"{p.Name}\"/>, to bind.</summary>");
-        w.Line($"public static readonly Property<{cls}, {p.Type}> {p.Name}Property = new(nameof({p.Name}), static n => n.{p.Name}, static (n, v) => n.{p.Name} = v);");
+        w.Line(
+            $"public static readonly NodeProperty<{cls}, {p.Type}> {p.Name}Property = new(nameof({p.Name}), static n => n.{p.Name}, static (n, v) => n.{p.Name} = v);"
+        );
         w.Line();
     }
 
     /// <summary>A property that turns an event on: the event's handlers set it.</summary>
     private static void Enabler(Writer w, Prop p)
     {
-        w.Line($"/// <summary>Whether <c>{p.Value}</c> is set: while its event, <c>{p.Enables}</c>, has handlers.</summary>");
+        w.Line(
+            $"/// <summary>Whether <c>{p.Value}</c> is set: while its event, <c>{p.Enables}</c>, has handlers.</summary>"
+        );
         w.Line($"private bool _{Names.Lower(p.Name)};");
         w.Line();
         w.Open($"private void Enable{p.Name}(bool on)");
@@ -431,9 +544,11 @@ public sealed partial class ApiWriter(Registry registry)
         ["DrawnPointer"] = "Pointer",
     };
 
-    private string MemberEventName(Kind kind, Event e) =>
+    private static string MemberEventName(Kind kind, Event e) =>
         EventNames.TryGetValue(e.Name, out var renamed) ? renamed
-        : EventPrefixes.TryGetValue(kind.Class, out var prefix) && e.Name.StartsWith(prefix, StringComparison.Ordinal) ? e.Name[prefix.Length..]
+        : EventPrefixes.TryGetValue(kind.Class, out var prefix)
+        && e.Name.StartsWith(prefix, StringComparison.Ordinal)
+            ? e.Name[prefix.Length..]
         : e.Name;
 
     private void EventMember(Writer w, Kind kind, Event e)
@@ -443,8 +558,10 @@ public sealed partial class ApiWriter(Registry registry)
         var fields = EventFields(e.Struct);
         var types = fields.Select(f => FieldType(f, e.Struct)).ToList();
         var action = types.Count == 0 ? "Action" : $"Action<{string.Join(", ", types)}>";
-        var also = fields.Count == 0 ? null
-            : $"Its handlers take {string.Join(", ", fields.Select(f => $"<c>{f.Name}</c>"))}.";
+        var also =
+            fields.Count == 0
+                ? null
+                : $"Its handlers take {string.Join(", ", fields.Select(f => $"<c>{f.Name}</c>"))}.";
         w.Doc(e.Struct.Comment, also);
         if (e.Enabler is { } by && !e.Kinds.Contains(kind.Name) && !e.Kinds.Contains("all"))
         {
@@ -467,15 +584,21 @@ public sealed partial class ApiWriter(Registry registry)
 
     private static void CommandMember(Writer w, bool hasEnabled)
     {
-        w.Line("/// <summary>Run when it's clicked, with <see cref=\"CommandParameter\"/>; while it can't");
+        w.Line(
+            "/// <summary>Run when it's clicked, with <see cref=\"CommandParameter\"/>; while it can't"
+        );
         w.Line("/// execute, the node is disabled.</summary>");
         w.Open("public ICommand? Command");
         w.Line("get => _command;");
         w.Open("set");
         w.Line("if (_command == value) return;");
-        w.Line("if (_command is not null) { _command.CanExecuteChanged -= OnCanExecuteChanged; Clicked -= ExecuteCommand; }");
+        w.Line(
+            "if (_command is not null) { _command.CanExecuteChanged -= OnCanExecuteChanged; Clicked -= ExecuteCommand; }"
+        );
         w.Line("_command = value;");
-        w.Line("if (value is not null) { value.CanExecuteChanged += OnCanExecuteChanged; Clicked += ExecuteCommand; }");
+        w.Line(
+            "if (value is not null) { value.CanExecuteChanged += OnCanExecuteChanged; Clicked += ExecuteCommand; }"
+        );
         w.Line("OnCanExecuteChanged(null, EventArgs.Empty);");
         w.Close();
         w.Close();
@@ -488,11 +611,15 @@ public sealed partial class ApiWriter(Registry registry)
         w.Close();
         w.Line("private object? _commandParameter;");
         w.Line();
-        w.Line("private void ExecuteCommand() { if (_command?.CanExecute(_commandParameter) == true) _command.Execute(_commandParameter); }");
+        w.Line(
+            "private void ExecuteCommand() { if (_command?.CanExecute(_commandParameter) == true) _command.Execute(_commandParameter); }"
+        );
         w.Line();
-        w.Line(hasEnabled
-            ? "private void OnCanExecuteChanged(object? sender, EventArgs e) => IsEnabled = _command?.CanExecute(_commandParameter) ?? true;"
-            : "private void OnCanExecuteChanged(object? sender, EventArgs e) { }");
+        w.Line(
+            hasEnabled
+                ? "private void OnCanExecuteChanged(object? sender, EventArgs e) => IsEnabled = _command?.CanExecute(_commandParameter) ?? true;"
+                : "private void OnCanExecuteChanged(object? sender, EventArgs e) { }"
+        );
         w.Line();
     }
 
@@ -501,16 +628,21 @@ public sealed partial class ApiWriter(Registry registry)
     private static List<Field> EventFields(StructType s)
     {
         var own = s.Members.Skip(4).ToList();
-        var counts = own.Where(m => m.Len is { } l && l != "null-terminated").Select(m => m.Len!).ToHashSet();
+        var counts = own.Where(m => m.Len is { } l && l != "null-terminated")
+            .Select(m => m.Len!)
+            .ToHashSet();
         return own.Where(m => !counts.Contains(m.Name)).ToList();
     }
 
     private string FieldType(Field f, StructType s)
     {
         var t = f.Type;
-        if (t.IsCString) return "string";
+        if (t.IsCString)
+            return "string";
         if (f.Len is { } l && l != "null-terminated")
-            return t.IsCStringArray ? "IReadOnlyList<string>" : $"IReadOnlyList<{FieldType(f with { Len = null, Type = t with { Pointers = t.Pointers - 1 } }, s)}>";
+            return t.IsCStringArray
+                ? "IReadOnlyList<string>"
+                : $"IReadOnlyList<{FieldType(f with { Len = null, Type = t with { Pointers = t.Pointers - 1 } }, s)}>";
         return t.Name switch
         {
             "MimiBool32" => "bool",
@@ -533,9 +665,12 @@ public sealed partial class ApiWriter(Registry registry)
     {
         var name = $"ev->{Names.Id(f.Name)}";
         var t = f.Type;
-        if (t.IsCString) return $"Utf8.Read({name})";
+        if (t.IsCString)
+            return $"Utf8.Read({name})";
         if (f.Len is { } l && l != "null-terminated")
-            return t.IsCStringArray ? $"Utf8.Read({name}, ev->{l})" : $"new ReadOnlySpan<{new RawWriter(registry).Type(t with { Pointers = 0 })}>({name}, (int)ev->{l}).ToArray()";
+            return t.IsCStringArray
+                ? $"Utf8.Read({name}, ev->{l})"
+                : $"new ReadOnlySpan<{new RawWriter(registry).Type(t with { Pointers = 0 })}>({name}, (int)ev->{l}).ToArray()";
         return t.Name switch
         {
             "MimiBool32" => $"(bool){name}",
@@ -545,7 +680,8 @@ public sealed partial class ApiWriter(Registry registry)
             "MimiRect2Df" => $"Rect.From({name})",
             "MimiColor" => $"Color.From({name})",
             "MimiSurfaceSize" => $"SurfaceSize.From({name})",
-            _ when registry.Bitmasks.Any(b => b.Name == t.Name) || registry.Enums.ContainsKey(t.Name) => $"({FieldType(f, s)}){name}",
+            _ when registry.Bitmasks.Any(b => b.Name == t.Name)
+                    || registry.Enums.ContainsKey(t.Name) => $"({FieldType(f, s)}){name}",
             _ => name,
         };
     }
@@ -570,14 +706,27 @@ public sealed partial class ApiWriter(Registry registry)
             var name = m.Name == "hidden" ? "IsHidden" : Names.Upper(m.Name);
             var (type, get, set) = m.Type.Name switch
             {
-                "MimiLength" => ("Length", $"Length.From(_layout.{m.Name})", $"_layout.{m.Name} = value.ToNative()"),
-                "MimiEdges" => ("Edges", $"Edges.From(_layout.{m.Name})", $"_layout.{m.Name} = value.ToNative()"),
+                "MimiLength" => (
+                    "Length",
+                    $"Length.From(_layout.{m.Name})",
+                    $"_layout.{m.Name} = value.ToNative()"
+                ),
+                "MimiEdges" => (
+                    "Edges",
+                    $"Edges.From(_layout.{m.Name})",
+                    $"_layout.{m.Name} = value.ToNative()"
+                ),
                 "MimiBool32" => ("bool", $"_layout.{m.Name}", $"_layout.{m.Name} = value"),
                 "float" => ("float", $"_layout.{m.Name}", $"_layout.{m.Name} = value"),
                 "MimiTrack" => ("IReadOnlyList<Track>", $"_{m.Name}", $"_{m.Name} = value"),
-                _ => (EnumName(m.Type.Name), $"({EnumName(m.Type.Name)})_layout.{m.Name}", $"_layout.{m.Name} = ({m.Type.Name})value"),
+                _ => (
+                    EnumName(m.Type.Name),
+                    $"({EnumName(m.Type.Name)})_layout.{m.Name}",
+                    $"_layout.{m.Name} = ({m.Type.Name})value"
+                ),
             };
-            var comment = m.Comment ?? registry.Enums["MimiLayoutFlagBits"].Values.First(v => v.Name == m.Mask).Comment;
+            var comment = m.Comment
+                ?? registry.Enums["MimiLayoutFlagBits"].Values.First(v => v.Name == m.Mask).Comment;
             w.Doc(comment, $"<c>MimiLayoutInfo.{m.Name}</c>.");
             w.Open($"public {type} {name}");
             w.Line($"get => {get};");
@@ -692,10 +841,17 @@ public sealed partial class ApiWriter(Registry registry)
         foreach (var (command, members) in FeatureMembers)
         {
             var kinds = FeatureKinds(command);
-            if (kinds.Length == 0) throw new InvalidOperationException($"{command}: the registry says no kinds");
-            if (kind == "all" ? !kinds.Contains("all") : kinds.Contains("all") || !kinds.Contains(kind)) continue;
+            if (kinds.Length == 0)
+                throw new InvalidOperationException($"{command}: the registry says no kinds");
+            if (
+                kind == "all"
+                    ? !kinds.Contains("all")
+                    : kinds.Contains("all") || !kinds.Contains(kind)
+            )
+                continue;
             w.Line($"// {command}");
-            foreach (var line in members) w.Line(line);
+            foreach (var line in members)
+                w.Line(line);
             w.Line();
         }
     }
@@ -715,13 +871,17 @@ public sealed partial class ApiWriter(Registry registry)
         w.Line("using Mitsuamia.Interop;");
         foreach (var x in registry.Extensions)
         {
-            var creates = registry.Commands.Where(c => c.Extension == x.Name && IsPlainCreate(c)).ToList();
-            if (creates.Count == 0) continue;
+            var creates = registry
+                .Commands.Where(c => c.Extension == x.Name && IsPlainCreate(c))
+                .ToList();
+            if (creates.Count == 0)
+                continue;
             var ns = Names.Pascal(x.Name[(x.Name.IndexOf('_', 5) + 1)..]);
             w.Line();
             w.Line($"namespace {Namespace}.{ns}");
             w.Line("{");
-            foreach (var create in creates) ExtensionClass(w, x, create);
+            foreach (var create in creates)
+                ExtensionClass(w, x, create);
             w.Line("}");
         }
         return w.ToString();
@@ -730,10 +890,14 @@ public sealed partial class ApiWriter(Registry registry)
     /// <summary>A call that makes nodes from a create info without callbacks.</summary>
     private bool IsPlainCreate(Command c) =>
         c.Name.StartsWith("mimiCreate", StringComparison.Ordinal)
-        && c.Params.Count >= 3 && c.Params[0].Type.Name == "MimiInstance"
-        && c.Params[1].Type.Pointers == 1 && registry.IsStruct(c.Params[1].Type.Name)
+        && c.Params.Count >= 3
+        && c.Params[0].Type.Name == "MimiInstance"
+        && c.Params[1].Type.Pointers == 1
+        && registry.IsStruct(c.Params[1].Type.Name)
         && c.Params.Skip(2).All(p => p.Type is { Name: "MimiNode", Pointers: 1 })
-        && registry.Struct(c.Params[1].Type.Name).Members.All(m => registry.FuncPointer(m.Type.Name) is null);
+        && registry
+            .Struct(c.Params[1].Type.Name)
+            .Members.All(m => registry.FuncPointer(m.Type.Name) is null);
 
     private static string Bare(string name, string extensionTag) =>
         name.EndsWith(extensionTag, StringComparison.Ordinal) ? name[..^extensionTag.Length] : name;
@@ -743,26 +907,47 @@ public sealed partial class ApiWriter(Registry registry)
         var tag = registry.Extensions.Count > 0 ? "ROP" : "";
         var cls = Bare(create.Name["mimiCreate".Length..], tag);
         var info = registry.Struct(create.Params[1].Type.Name);
-        var inputs = info.Members.Where(m => m.Name is not ("type" or "next" or "parent") && !m.Name.EndsWith("serData", StringComparison.Ordinal)).ToList();
+        var inputs = info
+            .Members.Where(m =>
+                m.Name is not ("type" or "next" or "parent")
+                && !m.Name.EndsWith("serData", StringComparison.Ordinal)
+            )
+            .ToList();
         var outputs = create.Params.Skip(2).ToList();
-        var setters = registry.Commands.Where(c => c.Params.FirstOrDefault()?.Made == $"{create.Name}.{outputs[0].Name}" && c.Params.Count == 2).ToList();
+        var setters = registry
+            .Commands.Where(c =>
+                c.Params.FirstOrDefault()?.Made == $"{create.Name}.{outputs[0].Name}"
+                && c.Params.Count == 2
+            )
+            .ToList();
 
-        w.Doc(info.Comment, $"From <c>{x.Name}</c>, which the app enables (<c>ApplicationOptions.Extensions</c>).");
+        w.Doc(
+            info.Comment,
+            $"From <c>{x.Name}</c>, which the app enables (<c>ApplicationOptions.Extensions</c>)."
+        );
         w.Open($"public sealed unsafe class {cls} : Node");
         // The constructor: required fields first, then the optional ones.
         var ordered = inputs.OrderBy(m => m.Optional).ToList();
-        var parameters = ordered.Select(m => $"{InputType(m)} {Names.Id(m.Name)}{(m.Optional ? " = null" : "")}");
+        var parameters = ordered.Select(m =>
+            $"{InputType(m)} {Names.Id(m.Name)}{(m.Optional ? " = null" : "")}"
+        );
         w.Line($"public {cls}({string.Join(", ", parameters)})");
-        w.Line($"    : base(Create({string.Join(", ", ordered.Select(m => Names.Id(m.Name)))}, out var made))");
+        w.Line(
+            $"    : base(Create({string.Join(", ", ordered.Select(m => Names.Id(m.Name)))}, out var made))"
+        );
         w.Line("{");
         for (var i = 1; i < outputs.Count; i++)
-            w.Line($"    {Names.Upper(outputs[i].Name)} = {(OutputClass(outputs[i]) is { } c ? $"({c})" : "")}Adopt(made[{i - 1}]);");
+            w.Line(
+                $"    {Names.Upper(outputs[i].Name)} = {(OutputClass(outputs[i]) is { } c ? $"({c})" : "")}Adopt(made[{i - 1}]);"
+            );
         foreach (var m in inputs.Where(m => m.Type.IsCString))
             if (setters.Any(c => SetterName(c, cls) == Names.Upper(m.Name)))
                 w.Line($"    _{m.Name} = {Names.Id(m.Name)} ?? \"\";");
         w.Line("}");
         w.Line();
-        w.Open($"private static MimiNode Create({string.Join(", ", ordered.Select(m => $"{InputType(m)} {Names.Id(m.Name)}"))}, out MimiNode[] made)");
+        w.Open(
+            $"private static MimiNode Create({string.Join(", ", ordered.Select(m => $"{InputType(m)} {Names.Id(m.Name)}"))}, out MimiNode[] made)"
+        );
         w.Line("Application.VerifyAccess();");
         foreach (var m in inputs.Where(m => m.Type.IsCString))
             w.Line($"var {m.Name}Bytes = Utf8.Bytes({Names.Id(m.Name)});");
@@ -774,10 +959,15 @@ public sealed partial class ApiWriter(Registry registry)
         foreach (var m in inputs)
             w.Line($"    {Names.Id(m.Name)} = {InputValue(m)},");
         w.Line("};");
-        foreach (var o in outputs) w.Line($"MimiNode {o.Name};");
-        w.Line($"var result = Mimi.{create.Name}(Application.Instance, &info, {string.Join(", ", outputs.Select(o => "&" + o.Name))});");
+        foreach (var o in outputs)
+            w.Line($"MimiNode {o.Name};");
+        w.Line(
+            $"var result = Mimi.{create.Name}(Application.Instance, &info, {string.Join(", ", outputs.Select(o => "&" + o.Name))});"
+        );
         w.Line("if (result == MimiResult.MIMI_ERROR_FUNCTION_UNSUPPORTED)");
-        w.Line($"    throw new InvalidOperationException(\"{cls} is {x.Name}'s: enable it in ApplicationOptions.Extensions.\");");
+        w.Line(
+            $"    throw new InvalidOperationException(\"{cls} is {x.Name}'s: enable it in ApplicationOptions.Extensions.\");"
+        );
         w.Line($"Check(result, \"{create.Name}\");");
         w.Line($"made = [{string.Join(", ", outputs.Skip(1).Select(o => o.Name))}];");
         w.Line($"return {outputs[0].Name};");
@@ -786,8 +976,12 @@ public sealed partial class ApiWriter(Registry registry)
         w.Line();
         for (var i = 1; i < outputs.Count; i++)
         {
-            w.Line($"/// <summary>Its <c>{outputs[i].Name}</c>, made with it: set what only it takes there.</summary>");
-            w.Line($"public {OutputClass(outputs[i]) ?? "Node"} {Names.Upper(outputs[i].Name)} {{ get; }}");
+            w.Line(
+                $"/// <summary>Its <c>{outputs[i].Name}</c>, made with it: set what only it takes there.</summary>"
+            );
+            w.Line(
+                $"public {OutputClass(outputs[i]) ?? "Node"} {Names.Upper(outputs[i].Name)} {{ get; }}"
+            );
             w.Line();
         }
         foreach (var c in setters)
@@ -801,7 +995,9 @@ public sealed partial class ApiWriter(Registry registry)
                 w.Open($"public string {name}");
                 w.Line($"get => {field};");
                 w.Open("set");
-                w.Line($"fixed (byte* v = Utf8.Bytes(value)) Check(Mimi.{c.Name}(Handle, v), \"{c.Name}\");");
+                w.Line(
+                    $"fixed (byte* v = Utf8.Bytes(value)) Check(Mimi.{c.Name}(Handle, v), \"{c.Name}\");"
+                );
                 w.Line($"Set(ref {field}, value);");
                 w.Close();
                 w.Close();
@@ -809,7 +1005,9 @@ public sealed partial class ApiWriter(Registry registry)
             }
             else
             {
-                w.Line($"public void Set{name}({InputType(value)} value) => Check(Mimi.{c.Name}(Handle, {InputValue(value with { Name = "value" })}), \"{c.Name}\");");
+                w.Line(
+                    $"public void Set{name}({InputType(value)} value) => Check(Mimi.{c.Name}(Handle, {InputValue(value with { Name = "value" })}), \"{c.Name}\");"
+                );
             }
             w.Line();
         }
@@ -818,7 +1016,9 @@ public sealed partial class ApiWriter(Registry registry)
 
     /// <summary>The class of an output that's always one kind (<c>kind=</c>), with its namespace.</summary>
     private string? OutputClass(Field output) =>
-        output.Kind is { } k && _kinds.FirstOrDefault(x => x.Name == k) is { } kind ? $"{Namespace}.{kind.Class}" : null;
+        output.Kind is { } k && _kinds.FirstOrDefault(x => x.Name == k) is { } kind
+            ? $"{Namespace}.{kind.Class}"
+            : null;
 
     /// <summary><c>mimiSetTextAreaValueROP</c> on a <c>TextArea</c>: <c>Value</c>; the
     /// words its class's name starts with go.</summary>
@@ -828,28 +1028,35 @@ public sealed partial class ApiWriter(Registry registry)
         var words = Words().Matches(name).Select(m => m.Value).ToList();
         var classWords = Words().Matches(cls).Select(m => m.Value).ToList();
         var i = 0;
-        while (i < words.Count - 1 && i < classWords.Count && words[i] == classWords[i]) i++;
+        while (i < words.Count - 1 && i < classWords.Count && words[i] == classWords[i])
+            i++;
         return string.Concat(words.Skip(i));
     }
 
-    private string InputType(Field m) => m.Type switch
-    {
-        { IsCString: true } => m.Optional ? "string?" : "string",
-        { Name: "MimiNode", Pointers: 0 } => m.Optional ? "Node?" : "Node",
-        { Name: "MimiBool32" } => m.Optional ? "bool?" : "bool",
-        { Name: "float" } => "float",
-        { Name: "uint32_t" } => "int",
-        _ => throw new InvalidOperationException($"{m.Name}: {m.Type.Name}"),
-    };
+    private static string InputType(Field m) =>
+        m.Type switch
+        {
+            { IsCString: true } => m.Optional ? "string?" : "string",
+            { Name: "MimiNode", Pointers: 0 } => m.Optional ? "Node?" : "Node",
+            { Name: "MimiBool32" } => m.Optional ? "bool?" : "bool",
+            { Name: "float" } => "float",
+            { Name: "uint32_t" } => "int",
+            _ => throw new InvalidOperationException($"{m.Name}: {m.Type.Name}"),
+        };
 
-    private static string InputValue(Field m) => m.Type switch
-    {
-        { IsCString: true } => $"{m.Name}Pointer",
-        { Name: "MimiNode", Pointers: 0 } => m.Optional ? $"{Names.Id(m.Name)}?.Handle ?? default" : $"{Names.Id(m.Name)}.Handle",
-        { Name: "MimiBool32" } => m.Optional ? $"{Names.Id(m.Name)} ?? false" : Names.Id(m.Name),
-        { Name: "uint32_t" } => $"(uint){Names.Id(m.Name)}",
-        _ => Names.Id(m.Name),
-    };
+    private static string InputValue(Field m) =>
+        m.Type switch
+        {
+            { IsCString: true } => $"{m.Name}Pointer",
+            { Name: "MimiNode", Pointers: 0 } => m.Optional
+                ? $"{Names.Id(m.Name)}?.Handle ?? default"
+                : $"{Names.Id(m.Name)}.Handle",
+            { Name: "MimiBool32" } => m.Optional
+                ? $"{Names.Id(m.Name)} ?? false"
+                : Names.Id(m.Name),
+            { Name: "uint32_t" } => $"(uint){Names.Id(m.Name)}",
+            _ => Names.Id(m.Name),
+        };
 
     [GeneratedRegex("[A-Z][a-z0-9]*")]
     private static partial Regex Words();

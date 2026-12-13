@@ -16,7 +16,8 @@ public static unsafe partial class Mimi
     public const string LibraryName = "mitsuami";
 
     /// <summary>The version these bindings were generated for.</summary>
-    public static ulong MIMI_CURRENT_API_VERSION => MIMI_MAKE_VERSION(CurrentMajor, CurrentMinor, CurrentPatch);
+    public static ulong MIMI_CURRENT_API_VERSION =>
+        MIMI_MAKE_VERSION(CurrentMajor, CurrentMinor, CurrentPatch);
 
     /// <summary>A version from its parts.</summary>
     public static ulong MIMI_MAKE_VERSION(uint major, uint minor, uint patch) =>
@@ -43,19 +44,30 @@ public static unsafe partial class Mimi
     // The header's inline helpers, which the registry doesn't list.
 
     /// <summary>A length in points.</summary>
-    public static MimiLength mimiLengthPoints(float points) => new() { unit = MimiLengthUnit.MIMI_LENGTH_UNIT_POINTS, value = points };
+    public static MimiLength mimiLengthPoints(float points) =>
+        new() { unit = MimiLengthUnit.MIMI_LENGTH_UNIT_POINTS, value = points };
 
     /// <summary>One of the platform's spacings.</summary>
-    public static MimiLength mimiLengthSpacing(MimiSpacing spacing) => new() { unit = MimiLengthUnit.MIMI_LENGTH_UNIT_SPACING, value = (float)spacing };
+    public static MimiLength mimiLengthSpacing(MimiSpacing spacing) =>
+        new() { unit = MimiLengthUnit.MIMI_LENGTH_UNIT_SPACING, value = (float)spacing };
 
     /// <summary>A percentage of the container's length.</summary>
-    public static MimiLength mimiLengthPercent(float percent) => new() { unit = MimiLengthUnit.MIMI_LENGTH_UNIT_PERCENT, value = percent };
+    public static MimiLength mimiLengthPercent(float percent) =>
+        new() { unit = MimiLengthUnit.MIMI_LENGTH_UNIT_PERCENT, value = percent };
 
     /// <summary>A fraction of a grid's free space.</summary>
-    public static MimiLength mimiLengthFr(float fraction) => new() { unit = MimiLengthUnit.MIMI_LENGTH_UNIT_FR, value = fraction };
+    public static MimiLength mimiLengthFr(float fraction) =>
+        new() { unit = MimiLengthUnit.MIMI_LENGTH_UNIT_FR, value = fraction };
 
     /// <summary>The same length on every side.</summary>
-    public static MimiEdges mimiEdgesAll(MimiLength length) => new() { top = length, end = length, bottom = length, start = length };
+    public static MimiEdges mimiEdgesAll(MimiLength length) =>
+        new()
+        {
+            top = length,
+            end = length,
+            bottom = length,
+            start = length,
+        };
 
     static Mimi()
     {
@@ -70,10 +82,12 @@ public static unsafe partial class Mimi
     /// </summary>
     private static nint Resolve(string name, Assembly assembly, DllImportSearchPath? path)
     {
-        if (name != LibraryName) return 0;
+        if (name != LibraryName)
+            return 0;
         if (Environment.GetEnvironmentVariable("MITSUAMI_LIBRARY") is { Length: > 0 } file)
             return NativeLibrary.Load(file);
-        string[] names = OperatingSystem.IsWindows() ? ["mitsuami.dll"]
+        string[] names =
+            OperatingSystem.IsWindows() ? ["mitsuami.dll"]
             : OperatingSystem.IsMacOS() ? [$"libmitsuami.{CurrentMajor}.dylib", "libmitsuami.dylib"]
             : [$"libmitsuami.so.{CurrentMajor}", "libmitsuami.so"];
         foreach (var candidate in names)
@@ -88,6 +102,8 @@ public static unsafe partial class Mimi
 public readonly record struct MimiBool32(uint Value)
 {
     public static implicit operator bool(MimiBool32 b) => b.Value != 0;
+
     public static implicit operator MimiBool32(bool b) => new(b ? 1u : 0u);
+
     public override string ToString() => Value != 0 ? "MIMI_TRUE" : "MIMI_FALSE";
 }

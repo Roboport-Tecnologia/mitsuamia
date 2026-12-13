@@ -12,13 +12,23 @@ public unsafe partial class Window
 {
     /// <summary>A window: <paramref name="size"/> is its content's, in points, and
     /// <paramref name="sizing"/> how that follows the content.</summary>
-    public Window(string title, Size size, WindowSizing sizing = WindowSizing.Fixed, WindowCreateFlags flags = WindowCreateFlags.None)
+    public Window(
+        string title,
+        Size size,
+        WindowSizing sizing = WindowSizing.Fixed,
+        WindowCreateFlags flags = WindowCreateFlags.None
+    )
         : base(Create(title, size, sizing, flags))
     {
         _title = title;
     }
 
-    private static MimiNode Create(string title, Size size, WindowSizing sizing, WindowCreateFlags flags)
+    private static MimiNode Create(
+        string title,
+        Size size,
+        WindowSizing sizing,
+        WindowCreateFlags flags
+    )
     {
         Application.VerifyAccess();
         MimiNode window;
@@ -43,9 +53,11 @@ public unsafe partial class Window
         get => _content is { IsDestroyed: false } ? _content : null;
         set
         {
-            if (value == Content) return;
+            if (value == Content)
+                return;
             Content?.Destroy();
-            if (value is not null) InsertChild(0, value);
+            if (value is not null)
+                InsertChild(0, value);
             _content = value;
             Changed(nameof(Content));
         }
@@ -68,10 +80,12 @@ public unsafe partial class Window
 
     private protected override void DispatchMore(MimiEventDataBaseHeader* e)
     {
-        if (e->type != MimiStructureType.MIMI_TYPE_EVENT_DATA_WINDOW_CLOSE_REQUESTED) return;
+        if (e->type != MimiStructureType.MIMI_TYPE_EVENT_DATA_WINDOW_CLOSE_REQUESTED)
+            return;
         var args = new CancelEventArgs();
         Closing?.Invoke(args);
-        if (!args.Cancel) Destroy();
+        if (!args.Cancel)
+            Destroy();
     }
 
     /// <summary>Its content's size, in points.</summary>
@@ -90,7 +104,11 @@ public unsafe partial class Window
     public Size MinSize
     {
         get => _minSize;
-        set { Check(Mimi.mimiSetWindowMinSize(Handle, value.ToNative())); Set(ref _minSize, value); }
+        set
+        {
+            Check(Mimi.mimiSetWindowMinSize(Handle, value.ToNative()));
+            Set(ref _minSize, value);
+        }
     }
     private Size _minSize;
 
@@ -147,7 +165,12 @@ public unsafe partial class Window
         get => _menuBar;
         set
         {
-            var actions = Menus.Set(value, (count, items) => Mimi.mimiSetMenuBar(Application.Instance, Handle, count, (MimiMenuItem*)items), "mimiSetMenuBar");
+            var actions = Menus.Set(
+                value,
+                (count, items) =>
+                    Mimi.mimiSetMenuBar(Application.Instance, Handle, count, (MimiMenuItem*)items),
+                "mimiSetMenuBar"
+            );
             Menus.SetGlobal(this, MimiMenuTarget.MIMI_MENU_TARGET_MENU_BAR, actions);
             _menuBar = value;
         }
@@ -156,23 +179,31 @@ public unsafe partial class Window
 
     /// <summary>Writes its content as a PNG, as shown.</summary>
     public Task CaptureAsync(string path, CancellationToken token = default) =>
-        Requests.Start((userData, request) =>
-        {
-            fixed (byte* p = Utf8.Bytes(path)) return Mimi.mimiCaptureWindow(Handle, p, userData, request);
-        }, static _ => true, token);
+        Requests.Start(
+            (userData, request) =>
+            {
+                fixed (byte* p = Utf8.Bytes(path))
+                    return Mimi.mimiCaptureWindow(Handle, p, userData, request);
+            },
+            static _ => true,
+            token: token
+        );
 
     /// <summary>An alert over this window: the index of the button chosen.</summary>
-    public Task<int> AlertAsync(string title, string? message = null, AlertStyle style = AlertStyle.Info,
-        IReadOnlyList<AlertButton>? buttons = null, CancellationToken token = default) =>
-        Dialogs.AlertAsync(title, message, style, buttons, this, token);
+    public Task<int> AlertAsync(
+        string title,
+        string? message = null,
+        AlertStyle style = AlertStyle.Info,
+        IReadOnlyList<AlertButton>? buttons = null,
+        CancellationToken token = default
+    ) => Dialogs.AlertAsync(title, message, style, buttons, this, token);
 }
-
-
 
 public partial class Container
 {
     /// <summary>A container with its children: <c>new Container(a, b) { Gap = Spacing.Md }</c>.</summary>
-    public Container(params ReadOnlySpan<Node> children) : this() => Add(children);
+    public Container(params ReadOnlySpan<Node> children)
+        : this() => Add(children);
 }
 
 /// <summary>A container that lays its children out down.</summary>
@@ -190,13 +221,15 @@ public class Row : Container
     public Row() => Direction = LayoutDirection.Row;
 
     /// <summary>A row with its children: <c>new Row(a, b) { JustifyContent = Justify.End }</c>.</summary>
-    public Row(params ReadOnlySpan<Node> children) : this() => Add(children);
+    public Row(params ReadOnlySpan<Node> children)
+        : this() => Add(children);
 }
 
 public partial class Group
 {
     /// <summary>A group with its title and children.</summary>
-    public Group(string title, params ReadOnlySpan<Node> children) : this(title) => Add(children);
+    public Group(string title, params ReadOnlySpan<Node> children)
+        : this(title) => Add(children);
 }
 
 /// <summary>A view that scrolls what's added to it.</summary>
@@ -204,16 +237,18 @@ public unsafe partial class ScrollView
 {
     private readonly Container _content = null!;
 
-    public ScrollView(ScrollAxes axes = ScrollAxes.Vertical) : this(Create(axes, out var content)) =>
-        _content = new Container(content);
+    public ScrollView(ScrollAxes axes = ScrollAxes.Vertical)
+        : this(Create(axes, out var content)) => _content = new Container(content);
 
     /// <summary>A scroll view with what it scrolls.</summary>
-    public ScrollView(params ReadOnlySpan<Node> children) : this() => Add(children);
+    public ScrollView(params ReadOnlySpan<Node> children)
+        : this() => Add(children);
 
     private static MimiNode Create(ScrollAxes axes, out MimiNode content)
     {
         Application.VerifyAccess();
-        MimiNode view, inner;
+        MimiNode view,
+            inner;
         var info = new MimiScrollViewCreateInfo { axes = (MimiScrollAxes)axes };
         Check(Mimi.mimiCreateScrollView(Application.Instance, &info, &view, &inner));
         content = inner;

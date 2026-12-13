@@ -6,14 +6,16 @@ public unsafe partial class Slider
 {
     /// <summary>Its range, and its step (0: the platform's). Set it before its value,
     /// which it clamps.</summary>
-    public void SetRange(double min, double max, double step = 0) => Check(Mimi.mimiSetNumberRange(Handle, min, max, step));
+    public void SetRange(double min, double max, double step = 0) =>
+        Check(Mimi.mimiSetNumberRange(Handle, min, max, step));
 }
 
 public unsafe partial class NumberInput
 {
     /// <summary>Its range, and its step (0: the platform's). Set it before its value,
     /// which it clamps.</summary>
-    public void SetRange(double min, double max, double step = 0) => Check(Mimi.mimiSetNumberRange(Handle, min, max, step));
+    public void SetRange(double min, double max, double step = 0) =>
+        Check(Mimi.mimiSetNumberRange(Handle, min, max, step));
 }
 
 public unsafe partial class SearchInput
@@ -27,7 +29,9 @@ public unsafe partial class SearchInput
         {
             using var titles = new Utf8Array(value.Select(s => s.Title).ToArray());
             using var details = new Utf8Array(value.Select(s => s.Detail).ToArray());
-            Check(Mimi.mimiSetSuggestions(Handle, (uint)value.Count, titles.Pointer, details.Pointer));
+            Check(
+                Mimi.mimiSetSuggestions(Handle, (uint)value.Count, titles.Pointer, details.Pointer)
+            );
             _suggestions = value;
         }
     }
@@ -59,7 +63,10 @@ public unsafe partial class TextArea
         {
             Application.VerifyAccess();
             MimiInsets insets;
-            MitsuamiException.Check(Mimi.mimiGetTextAreaInsets(Application.Instance, &insets), "mimiGetTextAreaInsets");
+            MitsuamiException.Check(
+                Mimi.mimiGetTextAreaInsets(Application.Instance, &insets),
+                "mimiGetTextAreaInsets"
+            );
             return new Edges(insets.top, insets.end, insets.bottom, insets.start);
         }
     }
@@ -83,7 +90,13 @@ internal static class TextSelection
             return count;
         }
         MitsuamiException.Check(
-            Mimi.mimiSelectText(node.Handle, Graphemes(text, start), Graphemes(text, start + length)), "mimiSelectText");
+            Mimi.mimiSelectText(
+                node.Handle,
+                Graphemes(text, start),
+                Graphemes(text, start + length)
+            ),
+            "mimiSelectText"
+        );
     }
 }
 
@@ -110,9 +123,19 @@ public unsafe partial class Sidebar
                 for (var j = 0; j < value[i].Items.Count; j++)
                 {
                     var item = value[i].Items[j];
-                    items[j] = new MimiSidebarItem { title = arena.String(item.Title), icon = arena.String(item.Icon), subtitle = arena.String(item.Subtitle) };
+                    items[j] = new MimiSidebarItem
+                    {
+                        title = arena.String(item.Title),
+                        icon = arena.String(item.Icon),
+                        subtitle = arena.String(item.Subtitle),
+                    };
                 }
-                sections[i] = new MimiSidebarSection { title = arena.String(value[i].Title), itemCount = (uint)value[i].Items.Count, items = items };
+                sections[i] = new MimiSidebarSection
+                {
+                    title = arena.String(value[i].Title),
+                    itemCount = (uint)value[i].Items.Count,
+                    items = items,
+                };
             }
             Check(Mimi.mimiSetSidebarSections(Handle, (uint)value.Count, sections));
             _sections = value;
@@ -133,11 +156,24 @@ public unsafe partial class GpuSurface
     }
 
     /// <summary>Shows a cursor of the app's over it: premultiplied RGBA, with its hotspot.</summary>
-    public void SetCursorImage(int width, int height, ReadOnlySpan<byte> rgba, Point hotspot, float scale = 1)
+    public void SetCursorImage(
+        int width,
+        int height,
+        ReadOnlySpan<byte> rgba,
+        Point hotspot,
+        float scale = 1
+    )
     {
         fixed (byte* data = rgba)
         {
-            var pixels = new MimiImagePixels { width = (uint)width, height = (uint)height, rowPitch = (uint)width * 4, scale = scale, data = data };
+            var pixels = new MimiImagePixels
+            {
+                width = (uint)width,
+                height = (uint)height,
+                rowPitch = (uint)width * 4,
+                scale = scale,
+                data = data,
+            };
             Check(Mimi.mimiSetCursorImage(Handle, &pixels, hotspot.ToNative()));
         }
     }
@@ -172,7 +208,8 @@ public sealed unsafe class AcquiredSurface : IDisposable
 
     public void Dispose()
     {
-        if (Handle.IsNull) return;
+        if (Handle.IsNull)
+            return;
         Mimi.mimiReleaseSurface(Handle);
         Handle = default;
     }
@@ -183,20 +220,38 @@ public static unsafe class Translations
 {
     /// <summary>Sets the app's translations, by language (<c>"pt-BR"</c>), and the one
     /// shown when none of the user's is there (null: the first).</summary>
-    public static void SetLocales(IReadOnlyDictionary<string, string> sources, string? fallback = null)
+    public static void SetLocales(
+        IReadOnlyDictionary<string, string> sources,
+        string? fallback = null
+    )
     {
         Application.VerifyAccess();
         using var arena = new Arena();
         var locales = arena.Array<MimiLocale>(sources.Count);
         var i = 0;
         foreach (var (language, source) in sources)
-            locales[i++] = new MimiLocale { language = arena.String(language), source = arena.String(source) };
-        MitsuamiException.Check(Mimi.mimiSetLocales(Application.Instance, (uint)sources.Count, locales, arena.String(fallback)), "mimiSetLocales");
+            locales[i++] = new MimiLocale
+            {
+                language = arena.String(language),
+                source = arena.String(source),
+            };
+        MitsuamiException.Check(
+            Mimi.mimiSetLocales(
+                Application.Instance,
+                (uint)sources.Count,
+                locales,
+                arena.String(fallback)
+            ),
+            "mimiSetLocales"
+        );
     }
 
     /// <summary>A message in the app's language, with its arguments (<c>{ $count }</c>),
     /// which are strings, numbers or moments (<see cref="DateTimeOffset"/>).</summary>
-    public static string Translate(string id, params IReadOnlyList<(string Name, object Value)> args)
+    public static string Translate(
+        string id,
+        params IReadOnlyList<(string Name, object Value)> args
+    )
     {
         Application.VerifyAccess();
         using var arena = new Arena();
@@ -206,7 +261,9 @@ public static unsafe class Translations
             native[i] = new MimiTranslationArg { name = arena.String(args[i].Name) };
             if (args[i].Value is DateTimeOffset or DateTime)
             {
-                var moment = args[i].Value is DateTime d ? new DateTimeOffset(d) : (DateTimeOffset)args[i].Value;
+                var moment = args[i].Value is DateTime d
+                    ? new DateTimeOffset(d)
+                    : (DateTimeOffset)args[i].Value;
                 native[i].argType = MimiTranslationArgType.MIMI_TRANSLATION_ARG_TYPE_DATE;
                 native[i].number = moment.ToUnixTimeMilliseconds() / 1000.0;
             }
@@ -218,14 +275,39 @@ public static unsafe class Translations
             else
             {
                 native[i].argType = MimiTranslationArgType.MIMI_TRANSLATION_ARG_TYPE_NUMBER;
-                native[i].number = Convert.ToDouble(args[i].Value, System.Globalization.CultureInfo.InvariantCulture);
+                native[i].number = Convert.ToDouble(
+                    args[i].Value,
+                    System.Globalization.CultureInfo.InvariantCulture
+                );
             }
         }
         var key = arena.String(id);
         uint count;
-        MitsuamiException.Check(Mimi.mimiTranslate(Application.Instance, key, (uint)args.Count, native, 0, &count, null), "mimiTranslate");
+        MitsuamiException.Check(
+            Mimi.mimiTranslate(
+                Application.Instance,
+                key,
+                (uint)args.Count,
+                native,
+                0,
+                &count,
+                null
+            ),
+            "mimiTranslate"
+        );
         var buffer = arena.Array<byte>((int)count);
-        MitsuamiException.Check(Mimi.mimiTranslate(Application.Instance, key, (uint)args.Count, native, count, &count, buffer), "mimiTranslate");
+        MitsuamiException.Check(
+            Mimi.mimiTranslate(
+                Application.Instance,
+                key,
+                (uint)args.Count,
+                native,
+                count,
+                &count,
+                buffer
+            ),
+            "mimiTranslate"
+        );
         return Utf8.Read(buffer);
     }
 }

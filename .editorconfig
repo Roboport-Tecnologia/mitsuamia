@@ -1,0 +1,25 @@
+# The editor's and the analyzers' settings. CSharpier formats C# (dotnet
+# csharpier format .), so the rules here are about code, not layout.
+root = true
+
+[*]
+charset = utf-8
+end_of_line = lf
+insert_final_newline = true
+trim_trailing_whitespace = true
+indent_style = space
+indent_size = 4
+
+[*.{csproj,props,targets,slnx,xml,json}]
+indent_size = 2
+
+[*.sh]
+indent_size = 4
+
+[*.cs]
+# CSharpier owns the layout: the formatting rule would argue with it.
+dotnet_diagnostic.IDE0055.severity = none
+
+# Generated code is the generator's to change.
+[**/Generated/*.g.cs]
+generated_code = true

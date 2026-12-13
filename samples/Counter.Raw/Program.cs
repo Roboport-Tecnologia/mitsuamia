@@ -16,7 +16,12 @@ unsafe
         var info = new MimiInstanceCreateInfo
         {
             next = &messenger,
-            applicationInfo = new() { id = id, name = name, apiVersion = MIMI_CURRENT_API_VERSION },
+            applicationInfo = new()
+            {
+                id = id,
+                name = name,
+                apiVersion = MIMI_CURRENT_API_VERSION,
+            },
             pfnEventCallback = &Counter.OnEvent,
         };
         var result = mimiCreateInstance(&info, &instance);
@@ -43,7 +48,9 @@ static unsafe class Counter
 
     private static void Build()
     {
-        MimiNode window, column, button;
+        MimiNode window,
+            column,
+            button;
         fixed (byte* title = "Counter"u8)
         {
             var windowInfo = new MimiWindowCreateInfo
@@ -63,19 +70,34 @@ static unsafe class Counter
             padding = mimiEdgesAll(mimiLengthSpacing(MIMI_SPACING_LG)),
         };
         // Each node is made in its parent, top-down.
-        var columnInfo = new MimiNodeCreateInfo { next = &layout, kind = MIMI_NODE_KIND_CONTAINER, parent = window };
+        var columnInfo = new MimiNodeCreateInfo
+        {
+            next = &layout,
+            kind = MIMI_NODE_KIND_CONTAINER,
+            parent = window,
+        };
         mimiCreateNode(Instance, &columnInfo, &column);
 
         fixed (byte* text = "Not clicked yet"u8)
         {
-            var labelInfo = new MimiNodeCreateInfo { kind = MIMI_NODE_KIND_TEXT, parent = column, text = text };
+            var labelInfo = new MimiNodeCreateInfo
+            {
+                kind = MIMI_NODE_KIND_TEXT,
+                parent = column,
+                text = text,
+            };
             fixed (MimiNode* label = &_label)
                 mimiCreateNode(Instance, &labelInfo, label);
         }
 
         fixed (byte* text = "Click me"u8)
         {
-            var buttonInfo = new MimiNodeCreateInfo { kind = MIMI_NODE_KIND_BUTTON, parent = column, text = text };
+            var buttonInfo = new MimiNodeCreateInfo
+            {
+                kind = MIMI_NODE_KIND_BUTTON,
+                parent = column,
+                text = text,
+            };
             mimiCreateNode(Instance, &buttonInfo, &button);
         }
     }
@@ -98,6 +120,12 @@ static unsafe class Counter
 
     // Why a call failed: the library says so here, while the call returns its code.
     [UnmanagedCallersOnly]
-    public static void OnMessage(MimiDebugMessageSeverityFlags severity, MimiDebugMessengerCallbackData* data, void* userData) =>
-        Console.Error.WriteLine($"mitsuami: {Marshal.PtrToStringUTF8((nint)data->functionName)}: {Marshal.PtrToStringUTF8((nint)data->message)}");
+    public static void OnMessage(
+        MimiDebugMessageSeverityFlags severity,
+        MimiDebugMessengerCallbackData* data,
+        void* userData
+    ) =>
+        Console.Error.WriteLine(
+            $"mitsuami: {Marshal.PtrToStringUTF8((nint)data->functionName)}: {Marshal.PtrToStringUTF8((nint)data->message)}"
+        );
 }

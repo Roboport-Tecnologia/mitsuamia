@@ -5,33 +5,41 @@
 using System.ComponentModel;
 using System.Runtime.CompilerServices;
 using Mitsuamia;
-// System.ComponentModel has a Container too.
-using Container = Mitsuamia.Container;
 using Mitsuamia.Interop;
 using static Mitsuamia.Interop.Mimi;
+// System.ComponentModel has a Container too.
+using Container = Mitsuamia.Container;
 
 var failures = 0;
 var passed = 0;
 
-Application.Run(new ApplicationOptions { Id = "br.com.roboport.mitsuamia.Tests", Name = "Tests", Extensions = ["MIMI_ROP_extras"] }, async () =>
-{
-    var window = new Window("Tests", new(400, 300));
-    foreach (var (name, test) in Tests.All(window))
+Application.Run(
+    new ApplicationOptions
     {
-        try
+        Id = "br.com.roboport.mitsuamia.Tests",
+        Name = "Tests",
+        Extensions = ["MIMI_ROP_extras"],
+    },
+    async () =>
+    {
+        var window = new Window("Tests", new(400, 300));
+        foreach (var (name, test) in Tests.All(window))
         {
-            await test();
-            passed++;
-            Console.WriteLine($"ok    {name}");
+            try
+            {
+                await test();
+                passed++;
+                Console.WriteLine($"ok    {name}");
+            }
+            catch (Exception e)
+            {
+                failures++;
+                Console.WriteLine($"FAIL  {name}: {e}");
+            }
         }
-        catch (Exception e)
-        {
-            failures++;
-            Console.WriteLine($"FAIL  {name}: {e}");
-        }
+        Application.Exit();
     }
-    Application.Exit();
-});
+);
 
 // A run ends its app with it, so a second runs in the same process.
 var again = false;
@@ -39,7 +47,10 @@ try
 {
     Application.Run("br.com.roboport.mitsuamia.Tests2", "Tests again", () =>
     {
-        var window = new Window("Again", new(200, 100)) { Content = new DrawnView(new(20, 20), (canvas, size) => { }) { AccessibleName = "d" } };
+        var window = new Window("Again", new(200, 100))
+        {
+            Content = new DrawnView(new(20, 20), (canvas, size) => { }) { AccessibleName = "d" },
+        };
         again = true;
         Application.Exit();
     });
@@ -51,7 +62,11 @@ catch (Exception e)
     failures++;
     Console.WriteLine($"FAIL  a second app runs after the first: {e}");
 }
-if (!again) { failures++; Console.WriteLine("FAIL  the second app wasn't ready"); }
+if (!again)
+{
+    failures++;
+    Console.WriteLine("FAIL  the second app wasn't ready");
+}
 
 Console.WriteLine($"{passed} passed, {failures} failed");
 return failures == 0 ? 0 : 1;
@@ -112,7 +127,13 @@ static partial class Tests
 
         yield return ("layout properties set their mask's bit", () =>
         {
-            var column = new Column { Gap = Spacing.Md, Padding = new Edges(4, 8), Grow = 1, Width = Length.Percent(50) };
+            var column = new Column
+            {
+                Gap = Spacing.Md,
+                Padding = new Edges(4, 8),
+                Grow = 1,
+                Width = Length.Percent(50),
+            };
             window.Content = column;
             Expect.Equal(Spacing.Md, (Spacing)(int)column.Gap.Value);
             Expect.Equal(new Edges(4, 8), column.Padding);
@@ -128,7 +149,9 @@ static partial class Tests
             var text = new TextBlock("t");
             window.Content = text;
             // A text takes no CHECKED: the library refuses it.
-            var e = Expect.Throws<MitsuamiException>(() => text.Handle.SetBool(MimiBoolProperty.MIMI_BOOL_PROPERTY_CHECKED, true));
+            var e = Expect.Throws<MitsuamiException>(() =>
+                text.Handle.SetBool(MimiBoolProperty.MIMI_BOOL_PROPERTY_CHECKED, true)
+            );
             Expect.Equal(Result.ErrorValidationFailure, e.Result);
             Expect.True(e.MessageId is { Length: > 0 }, $"a message id ({e.MessageId})");
             Expect.True(e.Message.Contains("mimiSetBoolProperty"), e.Message);
@@ -137,7 +160,9 @@ static partial class Tests
 
         yield return ("a node from another thread is refused", async () =>
         {
-            var e = await Task.Run(() => Expect.Throws<InvalidOperationException>(() => new TextBlock("x")));
+            var e = await Task.Run(() =>
+                Expect.Throws<InvalidOperationException>(() => _ = new TextBlock("x"))
+            );
             Expect.True(e.Message.Contains("thread"), e.Message);
         });
 
@@ -164,7 +189,14 @@ static partial class Tests
             var ticks = 0;
             var enough = new TaskCompletionSource();
             IDisposable? every = null;
-            every = Application.Every(TimeSpan.FromMilliseconds(5), () => { if (++ticks == 3) { every!.Dispose(); enough.SetResult(); } });
+            every = Application.Every(TimeSpan.FromMilliseconds(5), () =>
+            {
+                if (++ticks == 3)
+                {
+                    every!.Dispose();
+                    enough.SetResult();
+                }
+            });
             await enough.Task;
             await Task.Delay(30);
             Expect.Equal(3, ticks);
@@ -177,9 +209,15 @@ static partial class Tests
             try
             {
                 await window.CaptureAsync(path);
-                Expect.True(File.Exists(path) && new FileInfo(path).Length > 0, "the PNG was written");
+                Expect.True(
+                    File.Exists(path) && new FileInfo(path).Length > 0,
+                    "the PNG was written"
+                );
             }
-            finally { File.Delete(path); }
+            finally
+            {
+                File.Delete(path);
+            }
         });
 
         yield return ("cancelling a request cancels its task", async () =>
@@ -245,7 +283,13 @@ static partial class Tests
             [
                 new MenuItem("Copy", () => { }) { Shortcut = "Primary+C" },
                 new MenuSeparator(),
-                new Submenu("More", [new MenuItem("Paste") { IsEnabled = false }, new MenuItem("Wrap") { IsChecked = true }]),
+                new Submenu(
+                    "More",
+                    [
+                        new MenuItem("Paste") { IsEnabled = false },
+                        new MenuItem("Wrap") { IsChecked = true },
+                    ]
+                ),
             ];
             area.ContextMenuBuilder = () => [new MenuItem("Built")];
             area.Keys = ["Escape", "Primary+Shift+K", Shortcut.Function(5)];
@@ -257,7 +301,10 @@ static partial class Tests
 
         yield return ("shortcuts parse", () =>
         {
-            Expect.Equal(new Shortcut('s', ShortcutModifierFlags.Primary | ShortcutModifierFlags.Shift), Shortcut.Parse("Ctrl+Shift+S"));
+            Expect.Equal(
+                new Shortcut('s', ShortcutModifierFlags.Primary | ShortcutModifierFlags.Shift),
+                Shortcut.Parse("Ctrl+Shift+S")
+            );
             Expect.Equal(new Shortcut(Key.Escape), Shortcut.Parse("Escape"));
             Expect.Equal(Shortcut.Function(4, ShortcutModifierFlags.Alt), Shortcut.Parse("Alt+F4"));
             Expect.Equal("Primary+S", Shortcut.Primary('s').ToString());
@@ -279,12 +326,31 @@ static partial class Tests
         yield return ("every kind made with mimiCreateNode can be made and shown", () =>
         {
             var column = new Column(
-                new Container(), new TextBlock("t"), new Button("b"), new ToggleButton("tb"), new MenuButton("mb"),
-                new SplitButton("sb"), new TextInput("ti"), new PasswordInput(), new SearchInput(), new TextArea(),
-                new CheckBox("c"), new Switch("s"), new Select { Options = ["a", "b"], SelectedIndex = 1 },
-                new RadioGroup { Options = ["x", "y"] }, new Slider { Value = 0.5 }, new NumberInput(), new ColorWell(),
-                new ProgressBar { Value = 0.3 }, new Spinner { IsRunning = true }, new Separator(), new Image { AccessibleName = "picture" },
-                new SymbolIcon("star") { AccessibleName = "star" }, new FileIcon("/") { AccessibleName = "root" }, new Group("g"));
+                new Container(),
+                new TextBlock("t"),
+                new Button("b"),
+                new ToggleButton("tb"),
+                new MenuButton("mb"),
+                new SplitButton("sb"),
+                new TextInput("ti"),
+                new PasswordInput(),
+                new SearchInput(),
+                new TextArea(),
+                new CheckBox("c"),
+                new Switch("s"),
+                new Select { Options = ["a", "b"], SelectedIndex = 1 },
+                new RadioGroup { Options = ["x", "y"] },
+                new Slider { Value = 0.5 },
+                new NumberInput(),
+                new ColorWell(),
+                new ProgressBar { Value = 0.3 },
+                new Spinner { IsRunning = true },
+                new Separator(),
+                new Image { AccessibleName = "picture" },
+                new SymbolIcon("star") { AccessibleName = "star" },
+                new FileIcon("/") { AccessibleName = "root" },
+                new Group("g")
+            );
             window.Content = column;
             return Task.CompletedTask;
         });
@@ -300,8 +366,20 @@ static partial class Tests
         yield return ("a list builds the rows it shows, from its items", async () =>
         {
             var built = new List<string>();
-            var items = new System.Collections.ObjectModel.ObservableCollection<string>(["one", "two", "three"]);
-            var list = new ListView<string>(item => { built.Add(item); return new TextBlock(item); }) { Items = items, Height = 200 };
+            var items = new System.Collections.ObjectModel.ObservableCollection<string>([
+                "one",
+                "two",
+                "three",
+            ]);
+            var list = new ListView<string>(item =>
+            {
+                built.Add(item);
+                return new TextBlock(item);
+            })
+            {
+                Items = items,
+                Height = 200,
+            };
             window.Content = list;
             await Until(() => built.Count >= 3, "rows built");
             Expect.Equal(["one", "three", "two"], built.Order().ToArray());
@@ -314,10 +392,17 @@ static partial class Tests
         yield return ("a table builds each column's cells", async () =>
         {
             var cells = new List<(string, int)>();
-            var table = new TableView<string>(
-                new TableColumn<string>("Name", item => { cells.Add((item, 0)); return new TextBlock(item); }) { Flags = TableColumnFlags.Expand },
-                new TableColumn<string>("Length", item => { cells.Add((item, 1)); return new TextBlock(item.Length.ToString()); }) { Width = 60, Flags = TableColumnFlags.Sortable })
-            { Items = ["a", "bb"], Height = 200 };
+            var table = new TableView<string>(new TableColumn<string>("Name", item =>
+                {
+                    cells.Add((item, 0));
+                    return new TextBlock(item);
+                }) { Flags = TableColumnFlags.Expand }, new TableColumn<string>("Length", item =>
+                {
+                    cells.Add((item, 1));
+                    return new TextBlock(
+                        item.Length.ToString(System.Globalization.CultureInfo.InvariantCulture)
+                    );
+                }) { Width = 60, Flags = TableColumnFlags.Sortable }) { Items = ["a", "bb"], Height = 200 };
             window.Content = table;
             await Until(() => cells.Count >= 4, "cells built");
             table.SetSort(1, SortOrder.Descending);
@@ -327,12 +412,18 @@ static partial class Tests
         yield return ("a tree reads children as it opens", async () =>
         {
             var asked = new List<string>();
-            var tree = new TreeView<string>(item => new TextBlock(item), item =>
+            var tree = new TreeView<string>(
+                item => new TextBlock(item),
+                item =>
+                {
+                    asked.Add(item);
+                    return item.Length < 3 ? [item + "a", item + "b"] : null;
+                }
+            )
             {
-                asked.Add(item);
-                return item.Length < 3 ? [item + "a", item + "b"] : null;
-            })
-            { Roots = ["r"], Height = 200 };
+                Roots = ["r"],
+                Height = 200,
+            };
             window.Content = tree;
             tree.Expand(["r"]);
             Expect.True(asked.Contains("ra"), "the opened row's children were read");
@@ -347,9 +438,16 @@ static partial class Tests
             var drawn = new DrawnView(new(100, 50), (canvas, size) =>
             {
                 frames++;
-                canvas.FillRect(new Rect(0, 0, size.Width, size.Height), SemanticColor.Accent, cornerRadius: 4);
+                canvas.FillRect(
+                    new Rect(0, 0, size.Width, size.Height),
+                    SemanticColor.Accent,
+                    cornerRadius: 4
+                );
                 canvas.StrokeEllipse(new Rect(10, 10, 30, 30), Color.FromHex("#336699"), 2);
-                canvas.FillPath(new VectorPath().MoveTo(0, 0).LineTo(20, 0).LineTo(10, 15).Close(), Color.FromRgb(200, 0, 0));
+                canvas.FillPath(
+                    new VectorPath().MoveTo(0, 0).LineTo(20, 0).LineTo(10, 15).Close(),
+                    Color.FromRgb(200, 0, 0)
+                );
             }) { AccessibleName = "chart" };
             window.Content = drawn;
             await Until(() => frames > 0, "a frame drawn");
@@ -378,7 +476,14 @@ static partial class Tests
         {
             var sidebar = new Sidebar
             {
-                Sections = [new SidebarSection("Places", new SidebarItem("Home", "house"), new SidebarItem("Trash"))],
+                Sections =
+                [
+                    new SidebarSection(
+                        "Places",
+                        new SidebarItem("Home", "house"),
+                        new SidebarItem("Trash")
+                    ),
+                ],
                 SelectedIndex = 1,
             };
             window.Add(sidebar);
@@ -390,18 +495,30 @@ static partial class Tests
 
         yield return ("translations format with their arguments", () =>
         {
-            Translations.SetLocales(new Dictionary<string, string>
-            {
-                ["en"] = "greeting = Hello, { $name }!\nfiles = { $count ->\n    [one] One file\n   *[other] { $count } files\n}\n",
-            });
-            Expect.Equal("Hello, \u2068Ada\u2069!", Translations.Translate("greeting", ("name", "Ada")));
-            Expect.True(Translations.Translate("files", ("count", 3)).Contains('3'), "a number argument");
+            Translations.SetLocales(
+                new Dictionary<string, string>
+                {
+                    ["en"] =
+                        "greeting = Hello, { $name }!\nfiles = { $count ->\n    [one] One file\n   *[other] { $count } files\n}\n",
+                }
+            );
+            Expect.Equal(
+                "Hello, \u2068Ada\u2069!",
+                Translations.Translate("greeting", ("name", "Ada"))
+            );
+            Expect.True(
+                Translations.Translate("files", ("count", 3)).Contains('3'),
+                "a number argument"
+            );
             return Task.CompletedTask;
         });
 
         yield return ("extensions are listed", () =>
         {
-            Expect.True(Application.Extensions.Any(e => e.Name == "MIMI_ROP_extras"), "extras is in libmitsuami");
+            Expect.True(
+                Application.Extensions.Any(e => e.Name == "MIMI_ROP_extras"),
+                "extras is in libmitsuami"
+            );
             Expect.Equal(1, Application.ApiVersion.Major);
             return Task.CompletedTask;
         });
@@ -414,7 +531,8 @@ static partial class Tests
     /// platform does as it lays out and draws.</summary>
     static async Task Until(Func<bool> condition, string what)
     {
-        for (var i = 0; i < 200 && !condition(); i++) await Task.Delay(10);
+        for (var i = 0; i < 200 && !condition(); i++)
+            await Task.Delay(10);
         Expect.True(condition(), what);
     }
 }
@@ -426,7 +544,11 @@ sealed class ViewModel : INotifyPropertyChanged
     public string Name
     {
         get => _name;
-        set { _name = value; PropertyChanged?.Invoke(this, new(nameof(Name))); }
+        set
+        {
+            _name = value;
+            PropertyChanged?.Invoke(this, new(nameof(Name)));
+        }
     }
     private string _name = "";
 }
@@ -438,11 +560,16 @@ sealed class Command : System.Windows.Input.ICommand
     public bool Can
     {
         get => _can;
-        set { _can = value; CanExecuteChanged?.Invoke(this, EventArgs.Empty); }
+        set
+        {
+            _can = value;
+            CanExecuteChanged?.Invoke(this, EventArgs.Empty);
+        }
     }
     private bool _can = true;
 
     public bool CanExecute(object? parameter) => _can;
+
     public void Execute(object? parameter) { }
 }
 
@@ -461,41 +588,71 @@ static class After
 static unsafe class Raw
 {
     public static void SetBool(this MimiNode node, MimiBoolProperty property, bool value) =>
-        MitsuamiException.ThrowIfFailed(mimiSetBoolProperty(node, property, value), "mimiSetBoolProperty");
+        MitsuamiException.ThrowIfFailed(
+            mimiSetBoolProperty(node, property, value),
+            "mimiSetBoolProperty"
+        );
 }
+
+sealed class ExpectationException(string message) : Exception(message);
 
 static class Expect
 {
     public static void True(bool condition, string what)
     {
-        if (!condition) throw new Exception($"expected: {what}");
+        if (!condition)
+            throw new ExpectationException($"expected: {what}");
     }
 
     public static void False(bool condition, string what) => True(!condition, $"not {what}");
 
-    public static void Equal<T>(T expected, T actual, [CallerArgumentExpression(nameof(actual))] string? what = null)
+    public static void Equal<T>(
+        T expected,
+        T actual,
+        [CallerArgumentExpression(nameof(actual))] string? what = null
+    )
     {
         if (!EqualityComparer<T>.Default.Equals(expected, actual))
-            throw new Exception($"{what}: expected {expected}, got {actual}");
+            throw new ExpectationException($"{what}: expected {expected}, got {actual}");
     }
 
-    public static void Equal<T>(T[] expected, T[] actual, [CallerArgumentExpression(nameof(actual))] string? what = null)
+    public static void Equal<T>(
+        T[] expected,
+        T[] actual,
+        [CallerArgumentExpression(nameof(actual))] string? what = null
+    )
     {
         if (!expected.SequenceEqual(actual))
-            throw new Exception($"{what}: expected [{string.Join(", ", expected)}], got [{string.Join(", ", actual)}]");
+            throw new ExpectationException(
+                $"{what}: expected [{string.Join(", ", expected)}], got [{string.Join(", ", actual)}]"
+            );
     }
 
-    public static T Throws<T>(Action action) where T : Exception
+    public static T Throws<T>(Action action)
+        where T : Exception
     {
-        try { action(); }
-        catch (T e) { return e; }
-        throw new Exception($"expected {typeof(T).Name}");
+        try
+        {
+            action();
+        }
+        catch (T e)
+        {
+            return e;
+        }
+        throw new ExpectationException($"expected {typeof(T).Name}");
     }
 
-    public static async Task ThrowsAsync<T>(Func<Task> action) where T : Exception
+    public static async Task ThrowsAsync<T>(Func<Task> action)
+        where T : Exception
     {
-        try { await action(); }
-        catch (T) { return; }
-        throw new Exception($"expected {typeof(T).Name}");
+        try
+        {
+            await action();
+        }
+        catch (T)
+        {
+            return;
+        }
+        throw new ExpectationException($"expected {typeof(T).Name}");
     }
 }

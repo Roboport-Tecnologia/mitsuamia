@@ -51,7 +51,8 @@ public abstract unsafe partial class Node : INotifyPropertyChanged
         get
         {
             for (var n = this; n is not null; n = n.Parent)
-                if (n is Window w) return w;
+                if (n is Window w)
+                    return w;
             return null;
         }
     }
@@ -72,7 +73,11 @@ public abstract unsafe partial class Node : INotifyPropertyChanged
     private protected void AddChild(Node child)
     {
         var host = ChildHost;
-        if (host != this) { host.AddChild(child); return; }
+        if (host != this)
+        {
+            host.AddChild(child);
+            return;
+        }
         var handle = child.Handle;
         Check(Mimi.mimiAppendChildren(Handle, 1, &handle));
         child.Parent?._children.Remove(child);
@@ -83,7 +88,11 @@ public abstract unsafe partial class Node : INotifyPropertyChanged
     private protected void InsertChild(int index, Node child)
     {
         var host = ChildHost;
-        if (host != this) { host.InsertChild(index, child); return; }
+        if (host != this)
+        {
+            host.InsertChild(index, child);
+            return;
+        }
         Check(Mimi.mimiInsertChild(Handle, child.Handle, (uint)index));
         child.Parent?._children.Remove(child);
         _children.Insert(Math.Min(index, _children.Count), child);
@@ -92,14 +101,16 @@ public abstract unsafe partial class Node : INotifyPropertyChanged
 
     private protected void ClearChildren()
     {
-        foreach (var child in ChildHost._children.ToArray()) child.Destroy();
+        foreach (var child in ChildHost._children.ToArray())
+            child.Destroy();
     }
 
     /// <summary>Destroys it, and everything in it. It's out of the tree when this
     /// returns; each node's <see cref="Destroyed"/> comes after.</summary>
     public void Destroy()
     {
-        if (IsDestroyed) return;
+        if (IsDestroyed)
+            return;
         Check(Mimi.mimiDestroyNode(Handle));
         Parent?._children.Remove(this);
         Parent = null;
@@ -109,7 +120,8 @@ public abstract unsafe partial class Node : INotifyPropertyChanged
     private void MarkDestroyed()
     {
         IsDestroyed = true;
-        foreach (var child in _children) child.MarkDestroyed();
+        foreach (var child in _children)
+            child.MarkDestroyed();
     }
 
     private protected IEnumerator<Node> EnumerateChildren() => ChildHost._children.GetEnumerator();
@@ -157,7 +169,8 @@ public abstract unsafe partial class Node : INotifyPropertyChanged
         get => _debugName;
         set
         {
-            fixed (byte* name = Utf8.Bytes(value)) Check(Mimi.mimiSetNodeDebugName(Handle, name));
+            fixed (byte* name = Utf8.Bytes(value))
+                Check(Mimi.mimiSetNodeDebugName(Handle, name));
             _debugName = value;
         }
     }
@@ -167,7 +180,11 @@ public abstract unsafe partial class Node : INotifyPropertyChanged
     public A11yRole AccessibleRole
     {
         get => _accessibleRole;
-        set { Check(Mimi.mimiSetA11yRole(Handle, (MimiA11yRole)value)); Set(ref _accessibleRole, value); }
+        set
+        {
+            Check(Mimi.mimiSetA11yRole(Handle, (MimiA11yRole)value));
+            Set(ref _accessibleRole, value);
+        }
     }
     private A11yRole _accessibleRole;
 
@@ -175,7 +192,11 @@ public abstract unsafe partial class Node : INotifyPropertyChanged
     public Node? AccessibleLabelledBy
     {
         get => _labelledBy;
-        set { Check(Mimi.mimiSetA11yLabelledBy(Handle, value?.Handle ?? default)); Set(ref _labelledBy, value); }
+        set
+        {
+            Check(Mimi.mimiSetA11yLabelledBy(Handle, value?.Handle ?? default));
+            Set(ref _labelledBy, value);
+        }
     }
     private Node? _labelledBy;
 
@@ -184,11 +205,18 @@ public abstract unsafe partial class Node : INotifyPropertyChanged
     public int TabIndex
     {
         get => _tabIndex;
-        set { Check(Mimi.mimiSetTabIndex(Handle, value)); Set(ref _tabIndex, value); }
+        set
+        {
+            Check(Mimi.mimiSetTabIndex(Handle, value));
+            Set(ref _tabIndex, value);
+        }
     }
     private int _tabIndex = -1;
 
-    public override string ToString() => _debugName is null ? $"{GetType().Name}({Handle.Value})" : $"{GetType().Name}({_debugName})";
+    public override string ToString() =>
+        _debugName is null
+            ? $"{GetType().Name}({Handle.Value})"
+            : $"{GetType().Name}({_debugName})";
 
     // ── For the generated classes ───────────────────────────────────────────
 
@@ -204,12 +232,15 @@ public abstract unsafe partial class Node : INotifyPropertyChanged
         return node;
     }
 
-    private protected static void Check(MimiResult result, [CallerMemberName] string? caller = null) =>
-        MitsuamiException.Check(result, caller);
+    private protected static void Check(
+        MimiResult result,
+        [CallerMemberName] string? caller = null
+    ) => MitsuamiException.Check(result, caller);
 
     private protected void SetText(MimiTextProperty property, string? value)
     {
-        fixed (byte* v = Utf8.Bytes(value)) Check(Mimi.mimiSetTextProperty(Handle, property, v));
+        fixed (byte* v = Utf8.Bytes(value))
+            Check(Mimi.mimiSetTextProperty(Handle, property, v));
     }
 
     private protected void SetBool(MimiBoolProperty property, bool value) =>
@@ -236,26 +267,30 @@ public abstract unsafe partial class Node : INotifyPropertyChanged
     /// <summary>Keeps a property's value and says it changed, if it did.</summary>
     private protected bool Set<T>(ref T field, T value, [CallerMemberName] string? name = null)
     {
-        if (EqualityComparer<T>.Default.Equals(field, value)) return false;
+        if (EqualityComparer<T>.Default.Equals(field, value))
+            return false;
         field = value;
         Changed(name);
         return true;
     }
 
-    private protected void Changed(string? name) => PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(name));
+    private protected void Changed(string? name) =>
+        PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(name));
 
     // ── Events ──────────────────────────────────────────────────────────────
 
     /// <summary>An event about a node, from the instance's callback, to its node.</summary>
     internal static void Dispatch(MimiNode handle, MimiEventDataBaseHeader* e)
     {
-        if (!Live.TryGetValue(handle.Value, out var node)) return;
+        if (!Live.TryGetValue(handle.Value, out var node))
+            return;
         if (e->type == MimiStructureType.MIMI_TYPE_EVENT_DATA_NODE_DESTROYED)
         {
             node.OnDestroyed();
             return;
         }
-        if (!node.DispatchCommon(e) && !node.DispatchKind(e)) node.DispatchMore(e);
+        if (!node.DispatchCommon(e) && !node.DispatchKind(e))
+            node.DispatchMore(e);
     }
 
     /// <summary>A subclass's own events, that the generated dispatch leaves.</summary>
@@ -264,7 +299,8 @@ public abstract unsafe partial class Node : INotifyPropertyChanged
     private void OnDestroyed()
     {
         IsDestroyed = true;
-        if (!Live.Remove(Handle.Value)) return;
+        if (!Live.Remove(Handle.Value))
+            return;
         Parent?._children.Remove(this);
         Parent = null;
         _children.Clear();
@@ -278,6 +314,7 @@ public abstract unsafe partial class Node : INotifyPropertyChanged
     /// <summary>The app ended: every node left goes.</summary>
     internal static void ForgetAll()
     {
-        foreach (var node in Live.Values.ToArray()) node.OnDestroyed();
+        foreach (var node in Live.Values.ToArray())
+            node.OnDestroyed();
     }
 }

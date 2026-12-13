@@ -26,8 +26,12 @@ public sealed class MitsuamiException(Result result, string? function, string? m
 
     internal static void Check(MimiResult result, string? caller)
     {
-        if (result >= 0) return;
+        if (result >= 0)
+            return;
         var last = Application.TakeLastError();
-        throw new MitsuamiException((Result)result, last?.Function ?? caller, last?.Text) { MessageId = last?.Id };
+        throw new MitsuamiException((Result)result, last?.Function ?? caller, last?.Text)
+        {
+            MessageId = last?.Id,
+        };
     }
 }

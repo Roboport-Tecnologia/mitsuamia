@@ -33,7 +33,14 @@ public sealed record ApplicationOptions
 }
 
 /// <summary>A message from the library: why a call failed, or a warning.</summary>
-public sealed record DebugMessage(DebugMessageSeverityFlags Severity, string Id, string Function, string Text, Result Result, Node? Node)
+public sealed record DebugMessage(
+    DebugMessageSeverityFlags Severity,
+    string Id,
+    string Function,
+    string Text,
+    Result Result,
+    Node? Node
+)
 {
     public override string ToString() => $"mitsuami: {Function}: {Text}";
 }
@@ -51,7 +58,8 @@ public static unsafe class Application
     private static Thread? _thread;
     private static ExceptionDispatchInfo? _fatal;
 
-    [ThreadStatic] private static DebugMessage? _lastError;
+    [ThreadStatic]
+    private static DebugMessage? _lastError;
 
     /// <summary>The C API's instance, for <c>Mitsuamia.Interop</c> calls.</summary>
     public static MimiInstance Instance { get; private set; }
@@ -80,7 +88,8 @@ public static unsafe class Application
     public static event Action<string>? LanguageChanged;
 
     /// <summary>Runs the app until its last window closes or <see cref="Exit"/>.</summary>
-    public static void Run(string id, string name, Action ready) => Run(new ApplicationOptions { Id = id, Name = name }, ready);
+    public static void Run(string id, string name, Action ready) =>
+        Run(new ApplicationOptions { Id = id, Name = name }, ready);
 
     /// <summary>Runs the app until its last window closes or <see cref="Exit"/>.</summary>
     public static void Run(ApplicationOptions options, Action ready)
@@ -89,13 +98,22 @@ public static unsafe class Application
         // multithreaded one unless it's marked [STAThread], which top-level
         // statements can't be. Windows doesn't need the main thread, so the
         // loop gets a thread of its own there.
-        if (OperatingSystem.IsWindows() && Thread.CurrentThread.GetApartmentState() != ApartmentState.STA)
+        if (
+            OperatingSystem.IsWindows()
+            && Thread.CurrentThread.GetApartmentState() != ApartmentState.STA
+        )
         {
             ExceptionDispatchInfo? error = null;
             var thread = new Thread(() =>
             {
-                try { Run(options, ready); }
-                catch (Exception e) { error = ExceptionDispatchInfo.Capture(e); }
+                try
+                {
+                    Run(options, ready);
+                }
+                catch (Exception e)
+                {
+                    error = ExceptionDispatchInfo.Capture(e);
+                }
             });
             thread.SetApartmentState(ApartmentState.STA);
             thread.Start();
@@ -104,14 +122,19 @@ public static unsafe class Application
             return;
         }
 
-        if (!Instance.IsNull) throw new InvalidOperationException("The app is already running: there's one per process.");
+        if (!Instance.IsNull)
+            throw new InvalidOperationException(
+                "The app is already running: there's one per process."
+            );
         _ready = ready;
         _thread = Thread.CurrentThread;
         _fatal = null;
         using var arena = new Arena();
         var messenger = new MimiDebugMessengerCreateInfo
         {
-            messageSeverities = (MimiDebugMessageSeverityFlags)(options.MessageSeverities | DebugMessageSeverityFlags.Error),
+            messageSeverities = (MimiDebugMessageSeverityFlags)(
+                options.MessageSeverities | DebugMessageSeverityFlags.Error
+            ),
             pfnUserCallback = &OnMessage,
         };
         var info = new MimiInstanceCreateInfo
@@ -164,7 +187,8 @@ public static unsafe class Application
 
     internal static void Post(SendOrPostCallback callback, object? state)
     {
-        if (Instance.IsNull) throw new InvalidOperationException("The app isn't running.");
+        if (Instance.IsNull)
+            throw new InvalidOperationException("The app isn't running.");
         var handle = GCHandle.Alloc(new Posted(callback, state));
         var result = Mimi.mimiPostEvent(Instance, (void*)GCHandle.ToIntPtr(handle));
         if (result < 0)
@@ -177,12 +201,23 @@ public static unsafe class Application
     /// <summary>Runs <paramref name="action"/> on the app's thread and waits for it there.</summary>
     public static Task InvokeAsync(Action action)
     {
-        if (IsUiThread) { action(); return Task.CompletedTask; }
+        if (IsUiThread)
+        {
+            action();
+            return Task.CompletedTask;
+        }
         var done = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
         Post(() =>
         {
-            try { action(); done.SetResult(); }
-            catch (Exception e) { done.SetException(e); }
+            try
+            {
+                action();
+                done.SetResult();
+            }
+            catch (Exception e)
+            {
+                done.SetException(e);
+            }
         });
         return done.Task;
     }
@@ -190,8 +225,14 @@ public static unsafe class Application
     /// <summary>Throws unless this is the app's thread, with the app running.</summary>
     public static void VerifyAccess()
     {
-        if (Instance.IsNull) throw new InvalidOperationException("The app isn't running: make nodes once Application.Run calls ready.");
-        if (!IsUiThread) throw new InvalidOperationException("mitsuami is used on the app's thread only: use Application.Post, or await, to get there.");
+        if (Instance.IsNull)
+            throw new InvalidOperationException(
+                "The app isn't running: make nodes once Application.Run calls ready."
+            );
+        if (!IsUiThread)
+            throw new InvalidOperationException(
+                "mitsuami is used on the app's thread only: use Application.Post, or await, to get there."
+            );
     }
 
     /// <summary>The extensions the library has, whether enabled or not.</summary>
@@ -202,7 +243,8 @@ public static unsafe class Application
             uint count;
             Check(Mimi.mimiEnumerateInstanceExtensionProperties(0, &count, null));
             var properties = new MimiExtensionProperties[count];
-            for (var i = 0; i < count; i++) properties[i] = new MimiExtensionProperties();
+            for (var i = 0; i < count; i++)
+                properties[i] = new MimiExtensionProperties();
             fixed (MimiExtensionProperties* p = properties)
                 Check(Mimi.mimiEnumerateInstanceExtensionProperties(count, &count, p));
             var result = new (string, uint)[count];
@@ -219,15 +261,21 @@ public static unsafe class Application
         get
         {
             var v = Mimi.mimiGetApiVersion();
-            return new Version(Mimi.MIMI_VERSION_MAJOR(v), Mimi.MIMI_VERSION_MINOR(v), (int)Mimi.MIMI_VERSION_PATCH(v));
+            return new Version(
+                Mimi.MIMI_VERSION_MAJOR(v),
+                Mimi.MIMI_VERSION_MINOR(v),
+                (int)Mimi.MIMI_VERSION_PATCH(v)
+            );
         }
     }
 
     /// <summary>Calls <paramref name="action"/> once, after <paramref name="delay"/>; dispose to cancel.</summary>
-    public static IDisposable After(TimeSpan delay, Action action) => new Timer(delay, repeating: false, action);
+    public static IDisposable After(TimeSpan delay, Action action) =>
+        new Timer(delay, repeating: false, action);
 
     /// <summary>Calls <paramref name="action"/> every <paramref name="interval"/>; dispose to stop.</summary>
-    public static IDisposable Every(TimeSpan interval, Action action) => new Timer(interval, repeating: true, action);
+    public static IDisposable Every(TimeSpan interval, Action action) =>
+        new Timer(interval, repeating: true, action);
 
     /// <summary>The language the app shows (<c>pt-BR</c>), from its translations.</summary>
     public static string Language
@@ -244,7 +292,8 @@ public static unsafe class Application
         set
         {
             VerifyAccess();
-            fixed (byte* l = Utf8.Bytes(value)) Check(Mimi.mimiSetLanguage(Instance, l));
+            fixed (byte* l = Utf8.Bytes(value))
+                Check(Mimi.mimiSetLanguage(Instance, l));
         }
     }
 
@@ -256,7 +305,12 @@ public static unsafe class Application
         set
         {
             VerifyAccess();
-            var actions = Menus.Set(value, (count, items) => Mimi.mimiSetMenuBar(Instance, default, count, (MimiMenuItem*)items), "mimiSetMenuBar");
+            var actions = Menus.Set(
+                value,
+                (count, items) =>
+                    Mimi.mimiSetMenuBar(Instance, default, count, (MimiMenuItem*)items),
+                "mimiSetMenuBar"
+            );
             Menus.SetGlobal(null, MimiMenuTarget.MIMI_MENU_TARGET_MENU_BAR, actions);
             _menuBar = value;
         }
@@ -267,7 +321,8 @@ public static unsafe class Application
 
     private sealed record Posted(SendOrPostCallback Callback, object? State);
 
-    private static void Check(MimiResult result, [CallerMemberName] string? caller = null) => MitsuamiException.Check(result, caller);
+    private static void Check(MimiResult result, [CallerMemberName] string? caller = null) =>
+        MitsuamiException.Check(result, caller);
 
     /// <summary>The last error the messenger heard on this thread, for the exception
     /// its call throws.</summary>
@@ -281,27 +336,48 @@ public static unsafe class Application
     /// <summary>Runs a handler, keeping its exception from the platform's loop.</summary>
     internal static void Guard(Action action)
     {
-        try { action(); }
-        catch (Exception e) { Fail(e); }
+        try
+        {
+            action();
+        }
+        catch (Exception e)
+        {
+            Fail(e);
+        }
     }
 
     internal static void Fail(Exception e)
     {
         if (UnhandledException is { } handler)
         {
-            try { handler(e); return; }
-            catch (Exception again) { e = again; }
+            try
+            {
+                handler(e);
+                return;
+            }
+            catch (Exception again)
+            {
+                e = again;
+            }
         }
-        if (_fatal is not null) return;
+        if (_fatal is not null)
+            return;
         _fatal = ExceptionDispatchInfo.Capture(e);
-        if (!Instance.IsNull) Mimi.mimiRequestExit(Instance);
+        if (!Instance.IsNull)
+            Mimi.mimiRequestExit(Instance);
     }
 
     [UnmanagedCallersOnly]
     private static void OnEvent(MimiEventDataBaseHeader* e, void* userData)
     {
-        try { Dispatch(e); }
-        catch (Exception ex) { Fail(ex); }
+        try
+        {
+            Dispatch(e);
+        }
+        catch (Exception ex)
+        {
+            Fail(ex);
+        }
     }
 
     private static void Dispatch(MimiEventDataBaseHeader* e)
@@ -313,7 +389,10 @@ public static unsafe class Application
             return;
         }
         MimiEventDataRequestHeader request;
-        if (Mimi.mimiGetEventRequest(e, &request) == MimiResult.MIMI_SUCCESS && !request.request.IsNull)
+        if (
+            Mimi.mimiGetEventRequest(e, &request) == MimiResult.MIMI_SUCCESS
+            && !request.request.IsNull
+        )
         {
             Requests.Answer(&request, e);
             return;
@@ -340,12 +419,17 @@ public static unsafe class Application
                 LanguageChanged?.Invoke(Utf8.Read(((MimiEventDataLanguageChanged*)e)->language));
                 break;
             case MimiStructureType.MIMI_TYPE_EVENT_DATA_NOTIFICATION_ACTIVATED:
-                NotificationActivated?.Invoke(Utf8.Read(((MimiEventDataNotificationActivated*)e)->id));
+                NotificationActivated?.Invoke(
+                    Utf8.Read(((MimiEventDataNotificationActivated*)e)->id)
+                );
                 break;
             case MimiStructureType.MIMI_TYPE_EVENT_DATA_REOPENED:
             {
                 var r = (MimiEventDataReopened*)e;
-                Reopened?.Invoke(Utf8.Read(r->arguments, r->argumentCount), Utf8.Read(r->files, r->fileCount));
+                Reopened?.Invoke(
+                    Utf8.Read(r->arguments, r->argumentCount),
+                    Utf8.Read(r->files, r->fileCount)
+                );
                 break;
             }
             case MimiStructureType.MIMI_TYPE_EVENT_DATA_MENU_ITEM_CHOSEN:
@@ -355,22 +439,35 @@ public static unsafe class Application
     }
 
     [UnmanagedCallersOnly]
-    private static void OnMessage(MimiDebugMessageSeverityFlags severity, MimiDebugMessengerCallbackData* data, void* userData)
+    private static void OnMessage(
+        MimiDebugMessageSeverityFlags severity,
+        MimiDebugMessengerCallbackData* data,
+        void* userData
+    )
     {
         try
         {
             var message = new DebugMessage(
-                (DebugMessageSeverityFlags)severity, Utf8.Read(data->messageId), Utf8.Read(data->functionName),
-                Utf8.Read(data->message), (Result)data->result,
-                IsUiThread ? Node.FromHandle(data->node) : null);
-            if ((severity & MimiDebugMessageSeverityFlags.MIMI_DEBUG_MESSAGE_SEVERITY_ERROR_BIT) != 0)
+                (DebugMessageSeverityFlags)severity,
+                Utf8.Read(data->messageId),
+                Utf8.Read(data->functionName),
+                Utf8.Read(data->message),
+                (Result)data->result,
+                IsUiThread ? Node.FromHandle(data->node) : null
+            );
+            if (
+                (severity & MimiDebugMessageSeverityFlags.MIMI_DEBUG_MESSAGE_SEVERITY_ERROR_BIT)
+                != 0
+            )
             {
                 // The call that failed throws it.
                 _lastError = message;
                 return;
             }
-            if (Message is { } handler) handler(message);
-            else Console.Error.WriteLine(message);
+            if (Message is { } handler)
+                handler(message);
+            else
+                Console.Error.WriteLine(message);
         }
         catch
         {
@@ -386,7 +483,11 @@ internal sealed class UiSynchronizationContext : SynchronizationContext
 
     public override void Send(SendOrPostCallback d, object? state)
     {
-        if (Application.IsUiThread) { d(state); return; }
+        if (Application.IsUiThread)
+        {
+            d(state);
+            return;
+        }
         Application.InvokeAsync(() => d(state)).GetAwaiter().GetResult();
     }
 

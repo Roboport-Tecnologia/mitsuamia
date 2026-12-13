@@ -1,0 +1,6 @@
+# Written by gen/Mitsuamia.Generator; its own layout is checked by the
+# generator's staleness check.
+**/Generated/*.g.cs
+
+# A copy of what libmitsuami installs, kept byte for byte.
+registry/

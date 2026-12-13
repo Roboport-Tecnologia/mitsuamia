@@ -10,7 +10,8 @@ internal static unsafe class Utf8
     /// null, which the C API reads as empty.</summary>
     public static byte[]? Bytes(string? s)
     {
-        if (s is null) return null;
+        if (s is null)
+            return null;
         var bytes = new byte[Encoding.UTF8.GetByteCount(s) + 1];
         Encoding.UTF8.GetBytes(s, bytes);
         return bytes;
@@ -21,7 +22,8 @@ internal static unsafe class Utf8
     public static string[] Read(byte** s, uint count)
     {
         var result = new string[count];
-        for (var i = 0; i < count; i++) result[i] = Read(s[i]);
+        for (var i = 0; i < count; i++)
+            result[i] = Read(s[i]);
         return result;
     }
 }
@@ -37,13 +39,15 @@ internal unsafe struct Utf8Array : IDisposable
         Count = strings.Count;
         Pointer = (byte**)NativeMemory.AllocZeroed((nuint)Math.Max(Count, 1), (nuint)sizeof(byte*));
         var i = 0;
-        foreach (var s in strings) Pointer[i++] = Alloc(s);
+        foreach (var s in strings)
+            Pointer[i++] = Alloc(s);
     }
 
     /// <summary>A string copied into native memory, which <see cref="Free"/> releases.</summary>
     public static byte* Alloc(string? s)
     {
-        if (s is null) return null;
+        if (s is null)
+            return null;
         var length = Encoding.UTF8.GetByteCount(s);
         var p = (byte*)NativeMemory.Alloc((nuint)length + 1);
         Encoding.UTF8.GetBytes(s, new Span<byte>(p, length));
@@ -55,22 +59,25 @@ internal unsafe struct Utf8Array : IDisposable
 
     public void Dispose()
     {
-        if (Pointer is null) return;
-        for (var i = 0; i < Count; i++) NativeMemory.Free(Pointer[i]);
+        if (Pointer is null)
+            return;
+        for (var i = 0; i < Count; i++)
+            NativeMemory.Free(Pointer[i]);
         NativeMemory.Free(Pointer);
         Pointer = null;
     }
 }
 
 /// <summary>Native memory a call's structs point into, freed together after it.</summary>
-internal unsafe sealed class Arena : IDisposable
+internal sealed unsafe class Arena : IDisposable
 {
     private readonly List<nint> _blocks = [];
 
     public byte* String(string? s)
     {
         var p = Utf8Array.Alloc(s);
-        if (p is not null) _blocks.Add((nint)p);
+        if (p is not null)
+            _blocks.Add((nint)p);
         return p;
     }
 
@@ -78,11 +85,13 @@ internal unsafe sealed class Arena : IDisposable
     {
         var array = Array<nint>(strings.Count);
         var i = 0;
-        foreach (var s in strings) array[i++] = (nint)String(s);
+        foreach (var s in strings)
+            array[i++] = (nint)String(s);
         return (byte**)array;
     }
 
-    public T* Array<T>(int count) where T : unmanaged
+    public T* Array<T>(int count)
+        where T : unmanaged
     {
         var p = (T*)NativeMemory.AllocZeroed((nuint)Math.Max(count, 1), (nuint)sizeof(T));
         _blocks.Add((nint)p);
@@ -91,7 +100,8 @@ internal unsafe sealed class Arena : IDisposable
 
     public void Dispose()
     {
-        foreach (var p in _blocks) NativeMemory.Free((void*)p);
+        foreach (var p in _blocks)
+            NativeMemory.Free((void*)p);
         _blocks.Clear();
     }
 }

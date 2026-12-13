@@ -9,5 +9,6 @@ public sealed class ForeignNode : Node
 {
     /// <summary>Adopts a node made through <c>Mitsuamia.Interop</c>: it's this layer's
     /// from now on, events included.</summary>
-    public ForeignNode(MimiNode handle) : base(handle) { }
+    public ForeignNode(MimiNode handle)
+        : base(handle) { }
 }

@@ -31,21 +31,23 @@ public readonly record struct Length(LengthUnit Unit, float Value)
 
     public static implicit operator Length(int points) => Points(points);
 
-    public static implicit operator Length(Spacing spacing) => new(LengthUnit.Spacing, (float)spacing);
+    public static implicit operator Length(Spacing spacing) =>
+        new(LengthUnit.Spacing, (float)spacing);
 
     internal MimiLength ToNative() => new() { unit = (MimiLengthUnit)Unit, value = Value };
 
     internal static Length From(MimiLength l) => new((LengthUnit)l.unit, l.value);
 
-    public override string ToString() => Unit switch
-    {
-        LengthUnit.Auto => "auto",
-        LengthUnit.Points => $"{Value}pt",
-        LengthUnit.Spacing => ((Spacing)(int)Value).ToString(),
-        LengthUnit.Percent => $"{Value}%",
-        LengthUnit.Fr => $"{Value}fr",
-        _ => $"{Value}{Unit}",
-    };
+    public override string ToString() =>
+        Unit switch
+        {
+            LengthUnit.Auto => "auto",
+            LengthUnit.Points => $"{Value}pt",
+            LengthUnit.Spacing => ((Spacing)(int)Value).ToString(),
+            LengthUnit.Percent => $"{Value}%",
+            LengthUnit.Fr => $"{Value}fr",
+            _ => $"{Value}{Unit}",
+        };
 }
 
 /// <summary>A box's sides, by where text starts and ends, so they follow its
@@ -53,10 +55,12 @@ public readonly record struct Length(LengthUnit Unit, float Value)
 public readonly record struct Edges(Length Top, Length End, Length Bottom, Length Start)
 {
     /// <summary>The same on every side.</summary>
-    public Edges(Length all) : this(all, all, all, all) { }
+    public Edges(Length all)
+        : this(all, all, all, all) { }
 
     /// <summary>Top and bottom, then start and end.</summary>
-    public Edges(Length vertical, Length horizontal) : this(vertical, horizontal, vertical, horizontal) { }
+    public Edges(Length vertical, Length horizontal)
+        : this(vertical, horizontal, vertical, horizontal) { }
 
     public static implicit operator Edges(Length all) => new(all);
 
@@ -68,9 +72,17 @@ public readonly record struct Edges(Length Top, Length End, Length Bottom, Lengt
 
     public static implicit operator Edges(Spacing spacing) => new(spacing);
 
-    internal MimiEdges ToNative() => new() { top = Top.ToNative(), end = End.ToNative(), bottom = Bottom.ToNative(), start = Start.ToNative() };
+    internal MimiEdges ToNative() =>
+        new()
+        {
+            top = Top.ToNative(),
+            end = End.ToNative(),
+            bottom = Bottom.ToNative(),
+            start = Start.ToNative(),
+        };
 
-    internal static Edges From(MimiEdges e) => new(Length.From(e.top), Length.From(e.end), Length.From(e.bottom), Length.From(e.start));
+    internal static Edges From(MimiEdges e) =>
+        new(Length.From(e.top), Length.From(e.end), Length.From(e.bottom), Length.From(e.start));
 }
 
 /// <summary>A grid's row or column: between its least and its most. A single
@@ -90,7 +102,11 @@ public readonly record struct Track(Length Min, Length Max)
     {
         var result = new MimiTrack[tracks.Count];
         for (var i = 0; i < result.Length; i++)
-            result[i] = new MimiTrack { min = tracks[i].Min.ToNative(), max = tracks[i].Max.ToNative() };
+            result[i] = new MimiTrack
+            {
+                min = tracks[i].Min.ToNative(),
+                max = tracks[i].Max.ToNative(),
+            };
         return result;
     }
 }
@@ -105,14 +121,23 @@ public readonly record struct Color(SemanticColor Semantic, byte R, byte G, byte
     public static Color FromHex(string hex)
     {
         var h = hex.TrimStart('#');
-        if (h.Length == 3) h = string.Concat(h.Select(c => $"{c}{c}"));
+        if (h.Length == 3)
+            h = string.Concat(h.Select(c => $"{c}{c}"));
         var v = Convert.FromHexString(h.Length == 6 ? h + "ff" : h);
         return FromRgb(v[0], v[1], v[2], v[3]);
     }
 
     public static implicit operator Color(SemanticColor semantic) => new(semantic, 0, 0, 0, 0);
 
-    internal MimiColor ToNative() => new() { semantic = (MimiSemanticColor)Semantic, r = R, g = G, b = B, a = A };
+    internal MimiColor ToNative() =>
+        new()
+        {
+            semantic = (MimiSemanticColor)Semantic,
+            r = R,
+            g = G,
+            b = B,
+            a = A,
+        };
 
     internal static Color From(MimiColor c) => new((SemanticColor)c.semantic, c.r, c.g, c.b, c.a);
 }
@@ -121,6 +146,7 @@ public readonly record struct Color(SemanticColor Semantic, byte R, byte G, byte
 public readonly record struct Point(float X, float Y)
 {
     internal MimiOffset2Df ToNative() => new() { x = X, y = Y };
+
     internal static Point From(MimiOffset2Df o) => new(o.x, o.y);
 }
 
@@ -128,23 +154,29 @@ public readonly record struct Point(float X, float Y)
 public readonly record struct Size(float Width, float Height)
 {
     internal MimiExtent2Df ToNative() => new() { width = Width, height = Height };
+
     internal static Size From(MimiExtent2Df e) => new(e.width, e.height);
 }
 
 /// <summary>A rectangle, in points.</summary>
 public readonly record struct Rect(float X, float Y, float Width, float Height)
 {
-    public Rect(Point position, Size size) : this(position.X, position.Y, size.Width, size.Height) { }
+    public Rect(Point position, Size size)
+        : this(position.X, position.Y, size.Width, size.Height) { }
 
     public Point Position => new(X, Y);
     public Size Size => new(Width, Height);
 
-    internal MimiRect2Df ToNative() => new() { offset = Position.ToNative(), extent = Size.ToNative() };
-    internal static Rect From(MimiRect2Df r) => new(r.offset.x, r.offset.y, r.extent.width, r.extent.height);
+    internal MimiRect2Df ToNative() =>
+        new() { offset = Position.ToNative(), extent = Size.ToNative() };
+
+    internal static Rect From(MimiRect2Df r) =>
+        new(r.offset.x, r.offset.y, r.extent.width, r.extent.height);
 }
 
 /// <summary>A GPU surface's size in pixels, and its pixels to the point.</summary>
 public readonly record struct SurfaceSize(int Width, int Height, float Scale)
 {
-    internal static SurfaceSize From(MimiSurfaceSize s) => new((int)s.width, (int)s.height, s.scale);
+    internal static SurfaceSize From(MimiSurfaceSize s) =>
+        new((int)s.width, (int)s.height, s.scale);
 }

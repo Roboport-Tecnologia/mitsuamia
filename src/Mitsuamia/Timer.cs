@@ -21,27 +21,32 @@ internal sealed unsafe class Timer : IDisposable
         var info = new MimiTimerCreateInfo
         {
             flags = repeating ? MimiTimerCreateFlags.MIMI_TIMER_CREATE_REPEAT_BIT : 0,
-            intervalMilliseconds = (uint)Math.Clamp(interval.TotalMilliseconds, repeating ? 1 : 0, uint.MaxValue),
+            intervalMilliseconds = (uint)
+                Math.Clamp(interval.TotalMilliseconds, repeating ? 1 : 0, uint.MaxValue),
             userData = (void*)GCHandle.ToIntPtr(_self),
         };
         MimiTimer timer;
         var result = Mimi.mimiCreateTimer(Application.Instance, &info, &timer);
-        if (result < 0) _self.Free();
+        if (result < 0)
+            _self.Free();
         MitsuamiException.Check(result, "mimiCreateTimer");
         _timer = timer;
     }
 
     internal static void Fired(MimiEventDataTimerFired* e)
     {
-        if (e->userData is null || GCHandle.FromIntPtr((nint)e->userData).Target is not Timer timer) return;
+        if (e->userData is null || GCHandle.FromIntPtr((nint)e->userData).Target is not Timer timer)
+            return;
         // A one-shot timer ends once it has fired.
-        if (!timer._repeating) timer.Forget();
+        if (!timer._repeating)
+            timer.Forget();
         timer._action();
     }
 
     public void Dispose()
     {
-        if (_timer.IsNull) return;
+        if (_timer.IsNull)
+            return;
         Mimi.mimiDestroyTimer(_timer);
         Forget();
     }
@@ -49,6 +54,7 @@ internal sealed unsafe class Timer : IDisposable
     private void Forget()
     {
         _timer = default;
-        if (_self.IsAllocated) _self.Free();
+        if (_self.IsAllocated)
+            _self.Free();
     }
 }

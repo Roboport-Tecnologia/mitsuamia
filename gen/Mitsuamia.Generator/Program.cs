@@ -10,7 +10,8 @@
 using Mitsuamia.Generator;
 
 var check = args.Contains("--check");
-var root = FindRoot(AppContext.BaseDirectory) ?? FindRoot(Directory.GetCurrentDirectory())
+var root = FindRoot(AppContext.BaseDirectory)
+    ?? FindRoot(Directory.GetCurrentDirectory())
     ?? throw new InvalidOperationException("Mitsuamia.slnx not found above this folder");
 var registry = Registry.Load(Path.Combine(root, "registry"));
 
@@ -28,12 +29,14 @@ foreach (var folder in outputs.Keys.Select(Path.GetDirectoryName).Distinct())
         if (!outputs.ContainsKey(old))
         {
             stale.Add(old);
-            if (!check) File.Delete(old);
+            if (!check)
+                File.Delete(old);
         }
 }
 foreach (var (path, text) in outputs)
 {
-    if (File.Exists(path) && File.ReadAllText(path) == text) continue;
+    if (File.Exists(path) && File.ReadAllText(path) == text)
+        continue;
     stale.Add(path);
     if (!check)
     {
@@ -49,6 +52,7 @@ return check && stale.Count > 0 ? 1 : 0;
 static string? FindRoot(string from)
 {
     for (var dir = new DirectoryInfo(from); dir is not null; dir = dir.Parent)
-        if (File.Exists(Path.Combine(dir.FullName, "Mitsuamia.slnx"))) return dir.FullName;
+        if (File.Exists(Path.Combine(dir.FullName, "Mitsuamia.slnx")))
+            return dir.FullName;
     return null;
 }

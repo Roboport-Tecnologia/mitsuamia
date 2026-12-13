@@ -29,7 +29,7 @@ public abstract unsafe partial class Node
     private string _toolTip = "";
 
     /// <summary><see cref="ToolTip"/>, to bind.</summary>
-    public static readonly Property<Node, string> ToolTipProperty = new(nameof(ToolTip), static n => n.ToolTip, static (n, v) => n.ToolTip = v);
+    public static readonly NodeProperty<Node, string> ToolTipProperty = new(nameof(ToolTip), static n => n.ToolTip, static (n, v) => n.ToolTip = v);
 
     /// <summary>
     /// What tests find the node by.
@@ -49,7 +49,7 @@ public abstract unsafe partial class Node
     private string _testId = "";
 
     /// <summary><see cref="TestId"/>, to bind.</summary>
-    public static readonly Property<Node, string> TestIdProperty = new(nameof(TestId), static n => n.TestId, static (n, v) => n.TestId = v);
+    public static readonly NodeProperty<Node, string> TestIdProperty = new(nameof(TestId), static n => n.TestId, static (n, v) => n.TestId = v);
 
     /// <summary>
     /// The name assistive technology reads.
@@ -69,7 +69,7 @@ public abstract unsafe partial class Node
     private string _accessibleName = "";
 
     /// <summary><see cref="AccessibleName"/>, to bind.</summary>
-    public static readonly Property<Node, string> AccessibleNameProperty = new(nameof(AccessibleName), static n => n.AccessibleName, static (n, v) => n.AccessibleName = v);
+    public static readonly NodeProperty<Node, string> AccessibleNameProperty = new(nameof(AccessibleName), static n => n.AccessibleName, static (n, v) => n.AccessibleName = v);
 
     /// <summary>
     /// More about the node, read after its name: what a field is for.
@@ -89,7 +89,7 @@ public abstract unsafe partial class Node
     private string _accessibleDescription = "";
 
     /// <summary><see cref="AccessibleDescription"/>, to bind.</summary>
-    public static readonly Property<Node, string> AccessibleDescriptionProperty = new(nameof(AccessibleDescription), static n => n.AccessibleDescription, static (n, v) => n.AccessibleDescription = v);
+    public static readonly NodeProperty<Node, string> AccessibleDescriptionProperty = new(nameof(AccessibleDescription), static n => n.AccessibleDescription, static (n, v) => n.AccessibleDescription = v);
 
     /// <summary>
     /// Its value as read out ("3 of 5", "50%"), for a control composed of others; empty: the widget's own.
@@ -109,7 +109,7 @@ public abstract unsafe partial class Node
     private string _accessibleValue = "";
 
     /// <summary><see cref="AccessibleValue"/>, to bind.</summary>
-    public static readonly Property<Node, string> AccessibleValueProperty = new(nameof(AccessibleValue), static n => n.AccessibleValue, static (n, v) => n.AccessibleValue = v);
+    public static readonly NodeProperty<Node, string> AccessibleValueProperty = new(nameof(AccessibleValue), static n => n.AccessibleValue, static (n, v) => n.AccessibleValue = v);
 
     /// <summary>
     /// Leaves the node, and what's in it, out of what assistive technology reads: decoration, or the parts of a control composed of others.
@@ -129,7 +129,7 @@ public abstract unsafe partial class Node
     private bool _isAccessibilityHidden = false;
 
     /// <summary><see cref="IsAccessibilityHidden"/>, to bind.</summary>
-    public static readonly Property<Node, bool> IsAccessibilityHiddenProperty = new(nameof(IsAccessibilityHidden), static n => n.IsAccessibilityHidden, static (n, v) => n.IsAccessibilityHidden = v);
+    public static readonly NodeProperty<Node, bool> IsAccessibilityHiddenProperty = new(nameof(IsAccessibilityHidden), static n => n.IsAccessibilityHidden, static (n, v) => n.IsAccessibilityHidden = v);
 
     /// <summary>Whether <c>MIMI_BOOL_PROPERTY_REPORTS_SIZE</c> is set: while its event, <c>NodeResized</c>, has handlers.</summary>
     private bool _isReportsSize;
@@ -169,7 +169,7 @@ public abstract unsafe partial class Node
     private TextAlign _textAlign = default;
 
     /// <summary><see cref="TextAlign"/>, to bind.</summary>
-    public static readonly Property<Node, TextAlign> TextAlignProperty = new(nameof(TextAlign), static n => n.TextAlign, static (n, v) => n.TextAlign = v);
+    public static readonly NodeProperty<Node, TextAlign> TextAlignProperty = new(nameof(TextAlign), static n => n.TextAlign, static (n, v) => n.TextAlign = v);
 
     /// <summary>
     /// A <c>MimiTextDirection</c>.
@@ -189,7 +189,7 @@ public abstract unsafe partial class Node
     private TextDirection _textDirection = default;
 
     /// <summary><see cref="TextDirection"/>, to bind.</summary>
-    public static readonly Property<Node, TextDirection> TextDirectionProperty = new(nameof(TextDirection), static n => n.TextDirection, static (n, v) => n.TextDirection = v);
+    public static readonly NodeProperty<Node, TextDirection> TextDirectionProperty = new(nameof(TextDirection), static n => n.TextDirection, static (n, v) => n.TextDirection = v);
 
     /// <summary>
     /// A node that reports it (<c>MIMI_BOOL_PROPERTY_REPORTS_SIZE</c>) was laid out at another size: sent once when the property is set, then on each change.
@@ -310,7 +310,7 @@ public unsafe partial class Container : Node, IEnumerable<Node>
     private bool _isHeader = false;
 
     /// <summary><see cref="IsHeader"/>, to bind.</summary>
-    public static readonly Property<Container, bool> IsHeaderProperty = new(nameof(IsHeader), static n => n.IsHeader, static (n, v) => n.IsHeader = v);
+    public static readonly NodeProperty<Container, bool> IsHeaderProperty = new(nameof(IsHeader), static n => n.IsHeader, static (n, v) => n.IsHeader = v);
 
     /// <summary>Whether <c>MIMI_BOOL_PROPERTY_CLICKABLE</c> is set: while its event, <c>Clicked</c>, has handlers.</summary>
     private bool _isClickable;
@@ -340,7 +340,7 @@ public unsafe partial class Container : Node, IEnumerable<Node>
     private bool _isSidebarPane = false;
 
     /// <summary><see cref="IsSidebarPane"/>, to bind.</summary>
-    public static readonly Property<Container, bool> IsSidebarPaneProperty = new(nameof(IsSidebarPane), static n => n.IsSidebarPane, static (n, v) => n.IsSidebarPane = v);
+    public static readonly NodeProperty<Container, bool> IsSidebarPaneProperty = new(nameof(IsSidebarPane), static n => n.IsSidebarPane, static (n, v) => n.IsSidebarPane = v);
 
     /// <summary>
     /// A container the pointer passes through, with everything in it, to what's under it.
@@ -360,7 +360,7 @@ public unsafe partial class Container : Node, IEnumerable<Node>
     private bool _isClickThrough = false;
 
     /// <summary><see cref="IsClickThrough"/>, to bind.</summary>
-    public static readonly Property<Container, bool> IsClickThroughProperty = new(nameof(IsClickThrough), static n => n.IsClickThrough, static (n, v) => n.IsClickThrough = v);
+    public static readonly NodeProperty<Container, bool> IsClickThroughProperty = new(nameof(IsClickThrough), static n => n.IsClickThrough, static (n, v) => n.IsClickThrough = v);
 
     /// <summary>Whether <c>MIMI_BOOL_PROPERTY_REPORTS_HOVER</c> is set: while its event, <c>HoverChanged</c>, has handlers.</summary>
     private bool _isReportsHover;
@@ -400,7 +400,7 @@ public unsafe partial class Container : Node, IEnumerable<Node>
     private HeaderEdge _headerEdge = default;
 
     /// <summary><see cref="HeaderEdge"/>, to bind.</summary>
-    public static readonly Property<Container, HeaderEdge> HeaderEdgeProperty = new(nameof(HeaderEdge), static n => n.HeaderEdge, static (n, v) => n.HeaderEdge = v);
+    public static readonly NodeProperty<Container, HeaderEdge> HeaderEdgeProperty = new(nameof(HeaderEdge), static n => n.HeaderEdge, static (n, v) => n.HeaderEdge = v);
 
     /// <summary>
     /// A button, a toggle button or a container that reports clicks (<c>MIMI_BOOL_PROPERTY_CLICKABLE</c>) was clicked.
@@ -583,7 +583,7 @@ public unsafe partial class TextBlock : Node
     private string _text = "";
 
     /// <summary><see cref="Text"/>, to bind.</summary>
-    public static readonly Property<TextBlock, string> TextProperty = new(nameof(Text), static n => n.Text, static (n, v) => n.Text = v);
+    public static readonly NodeProperty<TextBlock, string> TextProperty = new(nameof(Text), static n => n.Text, static (n, v) => n.Text = v);
 
     /// <summary>
     /// A text the user can select and copy. Set it before the text is in a window: a platform may not change it afterwards.
@@ -603,7 +603,7 @@ public unsafe partial class TextBlock : Node
     private bool _isSelectable = false;
 
     /// <summary><see cref="IsSelectable"/>, to bind.</summary>
-    public static readonly Property<TextBlock, bool> IsSelectableProperty = new(nameof(IsSelectable), static n => n.IsSelectable, static (n, v) => n.IsSelectable = v);
+    public static readonly NodeProperty<TextBlock, bool> IsSelectableProperty = new(nameof(IsSelectable), static n => n.IsSelectable, static (n, v) => n.IsSelectable = v);
 
     /// <summary>
     /// A text in italics.
@@ -623,7 +623,7 @@ public unsafe partial class TextBlock : Node
     private bool _isItalic = false;
 
     /// <summary><see cref="IsItalic"/>, to bind.</summary>
-    public static readonly Property<TextBlock, bool> IsItalicProperty = new(nameof(IsItalic), static n => n.IsItalic, static (n, v) => n.IsItalic = v);
+    public static readonly NodeProperty<TextBlock, bool> IsItalicProperty = new(nameof(IsItalic), static n => n.IsItalic, static (n, v) => n.IsItalic = v);
 
     /// <summary>
     /// A text's most lines, the last cut off with the platform's ellipsis; 0 shows them all.
@@ -643,7 +643,7 @@ public unsafe partial class TextBlock : Node
     private double _maxLines = 0;
 
     /// <summary><see cref="MaxLines"/>, to bind.</summary>
-    public static readonly Property<TextBlock, double> MaxLinesProperty = new(nameof(MaxLines), static n => n.MaxLines, static (n, v) => n.MaxLines = v);
+    public static readonly NodeProperty<TextBlock, double> MaxLinesProperty = new(nameof(MaxLines), static n => n.MaxLines, static (n, v) => n.MaxLines = v);
 
     /// <summary>
     /// A <c>MimiTextStyle</c>.
@@ -663,7 +663,7 @@ public unsafe partial class TextBlock : Node
     private TextStyle _textStyle = default;
 
     /// <summary><see cref="TextStyle"/>, to bind.</summary>
-    public static readonly Property<TextBlock, TextStyle> TextStyleProperty = new(nameof(TextStyle), static n => n.TextStyle, static (n, v) => n.TextStyle = v);
+    public static readonly NodeProperty<TextBlock, TextStyle> TextStyleProperty = new(nameof(TextStyle), static n => n.TextStyle, static (n, v) => n.TextStyle = v);
 
     /// <summary>
     /// A <c>MimiFontWeight</c>.
@@ -683,7 +683,7 @@ public unsafe partial class TextBlock : Node
     private FontWeight _fontWeight = default;
 
     /// <summary><see cref="FontWeight"/>, to bind.</summary>
-    public static readonly Property<TextBlock, FontWeight> FontWeightProperty = new(nameof(FontWeight), static n => n.FontWeight, static (n, v) => n.FontWeight = v);
+    public static readonly NodeProperty<TextBlock, FontWeight> FontWeightProperty = new(nameof(FontWeight), static n => n.FontWeight, static (n, v) => n.FontWeight = v);
 
     /// <summary>
     /// A <c>MimiTruncation</c>.
@@ -703,7 +703,7 @@ public unsafe partial class TextBlock : Node
     private Truncation _truncation = default;
 
     /// <summary><see cref="Truncation"/>, to bind.</summary>
-    public static readonly Property<TextBlock, Truncation> TruncationProperty = new(nameof(Truncation), static n => n.Truncation, static (n, v) => n.Truncation = v);
+    public static readonly NodeProperty<TextBlock, Truncation> TruncationProperty = new(nameof(Truncation), static n => n.Truncation, static (n, v) => n.Truncation = v);
 
     /// <summary>
     /// A text's or an icon's colour; an icon in full colour keeps its own.
@@ -723,7 +723,7 @@ public unsafe partial class TextBlock : Node
     private Color _textColor = default;
 
     /// <summary><see cref="TextColor"/>, to bind.</summary>
-    public static readonly Property<TextBlock, Color> TextColorProperty = new(nameof(TextColor), static n => n.TextColor, static (n, v) => n.TextColor = v);
+    public static readonly NodeProperty<TextBlock, Color> TextColorProperty = new(nameof(TextColor), static n => n.TextColor, static (n, v) => n.TextColor = v);
 
     /// <summary>
     /// The node took the keyboard focus, or lost it.
@@ -787,7 +787,7 @@ public unsafe partial class Button : Node
     private string _label = "";
 
     /// <summary><see cref="Label"/>, to bind.</summary>
-    public static readonly Property<Button, string> LabelProperty = new(nameof(Label), static n => n.Label, static (n, v) => n.Label = v);
+    public static readonly NodeProperty<Button, string> LabelProperty = new(nameof(Label), static n => n.Label, static (n, v) => n.Label = v);
 
     /// <summary>
     /// An icon's name in the platform's own set: an SF Symbol, a themed icon, a Segoe Fluent Icons glyph.
@@ -807,7 +807,7 @@ public unsafe partial class Button : Node
     private string _icon = "";
 
     /// <summary><see cref="Icon"/>, to bind.</summary>
-    public static readonly Property<Button, string> IconProperty = new(nameof(Icon), static n => n.Icon, static (n, v) => n.Icon = v);
+    public static readonly NodeProperty<Button, string> IconProperty = new(nameof(Icon), static n => n.Icon, static (n, v) => n.Icon = v);
 
     /// <summary>
     /// It takes input (nodes are enabled unless set false).
@@ -827,7 +827,7 @@ public unsafe partial class Button : Node
     private bool _isEnabled = true;
 
     /// <summary><see cref="IsEnabled"/>, to bind.</summary>
-    public static readonly Property<Button, bool> IsEnabledProperty = new(nameof(IsEnabled), static n => n.IsEnabled, static (n, v) => n.IsEnabled = v);
+    public static readonly NodeProperty<Button, bool> IsEnabledProperty = new(nameof(IsEnabled), static n => n.IsEnabled, static (n, v) => n.IsEnabled = v);
 
     /// <summary>
     /// A button shows only its icon; its caption stays its name.
@@ -847,7 +847,7 @@ public unsafe partial class Button : Node
     private bool _isIconOnly = false;
 
     /// <summary><see cref="IsIconOnly"/>, to bind.</summary>
-    public static readonly Property<Button, bool> IsIconOnlyProperty = new(nameof(IsIconOnly), static n => n.IsIconOnly, static (n, v) => n.IsIconOnly = v);
+    public static readonly NodeProperty<Button, bool> IsIconOnlyProperty = new(nameof(IsIconOnly), static n => n.IsIconOnly, static (n, v) => n.IsIconOnly = v);
 
     /// <summary>
     /// A <c>MimiButtonRole</c>.
@@ -867,7 +867,7 @@ public unsafe partial class Button : Node
     private ButtonRole _role = default;
 
     /// <summary><see cref="Role"/>, to bind.</summary>
-    public static readonly Property<Button, ButtonRole> RoleProperty = new(nameof(Role), static n => n.Role, static (n, v) => n.Role = v);
+    public static readonly NodeProperty<Button, ButtonRole> RoleProperty = new(nameof(Role), static n => n.Role, static (n, v) => n.Role = v);
 
     /// <summary>
     /// A <c>MimiButtonStyle</c>.
@@ -887,7 +887,7 @@ public unsafe partial class Button : Node
     private ButtonStyle _style = default;
 
     /// <summary><see cref="Style"/>, to bind.</summary>
-    public static readonly Property<Button, ButtonStyle> StyleProperty = new(nameof(Style), static n => n.Style, static (n, v) => n.Style = v);
+    public static readonly NodeProperty<Button, ButtonStyle> StyleProperty = new(nameof(Style), static n => n.Style, static (n, v) => n.Style = v);
 
     /// <summary>
     /// A text's or an icon's colour; an icon in full colour keeps its own.
@@ -907,7 +907,7 @@ public unsafe partial class Button : Node
     private Color _textColor = default;
 
     /// <summary><see cref="TextColor"/>, to bind.</summary>
-    public static readonly Property<Button, Color> TextColorProperty = new(nameof(TextColor), static n => n.TextColor, static (n, v) => n.TextColor = v);
+    public static readonly NodeProperty<Button, Color> TextColorProperty = new(nameof(TextColor), static n => n.TextColor, static (n, v) => n.TextColor = v);
 
     /// <summary>
     /// A button, a toggle button or a container that reports clicks (<c>MIMI_BOOL_PROPERTY_CLICKABLE</c>) was clicked.
@@ -1020,7 +1020,7 @@ public unsafe partial class ToggleButton : Node
     private string _label = "";
 
     /// <summary><see cref="Label"/>, to bind.</summary>
-    public static readonly Property<ToggleButton, string> LabelProperty = new(nameof(Label), static n => n.Label, static (n, v) => n.Label = v);
+    public static readonly NodeProperty<ToggleButton, string> LabelProperty = new(nameof(Label), static n => n.Label, static (n, v) => n.Label = v);
 
     /// <summary>
     /// An icon's name in the platform's own set: an SF Symbol, a themed icon, a Segoe Fluent Icons glyph.
@@ -1040,7 +1040,7 @@ public unsafe partial class ToggleButton : Node
     private string _icon = "";
 
     /// <summary><see cref="Icon"/>, to bind.</summary>
-    public static readonly Property<ToggleButton, string> IconProperty = new(nameof(Icon), static n => n.Icon, static (n, v) => n.Icon = v);
+    public static readonly NodeProperty<ToggleButton, string> IconProperty = new(nameof(Icon), static n => n.Icon, static (n, v) => n.Icon = v);
 
     /// <summary>
     /// It takes input (nodes are enabled unless set false).
@@ -1060,7 +1060,7 @@ public unsafe partial class ToggleButton : Node
     private bool _isEnabled = true;
 
     /// <summary><see cref="IsEnabled"/>, to bind.</summary>
-    public static readonly Property<ToggleButton, bool> IsEnabledProperty = new(nameof(IsEnabled), static n => n.IsEnabled, static (n, v) => n.IsEnabled = v);
+    public static readonly NodeProperty<ToggleButton, bool> IsEnabledProperty = new(nameof(IsEnabled), static n => n.IsEnabled, static (n, v) => n.IsEnabled = v);
 
     /// <summary>
     /// A checkbox, a switch or a toggle button is on.
@@ -1080,7 +1080,7 @@ public unsafe partial class ToggleButton : Node
     private bool _isChecked = false;
 
     /// <summary><see cref="IsChecked"/>, to bind.</summary>
-    public static readonly Property<ToggleButton, bool> IsCheckedProperty = new(nameof(IsChecked), static n => n.IsChecked, static (n, v) => n.IsChecked = v);
+    public static readonly NodeProperty<ToggleButton, bool> IsCheckedProperty = new(nameof(IsChecked), static n => n.IsChecked, static (n, v) => n.IsChecked = v);
 
     /// <summary>
     /// A button shows only its icon; its caption stays its name.
@@ -1100,7 +1100,7 @@ public unsafe partial class ToggleButton : Node
     private bool _isIconOnly = false;
 
     /// <summary><see cref="IsIconOnly"/>, to bind.</summary>
-    public static readonly Property<ToggleButton, bool> IsIconOnlyProperty = new(nameof(IsIconOnly), static n => n.IsIconOnly, static (n, v) => n.IsIconOnly = v);
+    public static readonly NodeProperty<ToggleButton, bool> IsIconOnlyProperty = new(nameof(IsIconOnly), static n => n.IsIconOnly, static (n, v) => n.IsIconOnly = v);
 
     /// <summary>
     /// A <c>MimiButtonStyle</c>.
@@ -1120,7 +1120,7 @@ public unsafe partial class ToggleButton : Node
     private ButtonStyle _style = default;
 
     /// <summary><see cref="Style"/>, to bind.</summary>
-    public static readonly Property<ToggleButton, ButtonStyle> StyleProperty = new(nameof(Style), static n => n.Style, static (n, v) => n.Style = v);
+    public static readonly NodeProperty<ToggleButton, ButtonStyle> StyleProperty = new(nameof(Style), static n => n.Style, static (n, v) => n.Style = v);
 
     /// <summary>
     /// A text's or an icon's colour; an icon in full colour keeps its own.
@@ -1140,7 +1140,7 @@ public unsafe partial class ToggleButton : Node
     private Color _textColor = default;
 
     /// <summary><see cref="TextColor"/>, to bind.</summary>
-    public static readonly Property<ToggleButton, Color> TextColorProperty = new(nameof(TextColor), static n => n.TextColor, static (n, v) => n.TextColor = v);
+    public static readonly NodeProperty<ToggleButton, Color> TextColorProperty = new(nameof(TextColor), static n => n.TextColor, static (n, v) => n.TextColor = v);
 
     /// <summary>
     /// A button, a toggle button or a container that reports clicks (<c>MIMI_BOOL_PROPERTY_CLICKABLE</c>) was clicked.
@@ -1273,7 +1273,7 @@ public unsafe partial class MenuButton : Node
     private string _label = "";
 
     /// <summary><see cref="Label"/>, to bind.</summary>
-    public static readonly Property<MenuButton, string> LabelProperty = new(nameof(Label), static n => n.Label, static (n, v) => n.Label = v);
+    public static readonly NodeProperty<MenuButton, string> LabelProperty = new(nameof(Label), static n => n.Label, static (n, v) => n.Label = v);
 
     /// <summary>
     /// An icon's name in the platform's own set: an SF Symbol, a themed icon, a Segoe Fluent Icons glyph.
@@ -1293,7 +1293,7 @@ public unsafe partial class MenuButton : Node
     private string _icon = "";
 
     /// <summary><see cref="Icon"/>, to bind.</summary>
-    public static readonly Property<MenuButton, string> IconProperty = new(nameof(Icon), static n => n.Icon, static (n, v) => n.Icon = v);
+    public static readonly NodeProperty<MenuButton, string> IconProperty = new(nameof(Icon), static n => n.Icon, static (n, v) => n.Icon = v);
 
     /// <summary>
     /// It takes input (nodes are enabled unless set false).
@@ -1313,7 +1313,7 @@ public unsafe partial class MenuButton : Node
     private bool _isEnabled = true;
 
     /// <summary><see cref="IsEnabled"/>, to bind.</summary>
-    public static readonly Property<MenuButton, bool> IsEnabledProperty = new(nameof(IsEnabled), static n => n.IsEnabled, static (n, v) => n.IsEnabled = v);
+    public static readonly NodeProperty<MenuButton, bool> IsEnabledProperty = new(nameof(IsEnabled), static n => n.IsEnabled, static (n, v) => n.IsEnabled = v);
 
     /// <summary>
     /// A button shows only its icon; its caption stays its name.
@@ -1333,7 +1333,7 @@ public unsafe partial class MenuButton : Node
     private bool _isIconOnly = false;
 
     /// <summary><see cref="IsIconOnly"/>, to bind.</summary>
-    public static readonly Property<MenuButton, bool> IsIconOnlyProperty = new(nameof(IsIconOnly), static n => n.IsIconOnly, static (n, v) => n.IsIconOnly = v);
+    public static readonly NodeProperty<MenuButton, bool> IsIconOnlyProperty = new(nameof(IsIconOnly), static n => n.IsIconOnly, static (n, v) => n.IsIconOnly = v);
 
     /// <summary>
     /// A <c>MimiButtonStyle</c>.
@@ -1353,7 +1353,7 @@ public unsafe partial class MenuButton : Node
     private ButtonStyle _style = default;
 
     /// <summary><see cref="Style"/>, to bind.</summary>
-    public static readonly Property<MenuButton, ButtonStyle> StyleProperty = new(nameof(Style), static n => n.Style, static (n, v) => n.Style = v);
+    public static readonly NodeProperty<MenuButton, ButtonStyle> StyleProperty = new(nameof(Style), static n => n.Style, static (n, v) => n.Style = v);
 
     /// <summary>
     /// The node took the keyboard focus, or lost it.
@@ -1422,7 +1422,7 @@ public unsafe partial class SplitButton : Node
     private string _label = "";
 
     /// <summary><see cref="Label"/>, to bind.</summary>
-    public static readonly Property<SplitButton, string> LabelProperty = new(nameof(Label), static n => n.Label, static (n, v) => n.Label = v);
+    public static readonly NodeProperty<SplitButton, string> LabelProperty = new(nameof(Label), static n => n.Label, static (n, v) => n.Label = v);
 
     /// <summary>
     /// An icon's name in the platform's own set: an SF Symbol, a themed icon, a Segoe Fluent Icons glyph.
@@ -1442,7 +1442,7 @@ public unsafe partial class SplitButton : Node
     private string _icon = "";
 
     /// <summary><see cref="Icon"/>, to bind.</summary>
-    public static readonly Property<SplitButton, string> IconProperty = new(nameof(Icon), static n => n.Icon, static (n, v) => n.Icon = v);
+    public static readonly NodeProperty<SplitButton, string> IconProperty = new(nameof(Icon), static n => n.Icon, static (n, v) => n.Icon = v);
 
     /// <summary>
     /// It takes input (nodes are enabled unless set false).
@@ -1462,7 +1462,7 @@ public unsafe partial class SplitButton : Node
     private bool _isEnabled = true;
 
     /// <summary><see cref="IsEnabled"/>, to bind.</summary>
-    public static readonly Property<SplitButton, bool> IsEnabledProperty = new(nameof(IsEnabled), static n => n.IsEnabled, static (n, v) => n.IsEnabled = v);
+    public static readonly NodeProperty<SplitButton, bool> IsEnabledProperty = new(nameof(IsEnabled), static n => n.IsEnabled, static (n, v) => n.IsEnabled = v);
 
     /// <summary>
     /// A button shows only its icon; its caption stays its name.
@@ -1482,7 +1482,7 @@ public unsafe partial class SplitButton : Node
     private bool _isIconOnly = false;
 
     /// <summary><see cref="IsIconOnly"/>, to bind.</summary>
-    public static readonly Property<SplitButton, bool> IsIconOnlyProperty = new(nameof(IsIconOnly), static n => n.IsIconOnly, static (n, v) => n.IsIconOnly = v);
+    public static readonly NodeProperty<SplitButton, bool> IsIconOnlyProperty = new(nameof(IsIconOnly), static n => n.IsIconOnly, static (n, v) => n.IsIconOnly = v);
 
     /// <summary>
     /// A <c>MimiButtonStyle</c>.
@@ -1502,7 +1502,7 @@ public unsafe partial class SplitButton : Node
     private ButtonStyle _style = default;
 
     /// <summary><see cref="Style"/>, to bind.</summary>
-    public static readonly Property<SplitButton, ButtonStyle> StyleProperty = new(nameof(Style), static n => n.Style, static (n, v) => n.Style = v);
+    public static readonly NodeProperty<SplitButton, ButtonStyle> StyleProperty = new(nameof(Style), static n => n.Style, static (n, v) => n.Style = v);
 
     /// <summary>
     /// A button, a toggle button or a container that reports clicks (<c>MIMI_BOOL_PROPERTY_CLICKABLE</c>) was clicked.
@@ -1615,7 +1615,7 @@ public unsafe partial class TextInput : Node
     private string _text = "";
 
     /// <summary><see cref="Text"/>, to bind.</summary>
-    public static readonly Property<TextInput, string> TextProperty = new(nameof(Text), static n => n.Text, static (n, v) => n.Text = v);
+    public static readonly NodeProperty<TextInput, string> TextProperty = new(nameof(Text), static n => n.Text, static (n, v) => n.Text = v);
 
     /// <summary>
     /// What a text field shows while it's empty.
@@ -1635,7 +1635,7 @@ public unsafe partial class TextInput : Node
     private string _placeholder = "";
 
     /// <summary><see cref="Placeholder"/>, to bind.</summary>
-    public static readonly Property<TextInput, string> PlaceholderProperty = new(nameof(Placeholder), static n => n.Placeholder, static (n, v) => n.Placeholder = v);
+    public static readonly NodeProperty<TextInput, string> PlaceholderProperty = new(nameof(Placeholder), static n => n.Placeholder, static (n, v) => n.Placeholder = v);
 
     /// <summary>
     /// What's wrong with a text field's text; empty: nothing.
@@ -1655,7 +1655,7 @@ public unsafe partial class TextInput : Node
     private string _error = "";
 
     /// <summary><see cref="Error"/>, to bind.</summary>
-    public static readonly Property<TextInput, string> ErrorProperty = new(nameof(Error), static n => n.Error, static (n, v) => n.Error = v);
+    public static readonly NodeProperty<TextInput, string> ErrorProperty = new(nameof(Error), static n => n.Error, static (n, v) => n.Error = v);
 
     /// <summary>
     /// It takes input (nodes are enabled unless set false).
@@ -1675,7 +1675,7 @@ public unsafe partial class TextInput : Node
     private bool _isEnabled = true;
 
     /// <summary><see cref="IsEnabled"/>, to bind.</summary>
-    public static readonly Property<TextInput, bool> IsEnabledProperty = new(nameof(IsEnabled), static n => n.IsEnabled, static (n, v) => n.IsEnabled = v);
+    public static readonly NodeProperty<TextInput, bool> IsEnabledProperty = new(nameof(IsEnabled), static n => n.IsEnabled, static (n, v) => n.IsEnabled = v);
 
     /// <summary>
     /// A text field or text area shows its text, which can be selected, but not edited.
@@ -1695,7 +1695,7 @@ public unsafe partial class TextInput : Node
     private bool _isReadOnly = false;
 
     /// <summary><see cref="IsReadOnly"/>, to bind.</summary>
-    public static readonly Property<TextInput, bool> IsReadOnlyProperty = new(nameof(IsReadOnly), static n => n.IsReadOnly, static (n, v) => n.IsReadOnly = v);
+    public static readonly NodeProperty<TextInput, bool> IsReadOnlyProperty = new(nameof(IsReadOnly), static n => n.IsReadOnly, static (n, v) => n.IsReadOnly = v);
 
     /// <summary>
     /// A <c>MimiTextStyle</c>.
@@ -1715,7 +1715,7 @@ public unsafe partial class TextInput : Node
     private TextStyle _textStyle = default;
 
     /// <summary><see cref="TextStyle"/>, to bind.</summary>
-    public static readonly Property<TextInput, TextStyle> TextStyleProperty = new(nameof(TextStyle), static n => n.TextStyle, static (n, v) => n.TextStyle = v);
+    public static readonly NodeProperty<TextInput, TextStyle> TextStyleProperty = new(nameof(TextStyle), static n => n.TextStyle, static (n, v) => n.TextStyle = v);
 
     /// <summary>
     /// A <c>MimiInputPurpose</c>.
@@ -1735,7 +1735,7 @@ public unsafe partial class TextInput : Node
     private InputPurpose _inputPurpose = default;
 
     /// <summary><see cref="InputPurpose"/>, to bind.</summary>
-    public static readonly Property<TextInput, InputPurpose> InputPurposeProperty = new(nameof(InputPurpose), static n => n.InputPurpose, static (n, v) => n.InputPurpose = v);
+    public static readonly NodeProperty<TextInput, InputPurpose> InputPurposeProperty = new(nameof(InputPurpose), static n => n.InputPurpose, static (n, v) => n.InputPurpose = v);
 
     /// <summary>
     /// The user changed a text field's text.
@@ -1843,7 +1843,7 @@ public unsafe partial class PasswordInput : Node
     private string _text = "";
 
     /// <summary><see cref="Text"/>, to bind.</summary>
-    public static readonly Property<PasswordInput, string> TextProperty = new(nameof(Text), static n => n.Text, static (n, v) => n.Text = v);
+    public static readonly NodeProperty<PasswordInput, string> TextProperty = new(nameof(Text), static n => n.Text, static (n, v) => n.Text = v);
 
     /// <summary>
     /// What a text field shows while it's empty.
@@ -1863,7 +1863,7 @@ public unsafe partial class PasswordInput : Node
     private string _placeholder = "";
 
     /// <summary><see cref="Placeholder"/>, to bind.</summary>
-    public static readonly Property<PasswordInput, string> PlaceholderProperty = new(nameof(Placeholder), static n => n.Placeholder, static (n, v) => n.Placeholder = v);
+    public static readonly NodeProperty<PasswordInput, string> PlaceholderProperty = new(nameof(Placeholder), static n => n.Placeholder, static (n, v) => n.Placeholder = v);
 
     /// <summary>
     /// What's wrong with a text field's text; empty: nothing.
@@ -1883,7 +1883,7 @@ public unsafe partial class PasswordInput : Node
     private string _error = "";
 
     /// <summary><see cref="Error"/>, to bind.</summary>
-    public static readonly Property<PasswordInput, string> ErrorProperty = new(nameof(Error), static n => n.Error, static (n, v) => n.Error = v);
+    public static readonly NodeProperty<PasswordInput, string> ErrorProperty = new(nameof(Error), static n => n.Error, static (n, v) => n.Error = v);
 
     /// <summary>
     /// It takes input (nodes are enabled unless set false).
@@ -1903,7 +1903,7 @@ public unsafe partial class PasswordInput : Node
     private bool _isEnabled = true;
 
     /// <summary><see cref="IsEnabled"/>, to bind.</summary>
-    public static readonly Property<PasswordInput, bool> IsEnabledProperty = new(nameof(IsEnabled), static n => n.IsEnabled, static (n, v) => n.IsEnabled = v);
+    public static readonly NodeProperty<PasswordInput, bool> IsEnabledProperty = new(nameof(IsEnabled), static n => n.IsEnabled, static (n, v) => n.IsEnabled = v);
 
     /// <summary>
     /// A <c>MimiTextStyle</c>.
@@ -1923,7 +1923,7 @@ public unsafe partial class PasswordInput : Node
     private TextStyle _textStyle = default;
 
     /// <summary><see cref="TextStyle"/>, to bind.</summary>
-    public static readonly Property<PasswordInput, TextStyle> TextStyleProperty = new(nameof(TextStyle), static n => n.TextStyle, static (n, v) => n.TextStyle = v);
+    public static readonly NodeProperty<PasswordInput, TextStyle> TextStyleProperty = new(nameof(TextStyle), static n => n.TextStyle, static (n, v) => n.TextStyle = v);
 
     /// <summary>
     /// The user changed a text field's text.
@@ -2023,7 +2023,7 @@ public unsafe partial class SearchInput : Node
     private string _text = "";
 
     /// <summary><see cref="Text"/>, to bind.</summary>
-    public static readonly Property<SearchInput, string> TextProperty = new(nameof(Text), static n => n.Text, static (n, v) => n.Text = v);
+    public static readonly NodeProperty<SearchInput, string> TextProperty = new(nameof(Text), static n => n.Text, static (n, v) => n.Text = v);
 
     /// <summary>
     /// What a text field shows while it's empty.
@@ -2043,7 +2043,7 @@ public unsafe partial class SearchInput : Node
     private string _placeholder = "";
 
     /// <summary><see cref="Placeholder"/>, to bind.</summary>
-    public static readonly Property<SearchInput, string> PlaceholderProperty = new(nameof(Placeholder), static n => n.Placeholder, static (n, v) => n.Placeholder = v);
+    public static readonly NodeProperty<SearchInput, string> PlaceholderProperty = new(nameof(Placeholder), static n => n.Placeholder, static (n, v) => n.Placeholder = v);
 
     /// <summary>
     /// It takes input (nodes are enabled unless set false).
@@ -2063,7 +2063,7 @@ public unsafe partial class SearchInput : Node
     private bool _isEnabled = true;
 
     /// <summary><see cref="IsEnabled"/>, to bind.</summary>
-    public static readonly Property<SearchInput, bool> IsEnabledProperty = new(nameof(IsEnabled), static n => n.IsEnabled, static (n, v) => n.IsEnabled = v);
+    public static readonly NodeProperty<SearchInput, bool> IsEnabledProperty = new(nameof(IsEnabled), static n => n.IsEnabled, static (n, v) => n.IsEnabled = v);
 
     /// <summary>
     /// A search field searches on Return (and when cleared), not as the user types.
@@ -2083,7 +2083,7 @@ public unsafe partial class SearchInput : Node
     private bool _searchesOnReturn = false;
 
     /// <summary><see cref="SearchesOnReturn"/>, to bind.</summary>
-    public static readonly Property<SearchInput, bool> SearchesOnReturnProperty = new(nameof(SearchesOnReturn), static n => n.SearchesOnReturn, static (n, v) => n.SearchesOnReturn = v);
+    public static readonly NodeProperty<SearchInput, bool> SearchesOnReturnProperty = new(nameof(SearchesOnReturn), static n => n.SearchesOnReturn, static (n, v) => n.SearchesOnReturn = v);
 
     /// <summary>
     /// A <c>MimiTextStyle</c>.
@@ -2103,7 +2103,7 @@ public unsafe partial class SearchInput : Node
     private TextStyle _textStyle = default;
 
     /// <summary><see cref="TextStyle"/>, to bind.</summary>
-    public static readonly Property<SearchInput, TextStyle> TextStyleProperty = new(nameof(TextStyle), static n => n.TextStyle, static (n, v) => n.TextStyle = v);
+    public static readonly NodeProperty<SearchInput, TextStyle> TextStyleProperty = new(nameof(TextStyle), static n => n.TextStyle, static (n, v) => n.TextStyle = v);
 
     /// <summary>
     /// The user changed a text field's text.
@@ -2249,7 +2249,7 @@ public unsafe partial class TextArea : Node
     private string _text = "";
 
     /// <summary><see cref="Text"/>, to bind.</summary>
-    public static readonly Property<TextArea, string> TextProperty = new(nameof(Text), static n => n.Text, static (n, v) => n.Text = v);
+    public static readonly NodeProperty<TextArea, string> TextProperty = new(nameof(Text), static n => n.Text, static (n, v) => n.Text = v);
 
     /// <summary>
     /// What a text field shows while it's empty.
@@ -2269,7 +2269,7 @@ public unsafe partial class TextArea : Node
     private string _placeholder = "";
 
     /// <summary><see cref="Placeholder"/>, to bind.</summary>
-    public static readonly Property<TextArea, string> PlaceholderProperty = new(nameof(Placeholder), static n => n.Placeholder, static (n, v) => n.Placeholder = v);
+    public static readonly NodeProperty<TextArea, string> PlaceholderProperty = new(nameof(Placeholder), static n => n.Placeholder, static (n, v) => n.Placeholder = v);
 
     /// <summary>
     /// What's wrong with a text field's text; empty: nothing.
@@ -2289,7 +2289,7 @@ public unsafe partial class TextArea : Node
     private string _error = "";
 
     /// <summary><see cref="Error"/>, to bind.</summary>
-    public static readonly Property<TextArea, string> ErrorProperty = new(nameof(Error), static n => n.Error, static (n, v) => n.Error = v);
+    public static readonly NodeProperty<TextArea, string> ErrorProperty = new(nameof(Error), static n => n.Error, static (n, v) => n.Error = v);
 
     /// <summary>
     /// It takes input (nodes are enabled unless set false).
@@ -2309,7 +2309,7 @@ public unsafe partial class TextArea : Node
     private bool _isEnabled = true;
 
     /// <summary><see cref="IsEnabled"/>, to bind.</summary>
-    public static readonly Property<TextArea, bool> IsEnabledProperty = new(nameof(IsEnabled), static n => n.IsEnabled, static (n, v) => n.IsEnabled = v);
+    public static readonly NodeProperty<TextArea, bool> IsEnabledProperty = new(nameof(IsEnabled), static n => n.IsEnabled, static (n, v) => n.IsEnabled = v);
 
     /// <summary>
     /// A text field or text area shows its text, which can be selected, but not edited.
@@ -2329,7 +2329,7 @@ public unsafe partial class TextArea : Node
     private bool _isReadOnly = false;
 
     /// <summary><see cref="IsReadOnly"/>, to bind.</summary>
-    public static readonly Property<TextArea, bool> IsReadOnlyProperty = new(nameof(IsReadOnly), static n => n.IsReadOnly, static (n, v) => n.IsReadOnly = v);
+    public static readonly NodeProperty<TextArea, bool> IsReadOnlyProperty = new(nameof(IsReadOnly), static n => n.IsReadOnly, static (n, v) => n.IsReadOnly = v);
 
     /// <summary>
     /// A text area's lines wrap to its width (they do unless set false).
@@ -2349,7 +2349,7 @@ public unsafe partial class TextArea : Node
     private bool _wrapsLines = true;
 
     /// <summary><see cref="WrapsLines"/>, to bind.</summary>
-    public static readonly Property<TextArea, bool> WrapsLinesProperty = new(nameof(WrapsLines), static n => n.WrapsLines, static (n, v) => n.WrapsLines = v);
+    public static readonly NodeProperty<TextArea, bool> WrapsLinesProperty = new(nameof(WrapsLines), static n => n.WrapsLines, static (n, v) => n.WrapsLines = v);
 
     /// <summary>
     /// A text area keeps its end in view as its text is set: a log.
@@ -2369,7 +2369,7 @@ public unsafe partial class TextArea : Node
     private bool _followsEnd = false;
 
     /// <summary><see cref="FollowsEnd"/>, to bind.</summary>
-    public static readonly Property<TextArea, bool> FollowsEndProperty = new(nameof(FollowsEnd), static n => n.FollowsEnd, static (n, v) => n.FollowsEnd = v);
+    public static readonly NodeProperty<TextArea, bool> FollowsEndProperty = new(nameof(FollowsEnd), static n => n.FollowsEnd, static (n, v) => n.FollowsEnd = v);
 
     /// <summary>
     /// How many lines tall a text area is at its natural size; it scrolls past them.
@@ -2389,7 +2389,7 @@ public unsafe partial class TextArea : Node
     private double _lines = 0;
 
     /// <summary><see cref="Lines"/>, to bind.</summary>
-    public static readonly Property<TextArea, double> LinesProperty = new(nameof(Lines), static n => n.Lines, static (n, v) => n.Lines = v);
+    public static readonly NodeProperty<TextArea, double> LinesProperty = new(nameof(Lines), static n => n.Lines, static (n, v) => n.Lines = v);
 
     /// <summary>
     /// A <c>MimiTextStyle</c>.
@@ -2409,7 +2409,7 @@ public unsafe partial class TextArea : Node
     private TextStyle _textStyle = default;
 
     /// <summary><see cref="TextStyle"/>, to bind.</summary>
-    public static readonly Property<TextArea, TextStyle> TextStyleProperty = new(nameof(TextStyle), static n => n.TextStyle, static (n, v) => n.TextStyle = v);
+    public static readonly NodeProperty<TextArea, TextStyle> TextStyleProperty = new(nameof(TextStyle), static n => n.TextStyle, static (n, v) => n.TextStyle = v);
 
     /// <summary>
     /// The user changed a text field's text.
@@ -2493,7 +2493,7 @@ public unsafe partial class CheckBox : Node
     private string _label = "";
 
     /// <summary><see cref="Label"/>, to bind.</summary>
-    public static readonly Property<CheckBox, string> LabelProperty = new(nameof(Label), static n => n.Label, static (n, v) => n.Label = v);
+    public static readonly NodeProperty<CheckBox, string> LabelProperty = new(nameof(Label), static n => n.Label, static (n, v) => n.Label = v);
 
     /// <summary>
     /// It takes input (nodes are enabled unless set false).
@@ -2513,7 +2513,7 @@ public unsafe partial class CheckBox : Node
     private bool _isEnabled = true;
 
     /// <summary><see cref="IsEnabled"/>, to bind.</summary>
-    public static readonly Property<CheckBox, bool> IsEnabledProperty = new(nameof(IsEnabled), static n => n.IsEnabled, static (n, v) => n.IsEnabled = v);
+    public static readonly NodeProperty<CheckBox, bool> IsEnabledProperty = new(nameof(IsEnabled), static n => n.IsEnabled, static (n, v) => n.IsEnabled = v);
 
     /// <summary>
     /// A checkbox, a switch or a toggle button is on.
@@ -2533,7 +2533,7 @@ public unsafe partial class CheckBox : Node
     private bool _isChecked = false;
 
     /// <summary><see cref="IsChecked"/>, to bind.</summary>
-    public static readonly Property<CheckBox, bool> IsCheckedProperty = new(nameof(IsChecked), static n => n.IsChecked, static (n, v) => n.IsChecked = v);
+    public static readonly NodeProperty<CheckBox, bool> IsCheckedProperty = new(nameof(IsChecked), static n => n.IsChecked, static (n, v) => n.IsChecked = v);
 
     /// <summary>
     /// A checkbox shows the mixed state (some of what it stands for is on), over <c>CHECKED</c>. A click leaves it wherever the platform lands; the app clears it then.
@@ -2553,7 +2553,7 @@ public unsafe partial class CheckBox : Node
     private bool _isMixed = false;
 
     /// <summary><see cref="IsMixed"/>, to bind.</summary>
-    public static readonly Property<CheckBox, bool> IsMixedProperty = new(nameof(IsMixed), static n => n.IsMixed, static (n, v) => n.IsMixed = v);
+    public static readonly NodeProperty<CheckBox, bool> IsMixedProperty = new(nameof(IsMixed), static n => n.IsMixed, static (n, v) => n.IsMixed = v);
 
     /// <summary>
     /// The user turned a checkbox, a switch or a toggle button on or off.
@@ -2637,7 +2637,7 @@ public unsafe partial class Switch : Node
     private string _label = "";
 
     /// <summary><see cref="Label"/>, to bind.</summary>
-    public static readonly Property<Switch, string> LabelProperty = new(nameof(Label), static n => n.Label, static (n, v) => n.Label = v);
+    public static readonly NodeProperty<Switch, string> LabelProperty = new(nameof(Label), static n => n.Label, static (n, v) => n.Label = v);
 
     /// <summary>
     /// It takes input (nodes are enabled unless set false).
@@ -2657,7 +2657,7 @@ public unsafe partial class Switch : Node
     private bool _isEnabled = true;
 
     /// <summary><see cref="IsEnabled"/>, to bind.</summary>
-    public static readonly Property<Switch, bool> IsEnabledProperty = new(nameof(IsEnabled), static n => n.IsEnabled, static (n, v) => n.IsEnabled = v);
+    public static readonly NodeProperty<Switch, bool> IsEnabledProperty = new(nameof(IsEnabled), static n => n.IsEnabled, static (n, v) => n.IsEnabled = v);
 
     /// <summary>
     /// A checkbox, a switch or a toggle button is on.
@@ -2677,7 +2677,7 @@ public unsafe partial class Switch : Node
     private bool _isChecked = false;
 
     /// <summary><see cref="IsChecked"/>, to bind.</summary>
-    public static readonly Property<Switch, bool> IsCheckedProperty = new(nameof(IsChecked), static n => n.IsChecked, static (n, v) => n.IsChecked = v);
+    public static readonly NodeProperty<Switch, bool> IsCheckedProperty = new(nameof(IsChecked), static n => n.IsChecked, static (n, v) => n.IsChecked = v);
 
     /// <summary>
     /// The user turned a checkbox, a switch or a toggle button on or off.
@@ -2760,7 +2760,7 @@ public unsafe partial class Select : Node
     private string _label = "";
 
     /// <summary><see cref="Label"/>, to bind.</summary>
-    public static readonly Property<Select, string> LabelProperty = new(nameof(Label), static n => n.Label, static (n, v) => n.Label = v);
+    public static readonly NodeProperty<Select, string> LabelProperty = new(nameof(Label), static n => n.Label, static (n, v) => n.Label = v);
 
     /// <summary>
     /// It takes input (nodes are enabled unless set false).
@@ -2780,7 +2780,7 @@ public unsafe partial class Select : Node
     private bool _isEnabled = true;
 
     /// <summary><see cref="IsEnabled"/>, to bind.</summary>
-    public static readonly Property<Select, bool> IsEnabledProperty = new(nameof(IsEnabled), static n => n.IsEnabled, static (n, v) => n.IsEnabled = v);
+    public static readonly NodeProperty<Select, bool> IsEnabledProperty = new(nameof(IsEnabled), static n => n.IsEnabled, static (n, v) => n.IsEnabled = v);
 
     /// <summary>
     /// A drop-down's or radio group's options, in order.
@@ -2800,7 +2800,7 @@ public unsafe partial class Select : Node
     private IReadOnlyList<string> _options = [];
 
     /// <summary><see cref="Options"/>, to bind.</summary>
-    public static readonly Property<Select, IReadOnlyList<string>> OptionsProperty = new(nameof(Options), static n => n.Options, static (n, v) => n.Options = v);
+    public static readonly NodeProperty<Select, IReadOnlyList<string>> OptionsProperty = new(nameof(Options), static n => n.Options, static (n, v) => n.Options = v);
 
     /// <summary>
     /// The chosen option, tab or document tab.
@@ -2820,7 +2820,7 @@ public unsafe partial class Select : Node
     private int _selectedIndex = 0;
 
     /// <summary><see cref="SelectedIndex"/>, to bind.</summary>
-    public static readonly Property<Select, int> SelectedIndexProperty = new(nameof(SelectedIndex), static n => n.SelectedIndex, static (n, v) => n.SelectedIndex = v);
+    public static readonly NodeProperty<Select, int> SelectedIndexProperty = new(nameof(SelectedIndex), static n => n.SelectedIndex, static (n, v) => n.SelectedIndex = v);
 
     /// <summary>
     /// The user chose an option of a drop-down or a radio group, a tab, or a document tab: <c>index</c> is which.
@@ -2901,7 +2901,7 @@ public unsafe partial class RadioGroup : Node
     private string _label = "";
 
     /// <summary><see cref="Label"/>, to bind.</summary>
-    public static readonly Property<RadioGroup, string> LabelProperty = new(nameof(Label), static n => n.Label, static (n, v) => n.Label = v);
+    public static readonly NodeProperty<RadioGroup, string> LabelProperty = new(nameof(Label), static n => n.Label, static (n, v) => n.Label = v);
 
     /// <summary>
     /// It takes input (nodes are enabled unless set false).
@@ -2921,7 +2921,7 @@ public unsafe partial class RadioGroup : Node
     private bool _isEnabled = true;
 
     /// <summary><see cref="IsEnabled"/>, to bind.</summary>
-    public static readonly Property<RadioGroup, bool> IsEnabledProperty = new(nameof(IsEnabled), static n => n.IsEnabled, static (n, v) => n.IsEnabled = v);
+    public static readonly NodeProperty<RadioGroup, bool> IsEnabledProperty = new(nameof(IsEnabled), static n => n.IsEnabled, static (n, v) => n.IsEnabled = v);
 
     /// <summary>
     /// A drop-down's or radio group's options, in order.
@@ -2941,7 +2941,7 @@ public unsafe partial class RadioGroup : Node
     private IReadOnlyList<string> _options = [];
 
     /// <summary><see cref="Options"/>, to bind.</summary>
-    public static readonly Property<RadioGroup, IReadOnlyList<string>> OptionsProperty = new(nameof(Options), static n => n.Options, static (n, v) => n.Options = v);
+    public static readonly NodeProperty<RadioGroup, IReadOnlyList<string>> OptionsProperty = new(nameof(Options), static n => n.Options, static (n, v) => n.Options = v);
 
     /// <summary>
     /// The chosen option, tab or document tab.
@@ -2961,7 +2961,7 @@ public unsafe partial class RadioGroup : Node
     private int _selectedIndex = 0;
 
     /// <summary><see cref="SelectedIndex"/>, to bind.</summary>
-    public static readonly Property<RadioGroup, int> SelectedIndexProperty = new(nameof(SelectedIndex), static n => n.SelectedIndex, static (n, v) => n.SelectedIndex = v);
+    public static readonly NodeProperty<RadioGroup, int> SelectedIndexProperty = new(nameof(SelectedIndex), static n => n.SelectedIndex, static (n, v) => n.SelectedIndex = v);
 
     /// <summary>
     /// The user chose an option of a drop-down or a radio group, a tab, or a document tab: <c>index</c> is which.
@@ -3042,7 +3042,7 @@ public unsafe partial class Slider : Node
     private string _label = "";
 
     /// <summary><see cref="Label"/>, to bind.</summary>
-    public static readonly Property<Slider, string> LabelProperty = new(nameof(Label), static n => n.Label, static (n, v) => n.Label = v);
+    public static readonly NodeProperty<Slider, string> LabelProperty = new(nameof(Label), static n => n.Label, static (n, v) => n.Label = v);
 
     /// <summary>
     /// It takes input (nodes are enabled unless set false).
@@ -3062,7 +3062,7 @@ public unsafe partial class Slider : Node
     private bool _isEnabled = true;
 
     /// <summary><see cref="IsEnabled"/>, to bind.</summary>
-    public static readonly Property<Slider, bool> IsEnabledProperty = new(nameof(IsEnabled), static n => n.IsEnabled, static (n, v) => n.IsEnabled = v);
+    public static readonly NodeProperty<Slider, bool> IsEnabledProperty = new(nameof(IsEnabled), static n => n.IsEnabled, static (n, v) => n.IsEnabled = v);
 
     /// <summary>
     /// A progress bar's, a slider's or a number field's value; a split's first pane's length, in points.
@@ -3082,7 +3082,7 @@ public unsafe partial class Slider : Node
     private double _value = 0;
 
     /// <summary><see cref="Value"/>, to bind.</summary>
-    public static readonly Property<Slider, double> ValueProperty = new(nameof(Value), static n => n.Value, static (n, v) => n.Value = v);
+    public static readonly NodeProperty<Slider, double> ValueProperty = new(nameof(Value), static n => n.Value, static (n, v) => n.Value = v);
 
     /// <summary>
     /// A <c>MimiOrientation</c>.
@@ -3102,7 +3102,7 @@ public unsafe partial class Slider : Node
     private Orientation _orientation = default;
 
     /// <summary><see cref="Orientation"/>, to bind.</summary>
-    public static readonly Property<Slider, Orientation> OrientationProperty = new(nameof(Orientation), static n => n.Orientation, static (n, v) => n.Orientation = v);
+    public static readonly NodeProperty<Slider, Orientation> OrientationProperty = new(nameof(Orientation), static n => n.Orientation, static (n, v) => n.Orientation = v);
 
     /// <summary>
     /// The user changed a slider's or a number field's value.
@@ -3183,7 +3183,7 @@ public unsafe partial class NumberInput : Node
     private string _label = "";
 
     /// <summary><see cref="Label"/>, to bind.</summary>
-    public static readonly Property<NumberInput, string> LabelProperty = new(nameof(Label), static n => n.Label, static (n, v) => n.Label = v);
+    public static readonly NodeProperty<NumberInput, string> LabelProperty = new(nameof(Label), static n => n.Label, static (n, v) => n.Label = v);
 
     /// <summary>
     /// It takes input (nodes are enabled unless set false).
@@ -3203,7 +3203,7 @@ public unsafe partial class NumberInput : Node
     private bool _isEnabled = true;
 
     /// <summary><see cref="IsEnabled"/>, to bind.</summary>
-    public static readonly Property<NumberInput, bool> IsEnabledProperty = new(nameof(IsEnabled), static n => n.IsEnabled, static (n, v) => n.IsEnabled = v);
+    public static readonly NodeProperty<NumberInput, bool> IsEnabledProperty = new(nameof(IsEnabled), static n => n.IsEnabled, static (n, v) => n.IsEnabled = v);
 
     /// <summary>
     /// A number field goes from its maximum to its minimum when stepped past it, and back.
@@ -3223,7 +3223,7 @@ public unsafe partial class NumberInput : Node
     private bool _wrapsAround = false;
 
     /// <summary><see cref="WrapsAround"/>, to bind.</summary>
-    public static readonly Property<NumberInput, bool> WrapsAroundProperty = new(nameof(WrapsAround), static n => n.WrapsAround, static (n, v) => n.WrapsAround = v);
+    public static readonly NodeProperty<NumberInput, bool> WrapsAroundProperty = new(nameof(WrapsAround), static n => n.WrapsAround, static (n, v) => n.WrapsAround = v);
 
     /// <summary>
     /// A progress bar's, a slider's or a number field's value; a split's first pane's length, in points.
@@ -3243,7 +3243,7 @@ public unsafe partial class NumberInput : Node
     private double _value = 0;
 
     /// <summary><see cref="Value"/>, to bind.</summary>
-    public static readonly Property<NumberInput, double> ValueProperty = new(nameof(Value), static n => n.Value, static (n, v) => n.Value = v);
+    public static readonly NodeProperty<NumberInput, double> ValueProperty = new(nameof(Value), static n => n.Value, static (n, v) => n.Value = v);
 
     /// <summary>
     /// The user changed a slider's or a number field's value.
@@ -3324,7 +3324,7 @@ public unsafe partial class ColorWell : Node
     private string _label = "";
 
     /// <summary><see cref="Label"/>, to bind.</summary>
-    public static readonly Property<ColorWell, string> LabelProperty = new(nameof(Label), static n => n.Label, static (n, v) => n.Label = v);
+    public static readonly NodeProperty<ColorWell, string> LabelProperty = new(nameof(Label), static n => n.Label, static (n, v) => n.Label = v);
 
     /// <summary>
     /// It takes input (nodes are enabled unless set false).
@@ -3344,7 +3344,7 @@ public unsafe partial class ColorWell : Node
     private bool _isEnabled = true;
 
     /// <summary><see cref="IsEnabled"/>, to bind.</summary>
-    public static readonly Property<ColorWell, bool> IsEnabledProperty = new(nameof(IsEnabled), static n => n.IsEnabled, static (n, v) => n.IsEnabled = v);
+    public static readonly NodeProperty<ColorWell, bool> IsEnabledProperty = new(nameof(IsEnabled), static n => n.IsEnabled, static (n, v) => n.IsEnabled = v);
 
     /// <summary>
     /// A colour well's colour: fixed, its alpha ignored.
@@ -3364,7 +3364,7 @@ public unsafe partial class ColorWell : Node
     private Color _color = default;
 
     /// <summary><see cref="Color"/>, to bind.</summary>
-    public static readonly Property<ColorWell, Color> ColorProperty = new(nameof(Color), static n => n.Color, static (n, v) => n.Color = v);
+    public static readonly NodeProperty<ColorWell, Color> ColorProperty = new(nameof(Color), static n => n.Color, static (n, v) => n.Color = v);
 
     /// <summary>
     /// The user chose a colour in a colour well.
@@ -3445,7 +3445,7 @@ public unsafe partial class ProgressBar : Node
     private string _label = "";
 
     /// <summary><see cref="Label"/>, to bind.</summary>
-    public static readonly Property<ProgressBar, string> LabelProperty = new(nameof(Label), static n => n.Label, static (n, v) => n.Label = v);
+    public static readonly NodeProperty<ProgressBar, string> LabelProperty = new(nameof(Label), static n => n.Label, static (n, v) => n.Label = v);
 
     /// <summary>
     /// How far along a progress bar is, from 0 to 1 (clamped); NaN or a negative value: not known, an indeterminate bar the platform animates.
@@ -3465,7 +3465,7 @@ public unsafe partial class ProgressBar : Node
     private double _value = 0;
 
     /// <summary><see cref="Value"/>, to bind.</summary>
-    public static readonly Property<ProgressBar, double> ValueProperty = new(nameof(Value), static n => n.Value, static (n, v) => n.Value = v);
+    public static readonly NodeProperty<ProgressBar, double> ValueProperty = new(nameof(Value), static n => n.Value, static (n, v) => n.Value = v);
 
     /// <summary>
     /// The node took the keyboard focus, or lost it.
@@ -3526,7 +3526,7 @@ public unsafe partial class Spinner : Node
     private string _label = "";
 
     /// <summary><see cref="Label"/>, to bind.</summary>
-    public static readonly Property<Spinner, string> LabelProperty = new(nameof(Label), static n => n.Label, static (n, v) => n.Label = v);
+    public static readonly NodeProperty<Spinner, string> LabelProperty = new(nameof(Label), static n => n.Label, static (n, v) => n.Label = v);
 
     /// <summary>
     /// A spinner spins. Stopped, it shows nothing but keeps its place.
@@ -3546,7 +3546,7 @@ public unsafe partial class Spinner : Node
     private bool _isRunning = false;
 
     /// <summary><see cref="IsRunning"/>, to bind.</summary>
-    public static readonly Property<Spinner, bool> IsRunningProperty = new(nameof(IsRunning), static n => n.IsRunning, static (n, v) => n.IsRunning = v);
+    public static readonly NodeProperty<Spinner, bool> IsRunningProperty = new(nameof(IsRunning), static n => n.IsRunning, static (n, v) => n.IsRunning = v);
 
     /// <summary>
     /// The node took the keyboard focus, or lost it.
@@ -3607,7 +3607,7 @@ public unsafe partial class Separator : Node
     private Orientation _orientation = default;
 
     /// <summary><see cref="Orientation"/>, to bind.</summary>
-    public static readonly Property<Separator, Orientation> OrientationProperty = new(nameof(Orientation), static n => n.Orientation, static (n, v) => n.Orientation = v);
+    public static readonly NodeProperty<Separator, Orientation> OrientationProperty = new(nameof(Orientation), static n => n.Orientation, static (n, v) => n.Orientation = v);
 
     /// <summary>
     /// The node took the keyboard focus, or lost it.
@@ -3668,7 +3668,7 @@ public unsafe partial class Image : Node
     private string _label = "";
 
     /// <summary><see cref="Label"/>, to bind.</summary>
-    public static readonly Property<Image, string> LabelProperty = new(nameof(Label), static n => n.Label, static (n, v) => n.Label = v);
+    public static readonly NodeProperty<Image, string> LabelProperty = new(nameof(Label), static n => n.Label, static (n, v) => n.Label = v);
 
     /// <summary>
     /// The image file an image shows, decoded by the platform: PNG and JPEG everywhere, other formats where the platform reads them. It's read when set; set it again to read a file that changed. Pixels in memory are <c>mimiSetImagePixels</c>'.
@@ -3688,7 +3688,7 @@ public unsafe partial class Image : Node
     private string _file = "";
 
     /// <summary><see cref="File"/>, to bind.</summary>
-    public static readonly Property<Image, string> FileProperty = new(nameof(File), static n => n.File, static (n, v) => n.File = v);
+    public static readonly NodeProperty<Image, string> FileProperty = new(nameof(File), static n => n.File, static (n, v) => n.File = v);
 
     /// <summary>
     /// A <c>MimiImageFit</c>.
@@ -3708,7 +3708,7 @@ public unsafe partial class Image : Node
     private ImageFit _imageFit = default;
 
     /// <summary><see cref="ImageFit"/>, to bind.</summary>
-    public static readonly Property<Image, ImageFit> ImageFitProperty = new(nameof(ImageFit), static n => n.ImageFit, static (n, v) => n.ImageFit = v);
+    public static readonly NodeProperty<Image, ImageFit> ImageFitProperty = new(nameof(ImageFit), static n => n.ImageFit, static (n, v) => n.ImageFit = v);
 
     /// <summary>
     /// The node took the keyboard focus, or lost it.
@@ -3779,7 +3779,7 @@ public unsafe partial class SymbolIcon : Node
     private string _label = "";
 
     /// <summary><see cref="Label"/>, to bind.</summary>
-    public static readonly Property<SymbolIcon, string> LabelProperty = new(nameof(Label), static n => n.Label, static (n, v) => n.Label = v);
+    public static readonly NodeProperty<SymbolIcon, string> LabelProperty = new(nameof(Label), static n => n.Label, static (n, v) => n.Label = v);
 
     /// <summary>
     /// An icon's name in the platform's own set: an SF Symbol, a themed icon, a Segoe Fluent Icons glyph.
@@ -3799,7 +3799,7 @@ public unsafe partial class SymbolIcon : Node
     private string _icon = "";
 
     /// <summary><see cref="Icon"/>, to bind.</summary>
-    public static readonly Property<SymbolIcon, string> IconProperty = new(nameof(Icon), static n => n.Icon, static (n, v) => n.Icon = v);
+    public static readonly NodeProperty<SymbolIcon, string> IconProperty = new(nameof(Icon), static n => n.Icon, static (n, v) => n.Icon = v);
 
     /// <summary>
     /// An icon's size, in points.
@@ -3819,7 +3819,7 @@ public unsafe partial class SymbolIcon : Node
     private double _iconSize = 0;
 
     /// <summary><see cref="IconSize"/>, to bind.</summary>
-    public static readonly Property<SymbolIcon, double> IconSizeProperty = new(nameof(IconSize), static n => n.IconSize, static (n, v) => n.IconSize = v);
+    public static readonly NodeProperty<SymbolIcon, double> IconSizeProperty = new(nameof(IconSize), static n => n.IconSize, static (n, v) => n.IconSize = v);
 
     /// <summary>
     /// A text's or an icon's colour; an icon in full colour keeps its own.
@@ -3839,7 +3839,7 @@ public unsafe partial class SymbolIcon : Node
     private Color _textColor = default;
 
     /// <summary><see cref="TextColor"/>, to bind.</summary>
-    public static readonly Property<SymbolIcon, Color> TextColorProperty = new(nameof(TextColor), static n => n.TextColor, static (n, v) => n.TextColor = v);
+    public static readonly NodeProperty<SymbolIcon, Color> TextColorProperty = new(nameof(TextColor), static n => n.TextColor, static (n, v) => n.TextColor = v);
 
     /// <summary>
     /// The node took the keyboard focus, or lost it.
@@ -3910,7 +3910,7 @@ public unsafe partial class FileIcon : Node
     private string _label = "";
 
     /// <summary><see cref="Label"/>, to bind.</summary>
-    public static readonly Property<FileIcon, string> LabelProperty = new(nameof(Label), static n => n.Label, static (n, v) => n.Label = v);
+    public static readonly NodeProperty<FileIcon, string> LabelProperty = new(nameof(Label), static n => n.Label, static (n, v) => n.Label = v);
 
     /// <summary>
     /// The file or folder a file icon shows the icon of.
@@ -3930,7 +3930,7 @@ public unsafe partial class FileIcon : Node
     private string _path = "";
 
     /// <summary><see cref="Path"/>, to bind.</summary>
-    public static readonly Property<FileIcon, string> PathProperty = new(nameof(Path), static n => n.Path, static (n, v) => n.Path = v);
+    public static readonly NodeProperty<FileIcon, string> PathProperty = new(nameof(Path), static n => n.Path, static (n, v) => n.Path = v);
 
     /// <summary>
     /// A file icon shows a preview of what's in the file, where the platform makes one.
@@ -3950,7 +3950,7 @@ public unsafe partial class FileIcon : Node
     private bool _showsThumbnail = false;
 
     /// <summary><see cref="ShowsThumbnail"/>, to bind.</summary>
-    public static readonly Property<FileIcon, bool> ShowsThumbnailProperty = new(nameof(ShowsThumbnail), static n => n.ShowsThumbnail, static (n, v) => n.ShowsThumbnail = v);
+    public static readonly NodeProperty<FileIcon, bool> ShowsThumbnailProperty = new(nameof(ShowsThumbnail), static n => n.ShowsThumbnail, static (n, v) => n.ShowsThumbnail = v);
 
     /// <summary>
     /// An icon's size, in points.
@@ -3970,7 +3970,7 @@ public unsafe partial class FileIcon : Node
     private double _iconSize = 0;
 
     /// <summary><see cref="IconSize"/>, to bind.</summary>
-    public static readonly Property<FileIcon, double> IconSizeProperty = new(nameof(IconSize), static n => n.IconSize, static (n, v) => n.IconSize = v);
+    public static readonly NodeProperty<FileIcon, double> IconSizeProperty = new(nameof(IconSize), static n => n.IconSize, static (n, v) => n.IconSize = v);
 
     /// <summary>
     /// A <c>MimiFileLookup</c>.
@@ -3990,7 +3990,7 @@ public unsafe partial class FileIcon : Node
     private FileLookup _fileLookup = default;
 
     /// <summary><see cref="FileLookup"/>, to bind.</summary>
-    public static readonly Property<FileIcon, FileLookup> FileLookupProperty = new(nameof(FileLookup), static n => n.FileLookup, static (n, v) => n.FileLookup = v);
+    public static readonly NodeProperty<FileIcon, FileLookup> FileLookupProperty = new(nameof(FileLookup), static n => n.FileLookup, static (n, v) => n.FileLookup = v);
 
     /// <summary>
     /// The node took the keyboard focus, or lost it.
@@ -4056,7 +4056,7 @@ public unsafe partial class Group : Node, IEnumerable<Node>
     private string _title = "";
 
     /// <summary><see cref="Title"/>, to bind.</summary>
-    public static readonly Property<Group, string> TitleProperty = new(nameof(Title), static n => n.Title, static (n, v) => n.Title = v);
+    public static readonly NodeProperty<Group, string> TitleProperty = new(nameof(Title), static n => n.Title, static (n, v) => n.Title = v);
 
     /// <summary>Whether <c>MIMI_BOOL_PROPERTY_CLICKABLE</c> is set: while its event, <c>Clicked</c>, has handlers.</summary>
     private bool _isClickable;
@@ -4268,7 +4268,7 @@ public unsafe partial class SplitView : Node, IEnumerable<Node>
     private double _value = 0;
 
     /// <summary><see cref="Value"/>, to bind.</summary>
-    public static readonly Property<SplitView, double> ValueProperty = new(nameof(Value), static n => n.Value, static (n, v) => n.Value = v);
+    public static readonly NodeProperty<SplitView, double> ValueProperty = new(nameof(Value), static n => n.Value, static (n, v) => n.Value = v);
 
     /// <summary>
     /// A <c>MimiOrientation</c>.
@@ -4288,7 +4288,7 @@ public unsafe partial class SplitView : Node, IEnumerable<Node>
     private Orientation _orientation = default;
 
     /// <summary><see cref="Orientation"/>, to bind.</summary>
-    public static readonly Property<SplitView, Orientation> OrientationProperty = new(nameof(Orientation), static n => n.Orientation, static (n, v) => n.Orientation = v);
+    public static readonly NodeProperty<SplitView, Orientation> OrientationProperty = new(nameof(Orientation), static n => n.Orientation, static (n, v) => n.Orientation = v);
 
     /// <summary>
     /// The user changed a slider's or a number field's value.
@@ -4388,7 +4388,7 @@ public unsafe partial class TabView : Node, IEnumerable<Node>
     private TabsStyle _tabsStyle = default;
 
     /// <summary><see cref="TabsStyle"/>, to bind.</summary>
-    public static readonly Property<TabView, TabsStyle> TabsStyleProperty = new(nameof(TabsStyle), static n => n.TabsStyle, static (n, v) => n.TabsStyle = v);
+    public static readonly NodeProperty<TabView, TabsStyle> TabsStyleProperty = new(nameof(TabsStyle), static n => n.TabsStyle, static (n, v) => n.TabsStyle = v);
 
     /// <summary>
     /// A tab view's or document tabs' titles, in order: one per page for a tab view (those past its pages wait for theirs).
@@ -4408,7 +4408,7 @@ public unsafe partial class TabView : Node, IEnumerable<Node>
     private IReadOnlyList<string> _tabTitles = [];
 
     /// <summary><see cref="TabTitles"/>, to bind.</summary>
-    public static readonly Property<TabView, IReadOnlyList<string>> TabTitlesProperty = new(nameof(TabTitles), static n => n.TabTitles, static (n, v) => n.TabTitles = v);
+    public static readonly NodeProperty<TabView, IReadOnlyList<string>> TabTitlesProperty = new(nameof(TabTitles), static n => n.TabTitles, static (n, v) => n.TabTitles = v);
 
     /// <summary>
     /// A tab view's icons, a name in the platform's own set per tab, in order (an empty one: none), where the platform's tabs show one.
@@ -4428,7 +4428,7 @@ public unsafe partial class TabView : Node, IEnumerable<Node>
     private IReadOnlyList<string> _tabIcons = [];
 
     /// <summary><see cref="TabIcons"/>, to bind.</summary>
-    public static readonly Property<TabView, IReadOnlyList<string>> TabIconsProperty = new(nameof(TabIcons), static n => n.TabIcons, static (n, v) => n.TabIcons = v);
+    public static readonly NodeProperty<TabView, IReadOnlyList<string>> TabIconsProperty = new(nameof(TabIcons), static n => n.TabIcons, static (n, v) => n.TabIcons = v);
 
     /// <summary>
     /// The chosen option, tab or document tab.
@@ -4448,7 +4448,7 @@ public unsafe partial class TabView : Node, IEnumerable<Node>
     private int _selectedIndex = 0;
 
     /// <summary><see cref="SelectedIndex"/>, to bind.</summary>
-    public static readonly Property<TabView, int> SelectedIndexProperty = new(nameof(SelectedIndex), static n => n.SelectedIndex, static (n, v) => n.SelectedIndex = v);
+    public static readonly NodeProperty<TabView, int> SelectedIndexProperty = new(nameof(SelectedIndex), static n => n.SelectedIndex, static (n, v) => n.SelectedIndex = v);
 
     /// <summary>
     /// The user chose an option of a drop-down or a radio group, a tab, or a document tab: <c>index</c> is which.
@@ -4548,7 +4548,7 @@ public unsafe partial class DocumentTabs : Node
     private bool _canCloseTabs = false;
 
     /// <summary><see cref="CanCloseTabs"/>, to bind.</summary>
-    public static readonly Property<DocumentTabs, bool> CanCloseTabsProperty = new(nameof(CanCloseTabs), static n => n.CanCloseTabs, static (n, v) => n.CanCloseTabs = v);
+    public static readonly NodeProperty<DocumentTabs, bool> CanCloseTabsProperty = new(nameof(CanCloseTabs), static n => n.CanCloseTabs, static (n, v) => n.CanCloseTabs = v);
 
     /// <summary>
     /// Document tabs the user can drag to another place.
@@ -4568,7 +4568,7 @@ public unsafe partial class DocumentTabs : Node
     private bool _canReorderTabs = false;
 
     /// <summary><see cref="CanReorderTabs"/>, to bind.</summary>
-    public static readonly Property<DocumentTabs, bool> CanReorderTabsProperty = new(nameof(CanReorderTabs), static n => n.CanReorderTabs, static (n, v) => n.CanReorderTabs = v);
+    public static readonly NodeProperty<DocumentTabs, bool> CanReorderTabsProperty = new(nameof(CanReorderTabs), static n => n.CanReorderTabs, static (n, v) => n.CanReorderTabs = v);
 
     /// <summary>
     /// Document tabs' new-tab button.
@@ -4588,7 +4588,7 @@ public unsafe partial class DocumentTabs : Node
     private bool _showsNewTabButton = false;
 
     /// <summary><see cref="ShowsNewTabButton"/>, to bind.</summary>
-    public static readonly Property<DocumentTabs, bool> ShowsNewTabButtonProperty = new(nameof(ShowsNewTabButton), static n => n.ShowsNewTabButton, static (n, v) => n.ShowsNewTabButton = v);
+    public static readonly NodeProperty<DocumentTabs, bool> ShowsNewTabButtonProperty = new(nameof(ShowsNewTabButton), static n => n.ShowsNewTabButton, static (n, v) => n.ShowsNewTabButton = v);
 
     /// <summary>
     /// A <c>MimiDocumentTabsStyle</c>.
@@ -4608,7 +4608,7 @@ public unsafe partial class DocumentTabs : Node
     private DocumentTabsStyle _documentTabsStyle = default;
 
     /// <summary><see cref="DocumentTabsStyle"/>, to bind.</summary>
-    public static readonly Property<DocumentTabs, DocumentTabsStyle> DocumentTabsStyleProperty = new(nameof(DocumentTabsStyle), static n => n.DocumentTabsStyle, static (n, v) => n.DocumentTabsStyle = v);
+    public static readonly NodeProperty<DocumentTabs, DocumentTabsStyle> DocumentTabsStyleProperty = new(nameof(DocumentTabsStyle), static n => n.DocumentTabsStyle, static (n, v) => n.DocumentTabsStyle = v);
 
     /// <summary>
     /// A tab view's or document tabs' titles, in order: one per page for a tab view (those past its pages wait for theirs).
@@ -4628,7 +4628,7 @@ public unsafe partial class DocumentTabs : Node
     private IReadOnlyList<string> _tabTitles = [];
 
     /// <summary><see cref="TabTitles"/>, to bind.</summary>
-    public static readonly Property<DocumentTabs, IReadOnlyList<string>> TabTitlesProperty = new(nameof(TabTitles), static n => n.TabTitles, static (n, v) => n.TabTitles = v);
+    public static readonly NodeProperty<DocumentTabs, IReadOnlyList<string>> TabTitlesProperty = new(nameof(TabTitles), static n => n.TabTitles, static (n, v) => n.TabTitles = v);
 
     /// <summary>
     /// The chosen option, tab or document tab.
@@ -4648,7 +4648,7 @@ public unsafe partial class DocumentTabs : Node
     private int _selectedIndex = 0;
 
     /// <summary><see cref="SelectedIndex"/>, to bind.</summary>
-    public static readonly Property<DocumentTabs, int> SelectedIndexProperty = new(nameof(SelectedIndex), static n => n.SelectedIndex, static (n, v) => n.SelectedIndex = v);
+    public static readonly NodeProperty<DocumentTabs, int> SelectedIndexProperty = new(nameof(SelectedIndex), static n => n.SelectedIndex, static (n, v) => n.SelectedIndex = v);
 
     /// <summary>
     /// The user chose an option of a drop-down or a radio group, a tab, or a document tab: <c>index</c> is which.
@@ -4786,7 +4786,7 @@ public unsafe partial class Popover : Node, IEnumerable<Node>
     private bool _isShown = false;
 
     /// <summary><see cref="IsShown"/>, to bind.</summary>
-    public static readonly Property<Popover, bool> IsShownProperty = new(nameof(IsShown), static n => n.IsShown, static (n, v) => n.IsShown = v);
+    public static readonly NodeProperty<Popover, bool> IsShownProperty = new(nameof(IsShown), static n => n.IsShown, static (n, v) => n.IsShown = v);
 
     /// <summary>
     /// The node took the keyboard focus, or lost it.
@@ -4946,7 +4946,7 @@ public unsafe partial class Sidebar : Node
     private bool _isSidebarShown = false;
 
     /// <summary><see cref="IsSidebarShown"/>, to bind.</summary>
-    public static readonly Property<Sidebar, bool> IsSidebarShownProperty = new(nameof(IsSidebarShown), static n => n.IsSidebarShown, static (n, v) => n.IsSidebarShown = v);
+    public static readonly NodeProperty<Sidebar, bool> IsSidebarShownProperty = new(nameof(IsSidebarShown), static n => n.IsSidebarShown, static (n, v) => n.IsSidebarShown = v);
 
     /// <summary>
     /// The chosen option, tab or document tab.
@@ -4966,7 +4966,7 @@ public unsafe partial class Sidebar : Node
     private int _selectedIndex = 0;
 
     /// <summary><see cref="SelectedIndex"/>, to bind.</summary>
-    public static readonly Property<Sidebar, int> SelectedIndexProperty = new(nameof(SelectedIndex), static n => n.SelectedIndex, static (n, v) => n.SelectedIndex = v);
+    public static readonly NodeProperty<Sidebar, int> SelectedIndexProperty = new(nameof(SelectedIndex), static n => n.SelectedIndex, static (n, v) => n.SelectedIndex = v);
 
     /// <summary>
     /// The user chose an option of a drop-down or a radio group, a tab, or a document tab: <c>index</c> is which.
@@ -5088,7 +5088,7 @@ public unsafe partial class GpuSurface : Node
     private string _label = "";
 
     /// <summary><see cref="Label"/>, to bind.</summary>
-    public static readonly Property<GpuSurface, string> LabelProperty = new(nameof(Label), static n => n.Label, static (n, v) => n.Label = v);
+    public static readonly NodeProperty<GpuSurface, string> LabelProperty = new(nameof(Label), static n => n.Label, static (n, v) => n.Label = v);
 
     /// <summary>
     /// A GPU surface takes focus, keys and the pointer, reporting them as <c>MIMI_TYPE_EVENT_DATA_SURFACE_*</c> input events.
@@ -5108,7 +5108,7 @@ public unsafe partial class GpuSurface : Node
     private bool _takesInput = false;
 
     /// <summary><see cref="TakesInput"/>, to bind.</summary>
-    public static readonly Property<GpuSurface, bool> TakesInputProperty = new(nameof(TakesInput), static n => n.TakesInput, static (n, v) => n.TakesInput = v);
+    public static readonly NodeProperty<GpuSurface, bool> TakesInputProperty = new(nameof(TakesInput), static n => n.TakesInput, static (n, v) => n.TakesInput = v);
 
     /// <summary>
     /// A GPU surface hides and holds the cursor, reporting its moves as <c>SURFACE_MOTION</c>; the platform may end it (<c>POINTER_LOCK_ENDED</c>).
@@ -5128,7 +5128,7 @@ public unsafe partial class GpuSurface : Node
     private bool _isPointerLocked = false;
 
     /// <summary><see cref="IsPointerLocked"/>, to bind.</summary>
-    public static readonly Property<GpuSurface, bool> IsPointerLockedProperty = new(nameof(IsPointerLocked), static n => n.IsPointerLocked, static (n, v) => n.IsPointerLocked = v);
+    public static readonly NodeProperty<GpuSurface, bool> IsPointerLockedProperty = new(nameof(IsPointerLocked), static n => n.IsPointerLocked, static (n, v) => n.IsPointerLocked = v);
 
     /// <summary>
     /// A GPU surface takes every key, the system's shortcuts too as far as the platform lets an app, while it has focus (<c>KEYBOARD_GRAB_ENDED</c>).
@@ -5148,7 +5148,7 @@ public unsafe partial class GpuSurface : Node
     private bool _isKeyboardGrabbed = false;
 
     /// <summary><see cref="IsKeyboardGrabbed"/>, to bind.</summary>
-    public static readonly Property<GpuSurface, bool> IsKeyboardGrabbedProperty = new(nameof(IsKeyboardGrabbed), static n => n.IsKeyboardGrabbed, static (n, v) => n.IsKeyboardGrabbed = v);
+    public static readonly NodeProperty<GpuSurface, bool> IsKeyboardGrabbedProperty = new(nameof(IsKeyboardGrabbed), static n => n.IsKeyboardGrabbed, static (n, v) => n.IsKeyboardGrabbed = v);
 
     /// <summary>
     /// A GPU surface that takes input takes text as a text field does: keys report what they type, and input methods compose in it.
@@ -5168,7 +5168,7 @@ public unsafe partial class GpuSurface : Node
     private bool _takesText = false;
 
     /// <summary><see cref="TakesText"/>, to bind.</summary>
-    public static readonly Property<GpuSurface, bool> TakesTextProperty = new(nameof(TakesText), static n => n.TakesText, static (n, v) => n.TakesText = v);
+    public static readonly NodeProperty<GpuSurface, bool> TakesTextProperty = new(nameof(TakesText), static n => n.TakesText, static (n, v) => n.TakesText = v);
 
     /// <summary>
     /// While a GPU surface takes text, whether the platform's input methods compose in it; on unless set false.
@@ -5188,7 +5188,7 @@ public unsafe partial class GpuSurface : Node
     private bool _usesInputMethod = true;
 
     /// <summary><see cref="UsesInputMethod"/>, to bind.</summary>
-    public static readonly Property<GpuSurface, bool> UsesInputMethodProperty = new(nameof(UsesInputMethod), static n => n.UsesInputMethod, static (n, v) => n.UsesInputMethod = v);
+    public static readonly NodeProperty<GpuSurface, bool> UsesInputMethodProperty = new(nameof(UsesInputMethod), static n => n.UsesInputMethod, static (n, v) => n.UsesInputMethod = v);
 
     /// <summary>
     /// Where what the app presents isn't opaque, the window's backdrop shows through the GPU surface (AppKit's vibrancy).
@@ -5208,7 +5208,7 @@ public unsafe partial class GpuSurface : Node
     private bool _isTransparent = false;
 
     /// <summary><see cref="IsTransparent"/>, to bind.</summary>
-    public static readonly Property<GpuSurface, bool> IsTransparentProperty = new(nameof(IsTransparent), static n => n.IsTransparent, static (n, v) => n.IsTransparent = v);
+    public static readonly NodeProperty<GpuSurface, bool> IsTransparentProperty = new(nameof(IsTransparent), static n => n.IsTransparent, static (n, v) => n.IsTransparent = v);
 
     /// <summary>
     /// A GPU surface's cursor: <c>MimiCursor</c>. An image of the app's is <c>mimiSetCursorImage</c>'s.
@@ -5228,7 +5228,7 @@ public unsafe partial class GpuSurface : Node
     private Cursor _cursor = default;
 
     /// <summary><see cref="Cursor"/>, to bind.</summary>
-    public static readonly Property<GpuSurface, Cursor> CursorProperty = new(nameof(Cursor), static n => n.Cursor, static (n, v) => n.Cursor = v);
+    public static readonly NodeProperty<GpuSurface, Cursor> CursorProperty = new(nameof(Cursor), static n => n.Cursor, static (n, v) => n.Cursor = v);
 
     /// <summary>
     /// The node took the keyboard focus, or lost it.
@@ -5558,7 +5558,7 @@ public unsafe partial class Window : Node, IEnumerable<Node>
     private string _title = "";
 
     /// <summary><see cref="Title"/>, to bind.</summary>
-    public static readonly Property<Window, string> TitleProperty = new(nameof(Title), static n => n.Title, static (n, v) => n.Title = v);
+    public static readonly NodeProperty<Window, string> TitleProperty = new(nameof(Title), static n => n.Title, static (n, v) => n.Title = v);
 
     /// <summary>
     /// A window fills its screen, the platform's own way.
@@ -5578,7 +5578,7 @@ public unsafe partial class Window : Node, IEnumerable<Node>
     private bool _isFullScreen = false;
 
     /// <summary><see cref="IsFullScreen"/>, to bind.</summary>
-    public static readonly Property<Window, bool> IsFullScreenProperty = new(nameof(IsFullScreen), static n => n.IsFullScreen, static (n, v) => n.IsFullScreen = v);
+    public static readonly NodeProperty<Window, bool> IsFullScreenProperty = new(nameof(IsFullScreen), static n => n.IsFullScreen, static (n, v) => n.IsFullScreen = v);
 
     /// <summary>
     /// A window fills its screen's work area, as the platform's maximize (on macOS, zoom) does.
@@ -5598,7 +5598,7 @@ public unsafe partial class Window : Node, IEnumerable<Node>
     private bool _isMaximized = false;
 
     /// <summary><see cref="IsMaximized"/>, to bind.</summary>
-    public static readonly Property<Window, bool> IsMaximizedProperty = new(nameof(IsMaximized), static n => n.IsMaximized, static (n, v) => n.IsMaximized = v);
+    public static readonly NodeProperty<Window, bool> IsMaximizedProperty = new(nameof(IsMaximized), static n => n.IsMaximized, static (n, v) => n.IsMaximized = v);
 
     /// <summary>
     /// The user can resize a window (they can unless set false).
@@ -5618,7 +5618,7 @@ public unsafe partial class Window : Node, IEnumerable<Node>
     private bool _isResizable = true;
 
     /// <summary><see cref="IsResizable"/>, to bind.</summary>
-    public static readonly Property<Window, bool> IsResizableProperty = new(nameof(IsResizable), static n => n.IsResizable, static (n, v) => n.IsResizable = v);
+    public static readonly NodeProperty<Window, bool> IsResizableProperty = new(nameof(IsResizable), static n => n.IsResizable, static (n, v) => n.IsResizable = v);
 
     /// <summary>
     /// A <c>MimiPlacement</c>: windows only.
@@ -5638,7 +5638,7 @@ public unsafe partial class Window : Node, IEnumerable<Node>
     private Placement _placement = default;
 
     /// <summary><see cref="Placement"/>, to bind.</summary>
-    public static readonly Property<Window, Placement> PlacementProperty = new(nameof(Placement), static n => n.Placement, static (n, v) => n.Placement = v);
+    public static readonly NodeProperty<Window, Placement> PlacementProperty = new(nameof(Placement), static n => n.Placement, static (n, v) => n.Placement = v);
 
     /// <summary>
     /// A window's content was resized, by the user or the platform.
@@ -5792,7 +5792,7 @@ public unsafe partial class ScrollView : Node, IEnumerable<Node>
     private bool _showsScrollBars = true;
 
     /// <summary><see cref="ShowsScrollBars"/>, to bind.</summary>
-    public static readonly Property<ScrollView, bool> ShowsScrollBarsProperty = new(nameof(ShowsScrollBars), static n => n.ShowsScrollBars, static (n, v) => n.ShowsScrollBars = v);
+    public static readonly NodeProperty<ScrollView, bool> ShowsScrollBarsProperty = new(nameof(ShowsScrollBars), static n => n.ShowsScrollBars, static (n, v) => n.ShowsScrollBars = v);
 
     /// <summary>
     /// The node took the keyboard focus, or lost it.
@@ -5888,7 +5888,7 @@ public unsafe partial class ListView : Node
     private SelectionMode _selectionMode = default;
 
     /// <summary><see cref="SelectionMode"/>, to bind.</summary>
-    public static readonly Property<ListView, SelectionMode> SelectionModeProperty = new(nameof(SelectionMode), static n => n.SelectionMode, static (n, v) => n.SelectionMode = v);
+    public static readonly NodeProperty<ListView, SelectionMode> SelectionModeProperty = new(nameof(SelectionMode), static n => n.SelectionMode, static (n, v) => n.SelectionMode = v);
 
     /// <summary>
     /// A <c>MimiListStyle</c>.
@@ -5908,7 +5908,7 @@ public unsafe partial class ListView : Node
     private ListStyle _listStyle = default;
 
     /// <summary><see cref="ListStyle"/>, to bind.</summary>
-    public static readonly Property<ListView, ListStyle> ListStyleProperty = new(nameof(ListStyle), static n => n.ListStyle, static (n, v) => n.ListStyle = v);
+    public static readonly NodeProperty<ListView, ListStyle> ListStyleProperty = new(nameof(ListStyle), static n => n.ListStyle, static (n, v) => n.ListStyle = v);
 
     /// <summary>
     /// The node took the keyboard focus, or lost it.
@@ -5995,7 +5995,7 @@ public unsafe partial class TableView : Node
     private SelectionMode _selectionMode = default;
 
     /// <summary><see cref="SelectionMode"/>, to bind.</summary>
-    public static readonly Property<TableView, SelectionMode> SelectionModeProperty = new(nameof(SelectionMode), static n => n.SelectionMode, static (n, v) => n.SelectionMode = v);
+    public static readonly NodeProperty<TableView, SelectionMode> SelectionModeProperty = new(nameof(SelectionMode), static n => n.SelectionMode, static (n, v) => n.SelectionMode = v);
 
     /// <summary>
     /// A <c>MimiListStyle</c>.
@@ -6015,7 +6015,7 @@ public unsafe partial class TableView : Node
     private ListStyle _listStyle = default;
 
     /// <summary><see cref="ListStyle"/>, to bind.</summary>
-    public static readonly Property<TableView, ListStyle> ListStyleProperty = new(nameof(ListStyle), static n => n.ListStyle, static (n, v) => n.ListStyle = v);
+    public static readonly NodeProperty<TableView, ListStyle> ListStyleProperty = new(nameof(ListStyle), static n => n.ListStyle, static (n, v) => n.ListStyle = v);
 
     /// <summary>
     /// The node took the keyboard focus, or lost it.
@@ -6102,7 +6102,7 @@ public unsafe partial class TreeView : Node
     private SelectionMode _selectionMode = default;
 
     /// <summary><see cref="SelectionMode"/>, to bind.</summary>
-    public static readonly Property<TreeView, SelectionMode> SelectionModeProperty = new(nameof(SelectionMode), static n => n.SelectionMode, static (n, v) => n.SelectionMode = v);
+    public static readonly NodeProperty<TreeView, SelectionMode> SelectionModeProperty = new(nameof(SelectionMode), static n => n.SelectionMode, static (n, v) => n.SelectionMode = v);
 
     /// <summary>
     /// A <c>MimiListStyle</c>.
@@ -6122,7 +6122,7 @@ public unsafe partial class TreeView : Node
     private ListStyle _listStyle = default;
 
     /// <summary><see cref="ListStyle"/>, to bind.</summary>
-    public static readonly Property<TreeView, ListStyle> ListStyleProperty = new(nameof(ListStyle), static n => n.ListStyle, static (n, v) => n.ListStyle = v);
+    public static readonly NodeProperty<TreeView, ListStyle> ListStyleProperty = new(nameof(ListStyle), static n => n.ListStyle, static (n, v) => n.ListStyle = v);
 
     /// <summary>
     /// The node took the keyboard focus, or lost it.

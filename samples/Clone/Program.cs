@@ -13,7 +13,12 @@ Application.Run("br.com.roboport.mitsuamia.Clone", "Clone", () =>
     var url = new TextInput { Placeholder = "https://", AccessibleName = "Repository URL" };
     url.Bind(TextInput.TextProperty, vm, () => vm.Url, v => vm.Url = v);
 
-    var folder = new TextInput { Placeholder = "Folder", AccessibleName = "Folder", Grow = 1 };
+    var folder = new TextInput
+    {
+        Placeholder = "Folder",
+        AccessibleName = "Folder",
+        Grow = 1,
+    };
     folder.Bind(TextInput.TextProperty, vm, () => vm.Folder, v => vm.Folder = v);
     var browse = new Button("Choose…");
 
@@ -33,8 +38,13 @@ Application.Run("br.com.roboport.mitsuamia.Clone", "Clone", () =>
             status,
             new Row(
                 new Button("Cancel") { Role = ButtonRole.Cancel },
-                new Button("Clone") { Role = ButtonRole.Default, Command = vm.CloneCommand })
-            { Gap = Spacing.Sm, JustifyContent = Justify.End })
+                new Button("Clone") { Role = ButtonRole.Default, Command = vm.CloneCommand }
+            )
+            {
+                Gap = Spacing.Sm,
+                JustifyContent = Justify.End,
+            }
+        )
         {
             Padding = Spacing.Lg,
             Gap = Spacing.Md,

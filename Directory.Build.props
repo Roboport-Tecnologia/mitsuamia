@@ -1,0 +1,9 @@
+<Project>
+  <!-- Every project: the .NET SDK's analyzers at their recommended rules, the
+       code style rules (IDE*) in builds too, so tests/run.sh's -warnaserror
+       fails on them. -->
+  <PropertyGroup>
+    <AnalysisLevel>latest-recommended</AnalysisLevel>
+    <EnforceCodeStyleInBuild>true</EnforceCodeStyleInBuild>
+  </PropertyGroup>
+</Project>

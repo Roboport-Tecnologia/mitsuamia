@@ -3,7 +3,7 @@ using System.Text;
 namespace Mitsuamia.Generator;
 
 /// <summary>A C# file being written, with indentation and doc comments.</summary>
-public sealed class Writer
+internal sealed class Writer
 {
     private readonly StringBuilder _text = new();
     private int _indent;
@@ -20,13 +20,18 @@ public sealed class Writer
 
     public void Line(string line = "")
     {
-        if (line.Length == 0) { _text.Append('\n'); return; }
+        if (line.Length == 0)
+        {
+            _text.Append('\n');
+            return;
+        }
         _text.Append(' ', _indent * 4).Append(line).Append('\n');
     }
 
     public void Open(string line)
     {
-        if (line.Length > 0) Line(line);
+        if (line.Length > 0)
+            Line(line);
         Line("{");
         _indent++;
     }
@@ -41,21 +46,24 @@ public sealed class Writer
     public void Doc(string? comment, string? also = null)
     {
         var text = comment?.Trim();
-        if (string.IsNullOrEmpty(text) && also is null) return;
+        if (string.IsNullOrEmpty(text) && also is null)
+            return;
         Line("/// <summary>");
         if (!string.IsNullOrEmpty(text))
         {
             var paragraphs = text.Split("\n\n");
             for (var i = 0; i < paragraphs.Length; i++)
             {
-                if (i > 0) Line("/// <para/>");
+                if (i > 0)
+                    Line("/// <para/>");
                 foreach (var line in paragraphs[i].Split('\n'))
                     Line("/// " + Xml(line.Trim()));
             }
         }
         if (also is not null)
         {
-            if (!string.IsNullOrEmpty(text)) Line("/// <para/>");
+            if (!string.IsNullOrEmpty(text))
+                Line("/// <para/>");
             Line("/// " + also);
         }
         Line("/// </summary>");
@@ -66,7 +74,8 @@ public sealed class Writer
     {
         var escaped = text.Replace("&", "&amp;").Replace("<", "&lt;").Replace(">", "&gt;");
         var parts = escaped.Split('`');
-        if (parts.Length % 2 == 0) return escaped;
+        if (parts.Length % 2 == 0)
+            return escaped;
         var b = new StringBuilder();
         for (var i = 0; i < parts.Length; i++)
             b.Append(i % 2 == 1 ? $"<c>{parts[i]}</c>" : parts[i]);
@@ -76,18 +85,87 @@ public sealed class Writer
     public override string ToString() => _text.ToString();
 }
 
-public static class Names
+internal static class Names
 {
     private static readonly HashSet<string> Keywords =
     [
-        "abstract", "as", "base", "bool", "break", "byte", "case", "catch", "char", "checked", "class",
-        "const", "continue", "decimal", "default", "delegate", "do", "double", "else", "enum", "event",
-        "explicit", "extern", "false", "finally", "fixed", "float", "for", "foreach", "goto", "if",
-        "implicit", "in", "int", "interface", "internal", "is", "lock", "long", "namespace", "new", "null",
-        "object", "operator", "out", "override", "params", "private", "protected", "public", "readonly",
-        "ref", "return", "sbyte", "sealed", "short", "sizeof", "stackalloc", "static", "string", "struct",
-        "switch", "this", "throw", "true", "try", "typeof", "uint", "ulong", "unchecked", "unsafe",
-        "ushort", "using", "virtual", "void", "volatile", "while",
+        "abstract",
+        "as",
+        "base",
+        "bool",
+        "break",
+        "byte",
+        "case",
+        "catch",
+        "char",
+        "checked",
+        "class",
+        "const",
+        "continue",
+        "decimal",
+        "default",
+        "delegate",
+        "do",
+        "double",
+        "else",
+        "enum",
+        "event",
+        "explicit",
+        "extern",
+        "false",
+        "finally",
+        "fixed",
+        "float",
+        "for",
+        "foreach",
+        "goto",
+        "if",
+        "implicit",
+        "in",
+        "int",
+        "interface",
+        "internal",
+        "is",
+        "lock",
+        "long",
+        "namespace",
+        "new",
+        "null",
+        "object",
+        "operator",
+        "out",
+        "override",
+        "params",
+        "private",
+        "protected",
+        "public",
+        "readonly",
+        "ref",
+        "return",
+        "sbyte",
+        "sealed",
+        "short",
+        "sizeof",
+        "stackalloc",
+        "static",
+        "string",
+        "struct",
+        "switch",
+        "this",
+        "throw",
+        "true",
+        "try",
+        "typeof",
+        "uint",
+        "ulong",
+        "unchecked",
+        "unsafe",
+        "ushort",
+        "using",
+        "virtual",
+        "void",
+        "volatile",
+        "while",
     ];
 
     public static string Id(string name) => Keywords.Contains(name) ? "@" + name : name;
@@ -113,12 +191,14 @@ public static class Names
     public static string Prefix(EnumType e)
     {
         var names = e.Values.Select(v => v.Name).ToList();
-        if (names.Count == 0) return "";
+        if (names.Count == 0)
+            return "";
         var prefix = names[0];
         foreach (var n in names.Skip(1))
         {
             var i = 0;
-            while (i < prefix.Length && i < n.Length && prefix[i] == n[i]) i++;
+            while (i < prefix.Length && i < n.Length && prefix[i] == n[i])
+                i++;
             prefix = prefix[..i];
         }
         // Back to a whole word, and keep one when there's a single value.

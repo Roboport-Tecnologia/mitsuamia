@@ -1,6 +1,7 @@
 #!/bin/sh
-# mitsuamia's tests: the generated code is fresh, everything builds, and the
-# test app's checks pass on a private Broadway display (GTK's in-memory one),
+# mitsuamia's tests: the generated code is fresh, the code is formatted
+# (CSharpier), everything builds without a warning (the analyzers included),
+# and the test app's checks pass on a private Broadway display (GTK's in-memory one),
 # so nothing opens on the desktop.
 #
 #   MITSUAMI_LIBRARY=/path/to/libmitsuami.so tests/run.sh
@@ -11,6 +12,8 @@ root="$(cd "$(dirname "$0")/.." && pwd)"
 cd "$root"
 
 dotnet run --project gen/Mitsuamia.Generator -- --check
+dotnet tool restore >/dev/null
+dotnet csharpier check .
 dotnet build Mitsuamia.slnx -warnaserror -nologo -v quiet
 
 display=:$((90 + $$ % 9))

@@ -8,19 +8,20 @@ namespace Mitsuamia.Generator;
 /// the library; an extension's come from <c>mimiGetInstanceProcAddr</c>, as a
 /// library may not have them.
 /// </summary>
-public sealed class RawWriter(Registry registry)
+internal sealed class RawWriter(Registry registry)
 {
     private const string Namespace = "Mitsuamia.Interop";
 
-    public Dictionary<string, string> Write() => new()
-    {
-        ["Handles.g.cs"] = Handles(),
-        ["Enums.g.cs"] = Enums(),
-        ["Constants.g.cs"] = Constants(),
-        ["Structs.g.cs"] = Structs(),
-        ["Commands.g.cs"] = Commands(),
-        ["Extensions.g.cs"] = Extensions(),
-    };
+    public Dictionary<string, string> Write() =>
+        new()
+        {
+            ["Handles.g.cs"] = Handles(),
+            ["Enums.g.cs"] = Enums(),
+            ["Constants.g.cs"] = Constants(),
+            ["Structs.g.cs"] = Structs(),
+            ["Commands.g.cs"] = Commands(),
+            ["Extensions.g.cs"] = Extensions(),
+        };
 
     /// <summary>A C type in C#: pointers stay pointers, <c>char</c> is a UTF-8 byte, and a
     /// function pointer type is spelled out, as C# can't name one.</summary>
@@ -39,7 +40,9 @@ public sealed class RawWriter(Registry registry)
             "double" => "double",
             "void" => "void",
             "MimiBool32" => "MimiBool32",
-            _ when registry.BaseTypes.FirstOrDefault(b => b.Name == t.Name) is { } b => Type(new CType(b.Underlying, 0, false, null)),
+            _ when registry.BaseTypes.FirstOrDefault(b => b.Name == t.Name) is { } b => Type(
+                new CType(b.Underlying, 0, false, null)
+            ),
             _ when registry.FuncPointer(t.Name) is { } f => FunctionPointer(f),
             _ => t.Name,
         };
@@ -107,17 +110,21 @@ public sealed class RawWriter(Registry registry)
         w.Line();
         w.Open("public static partial class Mimi");
         var (major, minor, patch) = registry.ApiVersion;
-        w.Line($"private const uint CurrentMajor = {major}, CurrentMinor = {minor}, CurrentPatch = {patch};");
+        w.Line(
+            $"private const uint CurrentMajor = {major}, CurrentMinor = {minor}, CurrentPatch = {patch};"
+        );
         w.Line();
         foreach (var c in registry.Constants)
         {
             w.Doc(c.Comment);
-            w.Line(c.Type switch
-            {
-                "MimiBool32" => $"public static readonly MimiBool32 {c.Name} = new({c.Value});",
-                "size_t" => $"public const int {c.Name} = {c.Value};",
-                _ => $"public const uint {c.Name} = {c.Value};",
-            });
+            w.Line(
+                c.Type switch
+                {
+                    "MimiBool32" => $"public static readonly MimiBool32 {c.Name} = new({c.Value});",
+                    "size_t" => $"public const int {c.Name} = {c.Value};",
+                    _ => $"public const uint {c.Name} = {c.Value};",
+                }
+            );
         }
         foreach (var e in registry.Enums.Values)
         {
@@ -152,7 +159,12 @@ public sealed class RawWriter(Registry registry)
         foreach (var s in registry.Structs)
         {
             w.Line();
-            w.Doc(s.Comment, s.StructExtends is null ? null : $"Chained on a <see cref=\"{s.StructExtends}\"/>'s <c>next</c>.");
+            w.Doc(
+                s.Comment,
+                s.StructExtends is null
+                    ? null
+                    : $"Chained on a <see cref=\"{s.StructExtends}\"/>'s <c>next</c>."
+            );
             w.Line("[StructLayout(LayoutKind.Sequential)]");
             w.Open($"public unsafe partial struct {s.Name}");
             if (s.StructureType is { } stype)
@@ -198,14 +210,19 @@ public sealed class RawWriter(Registry registry)
 
     /// <summary>An array parameter (<c>char buffer[64]</c>) is a pointer.</summary>
     private string ParamType(Field p) =>
-        p.Type.ArraySize is null ? Type(p.Type) : Type(p.Type with { ArraySize = null, Pointers = p.Type.Pointers + 1 });
+        p.Type.ArraySize is null
+            ? Type(p.Type)
+            : Type(p.Type with { ArraySize = null, Pointers = p.Type.Pointers + 1 });
 
-    private void CommandDoc(Writer w, Command c)
+    private static void CommandDoc(Writer w, Command c)
     {
         var also = new List<string>();
-        if (c.AnyThread) also.Add("Any thread may call it.");
-        if (c.Answer is not null) also.Add($"Answered by <c>{c.Answer}</c>.");
-        if (c.ErrorCodes.Length > 0) also.Add($"Fails with {string.Join(", ", c.ErrorCodes.Select(e => $"<c>{e}</c>"))}.");
+        if (c.AnyThread)
+            also.Add("Any thread may call it.");
+        if (c.Answer is not null)
+            also.Add($"Answered by <c>{c.Answer}</c>.");
+        if (c.ErrorCodes.Length > 0)
+            also.Add($"Fails with {string.Join(", ", c.ErrorCodes.Select(e => $"<c>{e}</c>"))}.");
         w.Doc(c.Comment, also.Count > 0 ? string.Join(" ", also) : null);
     }
 
@@ -237,26 +254,38 @@ public sealed class RawWriter(Registry registry)
         var commands = registry.Commands.Where(c => c.Extension is not null).ToList();
         foreach (var c in commands)
         {
-            var pointer = $"delegate* unmanaged<{string.Join(", ", c.Params.Select(ParamType).Append(Type(c.Return)))}>";
+            var pointer =
+                $"delegate* unmanaged<{string.Join(", ", c.Params.Select(ParamType).Append(Type(c.Return)))}>";
             var args = string.Join(", ", c.Params.Select(p => Names.Id(p.Name)));
             w.Line($"private static {pointer} _{c.Name};");
             w.Line();
             CommandDoc(w, c);
-            w.Line($"/// <remarks>From <c>{c.Extension}</c>: <c>MIMI_ERROR_FUNCTION_UNSUPPORTED</c> until <see cref=\"LoadInstanceFunctions\"/> finds it.</remarks>");
+            w.Line(
+                $"/// <remarks>From <c>{c.Extension}</c>: <c>MIMI_ERROR_FUNCTION_UNSUPPORTED</c> until <see cref=\"LoadInstanceFunctions\"/> finds it.</remarks>"
+            );
             w.Line($"public static {Type(c.Return)} {c.Name}({Parameters(c)}) =>");
-            w.Line($"    _{c.Name} is null ? MimiResult.MIMI_ERROR_FUNCTION_UNSUPPORTED : _{c.Name}({args});");
+            w.Line(
+                $"    _{c.Name} is null ? MimiResult.MIMI_ERROR_FUNCTION_UNSUPPORTED : _{c.Name}({args});"
+            );
             w.Line();
         }
-        w.Line("/// <summary>Takes the extensions' functions from the instance: those of the extensions it");
-        w.Line("/// enabled are found, and the others stay <c>MIMI_ERROR_FUNCTION_UNSUPPORTED</c>.");
+        w.Line(
+            "/// <summary>Takes the extensions' functions from the instance: those of the extensions it"
+        );
+        w.Line(
+            "/// enabled are found, and the others stay <c>MIMI_ERROR_FUNCTION_UNSUPPORTED</c>."
+        );
         w.Line("/// There's one instance per process, so they're kept here.</summary>");
         w.Open("public static void LoadInstanceFunctions(MimiInstance instance)");
         w.Line("delegate* unmanaged<void> function;");
         foreach (var c in commands)
         {
-            var pointer = $"delegate* unmanaged<{string.Join(", ", c.Params.Select(ParamType).Append(Type(c.Return)))}>";
+            var pointer =
+                $"delegate* unmanaged<{string.Join(", ", c.Params.Select(ParamType).Append(Type(c.Return)))}>";
             w.Line($"fixed (byte* name = \"{c.Name}\"u8)");
-            w.Line($"    _{c.Name} = mimiGetInstanceProcAddr(instance, name, &function) == MimiResult.MIMI_SUCCESS ? ({pointer})function : null;");
+            w.Line(
+                $"    _{c.Name} = mimiGetInstanceProcAddr(instance, name, &function) == MimiResult.MIMI_SUCCESS ? ({pointer})function : null;"
+            );
         }
         w.Close();
         w.Close();
