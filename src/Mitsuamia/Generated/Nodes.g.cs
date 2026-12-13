@@ -4441,7 +4441,7 @@ public unsafe partial class Image : Node
     );
 
     /// <summary>
-    /// The image file an image shows, decoded by the platform: PNG and JPEG everywhere, other formats where the platform reads them. It's read when set; set it again to read a file that changed. Pixels in memory are <c>mimiSetImagePixels</c>'.
+    /// The image file an image shows, decoded by the platform: PNG and JPEG everywhere, other formats where the platform reads them. It's read when set; set it again to read a file that changed. Pixels in memory are <c>mimiSetImagePixels</c>'. A path in the platform's own encoding (on Unix its bytes, on Windows WTF-8).
     /// <para/>
     /// <c>MIMI_TEXT_PROPERTY_IMAGE_FILE</c>.
     /// </summary>
@@ -4452,7 +4452,7 @@ public unsafe partial class Image : Node
         {
             if (EqualityComparer<string>.Default.Equals(_file, value))
                 return;
-            SetText(MimiTextProperty.MIMI_TEXT_PROPERTY_IMAGE_FILE, value);
+            SetPath(MimiTextProperty.MIMI_TEXT_PROPERTY_IMAGE_FILE, value);
             Set(ref _file, value);
         }
     }
@@ -4739,7 +4739,7 @@ public unsafe partial class FileIcon : Node
     );
 
     /// <summary>
-    /// The file or folder a file icon shows the icon of.
+    /// The file or folder a file icon shows the icon of: a path in the platform's own encoding (on Unix its bytes, on Windows WTF-8).
     /// <para/>
     /// <c>MIMI_TEXT_PROPERTY_FILE</c>.
     /// </summary>
@@ -4750,7 +4750,7 @@ public unsafe partial class FileIcon : Node
         {
             if (EqualityComparer<string>.Default.Equals(_path, value))
                 return;
-            SetText(MimiTextProperty.MIMI_TEXT_PROPERTY_FILE, value);
+            SetPath(MimiTextProperty.MIMI_TEXT_PROPERTY_FILE, value);
             Set(ref _path, value);
         }
     }

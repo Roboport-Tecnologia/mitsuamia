@@ -904,6 +904,10 @@ public unsafe partial struct MimiEventDataFilesDropped
     /// </summary>
     public void* nodeUserData;
     public uint pathCount;
+
+    /// <summary>
+    /// Paths in the platform's own encoding, not necessarily UTF-8: on Unix their bytes, on Windows WTF-8.
+    /// </summary>
     public byte** paths;
 }
 
@@ -1030,6 +1034,10 @@ public unsafe partial struct MimiEventDataFileDialogAnswered
     public void* userData;
     public MimiRequestOutcome outcome;
     public uint pathCount;
+
+    /// <summary>
+    /// Paths in the platform's own encoding, not necessarily UTF-8: on Unix their bytes, on Windows WTF-8.
+    /// </summary>
     public byte** paths;
 }
 
@@ -1188,6 +1196,10 @@ public unsafe partial struct MimiEventDataReopened
     public uint argumentCount;
     public byte** arguments;
     public uint fileCount;
+
+    /// <summary>
+    /// Paths in the platform's own encoding, not necessarily UTF-8: on Unix their bytes, on Windows WTF-8.
+    /// </summary>
     public byte** files;
 }
 
@@ -1796,7 +1808,7 @@ public unsafe partial struct MimiOpenFileDialogInfo
     public byte* title;
 
     /// <summary>
-    /// Where it starts, if it's there.
+    /// Where it starts, if it's there: a path in the platform's own encoding (on Unix its bytes, on Windows WTF-8).
     /// </summary>
     public byte* startFolder;
 
@@ -1829,6 +1841,10 @@ public unsafe partial struct MimiSaveFileDialogInfo
     /// The name it suggests.
     /// </summary>
     public byte* name;
+
+    /// <summary>
+    /// Where it starts, if it's there: a path in the platform's own encoding (on Unix its bytes, on Windows WTF-8).
+    /// </summary>
     public byte* startFolder;
 
     /// <summary>
@@ -1875,6 +1891,10 @@ public unsafe partial struct MimiTrashInfo
     public MimiNode window;
     public void* userData;
     public uint pathCount;
+
+    /// <summary>
+    /// Paths in the platform's own encoding: on Unix their bytes, on Windows WTF-8.
+    /// </summary>
     public byte** paths;
 }
 

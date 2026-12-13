@@ -237,6 +237,13 @@ public abstract unsafe partial class Node : INotifyPropertyChanged
         [CallerMemberName] string? caller = null
     ) => MitsuamiException.Check(result, caller);
 
+    /// <summary>A text property that's a path: in the platform's encoding.</summary>
+    private protected void SetPath(MimiTextProperty property, string? value)
+    {
+        fixed (byte* v = Utf8.PathBytes(value))
+            Check(Mimi.mimiSetTextProperty(Handle, property, v));
+    }
+
     private protected void SetText(MimiTextProperty property, string? value)
     {
         fixed (byte* v = Utf8.Bytes(value))
@@ -329,7 +336,7 @@ public abstract unsafe partial class Node : INotifyPropertyChanged
             case MimiStructureType.MIMI_TYPE_EVENT_DATA_FILES_DROPPED:
             {
                 var dropped = (MimiEventDataFilesDropped*)e;
-                _filesDropped?.Invoke(Utf8.Read(dropped->paths, dropped->pathCount));
+                _filesDropped?.Invoke(Utf8.ReadPaths(dropped->paths, dropped->pathCount));
                 return true;
             }
             case MimiStructureType.MIMI_TYPE_EVENT_DATA_FILE_DROP_HOVER_CHANGED:

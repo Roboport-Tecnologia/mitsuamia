@@ -131,8 +131,15 @@ Application.Run("com.example.Counter", "Counter", () =>
 - **Rows are items.** `ListView<T>`, `TableView<T>` and `TreeView<T>` take
   items and a template per row (or cell), which the platform asks for as
   it shows them; each item gets a key while it stays, so its row keeps its
-  nodes. An `ObservableCollection` is followed. A tree's children are read
-  when the user first opens an item.
+  nodes. An `ObservableCollection` is followed: its adds and removes cross
+  alone (`mimiInsertRows`, `mimiRemoveRows`), as a log or a chat grows,
+  and anything else sets every row again. A tree's children are read when
+  the user first opens an item.
+- **Paths are strings,** in the platform's encoding on their way
+  (`path="true"` in the registry): WTF-8 on Windows, so a name's lone
+  surrogates survive, and UTF-8 on Unix. A Unix name that isn't UTF-8 is
+  out of reach, as it is to .NET's own `File` APIs, which read names the
+  same way.
 - **Bindings** (`Binding.cs`): `field.Bind(TextInput.TextProperty, vm,
   () => vm.Url, v => vm.Url = v)`. The view model's property is named by
   the getter's own source (`CallerArgumentExpression`), so there are no

@@ -134,7 +134,11 @@ internal sealed partial class ApiWriter(Registry registry)
         string? Enum,
         string? Comment,
         string? Enables
-    );
+    )
+    {
+        /// <summary>A path, in the platform's encoding (<c>path=</c>).</summary>
+        public bool Path { get; init; }
+    }
 
     private sealed record Event(
         StructType Struct,
@@ -226,6 +230,9 @@ internal sealed partial class ApiWriter(Registry registry)
                         v.Comment,
                         enablers.GetValueOrDefault(v.Name)
                     )
+                    {
+                        Path = v.Attr("path") == "true",
+                    }
                 );
             }
         }
@@ -488,6 +495,7 @@ internal sealed partial class ApiWriter(Registry registry)
         w.Line(
             p.Family switch
             {
+                "TEXT" when p.Path => $"SetPath(MimiTextProperty.{p.Value}, value);",
                 "TEXT" => $"SetText(MimiTextProperty.{p.Value}, value);",
                 "BOOL" => $"SetBool(MimiBoolProperty.{p.Value}, value);",
                 "NUMBER" => $"SetNumber(MimiNumberProperty.{p.Value}, value);",
@@ -666,10 +674,10 @@ internal sealed partial class ApiWriter(Registry registry)
         var name = $"ev->{Names.Id(f.Name)}";
         var t = f.Type;
         if (t.IsCString)
-            return $"Utf8.Read({name})";
+            return f.Path ? $"Utf8.ReadPath({name})" : $"Utf8.Read({name})";
         if (f.Len is { } l && l != "null-terminated")
             return t.IsCStringArray
-                ? $"Utf8.Read({name}, ev->{l})"
+                ? (f.Path ? $"Utf8.ReadPaths({name}, ev->{l})" : $"Utf8.Read({name}, ev->{l})")
                 : $"new ReadOnlySpan<{new RawWriter(registry).Type(t with { Pointers = 0 })}>({name}, (int)ev->{l}).ToArray()";
         return t.Name switch
         {
@@ -904,7 +912,7 @@ internal sealed partial class ApiWriter(Registry registry)
 
     private void ExtensionClass(Writer w, Extension x, Command create)
     {
-        var tag = registry.Extensions.Count > 0 ? "ROP" : "";
+        var tag = Tag(x);
         var cls = Bare(create.Name["mimiCreate".Length..], tag);
         var info = registry.Struct(create.Params[1].Type.Name);
         var inputs = info
@@ -941,7 +949,7 @@ internal sealed partial class ApiWriter(Registry registry)
                 $"    {Names.Upper(outputs[i].Name)} = {(OutputClass(outputs[i]) is { } c ? $"({c})" : "")}Adopt(made[{i - 1}]);"
             );
         foreach (var m in inputs.Where(m => m.Type.IsCString))
-            if (setters.Any(c => SetterName(c, cls) == Names.Upper(m.Name)))
+            if (setters.Any(c => SetterName(c, cls, tag) == Names.Upper(m.Name)))
                 w.Line($"    _{m.Name} = {Names.Id(m.Name)} ?? \"\";");
         w.Line("}");
         w.Line();
@@ -986,7 +994,7 @@ internal sealed partial class ApiWriter(Registry registry)
         }
         foreach (var c in setters)
         {
-            var name = SetterName(c, cls);
+            var name = SetterName(c, cls, tag);
             var value = c.Params[1];
             var field = "_" + Names.Lower(name);
             w.Doc(c.Comment);
@@ -995,8 +1003,9 @@ internal sealed partial class ApiWriter(Registry registry)
                 w.Open($"public string {name}");
                 w.Line($"get => {field};");
                 w.Open("set");
+                var bytes = value.Path ? "Utf8.PathBytes" : "Utf8.Bytes";
                 w.Line(
-                    $"fixed (byte* v = Utf8.Bytes(value)) Check(Mimi.{c.Name}(Handle, v), \"{c.Name}\");"
+                    $"fixed (byte* v = {bytes}(value)) Check(Mimi.{c.Name}(Handle, v), \"{c.Name}\");"
                 );
                 w.Line($"Set(ref {field}, value);");
                 w.Close();
@@ -1011,8 +1020,24 @@ internal sealed partial class ApiWriter(Registry registry)
             }
             w.Line();
         }
+
+        // The node events its nodes send (made= on the event), as any kind's are.
+        var made = $"{create.Name}.{outputs[0].Name}";
+        var events = registry
+            .Structs.Where(s =>
+                s.Extension == x.Name
+                && s.ParentStruct == "MimiEventDataNodeHeader"
+                && s.Made == made
+            )
+            .Select(s => new Event(s, Bare(EventName(s), tag), [], null, null))
+            .ToList();
+        if (events.Count > 0)
+            Members(w, new Kind("", cls, "", null, null), [], events, root: false);
         w.Close();
     }
+
+    /// <summary>An extension's vendor tag: <c>MIMI_ROP_extras</c>'s is <c>ROP</c>.</summary>
+    private static string Tag(Extension x) => x.Name.Split('_')[1];
 
     /// <summary>The class of an output that's always one kind (<c>kind=</c>), with its namespace.</summary>
     private string? OutputClass(Field output) =>
@@ -1022,9 +1047,9 @@ internal sealed partial class ApiWriter(Registry registry)
 
     /// <summary><c>mimiSetTextAreaValueROP</c> on a <c>TextArea</c>: <c>Value</c>; the
     /// words its class's name starts with go.</summary>
-    private static string SetterName(Command c, string cls)
+    private static string SetterName(Command c, string cls, string tag)
     {
-        var name = Bare(c.Name["mimiSet".Length..], "ROP");
+        var name = Bare(c.Name["mimiSet".Length..], tag);
         var words = Words().Matches(name).Select(m => m.Value).ToList();
         var classWords = Words().Matches(cls).Select(m => m.Value).ToList();
         var i = 0;

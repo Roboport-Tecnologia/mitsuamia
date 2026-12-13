@@ -182,7 +182,7 @@ public unsafe partial class Window
         Requests.Start(
             (userData, request) =>
             {
-                fixed (byte* p = Utf8.Bytes(path))
+                fixed (byte* p = Utf8.PathBytes(path))
                     return Mimi.mimiCaptureWindow(Handle, p, userData, request);
             },
             static _ => true,

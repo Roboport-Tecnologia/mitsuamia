@@ -227,7 +227,7 @@ public static unsafe class Dialogs
                     userData = userData,
                     flags = (MimiOpenFileDialogFlags)flags,
                     title = arena.String(title),
-                    startFolder = arena.String(startFolder),
+                    startFolder = arena.Path(startFolder),
                 };
                 info.filters = Filters(arena, filters, out info.filterCount);
                 return Mimi.mimiShowOpenFileDialog(Application.Instance, &info, request);
@@ -256,7 +256,7 @@ public static unsafe class Dialogs
                     userData = userData,
                     title = arena.String(title),
                     name = arena.String(name),
-                    startFolder = arena.String(startFolder),
+                    startFolder = arena.Path(startFolder),
                 };
                 info.filters = Filters(arena, filters, out info.filterCount);
                 return Mimi.mimiShowSaveFileDialog(Application.Instance, &info, request);
@@ -269,7 +269,7 @@ public static unsafe class Dialogs
     private static IReadOnlyList<string> Paths(MimiEventDataBaseHeader* e)
     {
         var answer = (MimiEventDataFileDialogAnswered*)e;
-        return Utf8.Read(answer->paths, answer->pathCount);
+        return Utf8.ReadPaths(answer->paths, answer->pathCount);
     }
 
     private static MimiFileFilter* Filters(
@@ -351,7 +351,13 @@ public static unsafe class Launcher
         Requests.Start(
             (userData, request) =>
             {
-                fixed (byte* t = Utf8.Bytes(what))
+                // A path in the platform's encoding; a link is text.
+                fixed (
+                    byte* t =
+                        target == MimiLaunchTarget.MIMI_LAUNCH_TARGET_PATH
+                            ? Utf8.PathBytes(what)
+                            : Utf8.Bytes(what)
+                )
                 {
                     var info = new MimiLaunchInfo
                     {
@@ -382,7 +388,7 @@ public static unsafe class Launcher
                     window = owner?.Handle ?? default,
                     userData = userData,
                     pathCount = (uint)paths.Count,
-                    paths = arena.Strings(paths.ToArray()),
+                    paths = arena.Paths(paths.ToArray()),
                 };
                 return Mimi.mimiMoveToTrash(Application.Instance, &info, request);
             },

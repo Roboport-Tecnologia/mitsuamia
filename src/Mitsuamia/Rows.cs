@@ -118,6 +118,105 @@ internal static unsafe class RowViews
 }
 
 /// <summary>
+/// A list's or table's items as its rows. Setting them sets every row
+/// (<c>mimiSetRows</c>); an <see cref="INotifyCollectionChanged"/>'s adds and removes
+/// cross alone (<c>mimiInsertRows</c>, <c>mimiRemoveRows</c>), as a log or a chat
+/// grows, and anything else sets them all again.
+/// </summary>
+internal sealed unsafe class RowList<T>(Node view) : IDisposable
+    where T : notnull
+{
+    private readonly HashSet<ulong> _shown = [];
+    private IReadOnlyList<T> _items = [];
+
+    public RowKeys<T> Keys { get; } = new();
+
+    public IReadOnlyList<T> Items
+    {
+        get => _items;
+        set
+        {
+            RowViews.Watch(_items, value, OnChanged);
+            _items = value;
+            Sync();
+        }
+    }
+
+    private void OnChanged(object? sender, NotifyCollectionChangedEventArgs e)
+    {
+        // From another thread, the collection may have changed again by the
+        // time the app's thread runs: only its whole state is sure then.
+        if (!Application.IsUiThread)
+            Application.Post(Sync);
+        else if (!Apply(e))
+            Sync();
+    }
+
+    /// <summary>Applies one change on its own; false when it has to be all of them.</summary>
+    private bool Apply(NotifyCollectionChangedEventArgs e)
+    {
+        if (view.IsDestroyed)
+            return true;
+        switch (e.Action)
+        {
+            case NotifyCollectionChangedAction.Add
+                when e.NewItems is { } added && e.NewStartingIndex >= 0:
+            {
+                var keys = added.Cast<T>().Select(Keys.Key).ToArray();
+                // An item already shown can't be a second row.
+                if (keys.Any(_shown.Contains) || keys.Distinct().Count() != keys.Length)
+                    return false;
+                fixed (ulong* k = keys)
+                    MitsuamiException.Check(
+                        Mimi.mimiInsertRows(
+                            view.Handle,
+                            (uint)e.NewStartingIndex,
+                            (uint)keys.Length,
+                            k
+                        ),
+                        "mimiInsertRows"
+                    );
+                _shown.UnionWith(keys);
+                return true;
+            }
+            case NotifyCollectionChangedAction.Remove when e.OldItems is { } removed:
+            {
+                var keys = removed.Cast<T>().Select(Keys.Key).Distinct().ToArray();
+                if (!keys.All(_shown.Contains))
+                    return false;
+                fixed (ulong* k = keys)
+                    MitsuamiException.Check(
+                        Mimi.mimiRemoveRows(view.Handle, (uint)keys.Length, k),
+                        "mimiRemoveRows"
+                    );
+                _shown.ExceptWith(keys);
+                Keys.Keep(_shown);
+                return true;
+            }
+            default:
+                return false;
+        }
+    }
+
+    private void Sync()
+    {
+        if (view.IsDestroyed)
+            return;
+        var keys = _items.Select(Keys.Key).ToArray();
+        fixed (ulong* k = keys)
+            MitsuamiException.Check(
+                Mimi.mimiSetRows(view.Handle, (uint)keys.Length, k),
+                "mimiSetRows"
+            );
+        _shown.Clear();
+        _shown.UnionWith(keys);
+        Keys.Keep(_shown);
+    }
+
+    public void Dispose() => RowViews.Watch<T>(_items, [], OnChanged);
+}
+
+/// <summary>
 /// The platform's list of <typeparamref name="T"/>: it scrolls, recycles and draws
 /// its rows, and makes each with <c>template</c> only as it shows it. Its items are
 /// any list; an <see cref="System.Collections.ObjectModel.ObservableCollection{T}"/> is
@@ -127,8 +226,9 @@ public sealed unsafe class ListView<T> : ListView, RowViews.IRowView
     where T : notnull
 {
     private readonly Func<T, Node> _template;
-    private readonly RowKeys<T> _keys = new();
-    private IReadOnlyList<T> _items = [];
+    private RowList<T>? _rowList;
+    private RowList<T> Rows => _rowList ??= new(this);
+    private RowKeys<T> _keys => Rows.Keys;
 
     public ListView(Func<T, Node> template, RowMoveFlags moves = RowMoveFlags.None)
         : base(Create(moves)) => _template = template;
@@ -149,13 +249,8 @@ public sealed unsafe class ListView<T> : ListView, RowViews.IRowView
     /// <summary>Its items, in order.</summary>
     public IReadOnlyList<T> Items
     {
-        get => _items;
-        set
-        {
-            RowViews.Watch(_items, value, OnItemsChanged);
-            _items = value;
-            SyncRows();
-        }
+        get => Rows.Items;
+        set => Rows.Items = value;
     }
 
     /// <summary>The items selected: by the user, or set here.</summary>
@@ -198,33 +293,16 @@ public sealed unsafe class ListView<T> : ListView, RowViews.IRowView
     {
         var list = files.ToList();
         var keys = list.Select(f => _keys.Key(f.Item)).ToArray();
-        using var paths = new Utf8Array(list.Select(f => f.Path).ToArray());
+        using var arena = new Arena();
+        var paths = arena.Paths(list.Select(f => f.Path).ToArray());
         fixed (ulong* k = keys)
-            Check(Mimi.mimiSetRowFiles(Handle, (uint)keys.Length, k, paths.Pointer));
+            Check(Mimi.mimiSetRowFiles(Handle, (uint)keys.Length, k, paths));
     }
 
     void RowViews.IRowView.BuildRow(MimiNode row, ulong key, uint column)
     {
         if (_keys.TryGetItem(key, out var item))
             RowViews.Fill(row, _template(item));
-    }
-
-    private void OnItemsChanged(object? sender, NotifyCollectionChangedEventArgs e)
-    {
-        if (Application.IsUiThread)
-            SyncRows();
-        else
-            Application.Post(SyncRows);
-    }
-
-    private void SyncRows()
-    {
-        if (IsDestroyed)
-            return;
-        var keys = _items.Select(_keys.Key).ToArray();
-        fixed (ulong* k = keys)
-            Check(Mimi.mimiSetRows(Handle, (uint)keys.Length, k));
-        _keys.Keep([.. keys]);
     }
 
     private protected override void DispatchMore(MimiEventDataBaseHeader* e)
@@ -260,7 +338,7 @@ public sealed unsafe class ListView<T> : ListView, RowViews.IRowView
         }
     }
 
-    private protected override void OnDestroying() => RowViews.Watch<T>(_items, [], OnItemsChanged);
+    private protected override void OnDestroying() => _rowList?.Dispose();
 }
 
 /// <summary>A table's column: its title, and the template of its cells.</summary>
@@ -281,8 +359,9 @@ public sealed unsafe class TableView<T> : TableView, RowViews.IRowView
     where T : notnull
 {
     private readonly IReadOnlyList<TableColumn<T>> _columns;
-    private readonly RowKeys<T> _keys = new();
-    private IReadOnlyList<T> _items = [];
+    private RowList<T>? _rowList;
+    private RowList<T> Rows => _rowList ??= new(this);
+    private RowKeys<T> _keys => Rows.Keys;
 
     public TableView(params IReadOnlyList<TableColumn<T>> columns)
         : base(Create(columns)) => _columns = columns;
@@ -315,13 +394,8 @@ public sealed unsafe class TableView<T> : TableView, RowViews.IRowView
     /// <summary>Its items, in order: the rows.</summary>
     public IReadOnlyList<T> Items
     {
-        get => _items;
-        set
-        {
-            RowViews.Watch(_items, value, OnItemsChanged);
-            _items = value;
-            SyncRows();
-        }
+        get => Rows.Items;
+        set => Rows.Items = value;
     }
 
     public IReadOnlyList<T> SelectedItems
@@ -369,24 +443,6 @@ public sealed unsafe class TableView<T> : TableView, RowViews.IRowView
             RowViews.Fill(cell, _columns[(int)column].Cell(item));
     }
 
-    private void OnItemsChanged(object? sender, NotifyCollectionChangedEventArgs e)
-    {
-        if (Application.IsUiThread)
-            SyncRows();
-        else
-            Application.Post(SyncRows);
-    }
-
-    private void SyncRows()
-    {
-        if (IsDestroyed)
-            return;
-        var keys = _items.Select(_keys.Key).ToArray();
-        fixed (ulong* k = keys)
-            Check(Mimi.mimiSetRows(Handle, (uint)keys.Length, k));
-        _keys.Keep([.. keys]);
-    }
-
     private protected override void DispatchMore(MimiEventDataBaseHeader* e)
     {
         switch (e->type)
@@ -415,7 +471,7 @@ public sealed unsafe class TableView<T> : TableView, RowViews.IRowView
         }
     }
 
-    private protected override void OnDestroying() => RowViews.Watch<T>(_items, [], OnItemsChanged);
+    private protected override void OnDestroying() => _rowList?.Dispose();
 }
 
 /// <summary>

@@ -146,11 +146,11 @@ public static unsafe partial class Mimi
     public static partial ulong mimiGetApiVersion();
 
     /// <summary>
-    /// The extensions this library has, by the two-call idiom: those its crate lists, each with its version. Any thread may call it, with or without an instance.
+    /// The extensions this library has, by the two-call idiom: those its crate lists, each with its version. Any thread may call it, with or without an instance. <c>MIMI_ERROR_INITIALIZATION_FAILED</c>: the library lists two extensions with one name or number.
     /// <para/>
     /// <c>propertyCountOutput</c> is valid for a write; <c>properties</c> holds <c>propertyCapacityInput</c> structs, their <c>type</c> set.
     /// <para/>
-    /// Any thread may call it. Fails with <c>MIMI_ERROR_VALIDATION_FAILURE</c>, <c>MIMI_ERROR_SIZE_INSUFFICIENT</c>, <c>MIMI_ERROR_RUNTIME_FAILURE</c>.
+    /// Any thread may call it. Fails with <c>MIMI_ERROR_VALIDATION_FAILURE</c>, <c>MIMI_ERROR_SIZE_INSUFFICIENT</c>, <c>MIMI_ERROR_INITIALIZATION_FAILED</c>, <c>MIMI_ERROR_RUNTIME_FAILURE</c>.
     /// </summary>
     [LibraryImport(LibraryName, EntryPoint = "mimiEnumerateInstanceExtensionProperties")]
     public static partial MimiResult mimiEnumerateInstanceExtensionProperties(
@@ -174,11 +174,11 @@ public static unsafe partial class Mimi
     );
 
     /// <summary>
-    /// Makes the instance: checks the app's API version and the extensions it enables, and keeps how it runs. It doesn't start the platform: <c>mimiRunInstance</c> does. One instance at a time; the thread that makes it is the one every other call is made on (the main thread, as macOS requires).
+    /// Makes the instance: checks the app's API version and the extensions it enables, and keeps how it runs. It doesn't start the platform: <c>mimiRunInstance</c> does. One instance at a time; the thread that makes it is the one every other call is made on (the main thread, as macOS requires). <c>MIMI_ERROR_INITIALIZATION_FAILED</c>: the library lists two extensions with one name or number.
     /// <para/>
     /// <c>createInfo</c> points to a valid <c>MimiInstanceCreateInfo</c>; <c>instance</c> is valid for a write.
     /// <para/>
-    /// Any thread may call it. Fails with <c>MIMI_ERROR_VALIDATION_FAILURE</c>, <c>MIMI_ERROR_API_VERSION_UNSUPPORTED</c>, <c>MIMI_ERROR_EXTENSION_NOT_PRESENT</c>, <c>MIMI_ERROR_LIMIT_REACHED</c>, <c>MIMI_ERROR_RUNTIME_FAILURE</c>.
+    /// Any thread may call it. Fails with <c>MIMI_ERROR_VALIDATION_FAILURE</c>, <c>MIMI_ERROR_API_VERSION_UNSUPPORTED</c>, <c>MIMI_ERROR_EXTENSION_NOT_PRESENT</c>, <c>MIMI_ERROR_LIMIT_REACHED</c>, <c>MIMI_ERROR_INITIALIZATION_FAILED</c>, <c>MIMI_ERROR_RUNTIME_FAILURE</c>.
     /// </summary>
     [LibraryImport(LibraryName, EntryPoint = "mimiCreateInstance")]
     public static partial MimiResult mimiCreateInstance(
@@ -319,6 +319,31 @@ public static unsafe partial class Mimi
     /// </summary>
     [LibraryImport(LibraryName, EntryPoint = "mimiSetRows")]
     public static partial MimiResult mimiSetRows(MimiNode node, uint rowCount, ulong* rows);
+
+    /// <summary>
+    /// Inserts rows in a list or table before the row at <c>index</c> (its row count: after the last), in order, as <c>mimiSetRows</c> with them added would: for a few rows among many, as a log or a chat adds them, only they cross. Their keys are new to it and unique.
+    /// <para/>
+    /// <c>rows</c> points to <c>rowCount</c> keys.
+    /// <para/>
+    /// Fails with <c>MIMI_ERROR_VALIDATION_FAILURE</c>, <c>MIMI_ERROR_HANDLE_INVALID</c>, <c>MIMI_ERROR_WRONG_THREAD</c>, <c>MIMI_ERROR_CALL_ORDER_INVALID</c>, <c>MIMI_ERROR_RUNTIME_FAILURE</c>.
+    /// </summary>
+    [LibraryImport(LibraryName, EntryPoint = "mimiInsertRows")]
+    public static partial MimiResult mimiInsertRows(
+        MimiNode node,
+        uint index,
+        uint rowCount,
+        ulong* rows
+    );
+
+    /// <summary>
+    /// Removes the rows with these keys from a list or table, with their nodes, as <c>mimiSetRows</c> without them would. Each key is one of its rows.
+    /// <para/>
+    /// <c>rows</c> points to <c>rowCount</c> keys.
+    /// <para/>
+    /// Fails with <c>MIMI_ERROR_VALIDATION_FAILURE</c>, <c>MIMI_ERROR_HANDLE_INVALID</c>, <c>MIMI_ERROR_WRONG_THREAD</c>, <c>MIMI_ERROR_CALL_ORDER_INVALID</c>, <c>MIMI_ERROR_RUNTIME_FAILURE</c>.
+    /// </summary>
+    [LibraryImport(LibraryName, EntryPoint = "mimiRemoveRows")]
+    public static partial MimiResult mimiRemoveRows(MimiNode node, uint rowCount, ulong* rows);
 
     /// <summary>
     /// Sets a node's context menu (any node) or button menu (a menu button's or a split button's). No items: none. Choosing an item sends <c>MIMI_TYPE_EVENT_DATA_MENU_ITEM_CHOSEN</c>.
@@ -857,7 +882,7 @@ public static unsafe partial class Mimi
     public static partial MimiResult mimiWithdrawNotification(MimiInstance instance, byte* id);
 
     /// <summary>
-    /// Captures a window's content as the platform draws it, offscreen, and writes it to <c>path</c> as a PNG in pixels (the window's scale), for tests and tools; <c>MIMI_TYPE_EVENT_DATA_REQUEST_FINISHED</c> says how it went.
+    /// Captures a window's content as the platform draws it, offscreen, and writes it to <c>path</c> (in the platform's own encoding: on Unix its bytes, on Windows WTF-8) as a PNG in pixels (the window's scale), for tests and tools; <c>MIMI_TYPE_EVENT_DATA_REQUEST_FINISHED</c> says how it went.
     /// <para/>
     /// <c>path</c> is a NUL-terminated string; <c>request</c> is null or valid for a write.
     /// <para/>
@@ -872,11 +897,11 @@ public static unsafe partial class Mimi
     );
 
     /// <summary>
-    /// Tells the user the app can't go on, the platform's own way (a dialog where there's a screen), for errors before or outside the instance: it needs none. Call it on the main thread.
+    /// Tells the user the app can't go on, the platform's own way (a dialog where there's a screen), for errors before or outside the instance: it needs none. Call it on the main thread, or the instance's, if there's one: elsewhere AppKit can't show it and GTK and Qt would make that thread theirs, so it fails with <c>MIMI_ERROR_WRONG_THREAD</c>, the title and message written to stderr instead.
     /// <para/>
     /// <c>title</c> and <c>message</c> are NUL-terminated strings.
     /// <para/>
-    /// Fails with <c>MIMI_ERROR_VALIDATION_FAILURE</c>, <c>MIMI_ERROR_RUNTIME_FAILURE</c>.
+    /// Fails with <c>MIMI_ERROR_VALIDATION_FAILURE</c>, <c>MIMI_ERROR_WRONG_THREAD</c>, <c>MIMI_ERROR_RUNTIME_FAILURE</c>.
     /// </summary>
     [LibraryImport(LibraryName, EntryPoint = "mimiShowFatalError")]
     public static partial MimiResult mimiShowFatalError(byte* title, byte* message);
@@ -910,7 +935,7 @@ public static unsafe partial class Mimi
     public static partial MimiResult mimiScrollToRow(MimiNode node, ulong row);
 
     /// <summary>
-    /// What dragging rows of a list, table or tree carries out of the app: the file or folder <c>paths[i]</c> for the row <c>rows[i]</c>. A row dragged gives a copy of its file to the file manager or another app, and a selected one carries every selected row's, as the platform drags a selection. Rows without a file don't drag out. Set again to change them; none: no row drags out.
+    /// What dragging rows of a list, table or tree carries out of the app: the file or folder <c>paths[i]</c> for the row <c>rows[i]</c>. A row dragged gives a copy of its file to the file manager or another app, and a selected one carries every selected row's, as the platform drags a selection. Rows without a file don't drag out. Set again to change them; none: no row drags out. Paths are in the platform's own encoding: on Unix their bytes, on Windows WTF-8.
     /// <para/>
     /// <c>rows</c> and <c>paths</c> each point to <c>rowCount</c> items.
     /// <para/>
@@ -939,7 +964,7 @@ public static unsafe partial class Mimi
     );
 
     /// <summary>
-    /// Acquires a GPU surface's native surface, once it's ready (<c>SURFACE_READY</c>), for the app's render thread: it keeps the native surface alive until <c>mimiReleaseSurface</c>, after the node is gone too. Any thread may call it.
+    /// Acquires a GPU surface's native surface, once it's ready (<c>SURFACE_READY</c>), for the app's render thread: it keeps the native surface alive until <c>mimiReleaseSurface</c>, after the node or the instance is gone too. Any thread may call it.
     /// <para/>
     /// <c>surface</c> is valid for a write.
     /// <para/>

@@ -428,7 +428,7 @@ public static unsafe class Application
                 var r = (MimiEventDataReopened*)e;
                 Reopened?.Invoke(
                     Utf8.Read(r->arguments, r->argumentCount),
-                    Utf8.Read(r->files, r->fileCount)
+                    Utf8.ReadPaths(r->files, r->fileCount)
                 );
                 break;
             }

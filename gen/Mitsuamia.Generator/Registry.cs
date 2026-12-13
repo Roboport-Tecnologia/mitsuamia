@@ -29,6 +29,9 @@ internal sealed record Field(
 
     /// <summary>For a node output: the one kind it always is.</summary>
     public string? Kind { get; init; }
+
+    /// <summary>A path, in the platform's own encoding rather than UTF-8.</summary>
+    public bool Path { get; init; }
 }
 
 internal sealed record EnumValue(
@@ -66,6 +69,10 @@ internal sealed class StructType
     public string? StructExtends { get; init; }
     public string[] Kinds { get; init; } = [];
     public string[] EnabledBy { get; init; } = [];
+
+    /// <summary>For an extension's node event: the create call's output whose nodes
+    /// send it (<c>mimiCreateEditorBTV.editor</c>).</summary>
+    public string? Made { get; init; }
     public List<Field> Members { get; } = [];
     public string? Extension { get; set; }
 
@@ -240,6 +247,7 @@ internal sealed partial class Registry
                         StructExtends = t.Attribute("structextends")?.Value,
                         Kinds = Split(t.Attribute("kinds")?.Value),
                         EnabledBy = Split(t.Attribute("enabledby")?.Value),
+                        Made = t.Attribute("made")?.Value,
                         Extension = extension,
                     };
                     s.Members.AddRange(t.Elements("member").Select(ReadField));
@@ -361,6 +369,7 @@ internal sealed partial class Registry
         {
             Kinds = Split(e?.Attribute("kinds")?.Value),
             Kind = e?.Attribute("kind")?.Value,
+            Path = e?.Attribute("path")?.Value == "true",
         };
     }
 

@@ -85,7 +85,7 @@ public static unsafe partial class Mimi
     /// <para/>
     /// <c>createInfo</c> points to a valid <c>MimiTextAreaCreateInfoROP</c>; <c>column</c> and <c>area</c> are valid for writes.
     /// <para/>
-    /// Fails with <c>MIMI_ERROR_VALIDATION_FAILURE</c>, <c>MIMI_ERROR_HANDLE_INVALID</c>, <c>MIMI_ERROR_WRONG_THREAD</c>, <c>MIMI_ERROR_CALL_ORDER_INVALID</c>, <c>MIMI_ERROR_RUNTIME_FAILURE</c>.
+    /// Fails with <c>MIMI_ERROR_VALIDATION_FAILURE</c>, <c>MIMI_ERROR_HANDLE_INVALID</c>, <c>MIMI_ERROR_WRONG_THREAD</c>, <c>MIMI_ERROR_CALL_ORDER_INVALID</c>, <c>MIMI_ERROR_RUNTIME_FAILURE</c>, <c>MIMI_ERROR_FUNCTION_UNSUPPORTED</c>.
     /// </summary>
     /// <remarks>From <c>MIMI_ROP_extras</c>: <c>MIMI_ERROR_FUNCTION_UNSUPPORTED</c> until <see cref="LoadInstanceFunctions"/> finds it.</remarks>
     public static MimiResult mimiCreateTextAreaROP(
@@ -105,7 +105,7 @@ public static unsafe partial class Mimi
     /// <para/>
     /// <c>value</c> is a NUL-terminated string.
     /// <para/>
-    /// Fails with <c>MIMI_ERROR_VALIDATION_FAILURE</c>, <c>MIMI_ERROR_HANDLE_INVALID</c>, <c>MIMI_ERROR_WRONG_THREAD</c>, <c>MIMI_ERROR_CALL_ORDER_INVALID</c>, <c>MIMI_ERROR_RUNTIME_FAILURE</c>.
+    /// Fails with <c>MIMI_ERROR_VALIDATION_FAILURE</c>, <c>MIMI_ERROR_HANDLE_INVALID</c>, <c>MIMI_ERROR_WRONG_THREAD</c>, <c>MIMI_ERROR_CALL_ORDER_INVALID</c>, <c>MIMI_ERROR_RUNTIME_FAILURE</c>, <c>MIMI_ERROR_FUNCTION_UNSUPPORTED</c>.
     /// </summary>
     /// <remarks>From <c>MIMI_ROP_extras</c>: <c>MIMI_ERROR_FUNCTION_UNSUPPORTED</c> until <see cref="LoadInstanceFunctions"/> finds it.</remarks>
     public static MimiResult mimiSetTextAreaValueROP(MimiNode column, byte* value) =>
@@ -120,7 +120,7 @@ public static unsafe partial class Mimi
     /// <para/>
     /// <c>placeholder</c> is a NUL-terminated string.
     /// <para/>
-    /// Fails with <c>MIMI_ERROR_VALIDATION_FAILURE</c>, <c>MIMI_ERROR_HANDLE_INVALID</c>, <c>MIMI_ERROR_WRONG_THREAD</c>, <c>MIMI_ERROR_CALL_ORDER_INVALID</c>, <c>MIMI_ERROR_RUNTIME_FAILURE</c>.
+    /// Fails with <c>MIMI_ERROR_VALIDATION_FAILURE</c>, <c>MIMI_ERROR_HANDLE_INVALID</c>, <c>MIMI_ERROR_WRONG_THREAD</c>, <c>MIMI_ERROR_CALL_ORDER_INVALID</c>, <c>MIMI_ERROR_RUNTIME_FAILURE</c>, <c>MIMI_ERROR_FUNCTION_UNSUPPORTED</c>.
     /// </summary>
     /// <remarks>From <c>MIMI_ROP_extras</c>: <c>MIMI_ERROR_FUNCTION_UNSUPPORTED</c> until <see cref="LoadInstanceFunctions"/> finds it.</remarks>
     public static MimiResult mimiSetTextAreaPlaceholderROP(MimiNode column, byte* placeholder) =>
@@ -139,7 +139,7 @@ public static unsafe partial class Mimi
     /// <para/>
     /// <c>createInfo</c> points to a valid <c>MimiFieldWithErrorCreateInfoROP</c>; <c>column</c> is valid for a write.
     /// <para/>
-    /// Fails with <c>MIMI_ERROR_VALIDATION_FAILURE</c>, <c>MIMI_ERROR_HANDLE_INVALID</c>, <c>MIMI_ERROR_WRONG_THREAD</c>, <c>MIMI_ERROR_CALL_ORDER_INVALID</c>, <c>MIMI_ERROR_RUNTIME_FAILURE</c>.
+    /// Fails with <c>MIMI_ERROR_VALIDATION_FAILURE</c>, <c>MIMI_ERROR_HANDLE_INVALID</c>, <c>MIMI_ERROR_WRONG_THREAD</c>, <c>MIMI_ERROR_CALL_ORDER_INVALID</c>, <c>MIMI_ERROR_RUNTIME_FAILURE</c>, <c>MIMI_ERROR_FUNCTION_UNSUPPORTED</c>.
     /// </summary>
     /// <remarks>From <c>MIMI_ROP_extras</c>: <c>MIMI_ERROR_FUNCTION_UNSUPPORTED</c> until <see cref="LoadInstanceFunctions"/> finds it.</remarks>
     public static MimiResult mimiCreateFieldWithErrorROP(
@@ -158,7 +158,7 @@ public static unsafe partial class Mimi
     /// <para/>
     /// <c>error</c> is null or a NUL-terminated string.
     /// <para/>
-    /// Fails with <c>MIMI_ERROR_VALIDATION_FAILURE</c>, <c>MIMI_ERROR_HANDLE_INVALID</c>, <c>MIMI_ERROR_WRONG_THREAD</c>, <c>MIMI_ERROR_CALL_ORDER_INVALID</c>, <c>MIMI_ERROR_RUNTIME_FAILURE</c>.
+    /// Fails with <c>MIMI_ERROR_VALIDATION_FAILURE</c>, <c>MIMI_ERROR_HANDLE_INVALID</c>, <c>MIMI_ERROR_WRONG_THREAD</c>, <c>MIMI_ERROR_CALL_ORDER_INVALID</c>, <c>MIMI_ERROR_RUNTIME_FAILURE</c>, <c>MIMI_ERROR_FUNCTION_UNSUPPORTED</c>.
     /// </summary>
     /// <remarks>From <c>MIMI_ROP_extras</c>: <c>MIMI_ERROR_FUNCTION_UNSUPPORTED</c> until <see cref="LoadInstanceFunctions"/> finds it.</remarks>
     public static MimiResult mimiSetFieldErrorROP(MimiNode column, byte* error) =>

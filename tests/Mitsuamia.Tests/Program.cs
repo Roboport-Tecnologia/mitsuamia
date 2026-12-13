@@ -220,6 +220,24 @@ static partial class Tests
             }
         });
 
+        yield return ("a path that isn't ASCII reaches the platform intact", async () =>
+        {
+            window.Content = new Column(new TextBlock("captured")) { Padding = 20 };
+            var path = Path.Combine(
+                Path.GetTempPath(),
+                $"mitsuamia-ção-日本-{Environment.ProcessId}.png"
+            );
+            try
+            {
+                await window.CaptureAsync(path);
+                Expect.True(File.Exists(path), $"written at its own name ({path})");
+            }
+            finally
+            {
+                File.Delete(path);
+            }
+        });
+
         yield return ("cancelling a request cancels its task", async () =>
         {
             using var cancel = new CancellationTokenSource();
@@ -387,6 +405,40 @@ static partial class Tests
             await Until(() => built.Contains("four"), "an added item's row built");
             list.SelectedItem = "two";
             Expect.Equal("two", list.SelectedItem);
+        });
+
+        yield return ("a list's added and removed items cross alone", async () =>
+        {
+            var built = new List<string>();
+            var gone = new List<string>();
+            var items = new System.Collections.ObjectModel.ObservableCollection<string>(["a", "b"]);
+            var list = new ListView<string>(item =>
+            {
+                built.Add(item);
+                var text = new TextBlock(item);
+                text.Destroyed += () => gone.Add(item);
+                return text;
+            })
+            {
+                Items = items,
+                Height = 200,
+            };
+            window.Content = list;
+            await Until(() => built.Count >= 2, "rows built");
+            items.Insert(1, "between");
+            items.Add("last");
+            await Until(
+                () => built.Contains("between") && built.Contains("last"),
+                "inserted rows built"
+            );
+            // The rows that stayed kept their nodes: only the new ones were built.
+            Expect.Equal(4, built.Count);
+            items.Remove("b");
+            await Until(() => gone.Contains("b"), "the removed row's nodes destroyed");
+            Expect.False(gone.Contains("a"), "the others stay");
+            // Anything else (a move) sets every row again.
+            items.Move(0, 2);
+            await After.Turn(() => { });
         });
 
         yield return ("a table builds each column's cells", async () =>

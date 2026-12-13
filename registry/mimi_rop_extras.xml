@@ -25,7 +25,7 @@
     <enums name="API Constants" comment="Constants that aren't an enum's">
     </enums>
     <commands>
-        <command successcodes="MIMI_SUCCESS" errorcodes="MIMI_ERROR_VALIDATION_FAILURE,MIMI_ERROR_HANDLE_INVALID,MIMI_ERROR_WRONG_THREAD,MIMI_ERROR_CALL_ORDER_INVALID,MIMI_ERROR_RUNTIME_FAILURE">
+        <command successcodes="MIMI_SUCCESS" errorcodes="MIMI_ERROR_VALIDATION_FAILURE,MIMI_ERROR_HANDLE_INVALID,MIMI_ERROR_WRONG_THREAD,MIMI_ERROR_CALL_ORDER_INVALID,MIMI_ERROR_RUNTIME_FAILURE,MIMI_ERROR_FUNCTION_UNSUPPORTED">
             <proto><type>MimiResult</type> <name>mimiCreateTextAreaROP</name></proto>
             <param><type>MimiInstance</type> <name>instance</name></param>
             <param>const <type>MimiTextAreaCreateInfoROP</type>* <name>createInfo</name></param>
@@ -35,7 +35,7 @@
 
 `createInfo` points to a valid `MimiTextAreaCreateInfoROP`; `column` and `area` are valid for writes.</comment>
         </command>
-        <command successcodes="MIMI_SUCCESS" errorcodes="MIMI_ERROR_VALIDATION_FAILURE,MIMI_ERROR_HANDLE_INVALID,MIMI_ERROR_WRONG_THREAD,MIMI_ERROR_CALL_ORDER_INVALID,MIMI_ERROR_RUNTIME_FAILURE">
+        <command successcodes="MIMI_SUCCESS" errorcodes="MIMI_ERROR_VALIDATION_FAILURE,MIMI_ERROR_HANDLE_INVALID,MIMI_ERROR_WRONG_THREAD,MIMI_ERROR_CALL_ORDER_INVALID,MIMI_ERROR_RUNTIME_FAILURE,MIMI_ERROR_FUNCTION_UNSUPPORTED">
             <proto><type>MimiResult</type> <name>mimiSetTextAreaValueROP</name></proto>
             <param made="mimiCreateTextAreaROP.column"><type>MimiNode</type> <name>column</name></param>
             <param optional="true" len="null-terminated">const <type>char</type>* <name>value</name></param>
@@ -43,7 +43,7 @@
 
 `value` is a NUL-terminated string.</comment>
         </command>
-        <command successcodes="MIMI_SUCCESS" errorcodes="MIMI_ERROR_VALIDATION_FAILURE,MIMI_ERROR_HANDLE_INVALID,MIMI_ERROR_WRONG_THREAD,MIMI_ERROR_CALL_ORDER_INVALID,MIMI_ERROR_RUNTIME_FAILURE">
+        <command successcodes="MIMI_SUCCESS" errorcodes="MIMI_ERROR_VALIDATION_FAILURE,MIMI_ERROR_HANDLE_INVALID,MIMI_ERROR_WRONG_THREAD,MIMI_ERROR_CALL_ORDER_INVALID,MIMI_ERROR_RUNTIME_FAILURE,MIMI_ERROR_FUNCTION_UNSUPPORTED">
             <proto><type>MimiResult</type> <name>mimiSetTextAreaPlaceholderROP</name></proto>
             <param made="mimiCreateTextAreaROP.column"><type>MimiNode</type> <name>column</name></param>
             <param optional="true" len="null-terminated">const <type>char</type>* <name>placeholder</name></param>
@@ -51,7 +51,7 @@
 
 `placeholder` is a NUL-terminated string.</comment>
         </command>
-        <command successcodes="MIMI_SUCCESS" errorcodes="MIMI_ERROR_VALIDATION_FAILURE,MIMI_ERROR_HANDLE_INVALID,MIMI_ERROR_WRONG_THREAD,MIMI_ERROR_CALL_ORDER_INVALID,MIMI_ERROR_RUNTIME_FAILURE">
+        <command successcodes="MIMI_SUCCESS" errorcodes="MIMI_ERROR_VALIDATION_FAILURE,MIMI_ERROR_HANDLE_INVALID,MIMI_ERROR_WRONG_THREAD,MIMI_ERROR_CALL_ORDER_INVALID,MIMI_ERROR_RUNTIME_FAILURE,MIMI_ERROR_FUNCTION_UNSUPPORTED">
             <proto><type>MimiResult</type> <name>mimiCreateFieldWithErrorROP</name></proto>
             <param><type>MimiInstance</type> <name>instance</name></param>
             <param>const <type>MimiFieldWithErrorCreateInfoROP</type>* <name>createInfo</name></param>
@@ -60,7 +60,7 @@
 
 `createInfo` points to a valid `MimiFieldWithErrorCreateInfoROP`; `column` is valid for a write.</comment>
         </command>
-        <command successcodes="MIMI_SUCCESS" errorcodes="MIMI_ERROR_VALIDATION_FAILURE,MIMI_ERROR_HANDLE_INVALID,MIMI_ERROR_WRONG_THREAD,MIMI_ERROR_CALL_ORDER_INVALID,MIMI_ERROR_RUNTIME_FAILURE">
+        <command successcodes="MIMI_SUCCESS" errorcodes="MIMI_ERROR_VALIDATION_FAILURE,MIMI_ERROR_HANDLE_INVALID,MIMI_ERROR_WRONG_THREAD,MIMI_ERROR_CALL_ORDER_INVALID,MIMI_ERROR_RUNTIME_FAILURE,MIMI_ERROR_FUNCTION_UNSUPPORTED">
             <proto><type>MimiResult</type> <name>mimiSetFieldErrorROP</name></proto>
             <param made="mimiCreateFieldWithErrorROP.column"><type>MimiNode</type> <name>column</name></param>
             <param optional="true" len="null-terminated">const <type>char</type>* <name>error</name></param>

@@ -179,7 +179,7 @@ public enum Position
 }
 
 /// <summary>
-/// What a menu item is, in a flat list: a submenu is its <c>SUBMENU_BEGIN</c> (its title), its items, and its <c>SUBMENU_END</c>.
+/// What a menu item is, in a flat list: a submenu is its <c>SUBMENU_BEGIN</c> (its title), its items, and its <c>SUBMENU_END</c>. Submenus go 16 deep at most.
 /// </summary>
 public enum MenuItemKind
 {
@@ -647,7 +647,7 @@ public enum AlertStyle
 public enum LaunchTarget
 {
     /// <summary>
-    /// A file or folder, in the app the platform opens it with.
+    /// A file or folder, in the app the platform opens it with: <c>target</c> is a path in the platform's own encoding (on Unix its bytes, on Windows WTF-8).
     /// </summary>
     Path = 0,
 

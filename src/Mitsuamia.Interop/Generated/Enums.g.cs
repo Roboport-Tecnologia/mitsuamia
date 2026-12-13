@@ -179,7 +179,7 @@ public enum MimiPosition
 }
 
 /// <summary>
-/// What a menu item is, in a flat list: a submenu is its <c>SUBMENU_BEGIN</c> (its title), its items, and its <c>SUBMENU_END</c>.
+/// What a menu item is, in a flat list: a submenu is its <c>SUBMENU_BEGIN</c> (its title), its items, and its <c>SUBMENU_END</c>. Submenus go 16 deep at most.
 /// </summary>
 public enum MimiMenuItemKind
 {
@@ -402,7 +402,7 @@ public enum MimiTextProperty
     MIMI_TEXT_PROPERTY_ERROR = 8,
 
     /// <summary>
-    /// The file or folder a file icon shows the icon of.
+    /// The file or folder a file icon shows the icon of: a path in the platform's own encoding (on Unix its bytes, on Windows WTF-8).
     /// </summary>
     MIMI_TEXT_PROPERTY_FILE = 9,
 
@@ -427,7 +427,7 @@ public enum MimiTextProperty
     MIMI_TEXT_PROPERTY_A11Y_VALUE = 13,
 
     /// <summary>
-    /// The image file an image shows, decoded by the platform: PNG and JPEG everywhere, other formats where the platform reads them. It's read when set; set it again to read a file that changed. Pixels in memory are <c>mimiSetImagePixels</c>'.
+    /// The image file an image shows, decoded by the platform: PNG and JPEG everywhere, other formats where the platform reads them. It's read when set; set it again to read a file that changed. Pixels in memory are <c>mimiSetImagePixels</c>'. A path in the platform's own encoding (on Unix its bytes, on Windows WTF-8).
     /// </summary>
     MIMI_TEXT_PROPERTY_IMAGE_FILE = 14,
 }
@@ -1202,7 +1202,7 @@ public enum MimiAlertStyle
 public enum MimiLaunchTarget
 {
     /// <summary>
-    /// A file or folder, in the app the platform opens it with.
+    /// A file or folder, in the app the platform opens it with: <c>target</c> is a path in the platform's own encoding (on Unix its bytes, on Windows WTF-8).
     /// </summary>
     MIMI_LAUNCH_TARGET_PATH = 0,
 
