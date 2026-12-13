@@ -23,26 +23,43 @@ public readonly record struct Shortcut(Key Key, char Character, ShortcutModifier
         ShortcutModifierFlags modifiers = ShortcutModifierFlags.None
     ) => new(Key.Function, (char)number, modifiers);
 
-    /// <summary>Reads <c>"Primary+Shift+S"</c>, <c>"Escape"</c>, <c>"Alt+F4"</c>.</summary>
+    /// <summary>Reads <c>"Primary+Shift+S"</c>, <c>"Escape"</c>, <c>"Alt+F4"</c>,
+    /// <c>"Primary++"</c> (the plus key).</summary>
     public static Shortcut Parse(string text)
     {
-        var parts = text.Split(
-            '+',
-            StringSplitOptions.TrimEntries | StringSplitOptions.RemoveEmptyEntries
-        );
+        ArgumentNullException.ThrowIfNull(text);
+        // The last part is the key, which may be "+" itself.
+        var plus = text.EndsWith('+');
+        var parts = (plus ? text[..^1] : text).Split('+', StringSplitOptions.TrimEntries).ToList();
+        if (plus)
+            parts[^1] = parts[^1].Length == 0 ? "+" : throw Bad(text);
+        if (parts.Any(p => p.Length == 0))
+            throw Bad(text);
         var modifiers = ShortcutModifierFlags.None;
         foreach (var part in parts[..^1])
-            modifiers |= Enum.Parse<ShortcutModifierFlags>(
+            modifiers |= Named<ShortcutModifierFlags>(
                 part is "Ctrl" or "Cmd" ? "Primary" : part,
-                ignoreCase: true
+                text
             );
         var key = parts[^1];
         if (key.Length == 1)
             return new Shortcut(key[0], modifiers);
-        if (key.Length > 1 && key[0] is 'F' or 'f' && int.TryParse(key[1..], out var f))
+        if (key[0] is 'F' or 'f' && int.TryParse(key[1..], out var f) && f is >= 1 and <= 24)
             return Function(f, modifiers);
-        return new Shortcut(Enum.Parse<Key>(key, ignoreCase: true), modifiers);
+        return new Shortcut(Named<Key>(key, text), modifiers);
     }
+
+    /// <summary>A name of <typeparamref name="T"/>'s, not a number.</summary>
+    private static T Named<T>(string name, string text)
+        where T : struct, Enum =>
+        !char.IsAsciiDigit(name[0])
+        && Enum.TryParse<T>(name, ignoreCase: true, out var value)
+        && Enum.IsDefined(value)
+            ? value
+            : throw Bad(text);
+
+    private static FormatException Bad(string text) =>
+        new($"\"{text}\" isn't a shortcut: modifiers and a key, as \"Primary+Shift+S\"");
 
     public static implicit operator Shortcut(string text) => Parse(text);
 

@@ -52,7 +52,8 @@ line for line. `samples/Counter.Raw` is mitsuami's `counter.c` on it.
   resolver finds as `MITSUAMI_LIBRARY` names it, else the library of this
   API's major (`libmitsuami.so.1`, `libmitsuami.1.dylib`, `mitsuami.dll`).
   A library found by search is taken only if its major is this one's, and
-  never from the working directory. An extension's functions come from
+  never from the working directory: on Windows it's beside the app or in
+  the system's folders, not on PATH. An extension's functions come from
   `mimiGetInstanceProcAddr` through `LoadInstanceFunctions(instance)`;
   until then, and for an extension not enabled, they return
   `MIMI_ERROR_FUNCTION_UNSUPPORTED`. Each call reads its pointer once: a
@@ -179,9 +180,10 @@ Application.Run("com.example.Counter", "Counter", () =>
 - **Bindings** (`Binding.cs`): `field.Bind(TextInput.TextProperty, vm,
   () => vm.Url, v => vm.Url = v)`. The view model's property is named by
   the getter's own source (`CallerArgumentExpression`), so there are no
-  strings and no reflection, and it's AOT-safe. A getter that's a chain
-  (`vm.Repo.Name`) follows each member of it; anything else follows every
-  change of its source. Buttons take an `ICommand`, disabled while it
+  strings and no reflection, and it's AOT-safe. Only the source given is
+  listened to: a getter that's a chain (`vm.Repo.Name`) updates when the
+  source raises any of its members (`Repo` from `vm`, `Name` from
+  `vm.Repo`); anything else updates on every change of its source. Buttons take an `ICommand`, disabled while it
   can't execute, from whatever thread it says so. A binding ends with its
   node, and so does a button's hold on its command.
 - **Extensions' controls** get a class per create call, generated, in a
@@ -209,7 +211,17 @@ c-api `608b48d`.
   getter starts at false, 0 or empty. A few bool properties say "unless
   set false" in their comment, which the generator reads for now
   (`ENABLED`, `RESIZABLE`, `LINE_WRAP`, `SCROLL_BARS`, `INPUT_METHOD`).
+  So a property's first set always reaches the library, even one equal
+  to the guess: a sidebar starts with none selected, not index 0.
 - **The header's inline helpers** (`mimiLengthSpacing`…) aren't listed.
+- **Which output a setter mirrors.** Extras' `TextArea.Value` is the text
+  its `Area` output edits, but nothing says so: `Value` reads back the
+  last value set, not the user's edits, and doesn't raise
+  `PropertyChanged` for them. `Area.Text` follows them.
+- **Which inputs an extension's call reparents.** `FieldWithError`'s
+  content is moved into it, but the class can't tell its old parent's
+  `Children`, and a made output (`TextArea.Area`) isn't its child here, so
+  destroying the column doesn't mark it destroyed until `NODE_DESTROYED`.
 - `MimiEventDataRequestFinished`'s comment "Which kind of request it was"
   is on `outcome`; it's `requestType`'s.
 

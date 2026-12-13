@@ -220,11 +220,12 @@ public abstract unsafe partial class Node : INotifyPropertyChanged
 
     // ── For the generated classes ───────────────────────────────────────────
 
-    private protected static MimiNode CreateNode(MimiNodeKind kind, string? text)
+    private protected static MimiNode CreateNode(MimiNodeKind kind, string? text, bool path = false)
     {
         Application.VerifyAccess();
         MimiNode node;
-        fixed (byte* t = Utf8.Bytes(text))
+        // A path (a file icon's) is in the platform's encoding, as SetPath's.
+        fixed (byte* t = path ? Utf8.PathBytes(text) : Utf8.Bytes(text))
         {
             var info = new MimiNodeCreateInfo { kind = kind, text = t };
             Check(Mimi.mimiCreateNode(Application.Instance, &info, &node));

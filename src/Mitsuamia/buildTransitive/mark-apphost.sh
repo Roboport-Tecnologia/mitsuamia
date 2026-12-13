@@ -5,8 +5,11 @@ set -e
 host="$1"
 minimum="$2"
 [ -f "$host" ] || exit 0
+# A host for another platform (dotnet publish -r linux-x64 on a Mac) isn't
+# a Mach-O file, and has nothing to mark.
+build=$(vtool -show-build "$host" 2>/dev/null) || exit 0
 sdk=$(xcrun --show-sdk-version)
-if vtool -show-build "$host" | grep -q "sdk $sdk\$"; then
+if printf '%s\n' "$build" | grep -q "sdk $sdk\$"; then
   exit 0
 fi
 # Signed before it takes the host's place: a host marked but not signed

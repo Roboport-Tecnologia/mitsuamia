@@ -362,6 +362,20 @@ static partial class Tests
             return Task.CompletedTask;
         });
 
+        yield return ("a clickable container with a command can be destroyed", async () =>
+        {
+            var container = new Container { Command = new Command() };
+            window.Content = container;
+            container.Destroy();
+            await After.Turn(() => Expect.True(container.IsDestroyed, "destroyed"));
+        });
+
+        yield return ("a path can't hold a NUL", () =>
+        {
+            Expect.Throws<ArgumentException>(() => Utf8.PathBytes("a.txt\0.exe"));
+            return Task.CompletedTask;
+        });
+
         yield return ("a command's change on another thread reaches its button", async () =>
         {
             var command = new Command();
@@ -409,6 +423,13 @@ static partial class Tests
             Expect.Equal(new Shortcut(Key.Escape), Shortcut.Parse("Escape"));
             Expect.Equal(Shortcut.Function(4, ShortcutModifierFlags.Alt), Shortcut.Parse("Alt+F4"));
             Expect.Equal("Primary+S", Shortcut.Primary('s').ToString());
+            Expect.Equal(
+                new Shortcut('+', ShortcutModifierFlags.Primary),
+                Shortcut.Parse("Primary++")
+            );
+            Expect.Throws<FormatException>(() => Shortcut.Parse("Primary+42"));
+            Expect.Throws<FormatException>(() => Shortcut.Parse(""));
+            Expect.Throws<FormatException>(() => Shortcut.Parse("Primary++S"));
             return Task.CompletedTask;
         });
 

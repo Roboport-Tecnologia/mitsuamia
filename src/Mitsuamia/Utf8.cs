@@ -30,6 +30,10 @@ public static unsafe class Utf8
     {
         if (path is null)
             return null;
+        // C would read the path only up to a NUL: a different path from the one
+        // the app checked. .NET's own file APIs refuse it too.
+        if (path.Contains('\0', StringComparison.Ordinal))
+            throw new ArgumentException("A path can't hold a NUL.", nameof(path));
         if (!OperatingSystem.IsWindows())
             return Bytes(path);
         var bytes = new List<byte>(path.Length + 1);

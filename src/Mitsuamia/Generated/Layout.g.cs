@@ -18,8 +18,17 @@ public abstract unsafe partial class Node
         get => (LayoutDirection)_layout.direction;
         set
         {
+            var old = _layout.direction;
             _layout.direction = (MimiLayoutDirection)value;
-            SetLayout(MimiLayoutFlags.MIMI_LAYOUT_DIRECTION_BIT);
+            try
+            {
+                SetLayout(MimiLayoutFlags.MIMI_LAYOUT_DIRECTION_BIT);
+            }
+            catch
+            {
+                _layout.direction = old;
+                throw;
+            }
             Changed(nameof(Direction));
         }
     }
@@ -32,8 +41,17 @@ public abstract unsafe partial class Node
         get => _layout.wrap;
         set
         {
+            var old = _layout.wrap;
             _layout.wrap = value;
-            SetLayout(MimiLayoutFlags.MIMI_LAYOUT_WRAP_BIT);
+            try
+            {
+                SetLayout(MimiLayoutFlags.MIMI_LAYOUT_WRAP_BIT);
+            }
+            catch
+            {
+                _layout.wrap = old;
+                throw;
+            }
             Changed(nameof(Wrap));
         }
     }
@@ -48,8 +66,17 @@ public abstract unsafe partial class Node
         get => Length.From(_layout.gap);
         set
         {
+            var old = _layout.gap;
             _layout.gap = value.ToNative();
-            SetLayout(MimiLayoutFlags.MIMI_LAYOUT_GAP_BIT);
+            try
+            {
+                SetLayout(MimiLayoutFlags.MIMI_LAYOUT_GAP_BIT);
+            }
+            catch
+            {
+                _layout.gap = old;
+                throw;
+            }
             Changed(nameof(Gap));
         }
     }
@@ -62,8 +89,17 @@ public abstract unsafe partial class Node
         get => Length.From(_layout.rowGap);
         set
         {
+            var old = _layout.rowGap;
             _layout.rowGap = value.ToNative();
-            SetLayout(MimiLayoutFlags.MIMI_LAYOUT_ROW_GAP_BIT);
+            try
+            {
+                SetLayout(MimiLayoutFlags.MIMI_LAYOUT_ROW_GAP_BIT);
+            }
+            catch
+            {
+                _layout.rowGap = old;
+                throw;
+            }
             Changed(nameof(RowGap));
         }
     }
@@ -76,8 +112,17 @@ public abstract unsafe partial class Node
         get => Length.From(_layout.columnGap);
         set
         {
+            var old = _layout.columnGap;
             _layout.columnGap = value.ToNative();
-            SetLayout(MimiLayoutFlags.MIMI_LAYOUT_COLUMN_GAP_BIT);
+            try
+            {
+                SetLayout(MimiLayoutFlags.MIMI_LAYOUT_COLUMN_GAP_BIT);
+            }
+            catch
+            {
+                _layout.columnGap = old;
+                throw;
+            }
             Changed(nameof(ColumnGap));
         }
     }
@@ -90,8 +135,17 @@ public abstract unsafe partial class Node
         get => Edges.From(_layout.padding);
         set
         {
+            var old = _layout.padding;
             _layout.padding = value.ToNative();
-            SetLayout(MimiLayoutFlags.MIMI_LAYOUT_PADDING_BIT);
+            try
+            {
+                SetLayout(MimiLayoutFlags.MIMI_LAYOUT_PADDING_BIT);
+            }
+            catch
+            {
+                _layout.padding = old;
+                throw;
+            }
             Changed(nameof(Padding));
         }
     }
@@ -104,8 +158,17 @@ public abstract unsafe partial class Node
         get => Edges.From(_layout.margin);
         set
         {
+            var old = _layout.margin;
             _layout.margin = value.ToNative();
-            SetLayout(MimiLayoutFlags.MIMI_LAYOUT_MARGIN_BIT);
+            try
+            {
+                SetLayout(MimiLayoutFlags.MIMI_LAYOUT_MARGIN_BIT);
+            }
+            catch
+            {
+                _layout.margin = old;
+                throw;
+            }
             Changed(nameof(Margin));
         }
     }
@@ -118,8 +181,17 @@ public abstract unsafe partial class Node
         get => Length.From(_layout.width);
         set
         {
+            var old = _layout.width;
             _layout.width = value.ToNative();
-            SetLayout(MimiLayoutFlags.MIMI_LAYOUT_WIDTH_BIT);
+            try
+            {
+                SetLayout(MimiLayoutFlags.MIMI_LAYOUT_WIDTH_BIT);
+            }
+            catch
+            {
+                _layout.width = old;
+                throw;
+            }
             Changed(nameof(Width));
         }
     }
@@ -132,8 +204,17 @@ public abstract unsafe partial class Node
         get => Length.From(_layout.height);
         set
         {
+            var old = _layout.height;
             _layout.height = value.ToNative();
-            SetLayout(MimiLayoutFlags.MIMI_LAYOUT_HEIGHT_BIT);
+            try
+            {
+                SetLayout(MimiLayoutFlags.MIMI_LAYOUT_HEIGHT_BIT);
+            }
+            catch
+            {
+                _layout.height = old;
+                throw;
+            }
             Changed(nameof(Height));
         }
     }
@@ -146,8 +227,17 @@ public abstract unsafe partial class Node
         get => Length.From(_layout.minWidth);
         set
         {
+            var old = _layout.minWidth;
             _layout.minWidth = value.ToNative();
-            SetLayout(MimiLayoutFlags.MIMI_LAYOUT_MIN_WIDTH_BIT);
+            try
+            {
+                SetLayout(MimiLayoutFlags.MIMI_LAYOUT_MIN_WIDTH_BIT);
+            }
+            catch
+            {
+                _layout.minWidth = old;
+                throw;
+            }
             Changed(nameof(MinWidth));
         }
     }
@@ -160,8 +250,17 @@ public abstract unsafe partial class Node
         get => Length.From(_layout.minHeight);
         set
         {
+            var old = _layout.minHeight;
             _layout.minHeight = value.ToNative();
-            SetLayout(MimiLayoutFlags.MIMI_LAYOUT_MIN_HEIGHT_BIT);
+            try
+            {
+                SetLayout(MimiLayoutFlags.MIMI_LAYOUT_MIN_HEIGHT_BIT);
+            }
+            catch
+            {
+                _layout.minHeight = old;
+                throw;
+            }
             Changed(nameof(MinHeight));
         }
     }
@@ -174,8 +273,17 @@ public abstract unsafe partial class Node
         get => Length.From(_layout.maxWidth);
         set
         {
+            var old = _layout.maxWidth;
             _layout.maxWidth = value.ToNative();
-            SetLayout(MimiLayoutFlags.MIMI_LAYOUT_MAX_WIDTH_BIT);
+            try
+            {
+                SetLayout(MimiLayoutFlags.MIMI_LAYOUT_MAX_WIDTH_BIT);
+            }
+            catch
+            {
+                _layout.maxWidth = old;
+                throw;
+            }
             Changed(nameof(MaxWidth));
         }
     }
@@ -188,8 +296,17 @@ public abstract unsafe partial class Node
         get => Length.From(_layout.maxHeight);
         set
         {
+            var old = _layout.maxHeight;
             _layout.maxHeight = value.ToNative();
-            SetLayout(MimiLayoutFlags.MIMI_LAYOUT_MAX_HEIGHT_BIT);
+            try
+            {
+                SetLayout(MimiLayoutFlags.MIMI_LAYOUT_MAX_HEIGHT_BIT);
+            }
+            catch
+            {
+                _layout.maxHeight = old;
+                throw;
+            }
             Changed(nameof(MaxHeight));
         }
     }
@@ -202,8 +319,17 @@ public abstract unsafe partial class Node
         get => Length.From(_layout.basis);
         set
         {
+            var old = _layout.basis;
             _layout.basis = value.ToNative();
-            SetLayout(MimiLayoutFlags.MIMI_LAYOUT_BASIS_BIT);
+            try
+            {
+                SetLayout(MimiLayoutFlags.MIMI_LAYOUT_BASIS_BIT);
+            }
+            catch
+            {
+                _layout.basis = old;
+                throw;
+            }
             Changed(nameof(Basis));
         }
     }
@@ -218,8 +344,17 @@ public abstract unsafe partial class Node
         get => _layout.grow;
         set
         {
+            var old = _layout.grow;
             _layout.grow = value;
-            SetLayout(MimiLayoutFlags.MIMI_LAYOUT_GROW_BIT);
+            try
+            {
+                SetLayout(MimiLayoutFlags.MIMI_LAYOUT_GROW_BIT);
+            }
+            catch
+            {
+                _layout.grow = old;
+                throw;
+            }
             Changed(nameof(Grow));
         }
     }
@@ -234,8 +369,17 @@ public abstract unsafe partial class Node
         get => _layout.shrink;
         set
         {
+            var old = _layout.shrink;
             _layout.shrink = value;
-            SetLayout(MimiLayoutFlags.MIMI_LAYOUT_SHRINK_BIT);
+            try
+            {
+                SetLayout(MimiLayoutFlags.MIMI_LAYOUT_SHRINK_BIT);
+            }
+            catch
+            {
+                _layout.shrink = old;
+                throw;
+            }
             Changed(nameof(Shrink));
         }
     }
@@ -248,8 +392,17 @@ public abstract unsafe partial class Node
         get => (Align)_layout.alignItems;
         set
         {
+            var old = _layout.alignItems;
             _layout.alignItems = (MimiAlign)value;
-            SetLayout(MimiLayoutFlags.MIMI_LAYOUT_ALIGN_ITEMS_BIT);
+            try
+            {
+                SetLayout(MimiLayoutFlags.MIMI_LAYOUT_ALIGN_ITEMS_BIT);
+            }
+            catch
+            {
+                _layout.alignItems = old;
+                throw;
+            }
             Changed(nameof(AlignItems));
         }
     }
@@ -262,8 +415,17 @@ public abstract unsafe partial class Node
         get => (Align)_layout.alignSelf;
         set
         {
+            var old = _layout.alignSelf;
             _layout.alignSelf = (MimiAlign)value;
-            SetLayout(MimiLayoutFlags.MIMI_LAYOUT_ALIGN_SELF_BIT);
+            try
+            {
+                SetLayout(MimiLayoutFlags.MIMI_LAYOUT_ALIGN_SELF_BIT);
+            }
+            catch
+            {
+                _layout.alignSelf = old;
+                throw;
+            }
             Changed(nameof(AlignSelf));
         }
     }
@@ -276,8 +438,17 @@ public abstract unsafe partial class Node
         get => (Justify)_layout.justifyContent;
         set
         {
+            var old = _layout.justifyContent;
             _layout.justifyContent = (MimiJustify)value;
-            SetLayout(MimiLayoutFlags.MIMI_LAYOUT_JUSTIFY_CONTENT_BIT);
+            try
+            {
+                SetLayout(MimiLayoutFlags.MIMI_LAYOUT_JUSTIFY_CONTENT_BIT);
+            }
+            catch
+            {
+                _layout.justifyContent = old;
+                throw;
+            }
             Changed(nameof(JustifyContent));
         }
     }
@@ -292,8 +463,17 @@ public abstract unsafe partial class Node
         get => (Position)_layout.position;
         set
         {
+            var old = _layout.position;
             _layout.position = (MimiPosition)value;
-            SetLayout(MimiLayoutFlags.MIMI_LAYOUT_POSITION_BIT);
+            try
+            {
+                SetLayout(MimiLayoutFlags.MIMI_LAYOUT_POSITION_BIT);
+            }
+            catch
+            {
+                _layout.position = old;
+                throw;
+            }
             Changed(nameof(Position));
         }
     }
@@ -308,8 +488,17 @@ public abstract unsafe partial class Node
         get => Edges.From(_layout.inset);
         set
         {
+            var old = _layout.inset;
             _layout.inset = value.ToNative();
-            SetLayout(MimiLayoutFlags.MIMI_LAYOUT_POSITION_BIT);
+            try
+            {
+                SetLayout(MimiLayoutFlags.MIMI_LAYOUT_POSITION_BIT);
+            }
+            catch
+            {
+                _layout.inset = old;
+                throw;
+            }
             Changed(nameof(Inset));
         }
     }
@@ -324,8 +513,17 @@ public abstract unsafe partial class Node
         get => _gridRows;
         set
         {
+            var old = _gridRows;
             _gridRows = value;
-            SetLayout(MimiLayoutFlags.MIMI_LAYOUT_GRID_ROWS_BIT);
+            try
+            {
+                SetLayout(MimiLayoutFlags.MIMI_LAYOUT_GRID_ROWS_BIT);
+            }
+            catch
+            {
+                _gridRows = old;
+                throw;
+            }
             Changed(nameof(GridRows));
         }
     }
@@ -341,8 +539,17 @@ public abstract unsafe partial class Node
         get => _gridColumns;
         set
         {
+            var old = _gridColumns;
             _gridColumns = value;
-            SetLayout(MimiLayoutFlags.MIMI_LAYOUT_GRID_COLUMNS_BIT);
+            try
+            {
+                SetLayout(MimiLayoutFlags.MIMI_LAYOUT_GRID_COLUMNS_BIT);
+            }
+            catch
+            {
+                _gridColumns = old;
+                throw;
+            }
             Changed(nameof(GridColumns));
         }
     }
@@ -358,8 +565,17 @@ public abstract unsafe partial class Node
         get => _layout.hidden;
         set
         {
+            var old = _layout.hidden;
             _layout.hidden = value;
-            SetLayout(MimiLayoutFlags.MIMI_LAYOUT_HIDDEN_BIT);
+            try
+            {
+                SetLayout(MimiLayoutFlags.MIMI_LAYOUT_HIDDEN_BIT);
+            }
+            catch
+            {
+                _layout.hidden = old;
+                throw;
+            }
             Changed(nameof(IsHidden));
         }
     }
@@ -374,8 +590,17 @@ public abstract unsafe partial class Node
         get => (GridPlacement)_layout.gridRow;
         set
         {
+            var old = _layout.gridRow;
             _layout.gridRow = (MimiGridPlacement)value;
-            SetLayout(MimiLayoutFlags.MIMI_LAYOUT_GRID_ROW_BIT);
+            try
+            {
+                SetLayout(MimiLayoutFlags.MIMI_LAYOUT_GRID_ROW_BIT);
+            }
+            catch
+            {
+                _layout.gridRow = old;
+                throw;
+            }
             Changed(nameof(GridRow));
         }
     }
@@ -390,8 +615,17 @@ public abstract unsafe partial class Node
         get => (GridPlacement)_layout.gridColumn;
         set
         {
+            var old = _layout.gridColumn;
             _layout.gridColumn = (MimiGridPlacement)value;
-            SetLayout(MimiLayoutFlags.MIMI_LAYOUT_GRID_COLUMN_BIT);
+            try
+            {
+                SetLayout(MimiLayoutFlags.MIMI_LAYOUT_GRID_COLUMN_BIT);
+            }
+            catch
+            {
+                _layout.gridColumn = old;
+                throw;
+            }
             Changed(nameof(GridColumn));
         }
     }
@@ -406,8 +640,17 @@ public abstract unsafe partial class Node
         get => _layout.aspectRatio;
         set
         {
+            var old = _layout.aspectRatio;
             _layout.aspectRatio = value;
-            SetLayout(MimiLayoutFlags.MIMI_LAYOUT_ASPECT_RATIO_BIT);
+            try
+            {
+                SetLayout(MimiLayoutFlags.MIMI_LAYOUT_ASPECT_RATIO_BIT);
+            }
+            catch
+            {
+                _layout.aspectRatio = old;
+                throw;
+            }
             Changed(nameof(AspectRatio));
         }
     }
@@ -422,8 +665,17 @@ public abstract unsafe partial class Node
         get => (Align)_layout.justifySelf;
         set
         {
+            var old = _layout.justifySelf;
             _layout.justifySelf = (MimiAlign)value;
-            SetLayout(MimiLayoutFlags.MIMI_LAYOUT_JUSTIFY_SELF_BIT);
+            try
+            {
+                SetLayout(MimiLayoutFlags.MIMI_LAYOUT_JUSTIFY_SELF_BIT);
+            }
+            catch
+            {
+                _layout.justifySelf = old;
+                throw;
+            }
             Changed(nameof(JustifySelf));
         }
     }

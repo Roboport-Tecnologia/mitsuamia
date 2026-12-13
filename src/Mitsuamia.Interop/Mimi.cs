@@ -115,6 +115,7 @@ public static unsafe partial class Mimi
     /// library of this API's major beside the app or installed
     /// (<c>libmitsuami.so.1</c>, <c>libmitsuami.1.dylib</c>, <c>mitsuami.dll</c>),
     /// else <c>libmitsuami.so</c> or <c>libmitsuami.dylib</c>, as a build leaves them.
+    /// On Windows that's beside the app or in the system's folders, not on PATH.
     /// A library found by search is taken only if its API's major is this one's: an
     /// unversioned name may be another major's.
     /// </summary>
@@ -128,14 +129,21 @@ public static unsafe partial class Mimi
             OperatingSystem.IsWindows() ? ["mitsuami.dll"]
             : OperatingSystem.IsMacOS() ? [$"libmitsuami.{CurrentMajor}.dylib", "libmitsuami.dylib"]
             : [$"libmitsuami.so.{CurrentMajor}", "libmitsuami.so"];
+        string? other = null;
         foreach (var candidate in names)
             if (NativeLibrary.TryLoad(candidate, assembly, path, out var handle))
             {
                 if (IsCurrentMajor(handle))
                     return handle;
                 NativeLibrary.Free(handle);
+                other ??= candidate;
             }
-        return 0;
+        // Returning 0 would let the runtime's own search load it anyway.
+        return other is null
+            ? 0
+            : throw new DllNotFoundException(
+                $"{other} isn't libmitsuami {CurrentMajor}.x, which these bindings are for"
+            );
     }
 
     private static bool IsCurrentMajor(nint library) =>

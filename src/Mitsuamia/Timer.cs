@@ -49,15 +49,18 @@ internal sealed unsafe class Timer : IDisposable
     {
         if (_timer.IsNull)
             return;
-        // The app ended: its timers went with it, and fire no more.
+        // Stopped on the app's thread; if the app has ended, its timers went
+        // with it and fire no more.
         if (!Application.IsUiThread)
         {
             if (!Application.TryPost(Dispose))
                 Forget();
             return;
         }
-        // Its handle is freed only once nothing can fire for it.
-        MitsuamiException.Check(Mimi.mimiDestroyTimer(_timer), "mimiDestroyTimer");
+        // On the app's thread, a refusal means it's gone already: the run's
+        // end stops every timer before the last events, which may dispose it.
+        // Either way nothing fires for it any more, so its handle goes.
+        Mimi.mimiDestroyTimer(_timer);
         Forget();
     }
 

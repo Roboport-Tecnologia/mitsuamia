@@ -381,8 +381,9 @@ internal sealed partial class ApiWriter(Registry registry)
             );
             if (kind.Create == "mimiCreateNode")
             {
+                var path = kind.TextProperty is { } text && _props.First(x => x.Value == text).Path;
                 w.Line(
-                    $"private static MimiNode Create(string? text = null) => CreateNode(MimiNodeKind.{kind.Name}, text);"
+                    $"private static MimiNode Create(string? text = null) => CreateNode(MimiNodeKind.{kind.Name}, text{(path ? ", path: true" : "")});"
                 );
                 w.Line();
                 w.Line(
@@ -491,7 +492,10 @@ internal sealed partial class ApiWriter(Registry registry)
         w.Open($"public {p.Type} {p.Name}");
         w.Line($"get => {field};");
         w.Open("set");
-        w.Line($"if (EqualityComparer<{p.Type}>.Default.Equals({field}, value)) return;");
+        // The value before the first set is a guess (§2.3), so that one always goes.
+        w.Line(
+            $"if ({field}Set && EqualityComparer<{p.Type}>.Default.Equals({field}, value)) return;"
+        );
         w.Line(
             p.Family switch
             {
@@ -506,10 +510,12 @@ internal sealed partial class ApiWriter(Registry registry)
                 _ => throw new InvalidOperationException(p.Family),
             }
         );
+        w.Line($"{field}Set = true;");
         w.Line($"Set(ref {field}, value);");
         w.Close();
         w.Close();
         w.Line($"private {p.Type} {field} = {p.Default};");
+        w.Line($"private bool {field}Set;");
         w.Line();
         w.Line($"/// <summary><see cref=\"{p.Name}\"/>, to bind.</summary>");
         w.Line(
@@ -528,7 +534,8 @@ internal sealed partial class ApiWriter(Registry registry)
         w.Line();
         w.Open($"private void Enable{p.Name}(bool on)");
         w.Line($"if (_{Names.Lower(p.Name)} == on) return;");
-        w.Line($"SetBool(MimiBoolProperty.{p.Value}, on);");
+        // A destroyed node's handlers may still be removed: there's nothing to set.
+        w.Line($"if (!IsDestroyed) SetBool(MimiBoolProperty.{p.Value}, on);");
         w.Line($"_{Names.Lower(p.Name)} = on;");
         w.Close();
         w.Line();
@@ -627,13 +634,14 @@ internal sealed partial class ApiWriter(Registry registry)
         );
         w.Line();
         w.Line(
-            "private void ReleaseCommand() { if (_command is null) return; _command.CanExecuteChanged -= OnCanExecuteChanged; Clicked -= ExecuteCommand; _command = null; }"
+            "private void ReleaseCommand() { if (_command is null) return; _command.CanExecuteChanged -= OnCanExecuteChanged; _command = null; }"
         );
         w.Line();
-        // A command may say it changed from any thread (an async command's end).
+        // A command may say it changed from any thread (an async command's end),
+        // after the app has ended too.
         w.Line(
             hasEnabled
-                ? "private void OnCanExecuteChanged(object? sender, EventArgs e) { if (IsDestroyed) return; if (!Application.IsUiThread) { Application.Post(() => OnCanExecuteChanged(sender, e)); return; } IsEnabled = _command?.CanExecute(_commandParameter) ?? true; }"
+                ? "private void OnCanExecuteChanged(object? sender, EventArgs e) { if (IsDestroyed) return; if (!Application.IsUiThread) { Application.TryPost(() => OnCanExecuteChanged(sender, e)); return; } IsEnabled = _command?.CanExecute(_commandParameter) ?? true; }"
                 : "private void OnCanExecuteChanged(object? sender, EventArgs e) { }"
         );
         w.Line();
@@ -746,7 +754,11 @@ internal sealed partial class ApiWriter(Registry registry)
             w.Doc(comment, $"<c>MimiLayoutInfo.{m.Name}</c>.");
             w.Open($"public {type} {name}");
             w.Line($"get => {get};");
-            w.Line($"set {{ {set}; SetLayout({bit}); Changed(nameof({name})); }}");
+            // A value the library refuses isn't kept.
+            var storage = m.Type.Name == "MimiTrack" ? $"_{m.Name}" : $"_layout.{m.Name}";
+            w.Line(
+                $"set {{ var old = {storage}; {set}; try {{ SetLayout({bit}); }} catch {{ {storage} = old; throw; }} Changed(nameof({name})); }}"
+            );
             w.Close();
             if (m.Type.Name == "MimiTrack")
                 w.Line($"private IReadOnlyList<Track> _{m.Name} = [];");

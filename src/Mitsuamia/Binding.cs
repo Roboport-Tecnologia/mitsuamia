@@ -129,8 +129,9 @@ public static class Binding
                 return;
             if (Application.IsUiThread)
                 Update();
+            // After the app's end there's no node to update.
             else
-                Application.Post(Update);
+                Application.TryPost(Update);
         }
 
         private void Update()

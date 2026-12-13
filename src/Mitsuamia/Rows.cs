@@ -253,12 +253,25 @@ internal sealed unsafe class RowList<T>(Node view, IEqualityComparer<T>? compare
         Volatile.Write(ref _syncPending, 0);
         if (view.IsDestroyed)
             return;
+        // Another thread may be changing them: a copy it changed under is
+        // taken again on the next turn.
+        T[] items;
+        try
+        {
+            items = [.. _items];
+        }
+        catch (Exception e) when (e is InvalidOperationException or ArgumentException)
+        {
+            if (Interlocked.Exchange(ref _syncPending, 1) == 0 && !Application.TryPost(Sync))
+                Volatile.Write(ref _syncPending, 0);
+            return;
+        }
         // Equal items each have a row: the first, the second…
         var seen = new Dictionary<T, int>(Keys.Comparer);
-        var keys = new ulong[_items.Count];
+        var keys = new ulong[items.Length];
         for (var i = 0; i < keys.Length; i++)
         {
-            var item = _items[i];
+            var item = items[i];
             ref var count = ref CollectionsMarshal.GetValueRefOrAddDefault(seen, item, out _);
             keys[i] = Keys.KeyAt(item, count++);
         }
@@ -676,10 +689,20 @@ public sealed unsafe class TreeView<T> : TreeView, RowViews.IRowView
     public void Refresh(T item)
     {
         var key = _keys.Key(item);
-        if (_children(item) is { } children)
+        if (_children(item) is not { } children)
+            return;
+        var old = _childKeys.GetValueOrDefault(key) ?? [];
+        SetChildren(key, children);
+        // The children that went, and what was under them, unless it moved here.
+        var stays = _childKeys[key].ToHashSet();
+        var gone = new Stack<ulong>(old.Where(k => !stays.Contains(k)));
+        while (gone.TryPop(out var k))
         {
-            SetChildren(key, children);
-            Prune();
+            if (_childKeys.Remove(k, out var under))
+                foreach (var child in under.Where(c => !stays.Contains(c)))
+                    gone.Push(child);
+            _read.Remove(k);
+            _keys.Forget(k);
         }
     }
 

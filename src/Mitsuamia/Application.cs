@@ -205,11 +205,14 @@ public static unsafe class Application
     public static void Post(Action action) => Post(static state => ((Action)state!)(), action);
 
     /// <summary>Posts, unless the app isn't running (or has just ended): then false.</summary>
-    internal static bool TryPost(Action action)
+    internal static bool TryPost(Action action) =>
+        TryPost(static state => ((Action)state!)(), action);
+
+    internal static bool TryPost(SendOrPostCallback callback, object? state)
     {
         if (Instance.IsNull)
             return false;
-        var handle = GCHandle.Alloc(new Posted(static state => ((Action)state!)(), action));
+        var handle = GCHandle.Alloc(new Posted(callback, state));
         if (Mimi.mimiPostEvent(Instance, (void*)GCHandle.ToIntPtr(handle)) >= 0)
             return true;
         handle.Free();
@@ -510,7 +513,9 @@ public static unsafe class Application
 /// <summary>Brings <c>await</c> back to the app's thread.</summary>
 internal sealed class UiSynchronizationContext : SynchronizationContext
 {
-    public override void Post(SendOrPostCallback d, object? state) => Application.Post(d, state);
+    // After the app has ended, a continuation has no thread to come back to,
+    // and the thread that finished the work mustn't throw for it.
+    public override void Post(SendOrPostCallback d, object? state) => Application.TryPost(d, state);
 
     public override void Send(SendOrPostCallback d, object? state)
     {
