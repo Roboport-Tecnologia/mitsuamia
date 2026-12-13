@@ -44,6 +44,7 @@
         <type category="bitmask" bitvalues="MimiShortcutModifierFlagBits">typedef <type>MimiFlags64</type> <name>MimiShortcutModifierFlags</name>;<comment>The modifiers a shortcut holds down: a new modifier is a new bit.</comment></type>
         <type category="bitmask" bitvalues="MimiOpenFileDialogFlagBits">typedef <type>MimiFlags64</type> <name>MimiOpenFileDialogFlags</name>;<comment>How an open dialog asks.</comment></type>
         <type category="bitmask" bitvalues="MimiRowMoveFlagBits">typedef <type>MimiFlags64</type> <name>MimiRowMoveFlags</name>;<comment>Where a list's or tree's rows can be dragged to, within it.</comment></type>
+        <type category="bitmask" bitvalues="MimiRowsCreateFlagBits">typedef <type>MimiFlags64</type> <name>MimiRowsCreateFlags</name>;<comment>How a list, table or tree is made beyond its rows: the bits of its create info's `flags`.</comment></type>
         <type category="bitmask" bitvalues="MimiKeyModifierFlagBits">typedef <type>MimiFlags64</type> <name>MimiKeyModifierFlags</name>;<comment>The modifier keys held with an input event. `META` is Command on macOS, the Super (Windows) key elsewhere.</comment></type>
         <type category="bitmask" bitvalues="MimiTableColumnFlagBits">typedef <type>MimiFlags64</type> <name>MimiTableColumnFlags</name>;<comment>What a table's column does.</comment></type>
         <type category="bitmask" bitvalues="MimiTimerCreateFlagBits">typedef <type>MimiFlags64</type> <name>MimiTimerCreateFlags</name>;<comment>How a timer runs.</comment></type>
@@ -105,6 +106,7 @@
         <type name="MimiLaunchTarget" category="enum"/>
         <type name="MimiResult" category="enum"/>
         <type name="MimiRowDrop" category="enum"/>
+        <type name="MimiSurfacePlatform" category="enum"/>
         <type name="MimiKeyCode" category="enum"/>
         <type name="MimiMouseButton" category="enum"/>
         <type name="MimiScrollUnit" category="enum"/>
@@ -194,11 +196,12 @@
             <member><type>MimiRequestOutcome</type> <name>outcome</name></member>
         </type>
         <type category="struct" name="MimiEventDataNodeDestroyed" returnedonly="true" parentstruct="MimiEventDataNodeHeader" kinds="all">
-            <comment>A node is gone: destroyed by the app, with its parent, or with the instance. The last event that names it: free its `nodeUserData` here. It comes after the call or the turn that destroyed it.</comment>
+            <comment>A node is gone: destroyed by the app, with its parent, or with the instance. The last event that names it: free its `nodeUserData` here. It comes after the call or the turn that destroyed it, and once a node is destroyed it's the only event about it the app gets.</comment>
             <member values="MIMI_TYPE_EVENT_DATA_NODE_DESTROYED"><type>MimiStructureType</type> <name>type</name></member>
             <member optional="true">const <type>void</type>* <name>next</name></member>
             <member><type>MimiNode</type> <name>node</name></member>
             <member optional="true"><type>void</type>* <name>nodeUserData</name><comment>The `userData` the node was made with.</comment></member>
+            <member><type>MimiInstance</type> <name>instance</name><comment>The instance it was of, which `mimiGetNodeInstance` can't give for a node that's gone: for undoing what the node's code set on it (a menu bar, a tray).</comment></member>
         </type>
         <type category="struct" name="MimiEventDataClicked" returnedonly="true" parentstruct="MimiEventDataNodeHeader" kinds="MIMI_NODE_KIND_BUTTON,MIMI_NODE_KIND_TOGGLE_BUTTON,MIMI_NODE_KIND_SPLIT_BUTTON" enabledby="MIMI_BOOL_PROPERTY_CLICKABLE">
             <comment>A button, a toggle button or a container that reports clicks (`MIMI_BOOL_PROPERTY_CLICKABLE`) was clicked.</comment>
@@ -655,6 +658,8 @@
             <member optional="true"><type>MimiNode</type> <name>parent</name><comment>The node it's appended to as it's made; `MIMI_NULL_HANDLE`: in no tree yet.</comment></member>
             <member optional="true"><type>void</type>* <name>userData</name><comment>Given back in its events and to `pfnBuildRow`.</comment></member>
             <member><type>MimiRowMoveFlags</type> <name>moveFlags</name><comment>Where the user can drag rows within it; 0: rows don't move.</comment></member>
+            <member><type>MimiRowsCreateFlags</type> <name>flags</name><comment>`MIMI_ROWS_CREATE_*` bits.</comment></member>
+            <member><type>float</type> <name>estimatedRowHeight</name><comment>How high its rows are, about, in points, for the platform to size its scroll bar and scroll far without building the rows between (a history of thousands); 0: the platform's guess.</comment></member>
             <member><type>PFN_mimiBuildRowCallback</type> <name>pfnBuildRow</name><comment>Required.</comment></member>
         </type>
         <type category="struct" name="MimiShortcut">
@@ -718,6 +723,20 @@
             <member><type>float</type> <name>end</name></member>
             <member><type>float</type> <name>bottom</name></member>
             <member><type>float</type> <name>start</name></member>
+        </type>
+        <type category="struct" name="MimiPlatformMetrics">
+            <comment>What the platform sizes and shows things by now, as the Rust API's widgets read it: for what the app draws or lays out itself to match (a drawn widget as tall as a line of body text). Font sizes are in points, the scale in pixels to a point.</comment>
+            <member><type>float</type> <name>scaleFactor</name></member>
+            <member><type>float</type> <name>bodySize</name><comment>Each text style's font size: `MIMI_TEXT_STYLE_BODY`'s, and so on.</comment></member>
+            <member><type>float</type> <name>largeTitleSize</name></member>
+            <member><type>float</type> <name>titleSize</name></member>
+            <member><type>float</type> <name>headlineSize</name></member>
+            <member><type>float</type> <name>calloutSize</name></member>
+            <member><type>float</type> <name>captionSize</name></member>
+            <member><type>float</type> <name>monospaceSize</name></member>
+            <member><type>MimiBool32</type> <name>darkMode</name><comment>The user's settings: dark mode, more contrast, less motion.</comment></member>
+            <member><type>MimiBool32</type> <name>highContrast</name></member>
+            <member><type>MimiBool32</type> <name>reducedMotion</name></member>
         </type>
         <type category="struct" name="MimiAlertButton">
             <comment>One of an alert's buttons.</comment>
@@ -987,6 +1006,8 @@
             <member optional="true">const <type>void</type>* <name>next</name></member>
             <member optional="true"><type>MimiNode</type> <name>parent</name></member>
             <member optional="true"><type>void</type>* <name>userData</name><comment>Given back in its events and to `pfnBuildCell`.</comment></member>
+            <member><type>MimiRowsCreateFlags</type> <name>flags</name><comment>`MIMI_ROWS_CREATE_*` bits.</comment></member>
+            <member><type>float</type> <name>estimatedRowHeight</name><comment>How high its rows are, about, in points, for the platform to size its scroll bar and scroll far without building the rows between (a history of thousands); 0: the platform's guess.</comment></member>
             <member><type>uint32_t</type> <name>columnCount</name><comment>Its columns, in order: one or more.</comment></member>
             <member len="columnCount">const <type>MimiTableColumn</type>* <name>columns</name></member>
             <member><type>PFN_mimiBuildCellCallback</type> <name>pfnBuildCell</name><comment>Required.</comment></member>
@@ -1022,6 +1043,8 @@
             <member optional="true"><type>MimiNode</type> <name>parent</name></member>
             <member optional="true"><type>void</type>* <name>userData</name><comment>Given back in its events and to `pfnBuildRow`.</comment></member>
             <member><type>MimiRowMoveFlags</type> <name>moveFlags</name><comment>Where the user can drag rows within it: onto a row (into a folder), between rows (among a folder's rows); 0: rows don't move.</comment></member>
+            <member><type>MimiRowsCreateFlags</type> <name>flags</name><comment>`MIMI_ROWS_CREATE_*` bits.</comment></member>
+            <member><type>float</type> <name>estimatedRowHeight</name><comment>How high its rows are, about, in points, for the platform to size its scroll bar and scroll far without building the rows between (a history of thousands); 0: the platform's guess.</comment></member>
             <member><type>PFN_mimiBuildRowCallback</type> <name>pfnBuildRow</name><comment>Required. The row's own container is what the platform indents.</comment></member>
         </type>
         <type category="struct" name="MimiEventDataTreeRowExpandedChanged" returnedonly="true" parentstruct="MimiEventDataNodeHeader" kinds="MIMI_NODE_KIND_TREE">
@@ -1052,6 +1075,7 @@
     <enums name="API Constants" comment="Constants that aren't an enum's">
         <enum value="128" name="MIMI_MAX_EXTENSION_NAME_SIZE" type="size_t" comment="The size of `MimiExtensionProperties.extensionName`."/>
         <enum value="64" name="MIMI_MAX_RESULT_STRING_SIZE" type="size_t" comment="The size of the buffer `mimiResultToString` writes."/>
+        <enum value="32" name="MIMI_MAX_KEY_CODE_STRING_SIZE" type="size_t" comment="How large a key code's name is, with its NUL: what `mimiKeyCodeToString`'s buffer holds."/>
         <enum value="1" name="MIMI_TRUE" type="MimiBool32" comment=""/>
         <enum value="0" name="MIMI_FALSE" type="MimiBool32" comment=""/>
     </enums>
@@ -1472,6 +1496,7 @@
         <enum value="2" name="MIMI_REQUEST_TYPE_TRASH" comment=""/>
         <enum value="3" name="MIMI_REQUEST_TYPE_NOTIFICATION" comment=""/>
         <enum value="4" name="MIMI_REQUEST_TYPE_CAPTURE" comment=""/>
+        <enum value="5" name="MIMI_REQUEST_TYPE_CLIPBOARD" comment="`mimiSetClipboardText`."/>
     </enums>
     <enums name="MimiAlertStyle" type="enum" comment="How serious an alert is.">
         <enum value="0" name="MIMI_ALERT_STYLE_INFO" comment=""/>
@@ -1503,6 +1528,14 @@
         <enum value="0" name="MIMI_ROW_DROP_ONTO_ROW" comment="Onto `targetRow`."/>
         <enum value="1" name="MIMI_ROW_DROP_BEFORE_ROW" comment="Between rows, before `targetRow`."/>
         <enum value="2" name="MIMI_ROW_DROP_AT_END" comment="After the last row; `targetRow` is 0."/>
+    </enums>
+    <enums name="MimiSurfacePlatform" type="enum" comment="Which platform's native surface a GPU surface is: which platform extension's getter gives its handles (`mimiGetWaylandSurfaceROP`…).">
+        <enum value="0" name="MIMI_SURFACE_PLATFORM_UNKNOWN" comment="One this library doesn't name."/>
+        <enum value="1" name="MIMI_SURFACE_PLATFORM_WAYLAND" comment=""/>
+        <enum value="2" name="MIMI_SURFACE_PLATFORM_XCB" comment=""/>
+        <enum value="3" name="MIMI_SURFACE_PLATFORM_XLIB" comment=""/>
+        <enum value="4" name="MIMI_SURFACE_PLATFORM_APPKIT" comment=""/>
+        <enum value="5" name="MIMI_SURFACE_PLATFORM_WIN32" comment=""/>
     </enums>
     <enums name="MimiKeyCode" type="enum" comment="A key by where it is on the keyboard, whatever the layout says it types: the W3C UI Events `code` names (`KEY_A` is the key right of Caps Lock, also on an AZERTY keyboard).">
         <enum value="0" name="MIMI_KEY_CODE_UNIDENTIFIED" comment="A key without a name here: the event's `nativeCode` says which."/>
@@ -1814,6 +1847,9 @@
     <enums name="MimiRowMoveFlagBits" type="bitmask">
         <enum value="0x1" name="MIMI_ROW_MOVE_ONTO_ROWS_BIT" comment="Onto another row (into a folder, say)."/>
         <enum value="0x2" name="MIMI_ROW_MOVE_BETWEEN_ROWS_BIT" comment="Between rows (to reorder them)."/>
+    </enums>
+    <enums name="MimiRowsCreateFlagBits" type="bitmask">
+        <enum value="0x1" name="MIMI_ROWS_CREATE_NO_ROW_ANIMATIONS_BIT" comment="Rows that come, go or move just take their places, with no animation: for rows set again whole (a refresh), which the platform would animate each time. Only WinUI's lists animate rows (sliding and fading in); the other platforms' show them so already. On WinUI it's a tweak of the list's (`mitsuami::winui::without_item_animations`), which a tweak the app sets on it (`mimiSetWinUiTweakROP`) replaces."/>
     </enums>
     <enums name="MimiKeyModifierFlagBits" type="bitmask">
         <enum value="0x1" name="MIMI_KEY_MODIFIER_SHIFT_BIT" comment=""/>
@@ -2181,6 +2217,11 @@
 
 `childCountOutput` is valid for a write; `children` holds `childCapacityInput` nodes.</comment>
         </command>
+        <command>
+            <proto><type>MimiBool32</type> <name>mimiIsNodeValid</name></proto>
+            <param optional="true" kinds="all"><type>MimiNode</type> <name>node</name></param>
+            <comment>Whether `node` exists: made and not destroyed, by the app or with its window, its row or its parent. It asks quietly: the answer is the result, and nothing goes to the messenger either way, so an app can check that a node it kept (for a timer, a request's answer) is still there. `MIMI_FALSE` on another thread than the instance's, and once the node is destroyed, before its `NODE_DESTROYED` too.</comment>
+        </command>
         <command successcodes="MIMI_SUCCESS" errorcodes="MIMI_ERROR_VALIDATION_FAILURE,MIMI_ERROR_HANDLE_INVALID,MIMI_ERROR_WRONG_THREAD,MIMI_ERROR_CALL_ORDER_INVALID,MIMI_ERROR_RUNTIME_FAILURE">
             <proto><type>MimiResult</type> <name>mimiGetNodeInstance</name></proto>
             <param kinds="all"><type>MimiNode</type> <name>node</name></param>
@@ -2303,6 +2344,23 @@
 
 `focused` is valid for a write.</comment>
         </command>
+        <command successcodes="MIMI_SUCCESS" errorcodes="MIMI_ERROR_HANDLE_INVALID,MIMI_ERROR_WRONG_THREAD,MIMI_ERROR_CALL_ORDER_INVALID,MIMI_ERROR_RUNTIME_FAILURE">
+            <proto><type>MimiResult</type> <name>mimiGetPlatformMetrics</name></proto>
+            <param><type>MimiInstance</type> <name>instance</name></param>
+            <param><type>MimiPlatformMetrics</type>* <name>metrics</name></param>
+            <comment>The platform's metrics now, as the instance's widgets read them.
+
+`metrics` is valid for a write.</comment>
+        </command>
+        <command successcodes="MIMI_SUCCESS" errorcodes="MIMI_ERROR_VALIDATION_FAILURE,MIMI_ERROR_RUNTIME_FAILURE" thread="any">
+            <proto><type>MimiResult</type> <name>mimiCountGraphemes</name></proto>
+            <param optional="true" len="byteCount">const <type>char</type>* <name>text</name></param>
+            <param><type>uint32_t</type> <name>byteCount</name></param>
+            <param><type>uint32_t</type>* <name>count</name></param>
+            <comment>How many graphemes (characters as people see them, what `mimiSelectText` counts) the first `byteCount` bytes of `text` hold: with the bytes up to a place in the text, its place in graphemes, which C can't count alone (a flag, an emoji of several, an accent combined). The bytes are UTF-8, and end between characters.
+
+`text` holds `byteCount` bytes; `count` is valid for a write.</comment>
+        </command>
         <command successcodes="MIMI_SUCCESS" errorcodes="MIMI_ERROR_VALIDATION_FAILURE,MIMI_ERROR_HANDLE_INVALID,MIMI_ERROR_WRONG_THREAD,MIMI_ERROR_CALL_ORDER_INVALID,MIMI_ERROR_RUNTIME_FAILURE">
             <proto><type>MimiResult</type> <name>mimiSelectText</name></proto>
             <param kinds="all"><type>MimiNode</type> <name>node</name></param>
@@ -2385,13 +2443,15 @@ An alert or a dialog it shows is taken down; the clipboard and the others are no
 
 `dialogInfo` points to a valid `MimiSaveFileDialogInfo`; `request` is null or valid for a write.</comment>
         </command>
-        <command successcodes="MIMI_SUCCESS" errorcodes="MIMI_ERROR_VALIDATION_FAILURE,MIMI_ERROR_HANDLE_INVALID,MIMI_ERROR_WRONG_THREAD,MIMI_ERROR_CALL_ORDER_INVALID,MIMI_ERROR_RUNTIME_FAILURE">
+        <command successcodes="MIMI_SUCCESS" errorcodes="MIMI_ERROR_VALIDATION_FAILURE,MIMI_ERROR_HANDLE_INVALID,MIMI_ERROR_WRONG_THREAD,MIMI_ERROR_CALL_ORDER_INVALID,MIMI_ERROR_RUNTIME_FAILURE" answer="MIMI_TYPE_EVENT_DATA_REQUEST_FINISHED">
             <proto><type>MimiResult</type> <name>mimiSetClipboardText</name></proto>
             <param><type>MimiInstance</type> <name>instance</name></param>
             <param optional="true" len="null-terminated">const <type>char</type>* <name>text</name></param>
-            <comment>Puts text on the clipboard. If the platform refuses it, the messenger says so.
+            <param optional="true"><type>void</type>* <name>userData</name></param>
+            <param optional="true"><type>MimiRequest</type>* <name>request</name></param>
+            <comment>Puts text on the clipboard; `MIMI_TYPE_EVENT_DATA_REQUEST_FINISHED` says whether it's there (`MIMI_REQUEST_TYPE_CLIPBOARD`), with why not in its message, for the app to tell the user as it tells of any copy that failed.
 
-`text` is a NUL-terminated string.</comment>
+`text` is a NUL-terminated string; `request` is null or valid for a write.</comment>
         </command>
         <command successcodes="MIMI_SUCCESS" errorcodes="MIMI_ERROR_VALIDATION_FAILURE,MIMI_ERROR_HANDLE_INVALID,MIMI_ERROR_WRONG_THREAD,MIMI_ERROR_CALL_ORDER_INVALID,MIMI_ERROR_RUNTIME_FAILURE" answer="MIMI_TYPE_EVENT_DATA_CLIPBOARD_TEXT_RECEIVED">
             <proto><type>MimiResult</type> <name>mimiRequestClipboardText</name></proto>
@@ -2472,6 +2532,16 @@ An alert or a dialog it shows is taken down; the clipboard and the others are no
 
 `rows` points to `rowCount` keys.</comment>
         </command>
+        <command successcodes="MIMI_SUCCESS" errorcodes="MIMI_ERROR_VALIDATION_FAILURE,MIMI_ERROR_HANDLE_INVALID,MIMI_ERROR_WRONG_THREAD,MIMI_ERROR_CALL_ORDER_INVALID,MIMI_ERROR_RUNTIME_FAILURE,MIMI_ERROR_SIZE_INSUFFICIENT">
+            <proto><type>MimiResult</type> <name>mimiGetRowSelection</name></proto>
+            <param kinds="MIMI_NODE_KIND_LIST,MIMI_NODE_KIND_TABLE,MIMI_NODE_KIND_TREE"><type>MimiNode</type> <name>node</name></param>
+            <param><type>uint32_t</type> <name>rowCapacityInput</name></param>
+            <param><type>uint32_t</type>* <name>rowCountOutput</name></param>
+            <param optional="true" len="rowCapacityInput"><type>MimiRowKey</type>* <name>rows</name></param>
+            <comment>The rows of a list, table or tree selected now, by the user or by `mimiSetRowSelection`, by the two-call idiom: those the app selected before their rows came aren't, until they come.
+
+`rowCountOutput` is valid for a write; `rows` holds `rowCapacityInput` keys.</comment>
+        </command>
         <command successcodes="MIMI_SUCCESS" errorcodes="MIMI_ERROR_VALIDATION_FAILURE,MIMI_ERROR_HANDLE_INVALID,MIMI_ERROR_WRONG_THREAD,MIMI_ERROR_CALL_ORDER_INVALID,MIMI_ERROR_RUNTIME_FAILURE">
             <proto><type>MimiResult</type> <name>mimiScrollToRow</name></proto>
             <param kinds="MIMI_NODE_KIND_LIST,MIMI_NODE_KIND_TABLE,MIMI_NODE_KIND_TREE"><type>MimiNode</type> <name>node</name></param>
@@ -2517,6 +2587,22 @@ An alert or a dialog it shows is taken down; the clipboard and the others are no
             <comment>A surface's size now, kept current as the platform lays it out, for a render thread to read before each frame. Any thread may call it.
 
 `size` is valid for a write.</comment>
+        </command>
+        <command successcodes="MIMI_SUCCESS" errorcodes="MIMI_ERROR_VALIDATION_FAILURE,MIMI_ERROR_HANDLE_INVALID,MIMI_ERROR_RUNTIME_FAILURE" thread="any">
+            <proto><type>MimiResult</type> <name>mimiGetSurfacePlatform</name></proto>
+            <param><type>MimiSurface</type> <name>surface</name></param>
+            <param><type>MimiSurfacePlatform</type>* <name>platform</name></param>
+            <comment>Which platform an acquired surface's native surface is, so the app asks that platform's extension for its handles rather than trying each, every refusal an error to the messenger. Any thread may call it.
+
+`platform` is valid for a write.</comment>
+        </command>
+        <command successcodes="MIMI_SUCCESS" errorcodes="MIMI_ERROR_VALIDATION_FAILURE" thread="any">
+            <proto><type>MimiResult</type> <name>mimiKeyCodeToString</name></proto>
+            <param><type>MimiKeyCode</type> <name>code</name></param>
+            <param><type>char</type> <name>buffer</name>[<enum>MIMI_MAX_KEY_CODE_STRING_SIZE</enum>]</param>
+            <comment>Writes a key code's W3C name (`&quot;KeyW&quot;`, `&quot;ArrowLeft&quot;`) into `buffer`, which holds `MIMI_MAX_KEY_CODE_STRING_SIZE` bytes, as `KeyCode::name` gives it in Rust: one this library doesn't know is `&quot;Unidentified&quot;`. Any thread may call it.
+
+`buffer` is null or holds `MIMI_MAX_KEY_CODE_STRING_SIZE` bytes.</comment>
         </command>
         <command successcodes="MIMI_SUCCESS" errorcodes="MIMI_ERROR_VALIDATION_FAILURE,MIMI_ERROR_HANDLE_INVALID,MIMI_ERROR_WRONG_THREAD,MIMI_ERROR_CALL_ORDER_INVALID,MIMI_ERROR_RUNTIME_FAILURE">
             <proto><type>MimiResult</type> <name>mimiSetCursorImage</name></proto>
@@ -2570,6 +2656,14 @@ An alert or a dialog it shows is taken down; the clipboard and the others are no
 `createInfo` points to a valid `MimiTimerCreateInfo`; `timer` is valid for a write.</comment>
         </command>
         <command successcodes="MIMI_SUCCESS" errorcodes="MIMI_ERROR_HANDLE_INVALID,MIMI_ERROR_WRONG_THREAD,MIMI_ERROR_CALL_ORDER_INVALID,MIMI_ERROR_RUNTIME_FAILURE">
+            <proto><type>MimiResult</type> <name>mimiGetTimerUserData</name></proto>
+            <param><type>MimiTimer</type> <name>timer</name></param>
+            <param optional="true"><type>void</type>** <name>userData</name></param>
+            <comment>The `userData` a timer was made with, so what a repeating timer's events carry can be freed with only its handle at hand.
+
+`userData` is valid for a write.</comment>
+        </command>
+        <command successcodes="MIMI_SUCCESS" errorcodes="MIMI_ERROR_HANDLE_INVALID,MIMI_ERROR_WRONG_THREAD,MIMI_ERROR_CALL_ORDER_INVALID,MIMI_ERROR_RUNTIME_FAILURE">
             <proto><type>MimiResult</type> <name>mimiDestroyTimer</name></proto>
             <param optional="true"><type>MimiTimer</type> <name>timer</name></param>
             <comment>Stops a timer and lets go of it. `MIMI_NULL_HANDLE` does nothing.</comment>
@@ -2614,6 +2708,16 @@ An alert or a dialog it shows is taken down; the clipboard and the others are no
             <param><type>MimiRowKey</type> <name>row</name></param>
             <param><type>MimiBool32</type> <name>loading</name></param>
             <comment>Says a row's children are being read (a folder on a network share): once it has for half a second, the platform's spinner shows where the row's disclosure is, so a folder read quicker opens without one flashing. Set it back when `mimiSetTreeChildren` has them.</comment>
+        </command>
+        <command successcodes="MIMI_SUCCESS" errorcodes="MIMI_ERROR_VALIDATION_FAILURE,MIMI_ERROR_HANDLE_INVALID,MIMI_ERROR_WRONG_THREAD,MIMI_ERROR_CALL_ORDER_INVALID,MIMI_ERROR_RUNTIME_FAILURE,MIMI_ERROR_SIZE_INSUFFICIENT">
+            <proto><type>MimiResult</type> <name>mimiGetTreeExpanded</name></proto>
+            <param kinds="MIMI_NODE_KIND_TREE"><type>MimiNode</type> <name>tree</name></param>
+            <param><type>uint32_t</type> <name>rowCapacityInput</name></param>
+            <param><type>uint32_t</type>* <name>rowCountOutput</name></param>
+            <param optional="true" len="rowCapacityInput"><type>MimiRowKey</type>* <name>rows</name></param>
+            <comment>The rows open now, by the user or by `mimiSetTreeExpanded`, by the two-call idiom: a row in a closed one keeps its place among them, as `mimiSetTreeExpanded` keeps it.
+
+`rowCountOutput` is valid for a write; `rows` holds `rowCapacityInput` keys.</comment>
         </command>
         <command successcodes="MIMI_SUCCESS" errorcodes="MIMI_ERROR_VALIDATION_FAILURE,MIMI_ERROR_HANDLE_INVALID,MIMI_ERROR_WRONG_THREAD,MIMI_ERROR_CALL_ORDER_INVALID,MIMI_ERROR_RUNTIME_FAILURE">
             <proto><type>MimiResult</type> <name>mimiSetTreeExpanded</name></proto>
@@ -2720,6 +2824,7 @@ An alert or a dialog it shows is taken down; the clipboard and the others are no
             <type name="MimiShortcutModifierFlags"/>
             <type name="MimiOpenFileDialogFlags"/>
             <type name="MimiRowMoveFlags"/>
+            <type name="MimiRowsCreateFlags"/>
             <type name="MimiKeyModifierFlags"/>
             <type name="MimiTableColumnFlags"/>
             <type name="MimiTimerCreateFlags"/>
@@ -2781,6 +2886,7 @@ An alert or a dialog it shows is taken down; the clipboard and the others are no
             <type name="MimiLaunchTarget"/>
             <type name="MimiResult"/>
             <type name="MimiRowDrop"/>
+            <type name="MimiSurfacePlatform"/>
             <type name="MimiKeyCode"/>
             <type name="MimiMouseButton"/>
             <type name="MimiScrollUnit"/>
@@ -2865,6 +2971,7 @@ An alert or a dialog it shows is taken down; the clipboard and the others are no
             <type name="MimiColor"/>
             <type name="MimiShortcut"/>
             <type name="MimiInsets"/>
+            <type name="MimiPlatformMetrics"/>
             <type name="MimiAlertButton"/>
             <type name="MimiAlertInfo"/>
             <type name="MimiFileFilter"/>
@@ -2907,6 +3014,7 @@ An alert or a dialog it shows is taken down; the clipboard and the others are no
             <type name="MimiWindowCreateInfo"/>
             <enum name="MIMI_MAX_EXTENSION_NAME_SIZE"/>
             <enum name="MIMI_MAX_RESULT_STRING_SIZE"/>
+            <enum name="MIMI_MAX_KEY_CODE_STRING_SIZE"/>
             <enum name="MIMI_TRUE"/>
             <enum name="MIMI_FALSE"/>
             <command name="mimiCreateDrawn"/>
@@ -2951,6 +3059,7 @@ An alert or a dialog it shows is taken down; the clipboard and the others are no
             <command name="mimiInsertChild"/>
             <command name="mimiGetParent"/>
             <command name="mimiEnumerateChildren"/>
+            <command name="mimiIsNodeValid"/>
             <command name="mimiGetNodeInstance"/>
             <command name="mimiGetNodeKind"/>
             <command name="mimiSetTextProperty"/>
@@ -2967,6 +3076,8 @@ An alert or a dialog it shows is taken down; the clipboard and the others are no
             <command name="mimiSetA11yLabelledBy"/>
             <command name="mimiFocusNode"/>
             <command name="mimiGetFocusedNode"/>
+            <command name="mimiGetPlatformMetrics"/>
+            <command name="mimiCountGraphemes"/>
             <command name="mimiSelectText"/>
             <command name="mimiSetTabIndex"/>
             <command name="mimiScrollIntoView"/>
@@ -2988,24 +3099,29 @@ An alert or a dialog it shows is taken down; the clipboard and the others are no
             <command name="mimiShowFatalError"/>
             <command name="mimiResultToString"/>
             <command name="mimiSetRowSelection"/>
+            <command name="mimiGetRowSelection"/>
             <command name="mimiScrollToRow"/>
             <command name="mimiSetRowFiles"/>
             <command name="mimiSetSidebarSections"/>
             <command name="mimiAcquireSurface"/>
             <command name="mimiReleaseSurface"/>
             <command name="mimiGetSurfaceSize"/>
+            <command name="mimiGetSurfacePlatform"/>
+            <command name="mimiKeyCodeToString"/>
             <command name="mimiSetCursorImage"/>
             <command name="mimiSetTextCursor"/>
             <command name="mimiCreateTable"/>
             <command name="mimiSetTableSort"/>
             <command name="mimiSetTableColumnTitle"/>
             <command name="mimiCreateTimer"/>
+            <command name="mimiGetTimerUserData"/>
             <command name="mimiDestroyTimer"/>
             <command name="mimiPostEvent"/>
             <command name="mimiCreateTree"/>
             <command name="mimiSetTreeRoots"/>
             <command name="mimiSetTreeChildren"/>
             <command name="mimiSetTreeRowLoading"/>
+            <command name="mimiGetTreeExpanded"/>
             <command name="mimiSetTreeExpanded"/>
             <command name="mimiCreateWindow"/>
             <command name="mimiSetWindowSize"/>

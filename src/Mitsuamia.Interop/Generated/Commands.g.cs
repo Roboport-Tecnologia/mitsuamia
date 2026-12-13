@@ -508,6 +508,12 @@ public static unsafe partial class Mimi
     );
 
     /// <summary>
+    /// Whether <c>node</c> exists: made and not destroyed, by the app or with its window, its row or its parent. It asks quietly: the answer is the result, and nothing goes to the messenger either way, so an app can check that a node it kept (for a timer, a request's answer) is still there. <c>MIMI_FALSE</c> on another thread than the instance's, and once the node is destroyed, before its <c>NODE_DESTROYED</c> too.
+    /// </summary>
+    [LibraryImport(LibraryName, EntryPoint = "mimiIsNodeValid")]
+    public static partial MimiBool32 mimiIsNodeValid(MimiNode node);
+
+    /// <summary>
     /// The instance a node belongs to, so code handed only a node (a helper that makes a child in a parent, a control made of others) needs no instance passed beside it.
     /// <para/>
     /// <c>instance</c> is valid for a write.
@@ -689,6 +695,29 @@ public static unsafe partial class Mimi
     public static partial MimiResult mimiGetFocusedNode(MimiNode window, MimiNode* focused);
 
     /// <summary>
+    /// The platform's metrics now, as the instance's widgets read them.
+    /// <para/>
+    /// <c>metrics</c> is valid for a write.
+    /// <para/>
+    /// Fails with <c>MIMI_ERROR_HANDLE_INVALID</c>, <c>MIMI_ERROR_WRONG_THREAD</c>, <c>MIMI_ERROR_CALL_ORDER_INVALID</c>, <c>MIMI_ERROR_RUNTIME_FAILURE</c>.
+    /// </summary>
+    [LibraryImport(LibraryName, EntryPoint = "mimiGetPlatformMetrics")]
+    public static partial MimiResult mimiGetPlatformMetrics(
+        MimiInstance instance,
+        MimiPlatformMetrics* metrics
+    );
+
+    /// <summary>
+    /// How many graphemes (characters as people see them, what <c>mimiSelectText</c> counts) the first <c>byteCount</c> bytes of <c>text</c> hold: with the bytes up to a place in the text, its place in graphemes, which C can't count alone (a flag, an emoji of several, an accent combined). The bytes are UTF-8, and end between characters.
+    /// <para/>
+    /// <c>text</c> holds <c>byteCount</c> bytes; <c>count</c> is valid for a write.
+    /// <para/>
+    /// Any thread may call it. Fails with <c>MIMI_ERROR_VALIDATION_FAILURE</c>, <c>MIMI_ERROR_RUNTIME_FAILURE</c>.
+    /// </summary>
+    [LibraryImport(LibraryName, EntryPoint = "mimiCountGraphemes")]
+    public static partial MimiResult mimiCountGraphemes(byte* text, uint byteCount, uint* count);
+
+    /// <summary>
     /// Focuses a text field or text area and selects its text from <c>start</c> to <c>end</c>, counted in characters as people see them (grapheme clusters); past its end is cut to it, so <c>UINT32_MAX</c> selects to the end. Other controls are only focused. What's typed then replaces the selection. Done at the end of the turn, so a field just made takes it once it shows.
     /// <para/>
     /// Fails with <c>MIMI_ERROR_VALIDATION_FAILURE</c>, <c>MIMI_ERROR_HANDLE_INVALID</c>, <c>MIMI_ERROR_WRONG_THREAD</c>, <c>MIMI_ERROR_CALL_ORDER_INVALID</c>, <c>MIMI_ERROR_RUNTIME_FAILURE</c>.
@@ -806,14 +835,19 @@ public static unsafe partial class Mimi
     );
 
     /// <summary>
-    /// Puts text on the clipboard. If the platform refuses it, the messenger says so.
+    /// Puts text on the clipboard; <c>MIMI_TYPE_EVENT_DATA_REQUEST_FINISHED</c> says whether it's there (<c>MIMI_REQUEST_TYPE_CLIPBOARD</c>), with why not in its message, for the app to tell the user as it tells of any copy that failed.
     /// <para/>
-    /// <c>text</c> is a NUL-terminated string.
+    /// <c>text</c> is a NUL-terminated string; <c>request</c> is null or valid for a write.
     /// <para/>
-    /// Fails with <c>MIMI_ERROR_VALIDATION_FAILURE</c>, <c>MIMI_ERROR_HANDLE_INVALID</c>, <c>MIMI_ERROR_WRONG_THREAD</c>, <c>MIMI_ERROR_CALL_ORDER_INVALID</c>, <c>MIMI_ERROR_RUNTIME_FAILURE</c>.
+    /// Answered by <c>MIMI_TYPE_EVENT_DATA_REQUEST_FINISHED</c>. Fails with <c>MIMI_ERROR_VALIDATION_FAILURE</c>, <c>MIMI_ERROR_HANDLE_INVALID</c>, <c>MIMI_ERROR_WRONG_THREAD</c>, <c>MIMI_ERROR_CALL_ORDER_INVALID</c>, <c>MIMI_ERROR_RUNTIME_FAILURE</c>.
     /// </summary>
     [LibraryImport(LibraryName, EntryPoint = "mimiSetClipboardText")]
-    public static partial MimiResult mimiSetClipboardText(MimiInstance instance, byte* text);
+    public static partial MimiResult mimiSetClipboardText(
+        MimiInstance instance,
+        byte* text,
+        void* userData,
+        MimiRequest* request
+    );
 
     /// <summary>
     /// Asks for the clipboard's text; <c>MIMI_TYPE_EVENT_DATA_CLIPBOARD_TEXT_RECEIVED</c> has it.
@@ -927,6 +961,21 @@ public static unsafe partial class Mimi
     public static partial MimiResult mimiSetRowSelection(MimiNode node, uint rowCount, ulong* rows);
 
     /// <summary>
+    /// The rows of a list, table or tree selected now, by the user or by <c>mimiSetRowSelection</c>, by the two-call idiom: those the app selected before their rows came aren't, until they come.
+    /// <para/>
+    /// <c>rowCountOutput</c> is valid for a write; <c>rows</c> holds <c>rowCapacityInput</c> keys.
+    /// <para/>
+    /// Fails with <c>MIMI_ERROR_VALIDATION_FAILURE</c>, <c>MIMI_ERROR_HANDLE_INVALID</c>, <c>MIMI_ERROR_WRONG_THREAD</c>, <c>MIMI_ERROR_CALL_ORDER_INVALID</c>, <c>MIMI_ERROR_RUNTIME_FAILURE</c>, <c>MIMI_ERROR_SIZE_INSUFFICIENT</c>.
+    /// </summary>
+    [LibraryImport(LibraryName, EntryPoint = "mimiGetRowSelection")]
+    public static partial MimiResult mimiGetRowSelection(
+        MimiNode node,
+        uint rowCapacityInput,
+        uint* rowCountOutput,
+        ulong* rows
+    );
+
+    /// <summary>
     /// Scrolls a list, table or tree just enough to show the row with this key, shown yet or not; a key it doesn't have yet is scrolled to once it has. A tree's row inside a closed one isn't shown: open its parents.
     /// <para/>
     /// Fails with <c>MIMI_ERROR_VALIDATION_FAILURE</c>, <c>MIMI_ERROR_HANDLE_INVALID</c>, <c>MIMI_ERROR_WRONG_THREAD</c>, <c>MIMI_ERROR_CALL_ORDER_INVALID</c>, <c>MIMI_ERROR_RUNTIME_FAILURE</c>.
@@ -990,6 +1039,29 @@ public static unsafe partial class Mimi
     /// </summary>
     [LibraryImport(LibraryName, EntryPoint = "mimiGetSurfaceSize")]
     public static partial MimiResult mimiGetSurfaceSize(MimiSurface surface, MimiSurfaceSize* size);
+
+    /// <summary>
+    /// Which platform an acquired surface's native surface is, so the app asks that platform's extension for its handles rather than trying each, every refusal an error to the messenger. Any thread may call it.
+    /// <para/>
+    /// <c>platform</c> is valid for a write.
+    /// <para/>
+    /// Any thread may call it. Fails with <c>MIMI_ERROR_VALIDATION_FAILURE</c>, <c>MIMI_ERROR_HANDLE_INVALID</c>, <c>MIMI_ERROR_RUNTIME_FAILURE</c>.
+    /// </summary>
+    [LibraryImport(LibraryName, EntryPoint = "mimiGetSurfacePlatform")]
+    public static partial MimiResult mimiGetSurfacePlatform(
+        MimiSurface surface,
+        MimiSurfacePlatform* platform
+    );
+
+    /// <summary>
+    /// Writes a key code's W3C name (<c>"KeyW"</c>, <c>"ArrowLeft"</c>) into <c>buffer</c>, which holds <c>MIMI_MAX_KEY_CODE_STRING_SIZE</c> bytes, as <c>KeyCode::name</c> gives it in Rust: one this library doesn't know is <c>"Unidentified"</c>. Any thread may call it.
+    /// <para/>
+    /// <c>buffer</c> is null or holds <c>MIMI_MAX_KEY_CODE_STRING_SIZE</c> bytes.
+    /// <para/>
+    /// Any thread may call it. Fails with <c>MIMI_ERROR_VALIDATION_FAILURE</c>.
+    /// </summary>
+    [LibraryImport(LibraryName, EntryPoint = "mimiKeyCodeToString")]
+    public static partial MimiResult mimiKeyCodeToString(MimiKeyCode code, byte* buffer);
 
     /// <summary>
     /// Shows an image of the app's as the cursor over a GPU surface, at its scale; <c>hotspot</c> is the point that points, in points from its top left. One of the platform's own is <c>MIMI_ENUM_PROPERTY_CURSOR</c>'s.
@@ -1070,6 +1142,16 @@ public static unsafe partial class Mimi
     );
 
     /// <summary>
+    /// The <c>userData</c> a timer was made with, so what a repeating timer's events carry can be freed with only its handle at hand.
+    /// <para/>
+    /// <c>userData</c> is valid for a write.
+    /// <para/>
+    /// Fails with <c>MIMI_ERROR_HANDLE_INVALID</c>, <c>MIMI_ERROR_WRONG_THREAD</c>, <c>MIMI_ERROR_CALL_ORDER_INVALID</c>, <c>MIMI_ERROR_RUNTIME_FAILURE</c>.
+    /// </summary>
+    [LibraryImport(LibraryName, EntryPoint = "mimiGetTimerUserData")]
+    public static partial MimiResult mimiGetTimerUserData(MimiTimer timer, void** userData);
+
+    /// <summary>
     /// Stops a timer and lets go of it. <c>MIMI_NULL_HANDLE</c> does nothing.
     /// <para/>
     /// Fails with <c>MIMI_ERROR_HANDLE_INVALID</c>, <c>MIMI_ERROR_WRONG_THREAD</c>, <c>MIMI_ERROR_CALL_ORDER_INVALID</c>, <c>MIMI_ERROR_RUNTIME_FAILURE</c>.
@@ -1138,6 +1220,21 @@ public static unsafe partial class Mimi
         MimiNode tree,
         ulong row,
         MimiBool32 loading
+    );
+
+    /// <summary>
+    /// The rows open now, by the user or by <c>mimiSetTreeExpanded</c>, by the two-call idiom: a row in a closed one keeps its place among them, as <c>mimiSetTreeExpanded</c> keeps it.
+    /// <para/>
+    /// <c>rowCountOutput</c> is valid for a write; <c>rows</c> holds <c>rowCapacityInput</c> keys.
+    /// <para/>
+    /// Fails with <c>MIMI_ERROR_VALIDATION_FAILURE</c>, <c>MIMI_ERROR_HANDLE_INVALID</c>, <c>MIMI_ERROR_WRONG_THREAD</c>, <c>MIMI_ERROR_CALL_ORDER_INVALID</c>, <c>MIMI_ERROR_RUNTIME_FAILURE</c>, <c>MIMI_ERROR_SIZE_INSUFFICIENT</c>.
+    /// </summary>
+    [LibraryImport(LibraryName, EntryPoint = "mimiGetTreeExpanded")]
+    public static partial MimiResult mimiGetTreeExpanded(
+        MimiNode tree,
+        uint rowCapacityInput,
+        uint* rowCountOutput,
+        ulong* rows
     );
 
     /// <summary>

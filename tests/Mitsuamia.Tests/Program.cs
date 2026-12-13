@@ -19,9 +19,12 @@ Application.Run(
         Id = "br.com.roboport.mitsuamia.Tests",
         Name = "Tests",
         Extensions = ["MIMI_ROP_extras"],
+        // Before the loop: what an extension takes only then (WinUI's menu bar place).
+        Created = instance => Tests.CreatedBeforeReady = !instance.IsNull && !Tests.Ready,
     },
     async () =>
     {
+        Tests.Ready = true;
         var window = new Window("Tests", new(400, 300));
         foreach (var (name, test) in Tests.All(window))
         {
@@ -248,7 +251,7 @@ static partial class Tests
 
         yield return ("the clipboard round-trips", async () =>
         {
-            Clipboard.SetText("mitsuamia");
+            await Clipboard.SetTextAsync("mitsuamia");
             Expect.Equal("mitsuamia", await Clipboard.GetTextAsync());
         });
 
@@ -605,9 +608,57 @@ static partial class Tests
         yield return ("a raw request is a task, as this layer's are", async () =>
         {
             // As an extension's request is made through the app's own bindings.
-            Clipboard.SetText("raw ção");
+            await Clipboard.SetTextAsync("raw ção");
             Expect.Equal("raw ção", await RawRequests.ClipboardText());
         });
+
+        yield return ("the options' Created runs on the instance, before the app is ready", () =>
+        {
+            Expect.True(CreatedBeforeReady, "Created ran first");
+            return Task.CompletedTask;
+        });
+
+        yield return (
+            "a list, a table and a tree take their row options as they're made",
+            async () =>
+            {
+                var built = 0;
+                var list = new ListView<string>(
+                    item =>
+                    {
+                        built++;
+                        return new TextBlock(item);
+                    },
+                    flags: RowsCreateFlags.NoRowAnimations,
+                    estimatedRowHeight: 24
+                )
+                {
+                    Items = ["a", "b"],
+                    Height = 100,
+                };
+                var table = new TableView<string>(
+                    [new TableColumn<string>("Name", item => new TextBlock(item))],
+                    RowsCreateFlags.NoRowAnimations,
+                    26
+                )
+                {
+                    Items = ["a"],
+                    Height = 100,
+                };
+                var tree = new TreeView<string>(
+                    item => new TextBlock(item),
+                    _ => null,
+                    flags: RowsCreateFlags.NoRowAnimations,
+                    estimatedRowHeight: 24
+                )
+                {
+                    Roots = ["a"],
+                    Height = 100,
+                };
+                window.Content = new Column(list, table, tree);
+                await Until(() => built >= 2, "rows built");
+            }
+        );
 
         yield return ("extensions are listed", () =>
         {
@@ -623,6 +674,9 @@ static partial class Tests
 
 static partial class Tests
 {
+    public static bool Ready;
+    public static bool CreatedBeforeReady;
+
     /// <summary>Lets the loop turn until <paramref name="condition"/> holds, for what the
     /// platform does as it lays out and draws.</summary>
     static async Task Until(Func<bool> condition, string what)

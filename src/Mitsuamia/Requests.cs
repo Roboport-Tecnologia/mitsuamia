@@ -328,14 +328,21 @@ public static unsafe class Dialogs
 /// <summary>The system's clipboard.</summary>
 public static unsafe class Clipboard
 {
-    public static void SetText(string text)
+    /// <summary>Puts text on the clipboard: done once it's there, failed (an
+    /// <see cref="IOException"/>) with why not, for the app to tell the user as it
+    /// tells of any copy that failed.</summary>
+    public static Task SetTextAsync(string text, CancellationToken token = default)
     {
-        Application.VerifyAccess();
-        fixed (byte* t = Utf8.Bytes(text))
-            MitsuamiException.Check(
-                Mimi.mimiSetClipboardText(Application.Instance, t),
-                "mimiSetClipboardText"
-            );
+        var bytes = Utf8.Bytes(text);
+        return Requests.Start(
+            (userData, request) =>
+            {
+                fixed (byte* t = bytes)
+                    return Mimi.mimiSetClipboardText(Application.Instance, t, userData, request);
+            },
+            static _ => true,
+            token: token
+        );
     }
 
     /// <summary>The clipboard's text; empty if it has none.</summary>

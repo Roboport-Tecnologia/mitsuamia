@@ -216,7 +216,7 @@ public unsafe partial struct MimiEventDataRequestHeader
 }
 
 /// <summary>
-/// A node is gone: destroyed by the app, with its parent, or with the instance. The last event that names it: free its <c>nodeUserData</c> here. It comes after the call or the turn that destroyed it.
+/// A node is gone: destroyed by the app, with its parent, or with the instance. The last event that names it: free its <c>nodeUserData</c> here. It comes after the call or the turn that destroyed it, and once a node is destroyed it's the only event about it the app gets.
 /// </summary>
 [StructLayout(LayoutKind.Sequential)]
 public unsafe partial struct MimiEventDataNodeDestroyed
@@ -235,6 +235,11 @@ public unsafe partial struct MimiEventDataNodeDestroyed
     /// The <c>userData</c> the node was made with.
     /// </summary>
     public void* nodeUserData;
+
+    /// <summary>
+    /// The instance it was of, which <c>mimiGetNodeInstance</c> can't give for a node that's gone: for undoing what the node's code set on it (a menu bar, a tray).
+    /// </summary>
+    public MimiInstance instance;
 }
 
 /// <summary>
@@ -1532,6 +1537,16 @@ public unsafe partial struct MimiListCreateInfo
     public MimiRowMoveFlags moveFlags;
 
     /// <summary>
+    /// <c>MIMI_ROWS_CREATE_*</c> bits.
+    /// </summary>
+    public MimiRowsCreateFlags flags;
+
+    /// <summary>
+    /// How high its rows are, about, in points, for the platform to size its scroll bar and scroll far without building the rows between (a history of thousands); 0: the platform's guess.
+    /// </summary>
+    public float estimatedRowHeight;
+
+    /// <summary>
     /// Required.
     /// </summary>
     public delegate* unmanaged<MimiNode, MimiNode, ulong, void*, void> pfnBuildRow;
@@ -1710,6 +1725,33 @@ public unsafe partial struct MimiInsets
     public float end;
     public float bottom;
     public float start;
+}
+
+/// <summary>
+/// What the platform sizes and shows things by now, as the Rust API's widgets read it: for what the app draws or lays out itself to match (a drawn widget as tall as a line of body text). Font sizes are in points, the scale in pixels to a point.
+/// </summary>
+[StructLayout(LayoutKind.Sequential)]
+public unsafe partial struct MimiPlatformMetrics
+{
+    public float scaleFactor;
+
+    /// <summary>
+    /// Each text style's font size: <c>MIMI_TEXT_STYLE_BODY</c>'s, and so on.
+    /// </summary>
+    public float bodySize;
+    public float largeTitleSize;
+    public float titleSize;
+    public float headlineSize;
+    public float calloutSize;
+    public float captionSize;
+    public float monospaceSize;
+
+    /// <summary>
+    /// The user's settings: dark mode, more contrast, less motion.
+    /// </summary>
+    public MimiBool32 darkMode;
+    public MimiBool32 highContrast;
+    public MimiBool32 reducedMotion;
 }
 
 /// <summary>
@@ -2461,6 +2503,16 @@ public unsafe partial struct MimiTableCreateInfo
     public void* userData;
 
     /// <summary>
+    /// <c>MIMI_ROWS_CREATE_*</c> bits.
+    /// </summary>
+    public MimiRowsCreateFlags flags;
+
+    /// <summary>
+    /// How high its rows are, about, in points, for the platform to size its scroll bar and scroll far without building the rows between (a history of thousands); 0: the platform's guess.
+    /// </summary>
+    public float estimatedRowHeight;
+
+    /// <summary>
     /// Its columns, in order: one or more.
     /// </summary>
     public uint columnCount;
@@ -2570,6 +2622,16 @@ public unsafe partial struct MimiTreeCreateInfo
     /// Where the user can drag rows within it: onto a row (into a folder), between rows (among a folder's rows); 0: rows don't move.
     /// </summary>
     public MimiRowMoveFlags moveFlags;
+
+    /// <summary>
+    /// <c>MIMI_ROWS_CREATE_*</c> bits.
+    /// </summary>
+    public MimiRowsCreateFlags flags;
+
+    /// <summary>
+    /// How high its rows are, about, in points, for the platform to size its scroll bar and scroll far without building the rows between (a history of thousands); 0: the platform's guess.
+    /// </summary>
+    public float estimatedRowHeight;
 
     /// <summary>
     /// Required. The row's own container is what the platform indents.

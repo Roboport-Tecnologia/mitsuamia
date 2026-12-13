@@ -629,6 +629,11 @@ public enum RequestType
     Trash = 2,
     Notification = 3,
     Capture = 4,
+
+    /// <summary>
+    /// <c>mimiSetClipboardText</c>.
+    /// </summary>
+    Clipboard = 5,
 }
 
 /// <summary>
@@ -754,6 +759,22 @@ public enum RowDrop
     /// After the last row; <c>targetRow</c> is 0.
     /// </summary>
     AtEnd = 2,
+}
+
+/// <summary>
+/// Which platform's native surface a GPU surface is: which platform extension's getter gives its handles (<c>mimiGetWaylandSurfaceROP</c>…).
+/// </summary>
+public enum SurfacePlatform
+{
+    /// <summary>
+    /// One this library doesn't name.
+    /// </summary>
+    Unknown = 0,
+    Wayland = 1,
+    Xcb = 2,
+    Xlib = 3,
+    Appkit = 4,
+    Win32 = 5,
 }
 
 /// <summary>
@@ -1174,6 +1195,20 @@ public enum RowMoveFlags : ulong
 }
 
 /// <summary>
+/// How a list, table or tree is made beyond its rows: the bits of its create info's <c>flags</c>.
+/// </summary>
+[Flags]
+public enum RowsCreateFlags : ulong
+{
+    None = 0,
+
+    /// <summary>
+    /// Rows that come, go or move just take their places, with no animation: for rows set again whole (a refresh), which the platform would animate each time. Only WinUI's lists animate rows (sliding and fading in); the other platforms' show them so already. On WinUI it's a tweak of the list's (<c>mitsuami::winui::without_item_animations</c>), which a tweak the app sets on it (<c>mimiSetWinUiTweakROP</c>) replaces.
+    /// </summary>
+    NoRowAnimations = 0x1,
+}
+
+/// <summary>
 /// The modifier keys held with an input event. <c>META</c> is Command on macOS, the Super (Windows) key elsewhere.
 /// </summary>
 [Flags]
@@ -1221,7 +1256,7 @@ public enum TimerCreateFlags : ulong
     /// <summary>
     /// It fires every interval until destroyed, not once.
     /// </summary>
-    Bit = 0x1,
+    Repeat = 0x1,
 }
 
 /// <summary>
@@ -1235,7 +1270,7 @@ public enum TreeItemFlags : ulong
     /// <summary>
     /// It opens (a folder, empty or with children not read yet), with the platform's disclosure; without, it never does (a file).
     /// </summary>
-    Bit = 0x1,
+    Opens = 0x1,
 }
 
 /// <summary>
@@ -1249,5 +1284,31 @@ public enum WindowCreateFlags : ulong
     /// <summary>
     /// The window goes as soon as the user asks to close it, instead of staying until the app destroys it.
     /// </summary>
-    Bit = 0x1,
+    DestroyOnClose = 0x1,
+}
+
+/// <summary>
+/// Where the app's windows put the menu bar <c>mimiSetMenuBar</c> gives them, as <c>mitsuami::winui::MenuBarPlace</c>. Its values are in the extension's thousand, as all its values are.
+/// </summary>
+public enum MenuBarPlaceROP
+{
+    /// <summary>
+    /// A bar under the title bar, Windows' default.
+    /// </summary>
+    BelowTitleBarRop = 1000003401,
+
+    /// <summary>
+    /// A bar in the title bar, after the title.
+    /// </summary>
+    InTitleBarRop = 1000003402,
+
+    /// <summary>
+    /// A bar in the title bar, before the title.
+    /// </summary>
+    InTitleBarStartRop = 1000003403,
+
+    /// <summary>
+    /// A button at the title bar's start that opens the menus, as Visual Studio's compact menu, leaving the title bar room for document tabs.
+    /// </summary>
+    ButtonInTitleBarRop = 1000003404,
 }

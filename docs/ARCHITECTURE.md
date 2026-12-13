@@ -131,7 +131,7 @@ Application.Run("com.example.Counter", "Counter", () =>
   (`MessageId`) and result. Warnings go to `Application.Message`, or
   standard error.
 - **Requests are tasks.** `await window.AlertAsync(...)`,
-  `Dialogs.OpenFileAsync`, `Clipboard.GetTextAsync`, `Launcher.OpenAsync`,
+  `Dialogs.OpenFileAsync`, `Clipboard.GetTextAsync` and `SetTextAsync`, `Launcher.OpenAsync`,
   `window.CaptureAsync`: each request's `userData` is a
   `TaskCompletionSource` in a `GCHandle`, and `mimiGetEventRequest` finds
   it from any answer, so there's no case per answer type. Cancelling the
@@ -149,7 +149,9 @@ Application.Run("com.example.Counter", "Counter", () =>
   nodes. Items are the same by their equality, or by the view's
   `ItemComparer` (`KeyComparer.By(c => c.Sha)`): a refresh's new object for
   the same commit keeps its row and the selection, which then gives the
-  newest object. An `ObservableCollection` is followed: its adds and removes cross
+  newest object. What the platform takes as a view is made (an estimated row
+  height, `RowsCreateFlags.NoRowAnimations` for one set again whole) is its
+  constructor's. An `ObservableCollection` is followed: its adds and removes cross
   alone (`mimiInsertRows`, `mimiRemoveRows`), as a log or a chat grows,
   and anything else sets every row again. A tree's children are read when
   the user first opens an item.

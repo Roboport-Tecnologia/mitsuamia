@@ -201,10 +201,32 @@ internal static class Names
                 i++;
             prefix = prefix[..i];
         }
-        // Back to a whole word, and keep one when there's a single value.
+        // Back to a whole word. A single value shares everything with itself:
+        // its type's name says where its own words start
+        // (MimiRowsCreateFlagBits: MIMI_ROWS_CREATE_), else its last word is kept.
         prefix = prefix[..(prefix.LastIndexOf('_') + 1)];
         if (names.Count == 1)
-            prefix = names[0][..(names[0].LastIndexOf('_') + 1)];
+        {
+            var fromType = TypePrefix(e.Name);
+            prefix =
+                names[0].StartsWith(fromType, StringComparison.Ordinal)
+                && names[0].Length > fromType.Length
+                    ? fromType
+                    : names[0][..(names[0].LastIndexOf('_') + 1)];
+        }
         return prefix;
+    }
+
+    /// <summary><c>MimiRowsCreateFlagBits</c>: <c>MIMI_ROWS_CREATE_</c>, its words but
+    /// the bitmask's own.</summary>
+    private static string TypePrefix(string type)
+    {
+        var words = System
+            .Text.RegularExpressions.Regex.Matches(type, "[A-Z][a-z0-9]*")
+            .Select(m => m.Value.ToUpperInvariant())
+            .ToList();
+        while (words.Count > 0 && words[^1] is "BITS" or "BIT" or "FLAG" or "FLAGS")
+            words.RemoveAt(words.Count - 1);
+        return string.Join("_", words) + "_";
     }
 }

@@ -250,15 +250,30 @@ public sealed unsafe class ListView<T> : ListView, RowViews.IRowView
     /// keeps a commit's row, its selection with it, when a refresh gives a new object.</summary>
     public IEqualityComparer<T>? ItemComparer { get; init; }
 
-    public ListView(Func<T, Node> template, RowMoveFlags moves = RowMoveFlags.None)
-        : base(Create(moves)) => _template = template;
+    /// <summary>A list: <paramref name="estimatedRowHeight"/> sizes its scroll bar
+    /// before its rows are built (0: the platform's), for a long one;
+    /// <paramref name="flags"/> say how it shows them
+    /// (<see cref="RowsCreateFlags.NoRowAnimations"/> for one set again whole).</summary>
+    public ListView(
+        Func<T, Node> template,
+        RowMoveFlags moves = RowMoveFlags.None,
+        RowsCreateFlags flags = RowsCreateFlags.None,
+        float estimatedRowHeight = 0
+    )
+        : base(Create(moves, flags, estimatedRowHeight)) => _template = template;
 
-    private static MimiNode Create(RowMoveFlags moves)
+    private static MimiNode Create(
+        RowMoveFlags moves,
+        RowsCreateFlags flags,
+        float estimatedRowHeight
+    )
     {
         Application.VerifyAccess();
         var info = new MimiListCreateInfo
         {
             moveFlags = (MimiRowMoveFlags)moves,
+            flags = (MimiRowsCreateFlags)flags,
+            estimatedRowHeight = estimatedRowHeight,
             pfnBuildRow = &RowViews.BuildRow,
         };
         MimiNode list;
@@ -393,9 +408,22 @@ public sealed unsafe class TableView<T> : TableView, RowViews.IRowView
     public IEqualityComparer<T>? ItemComparer { get; init; }
 
     public TableView(params IReadOnlyList<TableColumn<T>> columns)
-        : base(Create(columns)) => _columns = columns;
+        : this(columns, RowsCreateFlags.None) { }
 
-    private static MimiNode Create(IReadOnlyList<TableColumn<T>> columns)
+    /// <summary>A table: <paramref name="estimatedRowHeight"/> and
+    /// <paramref name="flags"/> as a list's.</summary>
+    public TableView(
+        IReadOnlyList<TableColumn<T>> columns,
+        RowsCreateFlags flags,
+        float estimatedRowHeight = 0
+    )
+        : base(Create(columns, flags, estimatedRowHeight)) => _columns = columns;
+
+    private static MimiNode Create(
+        IReadOnlyList<TableColumn<T>> columns,
+        RowsCreateFlags flags,
+        float estimatedRowHeight
+    )
     {
         Application.VerifyAccess();
         using var arena = new Arena();
@@ -411,6 +439,8 @@ public sealed unsafe class TableView<T> : TableView, RowViews.IRowView
         {
             columnCount = (uint)columns.Count,
             columns = native,
+            flags = (MimiRowsCreateFlags)flags,
+            estimatedRowHeight = estimatedRowHeight,
             pfnBuildCell = &RowViews.BuildCell,
         };
         MimiNode table;
@@ -530,20 +560,28 @@ public sealed unsafe class TreeView<T> : TreeView, RowViews.IRowView
     public TreeView(
         Func<T, Node> template,
         Func<T, IEnumerable<T>?> children,
-        RowMoveFlags moves = RowMoveFlags.None
+        RowMoveFlags moves = RowMoveFlags.None,
+        RowsCreateFlags flags = RowsCreateFlags.None,
+        float estimatedRowHeight = 0
     )
-        : base(Create(moves))
+        : base(Create(moves, flags, estimatedRowHeight))
     {
         _template = template;
         _children = children;
     }
 
-    private static MimiNode Create(RowMoveFlags moves)
+    private static MimiNode Create(
+        RowMoveFlags moves,
+        RowsCreateFlags flags,
+        float estimatedRowHeight
+    )
     {
         Application.VerifyAccess();
         var info = new MimiTreeCreateInfo
         {
             moveFlags = (MimiRowMoveFlags)moves,
+            flags = (MimiRowsCreateFlags)flags,
+            estimatedRowHeight = estimatedRowHeight,
             pfnBuildRow = &RowViews.BuildRow,
         };
         MimiNode tree;

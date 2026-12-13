@@ -1184,6 +1184,11 @@ public enum MimiRequestType
     MIMI_REQUEST_TYPE_TRASH = 2,
     MIMI_REQUEST_TYPE_NOTIFICATION = 3,
     MIMI_REQUEST_TYPE_CAPTURE = 4,
+
+    /// <summary>
+    /// <c>mimiSetClipboardText</c>.
+    /// </summary>
+    MIMI_REQUEST_TYPE_CLIPBOARD = 5,
 }
 
 /// <summary>
@@ -1309,6 +1314,22 @@ public enum MimiRowDrop
     /// After the last row; <c>targetRow</c> is 0.
     /// </summary>
     MIMI_ROW_DROP_AT_END = 2,
+}
+
+/// <summary>
+/// Which platform's native surface a GPU surface is: which platform extension's getter gives its handles (<c>mimiGetWaylandSurfaceROP</c>…).
+/// </summary>
+public enum MimiSurfacePlatform
+{
+    /// <summary>
+    /// One this library doesn't name.
+    /// </summary>
+    MIMI_SURFACE_PLATFORM_UNKNOWN = 0,
+    MIMI_SURFACE_PLATFORM_WAYLAND = 1,
+    MIMI_SURFACE_PLATFORM_XCB = 2,
+    MIMI_SURFACE_PLATFORM_XLIB = 3,
+    MIMI_SURFACE_PLATFORM_APPKIT = 4,
+    MIMI_SURFACE_PLATFORM_WIN32 = 5,
 }
 
 /// <summary>
@@ -1841,6 +1862,20 @@ public enum MimiRowMoveFlags : ulong
 }
 
 /// <summary>
+/// How a list, table or tree is made beyond its rows: the bits of its create info's <c>flags</c>.
+/// </summary>
+[Flags]
+public enum MimiRowsCreateFlags : ulong
+{
+    None = 0,
+
+    /// <summary>
+    /// Rows that come, go or move just take their places, with no animation: for rows set again whole (a refresh), which the platform would animate each time. Only WinUI's lists animate rows (sliding and fading in); the other platforms' show them so already. On WinUI it's a tweak of the list's (<c>mitsuami::winui::without_item_animations</c>), which a tweak the app sets on it (<c>mimiSetWinUiTweakROP</c>) replaces.
+    /// </summary>
+    MIMI_ROWS_CREATE_NO_ROW_ANIMATIONS_BIT = 0x1,
+}
+
+/// <summary>
 /// The modifier keys held with an input event. <c>META</c> is Command on macOS, the Super (Windows) key elsewhere.
 /// </summary>
 [Flags]
@@ -1917,4 +1952,30 @@ public enum MimiWindowCreateFlags : ulong
     /// The window goes as soon as the user asks to close it, instead of staying until the app destroys it.
     /// </summary>
     MIMI_WINDOW_CREATE_DESTROY_ON_CLOSE_BIT = 0x1,
+}
+
+/// <summary>
+/// Where the app's windows put the menu bar <c>mimiSetMenuBar</c> gives them, as <c>mitsuami::winui::MenuBarPlace</c>. Its values are in the extension's thousand, as all its values are.
+/// </summary>
+public enum MimiMenuBarPlaceROP
+{
+    /// <summary>
+    /// A bar under the title bar, Windows' default.
+    /// </summary>
+    MIMI_MENU_BAR_PLACE_BELOW_TITLE_BAR_ROP = 1000003401,
+
+    /// <summary>
+    /// A bar in the title bar, after the title.
+    /// </summary>
+    MIMI_MENU_BAR_PLACE_IN_TITLE_BAR_ROP = 1000003402,
+
+    /// <summary>
+    /// A bar in the title bar, before the title.
+    /// </summary>
+    MIMI_MENU_BAR_PLACE_IN_TITLE_BAR_START_ROP = 1000003403,
+
+    /// <summary>
+    /// A button at the title bar's start that opens the menus, as Visual Studio's compact menu, leaving the title bar room for document tabs.
+    /// </summary>
+    MIMI_MENU_BAR_PLACE_BUTTON_IN_TITLE_BAR_ROP = 1000003404,
 }

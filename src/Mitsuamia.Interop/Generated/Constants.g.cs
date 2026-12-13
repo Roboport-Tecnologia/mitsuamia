@@ -23,6 +23,11 @@ public static partial class Mimi
     /// The size of the buffer <c>mimiResultToString</c> writes.
     /// </summary>
     public const int MIMI_MAX_RESULT_STRING_SIZE = 64;
+
+    /// <summary>
+    /// How large a key code's name is, with its NUL: what <c>mimiKeyCodeToString</c>'s buffer holds.
+    /// </summary>
+    public const int MIMI_MAX_KEY_CODE_STRING_SIZE = 32;
     public static readonly MimiBool32 MIMI_TRUE = new(1);
     public static readonly MimiBool32 MIMI_FALSE = new(0);
     public const MimiDrawnAction MIMI_DRAWN_ACTION_ACTIVATE =
@@ -512,6 +517,8 @@ public static partial class Mimi
         MimiRequestType.MIMI_REQUEST_TYPE_NOTIFICATION;
     public const MimiRequestType MIMI_REQUEST_TYPE_CAPTURE =
         MimiRequestType.MIMI_REQUEST_TYPE_CAPTURE;
+    public const MimiRequestType MIMI_REQUEST_TYPE_CLIPBOARD =
+        MimiRequestType.MIMI_REQUEST_TYPE_CLIPBOARD;
     public const MimiAlertStyle MIMI_ALERT_STYLE_INFO = MimiAlertStyle.MIMI_ALERT_STYLE_INFO;
     public const MimiAlertStyle MIMI_ALERT_STYLE_WARNING = MimiAlertStyle.MIMI_ALERT_STYLE_WARNING;
     public const MimiAlertStyle MIMI_ALERT_STYLE_CRITICAL =
@@ -544,6 +551,18 @@ public static partial class Mimi
     public const MimiRowDrop MIMI_ROW_DROP_ONTO_ROW = MimiRowDrop.MIMI_ROW_DROP_ONTO_ROW;
     public const MimiRowDrop MIMI_ROW_DROP_BEFORE_ROW = MimiRowDrop.MIMI_ROW_DROP_BEFORE_ROW;
     public const MimiRowDrop MIMI_ROW_DROP_AT_END = MimiRowDrop.MIMI_ROW_DROP_AT_END;
+    public const MimiSurfacePlatform MIMI_SURFACE_PLATFORM_UNKNOWN =
+        MimiSurfacePlatform.MIMI_SURFACE_PLATFORM_UNKNOWN;
+    public const MimiSurfacePlatform MIMI_SURFACE_PLATFORM_WAYLAND =
+        MimiSurfacePlatform.MIMI_SURFACE_PLATFORM_WAYLAND;
+    public const MimiSurfacePlatform MIMI_SURFACE_PLATFORM_XCB =
+        MimiSurfacePlatform.MIMI_SURFACE_PLATFORM_XCB;
+    public const MimiSurfacePlatform MIMI_SURFACE_PLATFORM_XLIB =
+        MimiSurfacePlatform.MIMI_SURFACE_PLATFORM_XLIB;
+    public const MimiSurfacePlatform MIMI_SURFACE_PLATFORM_APPKIT =
+        MimiSurfacePlatform.MIMI_SURFACE_PLATFORM_APPKIT;
+    public const MimiSurfacePlatform MIMI_SURFACE_PLATFORM_WIN32 =
+        MimiSurfacePlatform.MIMI_SURFACE_PLATFORM_WIN32;
     public const MimiKeyCode MIMI_KEY_CODE_UNIDENTIFIED = MimiKeyCode.MIMI_KEY_CODE_UNIDENTIFIED;
     public const MimiKeyCode MIMI_KEY_CODE_KEY_A = MimiKeyCode.MIMI_KEY_CODE_KEY_A;
     public const MimiKeyCode MIMI_KEY_CODE_KEY_B = MimiKeyCode.MIMI_KEY_CODE_KEY_B;
@@ -978,6 +997,8 @@ public static partial class Mimi
         MimiRowMoveFlags.MIMI_ROW_MOVE_ONTO_ROWS_BIT;
     public const MimiRowMoveFlags MIMI_ROW_MOVE_BETWEEN_ROWS_BIT =
         MimiRowMoveFlags.MIMI_ROW_MOVE_BETWEEN_ROWS_BIT;
+    public const MimiRowsCreateFlags MIMI_ROWS_CREATE_NO_ROW_ANIMATIONS_BIT =
+        MimiRowsCreateFlags.MIMI_ROWS_CREATE_NO_ROW_ANIMATIONS_BIT;
     public const MimiKeyModifierFlags MIMI_KEY_MODIFIER_SHIFT_BIT =
         MimiKeyModifierFlags.MIMI_KEY_MODIFIER_SHIFT_BIT;
     public const MimiKeyModifierFlags MIMI_KEY_MODIFIER_CONTROL_BIT =
@@ -998,6 +1019,14 @@ public static partial class Mimi
         MimiTreeItemFlags.MIMI_TREE_ITEM_OPENS_BIT;
     public const MimiWindowCreateFlags MIMI_WINDOW_CREATE_DESTROY_ON_CLOSE_BIT =
         MimiWindowCreateFlags.MIMI_WINDOW_CREATE_DESTROY_ON_CLOSE_BIT;
+    public const MimiMenuBarPlaceROP MIMI_MENU_BAR_PLACE_BELOW_TITLE_BAR_ROP =
+        MimiMenuBarPlaceROP.MIMI_MENU_BAR_PLACE_BELOW_TITLE_BAR_ROP;
+    public const MimiMenuBarPlaceROP MIMI_MENU_BAR_PLACE_IN_TITLE_BAR_ROP =
+        MimiMenuBarPlaceROP.MIMI_MENU_BAR_PLACE_IN_TITLE_BAR_ROP;
+    public const MimiMenuBarPlaceROP MIMI_MENU_BAR_PLACE_IN_TITLE_BAR_START_ROP =
+        MimiMenuBarPlaceROP.MIMI_MENU_BAR_PLACE_IN_TITLE_BAR_START_ROP;
+    public const MimiMenuBarPlaceROP MIMI_MENU_BAR_PLACE_BUTTON_IN_TITLE_BAR_ROP =
+        MimiMenuBarPlaceROP.MIMI_MENU_BAR_PLACE_BUTTON_IN_TITLE_BAR_ROP;
     public const uint MIMI_ROP_appkit_native_SPEC_VERSION = 1;
 
     /// <summary>MIMI_ROP_appkit_native's name, NUL-terminated UTF-8.</summary>

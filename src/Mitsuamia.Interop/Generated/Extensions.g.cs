@@ -270,6 +270,99 @@ public static unsafe partial class Mimi
             : _mimiLoadQmlROP(instance, qml, item);
 
     private static delegate* unmanaged<
+        void*,
+        byte*,
+        MimiBool32,
+        MimiResult> _mimiSetQtBoolPropertyROP;
+
+    /// <summary>
+    /// Sets a property of a QML object (a tweak's item, or one found in it): what C can't do itself, <c>QObject::setProperty</c>, as Rust's <c>QmlObject</c> does (<c>flat</c>, <c>keyNavigationWraps</c>). A name the object hasn't is a dynamic property it gets, as Qt makes one. A tweak may call it.
+    /// <para/>
+    /// <c>object</c> is a live <c>QObject *</c> on the instance's thread; <c>name</c> is a NUL-terminated string.
+    /// <para/>
+    /// Fails with <c>MIMI_ERROR_VALIDATION_FAILURE</c>, <c>MIMI_ERROR_HANDLE_INVALID</c>, <c>MIMI_ERROR_WRONG_THREAD</c>, <c>MIMI_ERROR_CALL_ORDER_INVALID</c>, <c>MIMI_ERROR_RUNTIME_FAILURE</c>, <c>MIMI_ERROR_FUNCTION_UNSUPPORTED</c>.
+    /// </summary>
+    /// <remarks>From <c>MIMI_ROP_qt_native</c>: <c>MIMI_ERROR_FUNCTION_UNSUPPORTED</c> until <see cref="LoadInstanceFunctions"/> finds it.</remarks>
+    public static MimiResult mimiSetQtBoolPropertyROP(
+        void* @object,
+        byte* name,
+        MimiBool32 value
+    ) =>
+        _mimiSetQtBoolPropertyROP is null
+            ? MimiResult.MIMI_ERROR_FUNCTION_UNSUPPORTED
+            : _mimiSetQtBoolPropertyROP(@object, name, value);
+
+    private static delegate* unmanaged<void*, byte*, int, MimiResult> _mimiSetQtIntPropertyROP;
+
+    /// <summary>
+    /// <c>mimiSetQtBoolPropertyROP</c>, for an <c>int</c> (<c>snapMode</c>, <c>wrapMode</c>).
+    /// <para/>
+    /// As <c>mimiSetQtBoolPropertyROP</c>'s.
+    /// <para/>
+    /// Fails with <c>MIMI_ERROR_VALIDATION_FAILURE</c>, <c>MIMI_ERROR_HANDLE_INVALID</c>, <c>MIMI_ERROR_WRONG_THREAD</c>, <c>MIMI_ERROR_CALL_ORDER_INVALID</c>, <c>MIMI_ERROR_RUNTIME_FAILURE</c>, <c>MIMI_ERROR_FUNCTION_UNSUPPORTED</c>.
+    /// </summary>
+    /// <remarks>From <c>MIMI_ROP_qt_native</c>: <c>MIMI_ERROR_FUNCTION_UNSUPPORTED</c> until <see cref="LoadInstanceFunctions"/> finds it.</remarks>
+    public static MimiResult mimiSetQtIntPropertyROP(void* @object, byte* name, int value) =>
+        _mimiSetQtIntPropertyROP is null
+            ? MimiResult.MIMI_ERROR_FUNCTION_UNSUPPORTED
+            : _mimiSetQtIntPropertyROP(@object, name, value);
+
+    private static delegate* unmanaged<void*, byte*, double, MimiResult> _mimiSetQtRealPropertyROP;
+
+    /// <summary>
+    /// <c>mimiSetQtBoolPropertyROP</c>, for a <c>real</c> (<c>padding</c>, <c>verticalStepSize</c>).
+    /// <para/>
+    /// As <c>mimiSetQtBoolPropertyROP</c>'s.
+    /// <para/>
+    /// Fails with <c>MIMI_ERROR_VALIDATION_FAILURE</c>, <c>MIMI_ERROR_HANDLE_INVALID</c>, <c>MIMI_ERROR_WRONG_THREAD</c>, <c>MIMI_ERROR_CALL_ORDER_INVALID</c>, <c>MIMI_ERROR_RUNTIME_FAILURE</c>, <c>MIMI_ERROR_FUNCTION_UNSUPPORTED</c>.
+    /// </summary>
+    /// <remarks>From <c>MIMI_ROP_qt_native</c>: <c>MIMI_ERROR_FUNCTION_UNSUPPORTED</c> until <see cref="LoadInstanceFunctions"/> finds it.</remarks>
+    public static MimiResult mimiSetQtRealPropertyROP(void* @object, byte* name, double value) =>
+        _mimiSetQtRealPropertyROP is null
+            ? MimiResult.MIMI_ERROR_FUNCTION_UNSUPPORTED
+            : _mimiSetQtRealPropertyROP(@object, name, value);
+
+    private static delegate* unmanaged<void*, byte*, byte*, MimiResult> _mimiSetQtStringPropertyROP;
+
+    /// <summary>
+    /// <c>mimiSetQtBoolPropertyROP</c>, for a <c>string</c> (UTF-8).
+    /// <para/>
+    /// As <c>mimiSetQtBoolPropertyROP</c>'s; <c>value</c> is a NUL-terminated string.
+    /// <para/>
+    /// Fails with <c>MIMI_ERROR_VALIDATION_FAILURE</c>, <c>MIMI_ERROR_HANDLE_INVALID</c>, <c>MIMI_ERROR_WRONG_THREAD</c>, <c>MIMI_ERROR_CALL_ORDER_INVALID</c>, <c>MIMI_ERROR_RUNTIME_FAILURE</c>, <c>MIMI_ERROR_FUNCTION_UNSUPPORTED</c>.
+    /// </summary>
+    /// <remarks>From <c>MIMI_ROP_qt_native</c>: <c>MIMI_ERROR_FUNCTION_UNSUPPORTED</c> until <see cref="LoadInstanceFunctions"/> finds it.</remarks>
+    public static MimiResult mimiSetQtStringPropertyROP(void* @object, byte* name, byte* value) =>
+        _mimiSetQtStringPropertyROP is null
+            ? MimiResult.MIMI_ERROR_FUNCTION_UNSUPPORTED
+            : _mimiSetQtStringPropertyROP(@object, name, value);
+
+    private static delegate* unmanaged<
+        void*,
+        byte*,
+        byte*,
+        void**,
+        MimiResult> _mimiFindQtObjectROP;
+
+    /// <summary>
+    /// A QML object inside <c>object</c> (its <c>QObject</c> children, all the way down) whose <c>property</c> reads as <c>value</c> (<c>"scrollFlickableTarget"</c>, <c>"true"</c>: the desktop style's wheel handler), as Rust's <c>QmlObject::find</c>: <c>*found</c> is it, or NULL when none is. A tweak may call it.
+    /// <para/>
+    /// <c>object</c> is a live <c>QObject *</c> on the instance's thread; <c>property</c> and <c>value</c> are NUL-terminated strings; <c>found</c> is valid for a write.
+    /// <para/>
+    /// Fails with <c>MIMI_ERROR_VALIDATION_FAILURE</c>, <c>MIMI_ERROR_HANDLE_INVALID</c>, <c>MIMI_ERROR_WRONG_THREAD</c>, <c>MIMI_ERROR_CALL_ORDER_INVALID</c>, <c>MIMI_ERROR_RUNTIME_FAILURE</c>, <c>MIMI_ERROR_FUNCTION_UNSUPPORTED</c>.
+    /// </summary>
+    /// <remarks>From <c>MIMI_ROP_qt_native</c>: <c>MIMI_ERROR_FUNCTION_UNSUPPORTED</c> until <see cref="LoadInstanceFunctions"/> finds it.</remarks>
+    public static MimiResult mimiFindQtObjectROP(
+        void* @object,
+        byte* property,
+        byte* value,
+        void** found
+    ) =>
+        _mimiFindQtObjectROP is null
+            ? MimiResult.MIMI_ERROR_FUNCTION_UNSUPPORTED
+            : _mimiFindQtObjectROP(@object, property, value, found);
+
+    private static delegate* unmanaged<
         MimiSurface,
         MimiWaylandSurfaceROP*,
         MimiResult> _mimiGetWaylandSurfaceROP;
@@ -354,6 +447,25 @@ public static unsafe partial class Mimi
         _mimiCreateWinUiViewROP is null
             ? MimiResult.MIMI_ERROR_FUNCTION_UNSUPPORTED
             : _mimiCreateWinUiViewROP(instance, createInfo, view);
+
+    private static delegate* unmanaged<
+        MimiInstance,
+        MimiMenuBarPlaceROP,
+        MimiResult> _mimiSetMenuBarPlaceROP;
+
+    /// <summary>
+    /// Where the app's windows put their menu bar, for all of them: set it after making the instance and before running it (<c>mimiRunInstance</c>), as WinUI takes it when it starts.
+    /// <para/>
+    /// Fails with <c>MIMI_ERROR_VALIDATION_FAILURE</c>, <c>MIMI_ERROR_HANDLE_INVALID</c>, <c>MIMI_ERROR_WRONG_THREAD</c>, <c>MIMI_ERROR_CALL_ORDER_INVALID</c>, <c>MIMI_ERROR_RUNTIME_FAILURE</c>, <c>MIMI_ERROR_FUNCTION_UNSUPPORTED</c>.
+    /// </summary>
+    /// <remarks>From <c>MIMI_ROP_winui_native</c>: <c>MIMI_ERROR_FUNCTION_UNSUPPORTED</c> until <see cref="LoadInstanceFunctions"/> finds it.</remarks>
+    public static MimiResult mimiSetMenuBarPlaceROP(
+        MimiInstance instance,
+        MimiMenuBarPlaceROP place
+    ) =>
+        _mimiSetMenuBarPlaceROP is null
+            ? MimiResult.MIMI_ERROR_FUNCTION_UNSUPPORTED
+            : _mimiSetMenuBarPlaceROP(instance, place);
 
     private static delegate* unmanaged<
         MimiSurface,
@@ -515,6 +627,36 @@ public static unsafe partial class Mimi
                 && mimiGetInstanceProcAddr(instance, name, &function) == MimiResult.MIMI_SUCCESS
                     ? (delegate* unmanaged<MimiInstance, byte*, void**, MimiResult>)function
                     : null;
+        fixed (byte* name = "mimiSetQtBoolPropertyROP"u8)
+            _mimiSetQtBoolPropertyROP =
+                !instance.IsNull
+                && mimiGetInstanceProcAddr(instance, name, &function) == MimiResult.MIMI_SUCCESS
+                    ? (delegate* unmanaged<void*, byte*, MimiBool32, MimiResult>)function
+                    : null;
+        fixed (byte* name = "mimiSetQtIntPropertyROP"u8)
+            _mimiSetQtIntPropertyROP =
+                !instance.IsNull
+                && mimiGetInstanceProcAddr(instance, name, &function) == MimiResult.MIMI_SUCCESS
+                    ? (delegate* unmanaged<void*, byte*, int, MimiResult>)function
+                    : null;
+        fixed (byte* name = "mimiSetQtRealPropertyROP"u8)
+            _mimiSetQtRealPropertyROP =
+                !instance.IsNull
+                && mimiGetInstanceProcAddr(instance, name, &function) == MimiResult.MIMI_SUCCESS
+                    ? (delegate* unmanaged<void*, byte*, double, MimiResult>)function
+                    : null;
+        fixed (byte* name = "mimiSetQtStringPropertyROP"u8)
+            _mimiSetQtStringPropertyROP =
+                !instance.IsNull
+                && mimiGetInstanceProcAddr(instance, name, &function) == MimiResult.MIMI_SUCCESS
+                    ? (delegate* unmanaged<void*, byte*, byte*, MimiResult>)function
+                    : null;
+        fixed (byte* name = "mimiFindQtObjectROP"u8)
+            _mimiFindQtObjectROP =
+                !instance.IsNull
+                && mimiGetInstanceProcAddr(instance, name, &function) == MimiResult.MIMI_SUCCESS
+                    ? (delegate* unmanaged<void*, byte*, byte*, void**, MimiResult>)function
+                    : null;
         fixed (byte* name = "mimiGetWaylandSurfaceROP"u8)
             _mimiGetWaylandSurfaceROP =
                 !instance.IsNull
@@ -546,6 +688,12 @@ public static unsafe partial class Mimi
                         MimiWinUiViewCreateInfoROP*,
                         MimiNode*,
                         MimiResult>)function
+                    : null;
+        fixed (byte* name = "mimiSetMenuBarPlaceROP"u8)
+            _mimiSetMenuBarPlaceROP =
+                !instance.IsNull
+                && mimiGetInstanceProcAddr(instance, name, &function) == MimiResult.MIMI_SUCCESS
+                    ? (delegate* unmanaged<MimiInstance, MimiMenuBarPlaceROP, MimiResult>)function
                     : null;
         fixed (byte* name = "mimiGetXcbSurfaceROP"u8)
             _mimiGetXcbSurfaceROP =

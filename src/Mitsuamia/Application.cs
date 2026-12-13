@@ -26,6 +26,11 @@ public sealed record ApplicationOptions
     /// library lacks one. <see cref="Application.Extensions"/> lists what it has.</summary>
     public IReadOnlyList<string> Extensions { get; init; } = [];
 
+    /// <summary>Runs once the instance is made, its extensions' functions loaded, and
+    /// before its loop starts: for what an extension takes only then (WinUI's menu bar
+    /// place, <c>mimiSetMenuBarPlaceROP</c>). No node can be made yet.</summary>
+    public Action<MimiInstance>? Created { get; init; }
+
     /// <summary>What the library's messages go to <see cref="Application.Message"/> at;
     /// errors always do, and become each failed call's exception's message.</summary>
     public DebugMessageSeverityFlags MessageSeverities { get; init; } =
@@ -157,6 +162,18 @@ public static unsafe class Application
         MitsuamiException.Check(Mimi.mimiCreateInstance(&info, &instance), "mimiCreateInstance");
         Instance = instance;
         Mimi.LoadInstanceFunctions(instance);
+        try
+        {
+            options.Created?.Invoke(instance);
+        }
+        catch
+        {
+            Mimi.mimiDestroyInstance(instance);
+            Mimi.LoadInstanceFunctions(default);
+            Instance = default;
+            _thread = null;
+            throw;
+        }
         var previous = SynchronizationContext.Current;
         SynchronizationContext.SetSynchronizationContext(new UiSynchronizationContext());
         try
