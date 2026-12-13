@@ -60,8 +60,14 @@ line for line. `samples/Counter.Raw` is mitsuami's `counter.c` on it.
   core's enums as typed constants, and a loader its class registers with
   `Mimi.RegisterInstanceFunctionLoader` as its assembly loads. The tests
   make extras' this way (`tests/Mitsuamia.Tests/Generated`) and call it.
-  Its ergonomic classes (as `Mitsuamia.Extras.TextArea`) would need
-  `Node`'s authoring members public; that waits for bemtvi's fragment.
+  The generator writes only the raw layer for such an extension; the app
+  writes its class, on what `Mitsuamia` opens for code that mixes the two
+  layers: `Node.Adopt` gives the node for the extension's handle, whose
+  `RawEventReceived` has the events its class has no member for (the
+  extension's own); `Requests.Start` makes an extension's request a task,
+  its `failure` reading the message a `FAILED` answer carries; `Utf8` has
+  the strings and paths in the C API's encodings; and
+  `MitsuamiException.ThrowIfFailed` throws with the library's message.
 - The header's inline helpers (`mimiLengthSpacing`, `mimiEdgesAll`…) and
   macros (`MIMI_MAKE_VERSION`, `MIMI_SUCCEEDED`…) are written by hand: the
   registry doesn't list the helpers.

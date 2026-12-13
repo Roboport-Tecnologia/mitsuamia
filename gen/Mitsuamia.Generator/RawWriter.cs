@@ -341,6 +341,8 @@ internal sealed class RawWriter(Registry registry)
         var w = new Writer(
             $"{name}, for Mitsuamia.Interop on mitsuami's C API {major}.{minor} (mitsuamia-gen)."
         );
+        // System's own: an app may not have .NET's implicit usings.
+        w.Line("using System;");
         w.Line("using System.Runtime.CompilerServices;");
         w.Line("using System.Runtime.InteropServices;");
         w.Line("using Mitsuamia.Interop;");
@@ -379,7 +381,8 @@ internal sealed class RawWriter(Registry registry)
         foreach (var v in e.Values.Where(v => v.Extension == name))
         {
             w.Doc(v.Comment);
-            w.Line($"public const {EnumTypeName(e)} {v.Name} = ({EnumTypeName(e)}){v.Value};");
+            // A negative value is parenthesised: (MimiResult)-1 is a subtraction to C#.
+            w.Line($"public const {EnumTypeName(e)} {v.Name} = ({EnumTypeName(e)})({v.Value});");
         }
         // Its own enums' values too, for using static.
         foreach (var e in owned)

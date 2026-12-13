@@ -10,11 +10,20 @@ namespace Mitsuamia;
 /// a <see cref="GCHandle"/> until then. Cancelling its token cancels the request
 /// (<c>mimiCancelRequest</c>): what it shows is taken down, and the task is cancelled.
 /// </summary>
-internal static unsafe class Requests
+/// <remarks>
+/// Public for code that mixes the two layers: a request an extension makes, called
+/// through the app's own bindings for it (mitsuamia-gen), is a task as this layer's
+/// are. <see cref="Start{T}"/> passes the <c>userData</c> and <c>request</c> to give
+/// the call, and reads the answer's event when it comes.
+/// </remarks>
+public static unsafe class Requests
 {
-    internal unsafe delegate MimiResult Ask(void* userData, MimiRequest* request);
+    /// <summary>Makes the request: the call, given the <c>userData</c> and the
+    /// <c>request</c> to write the handle to.</summary>
+    public unsafe delegate MimiResult Ask(void* userData, MimiRequest* request);
 
-    internal unsafe delegate T Read<T>(MimiEventDataBaseHeader* e);
+    /// <summary>Reads what an answer's event says: valid only while it runs.</summary>
+    public unsafe delegate T Read<T>(MimiEventDataBaseHeader* e);
 
     private abstract class Pending
     {
@@ -25,8 +34,12 @@ internal static unsafe class Requests
         public abstract void Abandon();
     }
 
-    private sealed class Pending<T>(Read<T> read, Func<T>? cancelled, CancellationToken token)
-        : Pending
+    private sealed class Pending<T>(
+        Read<T> read,
+        Func<T>? cancelled,
+        Read<string?>? failure,
+        CancellationToken token
+    ) : Pending
     {
         public readonly TaskCompletionSource<T> Completion = new(
             TaskCreationOptions.RunContinuationsAsynchronously
@@ -53,10 +66,12 @@ internal static unsafe class Requests
                     );
                     break;
                 default:
-                    var message =
-                        e->type == MimiStructureType.MIMI_TYPE_EVENT_DATA_REQUEST_FINISHED
-                            ? Utf8.Read(((MimiEventDataRequestFinished*)e)->message)
-                            : "The request failed.";
+                    var message = failure?.Invoke(e)
+                        ?? (
+                            e->type == MimiStructureType.MIMI_TYPE_EVENT_DATA_REQUEST_FINISHED
+                                ? Utf8.Read(((MimiEventDataRequestFinished*)e)->message)
+                                : "The request failed."
+                        );
                     Completion.TrySetException(new IOException(message));
                     break;
             }
@@ -67,18 +82,26 @@ internal static unsafe class Requests
 
     private static readonly HashSet<Pending> Waiting = [];
 
-    /// <summary>Asks, and gives the task its answer completes. <paramref name="cancelled"/>
-    /// is the result when the user cancels; without it, cancelling cancels the task.</summary>
+    /// <summary>
+    /// Asks, and gives the task its answer completes: <paramref name="read"/>'s value
+    /// when it's <c>COMPLETED</c>. <paramref name="cancelled"/> is the result when the
+    /// user cancels; without it, cancelling cancels the task. A <c>FAILED</c> answer
+    /// fails it with an <see cref="IOException"/>, whose message
+    /// <paramref name="failure"/> reads from the answer, if it carries one.
+    /// </summary>
     public static Task<T> Start<T>(
         Ask ask,
         Read<T> read,
         Func<T>? cancelled = null,
+        Read<string?>? failure = null,
         CancellationToken token = default
     )
     {
+        ArgumentNullException.ThrowIfNull(ask);
+        ArgumentNullException.ThrowIfNull(read);
         Application.VerifyAccess();
         token.ThrowIfCancellationRequested();
-        var pending = new Pending<T>(read, cancelled, token);
+        var pending = new Pending<T>(read, cancelled, failure, token);
         pending.Self = GCHandle.Alloc(pending);
         MimiRequest request;
         var result = ask((void*)GCHandle.ToIntPtr(pending.Self), &request);
@@ -102,7 +125,7 @@ internal static unsafe class Requests
     }
 
     /// <summary>A request's answer, from the instance's callback.</summary>
-    public static void Answer(MimiEventDataRequestHeader* header, MimiEventDataBaseHeader* e)
+    internal static void Answer(MimiEventDataRequestHeader* header, MimiEventDataBaseHeader* e)
     {
         if (header->userData is null)
             return;
@@ -117,7 +140,7 @@ internal static unsafe class Requests
 
     /// <summary>The app ended: what still waits is cancelled. The library answers
     /// each first, so this only catches what it couldn't.</summary>
-    public static void CancelAll()
+    internal static void CancelAll()
     {
         foreach (var pending in Waiting.ToArray())
         {

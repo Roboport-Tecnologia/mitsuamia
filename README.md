@@ -75,6 +75,12 @@ as this repository does its own.
 The tool carries the core's registry, Mitsuamia.Interop's, so only the
 extension's fragment is given.
 
+The tool writes only the raw layer. The app's class for the extension's
+control is its own, on what Mitsuamia opens for this: `Node.Adopt(handle)`
+gives the node, whose `RawEventReceived` hears the extension's events;
+`Requests.Start` turns its requests into tasks; `Utf8` converts strings
+and paths; `MitsuamiException.ThrowIfFailed` checks results.
+
 ## Generating and testing
 
 ```sh

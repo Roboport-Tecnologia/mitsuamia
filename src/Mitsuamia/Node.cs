@@ -296,9 +296,20 @@ public abstract unsafe partial class Node : INotifyPropertyChanged
             node.OnDestroyed();
             return;
         }
-        if (!node.DispatchCommon(e) && !node.DispatchKind(e))
-            node.DispatchMore(e);
+        if (node.DispatchCommon(e) || node.DispatchKind(e))
+            return;
+        node.DispatchMore(e);
+        node.RawEventReceived?.Invoke(e);
     }
+
+    /// <summary>
+    /// An event about this node that its class has no member for: an extension's
+    /// (<c>made=</c> on the event), read through the app's own bindings for it
+    /// (mitsuamia-gen). It's valid only while the handler runs. The node is the one
+    /// <see cref="Adopt"/> gives for the extension's handle, so code on
+    /// <c>Mitsuamia.Interop</c> and on this layer meet on one object.
+    /// </summary>
+    public event RawEventCallback? RawEventReceived;
 
     /// <summary>What every node hears, whatever its kind: menus, keys and drops.</summary>
     private bool DispatchCommon(MimiEventDataBaseHeader* e)
@@ -372,3 +383,7 @@ public abstract unsafe partial class Node : INotifyPropertyChanged
             node.OnDestroyed();
     }
 }
+
+/// <summary>An event as the C API gives it, for <see cref="Node.RawEventReceived"/>:
+/// cast it to the struct its <c>type</c> names.</summary>
+public unsafe delegate void RawEventCallback(MimiEventDataBaseHeader* e);

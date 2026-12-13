@@ -4,7 +4,7 @@ using System.Text;
 namespace Mitsuamia;
 
 /// <summary>Strings to and from the C API: NUL-terminated UTF-8.</summary>
-internal static unsafe class Utf8
+public static unsafe class Utf8
 {
     /// <summary>A string's bytes with its NUL, to pin with <c>fixed</c>; null stays
     /// null, which the C API reads as empty.</summary>

@@ -4,6 +4,7 @@
 
 #nullable enable
 
+using System;
 using System.Runtime.CompilerServices;
 using System.Runtime.InteropServices;
 using Mitsuamia.Interop;
@@ -92,10 +93,12 @@ public static unsafe partial class MimiRopExtras
 
     /// <summary>MIMI_ROP_extras's name, NUL-terminated UTF-8.</summary>
     public static ReadOnlySpan<byte> MIMI_ROP_EXTRAS_EXTENSION_NAME => "MIMI_ROP_extras"u8;
-    public const MimiStructureType MIMI_TYPE_TEXT_AREA_CREATE_INFO_ROP = (MimiStructureType)
-        1000000001;
-    public const MimiStructureType MIMI_TYPE_FIELD_WITH_ERROR_CREATE_INFO_ROP = (MimiStructureType)
-        1000000002;
+    public const MimiStructureType MIMI_TYPE_TEXT_AREA_CREATE_INFO_ROP = (MimiStructureType)(
+        1000000001
+    );
+    public const MimiStructureType MIMI_TYPE_FIELD_WITH_ERROR_CREATE_INFO_ROP = (MimiStructureType)(
+        1000000002
+    );
 
     private static delegate* unmanaged<
         MimiInstance,

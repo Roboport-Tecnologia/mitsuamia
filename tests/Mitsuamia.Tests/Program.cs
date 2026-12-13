@@ -573,6 +573,13 @@ static partial class Tests
             return Task.CompletedTask;
         });
 
+        yield return ("a raw request is a task, as this layer's are", async () =>
+        {
+            // As an extension's request is made through the app's own bindings.
+            Clipboard.SetText("raw ção");
+            Expect.Equal("raw ção", await RawRequests.ClipboardText());
+        });
+
         yield return ("extensions are listed", () =>
         {
             Expect.True(
@@ -595,6 +602,16 @@ static partial class Tests
             await Task.Delay(10);
         Expect.True(condition(), what);
     }
+}
+
+static unsafe class RawRequests
+{
+    public static Task<string> ClipboardText() =>
+        Requests.Start(
+            (userData, request) =>
+                Mimi.mimiRequestClipboardText(Application.Instance, userData, request),
+            e => Utf8.Read(((MimiEventDataClipboardTextReceived*)e)->text)
+        );
 }
 
 static unsafe class AdHocExtras
