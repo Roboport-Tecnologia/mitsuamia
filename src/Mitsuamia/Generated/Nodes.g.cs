@@ -4272,7 +4272,7 @@ public unsafe partial class NumberInput : Node
     );
 
     /// <summary>
-    /// A number field goes from its maximum to its minimum when stepped past it, and back.
+    /// A number field goes from its maximum to its minimum when stepped past it, and back. Unset, the platform's: AppKit's stepper wraps, GTK's, Qt's and WinUI's stop. Numbers typed past an end are clamped.
     /// <para/>
     /// <c>MIMI_BOOL_PROPERTY_WRAP_AROUND</c>.
     /// </summary>
@@ -4289,7 +4289,7 @@ public unsafe partial class NumberInput : Node
         }
     }
     private bool _wrapsAround = false;
-    private bool _wrapsAroundKnown = true;
+    private bool _wrapsAroundKnown = false;
 
     /// <summary><see cref="WrapsAround"/>, to bind.</summary>
     public static readonly NodeProperty<NumberInput, bool> WrapsAroundProperty = new(

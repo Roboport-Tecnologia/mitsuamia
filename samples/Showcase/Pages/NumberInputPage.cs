@@ -57,6 +57,9 @@ internal static unsafe class NumberInputPage
         var enabled = new Switch("Enabled") { IsChecked = true };
         var wraps = new Switch("Wraps round");
         var value = Make("Value", 0, max, now, step);
+        // As the switch says: unset, it wraps or stops as the platform does
+        // (AppKit's stepper wraps).
+        value.WrapsAround = false;
         var text = new TextBlock();
 
         void Show() => text.Text = $"The app has {now:F0}";
