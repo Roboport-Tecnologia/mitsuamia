@@ -56,10 +56,10 @@ public abstract unsafe partial class Node
         return (int)pitch;
     }
 
-    private protected void SetVectorIconCore(string pathData, Rect viewBox)
+    private protected void SetVectorIconCore(string pathData, Rect? viewBox)
     {
-        var box = viewBox.ToNative();
+        var box = viewBox?.ToNative() ?? default;
         fixed (byte* p = Utf8.Bytes(pathData))
-            Check(Mimi.mimiSetVectorIcon(Handle, p, &box));
+            Check(Mimi.mimiSetVectorIcon(Handle, p, viewBox is null ? null : &box));
     }
 }

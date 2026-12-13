@@ -131,6 +131,26 @@ internal static unsafe class RowViews
         MitsuamiException.Check(Mimi.mimiAppendChildren(row, 1, &handle), "mimiAppendChildren");
     }
 
+    /// <summary>The files rows stand for, which dragging them out of the app carries
+    /// (<c>mimiSetRowFiles</c>: lists, tables and trees).</summary>
+    public static void SetFiles<T>(
+        MimiNode view,
+        RowKeys<T> rows,
+        IEnumerable<(T Item, string Path)> files
+    )
+        where T : notnull
+    {
+        var list = files.ToList();
+        var keys = list.Select(f => rows.Key(f.Item)).ToArray();
+        using var arena = new Arena();
+        var paths = arena.Paths(list.Select(f => f.Path).ToArray());
+        fixed (ulong* k = keys)
+            MitsuamiException.Check(
+                Mimi.mimiSetRowFiles(view, (uint)keys.Length, k, paths),
+                "mimiSetRowFiles"
+            );
+    }
+
     public static void SetSelection(MimiNode view, ReadOnlySpan<ulong> keys)
     {
         fixed (ulong* k = keys)
@@ -385,15 +405,8 @@ public sealed unsafe class ListView<T> : ListView, RowViews.IRowView
     public void ScrollTo(T item) => Check(Mimi.mimiScrollToRow(Handle, _keys.Key(item)));
 
     /// <summary>What dragging items out of the app carries: the file each stands for.</summary>
-    public void SetDragFiles(IEnumerable<(T Item, string Path)> files)
-    {
-        var list = files.ToList();
-        var keys = list.Select(f => _keys.Key(f.Item)).ToArray();
-        using var arena = new Arena();
-        var paths = arena.Paths(list.Select(f => f.Path).ToArray());
-        fixed (ulong* k = keys)
-            Check(Mimi.mimiSetRowFiles(Handle, (uint)keys.Length, k, paths));
-    }
+    public void SetDragFiles(IEnumerable<(T Item, string Path)> files) =>
+        RowViews.SetFiles(Handle, _keys, files);
 
     void RowViews.IRowView.BuildRow(MimiNode row, ulong key, uint column)
     {
@@ -557,6 +570,10 @@ public sealed unsafe class TableView<T> : TableView, RowViews.IRowView
 
     public void ScrollTo(T item) => Check(Mimi.mimiScrollToRow(Handle, _keys.Key(item)));
 
+    /// <summary>What dragging items out of the app carries: the file each stands for.</summary>
+    public void SetDragFiles(IEnumerable<(T Item, string Path)> files) =>
+        RowViews.SetFiles(Handle, _keys, files);
+
     void RowViews.IRowView.BuildRow(MimiNode cell, ulong key, uint column)
     {
         if (_keys.TryGetItem(key, out var item) && column < _columns.Count)
@@ -613,6 +630,9 @@ public sealed unsafe class TreeView<T> : TreeView, RowViews.IRowView
     private ulong[] _rootKeys = [];
     private readonly Dictionary<ulong, ulong[]> _childKeys = [];
 
+    // The rows open, by the user or by Expand.
+    private readonly HashSet<ulong> _expanded = [];
+
     /// <summary>Which items are the same row; the items' own equality without one.
     /// Set it as the view is made, before its items: <c>KeyComparer.By(c =&gt; c.SHA)</c>
     /// keeps a commit's row, its selection with it, when a refresh gives a new object.</summary>
@@ -657,11 +677,23 @@ public sealed unsafe class TreeView<T> : TreeView, RowViews.IRowView
         set
         {
             _roots = value;
+            var wasRead = new HashSet<ulong>(_read);
             _read.Clear();
             var items = Items(value);
             fixed (MimiTreeItem* i = items)
                 Check(Mimi.mimiSetTreeRoots(Handle, (uint)items.Length, i));
             _rootKeys = Array.ConvertAll(items, item => item.key);
+            // The rows that stayed keep what's under them, as the platform does:
+            // what was read is read again, so an open folder shows its new children.
+            var again = new Queue<ulong>(_rootKeys.Where(wasRead.Contains));
+            while (again.TryDequeue(out var key))
+            {
+                if (!_keys.TryGetItem(key, out var item) || _children(item) is not { } children)
+                    continue;
+                SetChildren(key, children);
+                foreach (var child in _childKeys[key].Where(wasRead.Contains))
+                    again.Enqueue(child);
+            }
             Prune();
             _selected = _keys.Current(_selected);
         }
@@ -682,6 +714,7 @@ public sealed unsafe class TreeView<T> : TreeView, RowViews.IRowView
             _childKeys.Remove(key);
             _read.Remove(key);
         }
+        _expanded.IntersectWith(reachable);
         _keys.Keep(reachable);
     }
 
@@ -702,6 +735,7 @@ public sealed unsafe class TreeView<T> : TreeView, RowViews.IRowView
                 foreach (var child in under.Where(c => !stays.Contains(c)))
                     gone.Push(child);
             _read.Remove(k);
+            _expanded.Remove(k);
             _keys.Forget(k);
         }
     }
@@ -720,6 +754,17 @@ public sealed unsafe class TreeView<T> : TreeView, RowViews.IRowView
             EnsureRead(key);
         fixed (ulong* k = keys)
             Check(Mimi.mimiSetTreeExpanded(Handle, (uint)keys.Length, k));
+        _expanded.Clear();
+        _expanded.UnionWith(keys);
+        Changed(nameof(ExpandedItems));
+    }
+
+    /// <summary>The items open, as the user left them or <see cref="Expand"/> set them;
+    /// setting it opens these and closes the others.</summary>
+    public IReadOnlyList<T> ExpandedItems
+    {
+        get => _keys.Items([.. _expanded]);
+        set => Expand(value);
     }
 
     public IReadOnlyList<T> SelectedItems
@@ -752,6 +797,10 @@ public sealed unsafe class TreeView<T> : TreeView, RowViews.IRowView
     public event Action<IReadOnlyList<T>, RowDrop, T?>? ItemsMoved;
 
     public void ScrollTo(T item) => Check(Mimi.mimiScrollToRow(Handle, _keys.Key(item)));
+
+    /// <summary>What dragging items out of the app carries: the file each stands for.</summary>
+    public void SetDragFiles(IEnumerable<(T Item, string Path)> files) =>
+        RowViews.SetFiles(Handle, _keys, files);
 
     private MimiTreeItem[] Items(IEnumerable<T> items) =>
         items
@@ -793,7 +842,13 @@ public sealed unsafe class TreeView<T> : TreeView, RowViews.IRowView
             {
                 var changed = (MimiEventDataTreeRowExpandedChanged*)e;
                 if (changed->expanded)
+                {
                     EnsureRead(changed->row);
+                    _expanded.Add(changed->row);
+                }
+                else
+                    _expanded.Remove(changed->row);
+                Changed(nameof(ExpandedItems));
                 if (_keys.TryGetItem(changed->row, out var item))
                     ExpandedChanged?.Invoke(item, changed->expanded);
                 break;

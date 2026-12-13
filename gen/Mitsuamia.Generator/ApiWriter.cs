@@ -939,8 +939,9 @@ internal sealed partial class ApiWriter(Registry registry)
         ["mimiSetVectorIcon"] =
         [
             "/// <summary>Shows an SVG path as its icon, in the platform's text colour:",
-            "/// <paramref name=\"viewBox\"/> is the path's own box.</summary>",
-            "public void SetVectorIcon(string pathData, Rect viewBox) => SetVectorIconCore(pathData, viewBox);",
+            "/// <paramref name=\"viewBox\"/> is the grid it's drawn on (24 by 24 for most icon",
+            "/// sets); null fits the path's own bounds.</summary>",
+            "public void SetVectorIcon(string pathData, Rect? viewBox = null) => SetVectorIconCore(pathData, viewBox);",
         ],
         ["mimiGetScrollOffset"] =
         [

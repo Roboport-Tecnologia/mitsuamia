@@ -50,6 +50,22 @@ public sealed record DebugMessage(
     public override string ToString() => $"mitsuami: {Function}: {Text}";
 }
 
+/// <summary>The platform's metrics (<see cref="Application.Metrics"/>): pixels to the
+/// point, each text style's size in points, and the user's appearance settings.</summary>
+public sealed record PlatformMetrics(
+    float ScaleFactor,
+    float BodySize,
+    float LargeTitleSize,
+    float TitleSize,
+    float HeadlineSize,
+    float CalloutSize,
+    float CaptionSize,
+    float MonospaceSize,
+    bool DarkMode,
+    bool HighContrast,
+    bool ReducedMotion
+);
+
 /// <summary>
 /// The app: one per process. <see cref="Run(string, string, Action)"/> gives it the
 /// main thread (macOS needs it) until its last window closes, and calls
@@ -289,6 +305,32 @@ public static unsafe class Application
         }
     }
 
+    /// <summary>The platform's metrics now: its scale, its text styles' sizes, and
+    /// whether it's dark, in high contrast or reducing motion. Read it again when
+    /// they may have changed: the platform says nothing when they do.</summary>
+    public static PlatformMetrics Metrics
+    {
+        get
+        {
+            VerifyAccess();
+            var metrics = new MimiPlatformMetrics();
+            Check(Mimi.mimiGetPlatformMetrics(Instance, &metrics));
+            return new PlatformMetrics(
+                metrics.scaleFactor,
+                metrics.bodySize,
+                metrics.largeTitleSize,
+                metrics.titleSize,
+                metrics.headlineSize,
+                metrics.calloutSize,
+                metrics.captionSize,
+                metrics.monospaceSize,
+                metrics.darkMode,
+                metrics.highContrast,
+                metrics.reducedMotion
+            );
+        }
+    }
+
     /// <summary>The library's API version: what <c>MIMI_CURRENT_API_VERSION</c> was where it was built.</summary>
     public static Version ApiVersion
     {
@@ -311,7 +353,9 @@ public static unsafe class Application
     public static IDisposable Every(TimeSpan interval, Action action) =>
         new Timer(interval, repeating: true, action);
 
-    /// <summary>The language the app shows (<c>pt-BR</c>), from its translations.</summary>
+    /// <summary>The language the app shows (<c>pt-BR</c>), from its translations. Set
+    /// it to show another over the user's languages; null goes back to them.</summary>
+    [System.Diagnostics.CodeAnalysis.AllowNull]
     public static string Language
     {
         get
