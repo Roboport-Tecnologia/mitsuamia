@@ -56,9 +56,9 @@ else
         );
     var registry = Registry.Load(Path.Combine(root, "registry"));
     foreach (var (file, text) in new RawWriter(registry).Write())
-        outputs[Path.Combine(root, "src/Mitsuamia.Interop/Generated", file)] = text;
+        outputs[Path.Combine(root, "src", "Mitsuamia.Interop", "Generated", file)] = text;
     foreach (var (file, text) in new ApiWriter(registry).Write())
-        outputs[Path.Combine(root, "src/Mitsuamia/Generated", file)] = text;
+        outputs[Path.Combine(root, "src", "Mitsuamia", "Generated", file)] = text;
 }
 
 // Formatted as CSharpier formats the hand-written code (the same version,

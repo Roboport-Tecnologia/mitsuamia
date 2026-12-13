@@ -4,6 +4,7 @@
 
 #nullable enable
 
+using System.Runtime.CompilerServices;
 using System.Runtime.InteropServices;
 
 namespace Mitsuamia.Interop;
@@ -18,6 +19,7 @@ public static unsafe partial class Mimi
     /// Fails with <c>MIMI_ERROR_VALIDATION_FAILURE</c>, <c>MIMI_ERROR_HANDLE_INVALID</c>, <c>MIMI_ERROR_WRONG_THREAD</c>, <c>MIMI_ERROR_CALL_ORDER_INVALID</c>, <c>MIMI_ERROR_RUNTIME_FAILURE</c>.
     /// </summary>
     [LibraryImport(LibraryName, EntryPoint = "mimiCreateDrawn")]
+    [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
     public static partial MimiResult mimiCreateDrawn(
         MimiInstance instance,
         MimiDrawnCreateInfo* createInfo,
@@ -30,6 +32,7 @@ public static unsafe partial class Mimi
     /// Fails with <c>MIMI_ERROR_VALIDATION_FAILURE</c>, <c>MIMI_ERROR_HANDLE_INVALID</c>, <c>MIMI_ERROR_WRONG_THREAD</c>, <c>MIMI_ERROR_CALL_ORDER_INVALID</c>, <c>MIMI_ERROR_RUNTIME_FAILURE</c>.
     /// </summary>
     [LibraryImport(LibraryName, EntryPoint = "mimiSetDrawnSize")]
+    [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
     public static partial MimiResult mimiSetDrawnSize(MimiNode node, MimiExtent2Df size);
 
     /// <summary>
@@ -38,6 +41,7 @@ public static unsafe partial class Mimi
     /// Fails with <c>MIMI_ERROR_VALIDATION_FAILURE</c>, <c>MIMI_ERROR_HANDLE_INVALID</c>, <c>MIMI_ERROR_WRONG_THREAD</c>, <c>MIMI_ERROR_CALL_ORDER_INVALID</c>, <c>MIMI_ERROR_RUNTIME_FAILURE</c>.
     /// </summary>
     [LibraryImport(LibraryName, EntryPoint = "mimiRedraw")]
+    [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
     public static partial MimiResult mimiRedraw(MimiNode node);
 
     /// <summary>
@@ -48,6 +52,7 @@ public static unsafe partial class Mimi
     /// Fails with <c>MIMI_ERROR_VALIDATION_FAILURE</c>, <c>MIMI_ERROR_HANDLE_INVALID</c>, <c>MIMI_ERROR_RUNTIME_FAILURE</c>.
     /// </summary>
     [LibraryImport(LibraryName, EntryPoint = "mimiCanvasDrawRect")]
+    [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
     public static partial MimiResult mimiCanvasDrawRect(
         MimiCanvas canvas,
         MimiRect2Df* rect,
@@ -64,6 +69,7 @@ public static unsafe partial class Mimi
     /// Fails with <c>MIMI_ERROR_VALIDATION_FAILURE</c>, <c>MIMI_ERROR_HANDLE_INVALID</c>, <c>MIMI_ERROR_RUNTIME_FAILURE</c>.
     /// </summary>
     [LibraryImport(LibraryName, EntryPoint = "mimiCanvasDrawEllipse")]
+    [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
     public static partial MimiResult mimiCanvasDrawEllipse(
         MimiCanvas canvas,
         MimiRect2Df* rect,
@@ -79,6 +85,7 @@ public static unsafe partial class Mimi
     /// Fails with <c>MIMI_ERROR_VALIDATION_FAILURE</c>, <c>MIMI_ERROR_HANDLE_INVALID</c>, <c>MIMI_ERROR_RUNTIME_FAILURE</c>.
     /// </summary>
     [LibraryImport(LibraryName, EntryPoint = "mimiCanvasDrawPath")]
+    [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
     public static partial MimiResult mimiCanvasDrawPath(
         MimiCanvas canvas,
         uint elementCount,
@@ -95,6 +102,7 @@ public static unsafe partial class Mimi
     /// Any thread may call it. Fails with <c>MIMI_ERROR_VALIDATION_FAILURE</c>, <c>MIMI_ERROR_RUNTIME_FAILURE</c>.
     /// </summary>
     [LibraryImport(LibraryName, EntryPoint = "mimiGetEventNode")]
+    [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
     public static partial MimiResult mimiGetEventNode(
         MimiEventDataBaseHeader* @event,
         MimiEventDataNodeHeader* header
@@ -108,6 +116,7 @@ public static unsafe partial class Mimi
     /// Any thread may call it. Fails with <c>MIMI_ERROR_VALIDATION_FAILURE</c>, <c>MIMI_ERROR_RUNTIME_FAILURE</c>.
     /// </summary>
     [LibraryImport(LibraryName, EntryPoint = "mimiGetEventRequest")]
+    [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
     public static partial MimiResult mimiGetEventRequest(
         MimiEventDataBaseHeader* @event,
         MimiEventDataRequestHeader* header
@@ -121,6 +130,7 @@ public static unsafe partial class Mimi
     /// Fails with <c>MIMI_ERROR_VALIDATION_FAILURE</c>, <c>MIMI_ERROR_HANDLE_INVALID</c>, <c>MIMI_ERROR_WRONG_THREAD</c>, <c>MIMI_ERROR_CALL_ORDER_INVALID</c>, <c>MIMI_ERROR_RUNTIME_FAILURE</c>.
     /// </summary>
     [LibraryImport(LibraryName, EntryPoint = "mimiSetImagePixels")]
+    [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
     public static partial MimiResult mimiSetImagePixels(MimiNode image, MimiImagePixels* pixels);
 
     /// <summary>
@@ -131,6 +141,7 @@ public static unsafe partial class Mimi
     /// Fails with <c>MIMI_ERROR_VALIDATION_FAILURE</c>, <c>MIMI_ERROR_HANDLE_INVALID</c>, <c>MIMI_ERROR_WRONG_THREAD</c>, <c>MIMI_ERROR_CALL_ORDER_INVALID</c>, <c>MIMI_ERROR_RUNTIME_FAILURE</c>.
     /// </summary>
     [LibraryImport(LibraryName, EntryPoint = "mimiSetVectorIcon")]
+    [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
     public static partial MimiResult mimiSetVectorIcon(
         MimiNode node,
         byte* pathData,
@@ -143,6 +154,7 @@ public static unsafe partial class Mimi
     /// Any thread may call it.
     /// </summary>
     [LibraryImport(LibraryName, EntryPoint = "mimiGetApiVersion")]
+    [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
     public static partial ulong mimiGetApiVersion();
 
     /// <summary>
@@ -153,6 +165,7 @@ public static unsafe partial class Mimi
     /// Any thread may call it. Fails with <c>MIMI_ERROR_VALIDATION_FAILURE</c>, <c>MIMI_ERROR_SIZE_INSUFFICIENT</c>, <c>MIMI_ERROR_INITIALIZATION_FAILED</c>, <c>MIMI_ERROR_RUNTIME_FAILURE</c>.
     /// </summary>
     [LibraryImport(LibraryName, EntryPoint = "mimiEnumerateInstanceExtensionProperties")]
+    [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
     public static partial MimiResult mimiEnumerateInstanceExtensionProperties(
         uint propertyCapacityInput,
         uint* propertyCountOutput,
@@ -167,10 +180,11 @@ public static unsafe partial class Mimi
     /// Any thread may call it. Fails with <c>MIMI_ERROR_VALIDATION_FAILURE</c>, <c>MIMI_ERROR_HANDLE_INVALID</c>, <c>MIMI_ERROR_FUNCTION_UNSUPPORTED</c>, <c>MIMI_ERROR_RUNTIME_FAILURE</c>.
     /// </summary>
     [LibraryImport(LibraryName, EntryPoint = "mimiGetInstanceProcAddr")]
+    [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
     public static partial MimiResult mimiGetInstanceProcAddr(
         MimiInstance instance,
         byte* name,
-        delegate* unmanaged<void>* function
+        delegate* unmanaged[Cdecl]<void>* function
     );
 
     /// <summary>
@@ -181,6 +195,7 @@ public static unsafe partial class Mimi
     /// Any thread may call it. Fails with <c>MIMI_ERROR_VALIDATION_FAILURE</c>, <c>MIMI_ERROR_API_VERSION_UNSUPPORTED</c>, <c>MIMI_ERROR_EXTENSION_NOT_PRESENT</c>, <c>MIMI_ERROR_LIMIT_REACHED</c>, <c>MIMI_ERROR_INITIALIZATION_FAILED</c>, <c>MIMI_ERROR_RUNTIME_FAILURE</c>.
     /// </summary>
     [LibraryImport(LibraryName, EntryPoint = "mimiCreateInstance")]
+    [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
     public static partial MimiResult mimiCreateInstance(
         MimiInstanceCreateInfo* createInfo,
         MimiInstance* instance
@@ -192,6 +207,7 @@ public static unsafe partial class Mimi
     /// Fails with <c>MIMI_ERROR_HANDLE_INVALID</c>, <c>MIMI_ERROR_WRONG_THREAD</c>, <c>MIMI_ERROR_CALL_ORDER_INVALID</c>, <c>MIMI_ERROR_FEATURE_UNSUPPORTED</c>, <c>MIMI_ERROR_RUNTIME_FAILURE</c>.
     /// </summary>
     [LibraryImport(LibraryName, EntryPoint = "mimiPumpEvents")]
+    [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
     public static partial MimiResult mimiPumpEvents(MimiInstance instance, long timeoutNs);
 
     /// <summary>
@@ -200,6 +216,7 @@ public static unsafe partial class Mimi
     /// Fails with <c>MIMI_ERROR_HANDLE_INVALID</c>, <c>MIMI_ERROR_WRONG_THREAD</c>, <c>MIMI_ERROR_CALL_ORDER_INVALID</c>, <c>MIMI_ERROR_RUNTIME_FAILURE</c>.
     /// </summary>
     [LibraryImport(LibraryName, EntryPoint = "mimiRunInstance")]
+    [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
     public static partial MimiResult mimiRunInstance(MimiInstance instance);
 
     /// <summary>
@@ -208,6 +225,7 @@ public static unsafe partial class Mimi
     /// Fails with <c>MIMI_ERROR_HANDLE_INVALID</c>, <c>MIMI_ERROR_WRONG_THREAD</c>, <c>MIMI_ERROR_CALL_ORDER_INVALID</c>, <c>MIMI_ERROR_RUNTIME_FAILURE</c>.
     /// </summary>
     [LibraryImport(LibraryName, EntryPoint = "mimiRequestExit")]
+    [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
     public static partial MimiResult mimiRequestExit(MimiInstance instance);
 
     /// <summary>
@@ -216,6 +234,7 @@ public static unsafe partial class Mimi
     /// Fails with <c>MIMI_ERROR_HANDLE_INVALID</c>, <c>MIMI_ERROR_WRONG_THREAD</c>, <c>MIMI_ERROR_CALL_ORDER_INVALID</c>, <c>MIMI_ERROR_RUNTIME_FAILURE</c>.
     /// </summary>
     [LibraryImport(LibraryName, EntryPoint = "mimiDestroyInstance")]
+    [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
     public static partial MimiResult mimiDestroyInstance(MimiInstance instance);
 
     /// <summary>
@@ -226,6 +245,7 @@ public static unsafe partial class Mimi
     /// Fails with <c>MIMI_ERROR_VALIDATION_FAILURE</c>, <c>MIMI_ERROR_HANDLE_INVALID</c>, <c>MIMI_ERROR_WRONG_THREAD</c>, <c>MIMI_ERROR_CALL_ORDER_INVALID</c>, <c>MIMI_ERROR_RUNTIME_FAILURE</c>.
     /// </summary>
     [LibraryImport(LibraryName, EntryPoint = "mimiSetLocales")]
+    [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
     public static partial MimiResult mimiSetLocales(
         MimiInstance instance,
         uint localeCount,
@@ -241,6 +261,7 @@ public static unsafe partial class Mimi
     /// Fails with <c>MIMI_ERROR_VALIDATION_FAILURE</c>, <c>MIMI_ERROR_HANDLE_INVALID</c>, <c>MIMI_ERROR_WRONG_THREAD</c>, <c>MIMI_ERROR_CALL_ORDER_INVALID</c>, <c>MIMI_ERROR_RUNTIME_FAILURE</c>.
     /// </summary>
     [LibraryImport(LibraryName, EntryPoint = "mimiSetLanguage")]
+    [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
     public static partial MimiResult mimiSetLanguage(MimiInstance instance, byte* language);
 
     /// <summary>
@@ -251,6 +272,7 @@ public static unsafe partial class Mimi
     /// Fails with <c>MIMI_ERROR_VALIDATION_FAILURE</c>, <c>MIMI_ERROR_HANDLE_INVALID</c>, <c>MIMI_ERROR_WRONG_THREAD</c>, <c>MIMI_ERROR_CALL_ORDER_INVALID</c>, <c>MIMI_ERROR_RUNTIME_FAILURE</c>, <c>MIMI_ERROR_SIZE_INSUFFICIENT</c>.
     /// </summary>
     [LibraryImport(LibraryName, EntryPoint = "mimiGetLanguage")]
+    [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
     public static partial MimiResult mimiGetLanguage(
         MimiInstance instance,
         uint languageCapacityInput,
@@ -266,6 +288,7 @@ public static unsafe partial class Mimi
     /// Fails with <c>MIMI_ERROR_VALIDATION_FAILURE</c>, <c>MIMI_ERROR_HANDLE_INVALID</c>, <c>MIMI_ERROR_WRONG_THREAD</c>, <c>MIMI_ERROR_CALL_ORDER_INVALID</c>, <c>MIMI_ERROR_RUNTIME_FAILURE</c>, <c>MIMI_ERROR_SIZE_INSUFFICIENT</c>.
     /// </summary>
     [LibraryImport(LibraryName, EntryPoint = "mimiTranslate")]
+    [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
     public static partial MimiResult mimiTranslate(
         MimiInstance instance,
         byte* id,
@@ -284,6 +307,7 @@ public static unsafe partial class Mimi
     /// Fails with <c>MIMI_ERROR_VALIDATION_FAILURE</c>, <c>MIMI_ERROR_HANDLE_INVALID</c>, <c>MIMI_ERROR_WRONG_THREAD</c>, <c>MIMI_ERROR_CALL_ORDER_INVALID</c>, <c>MIMI_ERROR_RUNTIME_FAILURE</c>.
     /// </summary>
     [LibraryImport(LibraryName, EntryPoint = "mimiSetLayout")]
+    [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
     public static partial MimiResult mimiSetLayout(MimiNode node, MimiLayoutInfo* layoutInfo);
 
     /// <summary>
@@ -294,6 +318,7 @@ public static unsafe partial class Mimi
     /// Fails with <c>MIMI_ERROR_VALIDATION_FAILURE</c>, <c>MIMI_ERROR_HANDLE_INVALID</c>, <c>MIMI_ERROR_WRONG_THREAD</c>, <c>MIMI_ERROR_CALL_ORDER_INVALID</c>, <c>MIMI_ERROR_RUNTIME_FAILURE</c>.
     /// </summary>
     [LibraryImport(LibraryName, EntryPoint = "mimiGetNodeFrame")]
+    [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
     public static partial MimiResult mimiGetNodeFrame(MimiNode node, MimiRect2Df* frame);
 
     /// <summary>
@@ -304,6 +329,7 @@ public static unsafe partial class Mimi
     /// Fails with <c>MIMI_ERROR_VALIDATION_FAILURE</c>, <c>MIMI_ERROR_HANDLE_INVALID</c>, <c>MIMI_ERROR_WRONG_THREAD</c>, <c>MIMI_ERROR_CALL_ORDER_INVALID</c>, <c>MIMI_ERROR_RUNTIME_FAILURE</c>.
     /// </summary>
     [LibraryImport(LibraryName, EntryPoint = "mimiCreateList")]
+    [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
     public static partial MimiResult mimiCreateList(
         MimiInstance instance,
         MimiListCreateInfo* createInfo,
@@ -318,6 +344,7 @@ public static unsafe partial class Mimi
     /// Fails with <c>MIMI_ERROR_VALIDATION_FAILURE</c>, <c>MIMI_ERROR_HANDLE_INVALID</c>, <c>MIMI_ERROR_WRONG_THREAD</c>, <c>MIMI_ERROR_CALL_ORDER_INVALID</c>, <c>MIMI_ERROR_RUNTIME_FAILURE</c>.
     /// </summary>
     [LibraryImport(LibraryName, EntryPoint = "mimiSetRows")]
+    [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
     public static partial MimiResult mimiSetRows(MimiNode node, uint rowCount, ulong* rows);
 
     /// <summary>
@@ -328,6 +355,7 @@ public static unsafe partial class Mimi
     /// Fails with <c>MIMI_ERROR_VALIDATION_FAILURE</c>, <c>MIMI_ERROR_HANDLE_INVALID</c>, <c>MIMI_ERROR_WRONG_THREAD</c>, <c>MIMI_ERROR_CALL_ORDER_INVALID</c>, <c>MIMI_ERROR_RUNTIME_FAILURE</c>.
     /// </summary>
     [LibraryImport(LibraryName, EntryPoint = "mimiInsertRows")]
+    [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
     public static partial MimiResult mimiInsertRows(
         MimiNode node,
         uint index,
@@ -343,6 +371,7 @@ public static unsafe partial class Mimi
     /// Fails with <c>MIMI_ERROR_VALIDATION_FAILURE</c>, <c>MIMI_ERROR_HANDLE_INVALID</c>, <c>MIMI_ERROR_WRONG_THREAD</c>, <c>MIMI_ERROR_CALL_ORDER_INVALID</c>, <c>MIMI_ERROR_RUNTIME_FAILURE</c>.
     /// </summary>
     [LibraryImport(LibraryName, EntryPoint = "mimiRemoveRows")]
+    [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
     public static partial MimiResult mimiRemoveRows(MimiNode node, uint rowCount, ulong* rows);
 
     /// <summary>
@@ -353,6 +382,7 @@ public static unsafe partial class Mimi
     /// Fails with <c>MIMI_ERROR_VALIDATION_FAILURE</c>, <c>MIMI_ERROR_HANDLE_INVALID</c>, <c>MIMI_ERROR_WRONG_THREAD</c>, <c>MIMI_ERROR_CALL_ORDER_INVALID</c>, <c>MIMI_ERROR_RUNTIME_FAILURE</c>.
     /// </summary>
     [LibraryImport(LibraryName, EntryPoint = "mimiSetMenu")]
+    [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
     public static partial MimiResult mimiSetMenu(
         MimiNode node,
         MimiMenuTarget menu,
@@ -368,6 +398,7 @@ public static unsafe partial class Mimi
     /// Fails with <c>MIMI_ERROR_VALIDATION_FAILURE</c>, <c>MIMI_ERROR_HANDLE_INVALID</c>, <c>MIMI_ERROR_WRONG_THREAD</c>, <c>MIMI_ERROR_CALL_ORDER_INVALID</c>, <c>MIMI_ERROR_RUNTIME_FAILURE</c>.
     /// </summary>
     [LibraryImport(LibraryName, EntryPoint = "mimiSetMenuBar")]
+    [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
     public static partial MimiResult mimiSetMenuBar(
         MimiInstance instance,
         MimiNode window,
@@ -383,6 +414,7 @@ public static unsafe partial class Mimi
     /// Fails with <c>MIMI_ERROR_VALIDATION_FAILURE</c>, <c>MIMI_ERROR_HANDLE_INVALID</c>, <c>MIMI_ERROR_WRONG_THREAD</c>, <c>MIMI_ERROR_CALL_ORDER_INVALID</c>, <c>MIMI_ERROR_RUNTIME_FAILURE</c>.
     /// </summary>
     [LibraryImport(LibraryName, EntryPoint = "mimiSetTray")]
+    [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
     public static partial MimiResult mimiSetTray(MimiInstance instance, MimiTrayInfo* trayInfo);
 
     /// <summary>
@@ -391,6 +423,7 @@ public static unsafe partial class Mimi
     /// Fails with <c>MIMI_ERROR_VALIDATION_FAILURE</c>, <c>MIMI_ERROR_HANDLE_INVALID</c>, <c>MIMI_ERROR_WRONG_THREAD</c>, <c>MIMI_ERROR_CALL_ORDER_INVALID</c>, <c>MIMI_ERROR_RUNTIME_FAILURE</c>.
     /// </summary>
     [LibraryImport(LibraryName, EntryPoint = "mimiRemoveTray")]
+    [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
     public static partial MimiResult mimiRemoveTray(MimiInstance instance);
 
     /// <summary>
@@ -401,6 +434,7 @@ public static unsafe partial class Mimi
     /// Fails with <c>MIMI_ERROR_VALIDATION_FAILURE</c>, <c>MIMI_ERROR_HANDLE_INVALID</c>, <c>MIMI_ERROR_WRONG_THREAD</c>, <c>MIMI_ERROR_CALL_ORDER_INVALID</c>, <c>MIMI_ERROR_RUNTIME_FAILURE</c>.
     /// </summary>
     [LibraryImport(LibraryName, EntryPoint = "mimiGetTrayShown")]
+    [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
     public static partial MimiResult mimiGetTrayShown(MimiInstance instance, MimiBool32* shown);
 
     /// <summary>
@@ -411,6 +445,7 @@ public static unsafe partial class Mimi
     /// Fails with <c>MIMI_ERROR_VALIDATION_FAILURE</c>, <c>MIMI_ERROR_HANDLE_INVALID</c>, <c>MIMI_ERROR_WRONG_THREAD</c>, <c>MIMI_ERROR_CALL_ORDER_INVALID</c>, <c>MIMI_ERROR_RUNTIME_FAILURE</c>.
     /// </summary>
     [LibraryImport(LibraryName, EntryPoint = "mimiSetFileDrop")]
+    [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
     public static partial MimiResult mimiSetFileDrop(MimiNode node, MimiFileDropInfo* dropInfo);
 
     /// <summary>
@@ -421,6 +456,7 @@ public static unsafe partial class Mimi
     /// Fails with <c>MIMI_ERROR_VALIDATION_FAILURE</c>, <c>MIMI_ERROR_HANDLE_INVALID</c>, <c>MIMI_ERROR_WRONG_THREAD</c>, <c>MIMI_ERROR_CALL_ORDER_INVALID</c>, <c>MIMI_ERROR_RUNTIME_FAILURE</c>.
     /// </summary>
     [LibraryImport(LibraryName, EntryPoint = "mimiCreateNode")]
+    [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
     public static partial MimiResult mimiCreateNode(
         MimiInstance instance,
         MimiNodeCreateInfo* createInfo,
@@ -435,6 +471,7 @@ public static unsafe partial class Mimi
     /// Fails with <c>MIMI_ERROR_VALIDATION_FAILURE</c>, <c>MIMI_ERROR_HANDLE_INVALID</c>, <c>MIMI_ERROR_WRONG_THREAD</c>, <c>MIMI_ERROR_CALL_ORDER_INVALID</c>, <c>MIMI_ERROR_RUNTIME_FAILURE</c>.
     /// </summary>
     [LibraryImport(LibraryName, EntryPoint = "mimiCreateScrollView")]
+    [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
     public static partial MimiResult mimiCreateScrollView(
         MimiInstance instance,
         MimiScrollViewCreateInfo* createInfo,
@@ -450,6 +487,7 @@ public static unsafe partial class Mimi
     /// Fails with <c>MIMI_ERROR_VALIDATION_FAILURE</c>, <c>MIMI_ERROR_HANDLE_INVALID</c>, <c>MIMI_ERROR_WRONG_THREAD</c>, <c>MIMI_ERROR_CALL_ORDER_INVALID</c>, <c>MIMI_ERROR_RUNTIME_FAILURE</c>.
     /// </summary>
     [LibraryImport(LibraryName, EntryPoint = "mimiSetNodeDebugName")]
+    [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
     public static partial MimiResult mimiSetNodeDebugName(MimiNode node, byte* name);
 
     /// <summary>
@@ -458,6 +496,7 @@ public static unsafe partial class Mimi
     /// Fails with <c>MIMI_ERROR_HANDLE_INVALID</c>, <c>MIMI_ERROR_WRONG_THREAD</c>, <c>MIMI_ERROR_CALL_ORDER_INVALID</c>, <c>MIMI_ERROR_RUNTIME_FAILURE</c>.
     /// </summary>
     [LibraryImport(LibraryName, EntryPoint = "mimiDestroyNode")]
+    [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
     public static partial MimiResult mimiDestroyNode(MimiNode node);
 
     /// <summary>
@@ -468,6 +507,7 @@ public static unsafe partial class Mimi
     /// Fails with <c>MIMI_ERROR_VALIDATION_FAILURE</c>, <c>MIMI_ERROR_HANDLE_INVALID</c>, <c>MIMI_ERROR_WRONG_THREAD</c>, <c>MIMI_ERROR_CALL_ORDER_INVALID</c>, <c>MIMI_ERROR_RUNTIME_FAILURE</c>.
     /// </summary>
     [LibraryImport(LibraryName, EntryPoint = "mimiAppendChildren")]
+    [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
     public static partial MimiResult mimiAppendChildren(
         MimiNode parent,
         uint childCount,
@@ -480,6 +520,7 @@ public static unsafe partial class Mimi
     /// Fails with <c>MIMI_ERROR_VALIDATION_FAILURE</c>, <c>MIMI_ERROR_HANDLE_INVALID</c>, <c>MIMI_ERROR_WRONG_THREAD</c>, <c>MIMI_ERROR_CALL_ORDER_INVALID</c>, <c>MIMI_ERROR_RUNTIME_FAILURE</c>.
     /// </summary>
     [LibraryImport(LibraryName, EntryPoint = "mimiInsertChild")]
+    [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
     public static partial MimiResult mimiInsertChild(MimiNode parent, MimiNode child, uint index);
 
     /// <summary>
@@ -490,6 +531,7 @@ public static unsafe partial class Mimi
     /// Fails with <c>MIMI_ERROR_VALIDATION_FAILURE</c>, <c>MIMI_ERROR_HANDLE_INVALID</c>, <c>MIMI_ERROR_WRONG_THREAD</c>, <c>MIMI_ERROR_CALL_ORDER_INVALID</c>, <c>MIMI_ERROR_RUNTIME_FAILURE</c>.
     /// </summary>
     [LibraryImport(LibraryName, EntryPoint = "mimiGetParent")]
+    [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
     public static partial MimiResult mimiGetParent(MimiNode node, MimiNode* parent);
 
     /// <summary>
@@ -500,6 +542,7 @@ public static unsafe partial class Mimi
     /// Fails with <c>MIMI_ERROR_VALIDATION_FAILURE</c>, <c>MIMI_ERROR_HANDLE_INVALID</c>, <c>MIMI_ERROR_WRONG_THREAD</c>, <c>MIMI_ERROR_CALL_ORDER_INVALID</c>, <c>MIMI_ERROR_RUNTIME_FAILURE</c>, <c>MIMI_ERROR_SIZE_INSUFFICIENT</c>.
     /// </summary>
     [LibraryImport(LibraryName, EntryPoint = "mimiEnumerateChildren")]
+    [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
     public static partial MimiResult mimiEnumerateChildren(
         MimiNode node,
         uint childCapacityInput,
@@ -511,6 +554,7 @@ public static unsafe partial class Mimi
     /// Whether <c>node</c> exists: made and not destroyed, by the app or with its window, its row or its parent. It asks quietly: the answer is the result, and nothing goes to the messenger either way, so an app can check that a node it kept (for a timer, a request's answer) is still there. <c>MIMI_FALSE</c> on another thread than the instance's, and once the node is destroyed, before its <c>NODE_DESTROYED</c> too.
     /// </summary>
     [LibraryImport(LibraryName, EntryPoint = "mimiIsNodeValid")]
+    [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
     public static partial MimiBool32 mimiIsNodeValid(MimiNode node);
 
     /// <summary>
@@ -521,6 +565,7 @@ public static unsafe partial class Mimi
     /// Fails with <c>MIMI_ERROR_VALIDATION_FAILURE</c>, <c>MIMI_ERROR_HANDLE_INVALID</c>, <c>MIMI_ERROR_WRONG_THREAD</c>, <c>MIMI_ERROR_CALL_ORDER_INVALID</c>, <c>MIMI_ERROR_RUNTIME_FAILURE</c>.
     /// </summary>
     [LibraryImport(LibraryName, EntryPoint = "mimiGetNodeInstance")]
+    [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
     public static partial MimiResult mimiGetNodeInstance(MimiNode node, MimiInstance* instance);
 
     /// <summary>
@@ -531,6 +576,7 @@ public static unsafe partial class Mimi
     /// Fails with <c>MIMI_ERROR_VALIDATION_FAILURE</c>, <c>MIMI_ERROR_HANDLE_INVALID</c>, <c>MIMI_ERROR_WRONG_THREAD</c>, <c>MIMI_ERROR_CALL_ORDER_INVALID</c>, <c>MIMI_ERROR_RUNTIME_FAILURE</c>.
     /// </summary>
     [LibraryImport(LibraryName, EntryPoint = "mimiGetNodeKind")]
+    [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
     public static partial MimiResult mimiGetNodeKind(MimiNode node, MimiNodeKind* kind);
 
     /// <summary>
@@ -541,6 +587,7 @@ public static unsafe partial class Mimi
     /// Fails with <c>MIMI_ERROR_VALIDATION_FAILURE</c>, <c>MIMI_ERROR_HANDLE_INVALID</c>, <c>MIMI_ERROR_WRONG_THREAD</c>, <c>MIMI_ERROR_CALL_ORDER_INVALID</c>, <c>MIMI_ERROR_RUNTIME_FAILURE</c>.
     /// </summary>
     [LibraryImport(LibraryName, EntryPoint = "mimiSetTextProperty")]
+    [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
     public static partial MimiResult mimiSetTextProperty(
         MimiNode node,
         MimiTextProperty property,
@@ -553,6 +600,7 @@ public static unsafe partial class Mimi
     /// Fails with <c>MIMI_ERROR_VALIDATION_FAILURE</c>, <c>MIMI_ERROR_HANDLE_INVALID</c>, <c>MIMI_ERROR_WRONG_THREAD</c>, <c>MIMI_ERROR_CALL_ORDER_INVALID</c>, <c>MIMI_ERROR_RUNTIME_FAILURE</c>.
     /// </summary>
     [LibraryImport(LibraryName, EntryPoint = "mimiSetBoolProperty")]
+    [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
     public static partial MimiResult mimiSetBoolProperty(
         MimiNode node,
         MimiBoolProperty property,
@@ -565,6 +613,7 @@ public static unsafe partial class Mimi
     /// Fails with <c>MIMI_ERROR_VALIDATION_FAILURE</c>, <c>MIMI_ERROR_HANDLE_INVALID</c>, <c>MIMI_ERROR_WRONG_THREAD</c>, <c>MIMI_ERROR_CALL_ORDER_INVALID</c>, <c>MIMI_ERROR_RUNTIME_FAILURE</c>.
     /// </summary>
     [LibraryImport(LibraryName, EntryPoint = "mimiSetNumberProperty")]
+    [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
     public static partial MimiResult mimiSetNumberProperty(
         MimiNode node,
         MimiNumberProperty property,
@@ -577,6 +626,7 @@ public static unsafe partial class Mimi
     /// Fails with <c>MIMI_ERROR_VALIDATION_FAILURE</c>, <c>MIMI_ERROR_HANDLE_INVALID</c>, <c>MIMI_ERROR_WRONG_THREAD</c>, <c>MIMI_ERROR_CALL_ORDER_INVALID</c>, <c>MIMI_ERROR_RUNTIME_FAILURE</c>.
     /// </summary>
     [LibraryImport(LibraryName, EntryPoint = "mimiSetNumberRange")]
+    [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
     public static partial MimiResult mimiSetNumberRange(
         MimiNode node,
         double min,
@@ -590,6 +640,7 @@ public static unsafe partial class Mimi
     /// Fails with <c>MIMI_ERROR_VALIDATION_FAILURE</c>, <c>MIMI_ERROR_HANDLE_INVALID</c>, <c>MIMI_ERROR_WRONG_THREAD</c>, <c>MIMI_ERROR_CALL_ORDER_INVALID</c>, <c>MIMI_ERROR_RUNTIME_FAILURE</c>.
     /// </summary>
     [LibraryImport(LibraryName, EntryPoint = "mimiSetEnumProperty")]
+    [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
     public static partial MimiResult mimiSetEnumProperty(
         MimiNode node,
         MimiEnumProperty property,
@@ -602,6 +653,7 @@ public static unsafe partial class Mimi
     /// Fails with <c>MIMI_ERROR_VALIDATION_FAILURE</c>, <c>MIMI_ERROR_HANDLE_INVALID</c>, <c>MIMI_ERROR_WRONG_THREAD</c>, <c>MIMI_ERROR_CALL_ORDER_INVALID</c>, <c>MIMI_ERROR_RUNTIME_FAILURE</c>.
     /// </summary>
     [LibraryImport(LibraryName, EntryPoint = "mimiSetColorProperty")]
+    [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
     public static partial MimiResult mimiSetColorProperty(
         MimiNode node,
         MimiColorProperty property,
@@ -616,6 +668,7 @@ public static unsafe partial class Mimi
     /// Fails with <c>MIMI_ERROR_VALIDATION_FAILURE</c>, <c>MIMI_ERROR_HANDLE_INVALID</c>, <c>MIMI_ERROR_WRONG_THREAD</c>, <c>MIMI_ERROR_CALL_ORDER_INVALID</c>, <c>MIMI_ERROR_RUNTIME_FAILURE</c>.
     /// </summary>
     [LibraryImport(LibraryName, EntryPoint = "mimiSetStringsProperty")]
+    [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
     public static partial MimiResult mimiSetStringsProperty(
         MimiNode node,
         MimiStringsProperty property,
@@ -629,6 +682,7 @@ public static unsafe partial class Mimi
     /// Fails with <c>MIMI_ERROR_VALIDATION_FAILURE</c>, <c>MIMI_ERROR_HANDLE_INVALID</c>, <c>MIMI_ERROR_WRONG_THREAD</c>, <c>MIMI_ERROR_CALL_ORDER_INVALID</c>, <c>MIMI_ERROR_RUNTIME_FAILURE</c>.
     /// </summary>
     [LibraryImport(LibraryName, EntryPoint = "mimiSetIndexProperty")]
+    [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
     public static partial MimiResult mimiSetIndexProperty(
         MimiNode node,
         MimiIndexProperty property,
@@ -643,6 +697,7 @@ public static unsafe partial class Mimi
     /// Fails with <c>MIMI_ERROR_VALIDATION_FAILURE</c>, <c>MIMI_ERROR_HANDLE_INVALID</c>, <c>MIMI_ERROR_WRONG_THREAD</c>, <c>MIMI_ERROR_CALL_ORDER_INVALID</c>, <c>MIMI_ERROR_RUNTIME_FAILURE</c>.
     /// </summary>
     [LibraryImport(LibraryName, EntryPoint = "mimiSetSuggestions")]
+    [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
     public static partial MimiResult mimiSetSuggestions(
         MimiNode node,
         uint count,
@@ -658,6 +713,7 @@ public static unsafe partial class Mimi
     /// Fails with <c>MIMI_ERROR_VALIDATION_FAILURE</c>, <c>MIMI_ERROR_HANDLE_INVALID</c>, <c>MIMI_ERROR_WRONG_THREAD</c>, <c>MIMI_ERROR_CALL_ORDER_INVALID</c>, <c>MIMI_ERROR_RUNTIME_FAILURE</c>.
     /// </summary>
     [LibraryImport(LibraryName, EntryPoint = "mimiSetKeys")]
+    [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
     public static partial MimiResult mimiSetKeys(MimiNode node, uint keyCount, MimiShortcut* keys);
 
     /// <summary>
@@ -666,6 +722,7 @@ public static unsafe partial class Mimi
     /// Fails with <c>MIMI_ERROR_VALIDATION_FAILURE</c>, <c>MIMI_ERROR_HANDLE_INVALID</c>, <c>MIMI_ERROR_WRONG_THREAD</c>, <c>MIMI_ERROR_CALL_ORDER_INVALID</c>, <c>MIMI_ERROR_RUNTIME_FAILURE</c>.
     /// </summary>
     [LibraryImport(LibraryName, EntryPoint = "mimiSetA11yRole")]
+    [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
     public static partial MimiResult mimiSetA11yRole(MimiNode node, MimiA11yRole role);
 
     /// <summary>
@@ -674,6 +731,7 @@ public static unsafe partial class Mimi
     /// Fails with <c>MIMI_ERROR_VALIDATION_FAILURE</c>, <c>MIMI_ERROR_HANDLE_INVALID</c>, <c>MIMI_ERROR_WRONG_THREAD</c>, <c>MIMI_ERROR_CALL_ORDER_INVALID</c>, <c>MIMI_ERROR_RUNTIME_FAILURE</c>.
     /// </summary>
     [LibraryImport(LibraryName, EntryPoint = "mimiSetA11yLabelledBy")]
+    [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
     public static partial MimiResult mimiSetA11yLabelledBy(MimiNode node, MimiNode label);
 
     /// <summary>
@@ -682,6 +740,7 @@ public static unsafe partial class Mimi
     /// Fails with <c>MIMI_ERROR_VALIDATION_FAILURE</c>, <c>MIMI_ERROR_HANDLE_INVALID</c>, <c>MIMI_ERROR_WRONG_THREAD</c>, <c>MIMI_ERROR_CALL_ORDER_INVALID</c>, <c>MIMI_ERROR_RUNTIME_FAILURE</c>.
     /// </summary>
     [LibraryImport(LibraryName, EntryPoint = "mimiFocusNode")]
+    [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
     public static partial MimiResult mimiFocusNode(MimiNode node);
 
     /// <summary>
@@ -692,6 +751,7 @@ public static unsafe partial class Mimi
     /// Fails with <c>MIMI_ERROR_VALIDATION_FAILURE</c>, <c>MIMI_ERROR_HANDLE_INVALID</c>, <c>MIMI_ERROR_WRONG_THREAD</c>, <c>MIMI_ERROR_CALL_ORDER_INVALID</c>, <c>MIMI_ERROR_RUNTIME_FAILURE</c>.
     /// </summary>
     [LibraryImport(LibraryName, EntryPoint = "mimiGetFocusedNode")]
+    [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
     public static partial MimiResult mimiGetFocusedNode(MimiNode window, MimiNode* focused);
 
     /// <summary>
@@ -702,6 +762,7 @@ public static unsafe partial class Mimi
     /// Fails with <c>MIMI_ERROR_HANDLE_INVALID</c>, <c>MIMI_ERROR_WRONG_THREAD</c>, <c>MIMI_ERROR_CALL_ORDER_INVALID</c>, <c>MIMI_ERROR_RUNTIME_FAILURE</c>.
     /// </summary>
     [LibraryImport(LibraryName, EntryPoint = "mimiGetPlatformMetrics")]
+    [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
     public static partial MimiResult mimiGetPlatformMetrics(
         MimiInstance instance,
         MimiPlatformMetrics* metrics
@@ -715,6 +776,7 @@ public static unsafe partial class Mimi
     /// Any thread may call it. Fails with <c>MIMI_ERROR_VALIDATION_FAILURE</c>, <c>MIMI_ERROR_RUNTIME_FAILURE</c>.
     /// </summary>
     [LibraryImport(LibraryName, EntryPoint = "mimiCountGraphemes")]
+    [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
     public static partial MimiResult mimiCountGraphemes(byte* text, uint byteCount, uint* count);
 
     /// <summary>
@@ -723,6 +785,7 @@ public static unsafe partial class Mimi
     /// Fails with <c>MIMI_ERROR_VALIDATION_FAILURE</c>, <c>MIMI_ERROR_HANDLE_INVALID</c>, <c>MIMI_ERROR_WRONG_THREAD</c>, <c>MIMI_ERROR_CALL_ORDER_INVALID</c>, <c>MIMI_ERROR_RUNTIME_FAILURE</c>.
     /// </summary>
     [LibraryImport(LibraryName, EntryPoint = "mimiSelectText")]
+    [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
     public static partial MimiResult mimiSelectText(MimiNode node, uint start, uint end);
 
     /// <summary>
@@ -731,6 +794,7 @@ public static unsafe partial class Mimi
     /// Fails with <c>MIMI_ERROR_VALIDATION_FAILURE</c>, <c>MIMI_ERROR_HANDLE_INVALID</c>, <c>MIMI_ERROR_WRONG_THREAD</c>, <c>MIMI_ERROR_CALL_ORDER_INVALID</c>, <c>MIMI_ERROR_RUNTIME_FAILURE</c>.
     /// </summary>
     [LibraryImport(LibraryName, EntryPoint = "mimiSetTabIndex")]
+    [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
     public static partial MimiResult mimiSetTabIndex(MimiNode node, int tabIndex);
 
     /// <summary>
@@ -739,6 +803,7 @@ public static unsafe partial class Mimi
     /// Fails with <c>MIMI_ERROR_VALIDATION_FAILURE</c>, <c>MIMI_ERROR_HANDLE_INVALID</c>, <c>MIMI_ERROR_WRONG_THREAD</c>, <c>MIMI_ERROR_CALL_ORDER_INVALID</c>, <c>MIMI_ERROR_RUNTIME_FAILURE</c>.
     /// </summary>
     [LibraryImport(LibraryName, EntryPoint = "mimiScrollIntoView")]
+    [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
     public static partial MimiResult mimiScrollIntoView(MimiNode node);
 
     /// <summary>
@@ -747,6 +812,7 @@ public static unsafe partial class Mimi
     /// Fails with <c>MIMI_ERROR_VALIDATION_FAILURE</c>, <c>MIMI_ERROR_HANDLE_INVALID</c>, <c>MIMI_ERROR_WRONG_THREAD</c>, <c>MIMI_ERROR_CALL_ORDER_INVALID</c>, <c>MIMI_ERROR_RUNTIME_FAILURE</c>.
     /// </summary>
     [LibraryImport(LibraryName, EntryPoint = "mimiScrollTo")]
+    [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
     public static partial MimiResult mimiScrollTo(MimiNode scrollView, MimiOffset2Df offset);
 
     /// <summary>
@@ -757,6 +823,7 @@ public static unsafe partial class Mimi
     /// Fails with <c>MIMI_ERROR_VALIDATION_FAILURE</c>, <c>MIMI_ERROR_HANDLE_INVALID</c>, <c>MIMI_ERROR_WRONG_THREAD</c>, <c>MIMI_ERROR_CALL_ORDER_INVALID</c>, <c>MIMI_ERROR_RUNTIME_FAILURE</c>.
     /// </summary>
     [LibraryImport(LibraryName, EntryPoint = "mimiGetScrollOffset")]
+    [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
     public static partial MimiResult mimiGetScrollOffset(MimiNode node, MimiOffset2Df* offset);
 
     /// <summary>
@@ -767,6 +834,7 @@ public static unsafe partial class Mimi
     /// Fails with <c>MIMI_ERROR_VALIDATION_FAILURE</c>, <c>MIMI_ERROR_HANDLE_INVALID</c>, <c>MIMI_ERROR_WRONG_THREAD</c>, <c>MIMI_ERROR_CALL_ORDER_INVALID</c>, <c>MIMI_ERROR_RUNTIME_FAILURE</c>.
     /// </summary>
     [LibraryImport(LibraryName, EntryPoint = "mimiGetVisibleRect")]
+    [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
     public static partial MimiResult mimiGetVisibleRect(MimiNode node, MimiRect2Df* rect);
 
     /// <summary>
@@ -777,6 +845,7 @@ public static unsafe partial class Mimi
     /// Fails with <c>MIMI_ERROR_VALIDATION_FAILURE</c>, <c>MIMI_ERROR_HANDLE_INVALID</c>, <c>MIMI_ERROR_WRONG_THREAD</c>, <c>MIMI_ERROR_CALL_ORDER_INVALID</c>, <c>MIMI_ERROR_RUNTIME_FAILURE</c>.
     /// </summary>
     [LibraryImport(LibraryName, EntryPoint = "mimiGetTextAreaInsets")]
+    [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
     public static partial MimiResult mimiGetTextAreaInsets(
         MimiInstance instance,
         MimiInsets* insets
@@ -790,6 +859,7 @@ public static unsafe partial class Mimi
     /// Answered by <c>MIMI_TYPE_EVENT_DATA_ALERT_ANSWERED</c>. Fails with <c>MIMI_ERROR_VALIDATION_FAILURE</c>, <c>MIMI_ERROR_HANDLE_INVALID</c>, <c>MIMI_ERROR_WRONG_THREAD</c>, <c>MIMI_ERROR_CALL_ORDER_INVALID</c>, <c>MIMI_ERROR_RUNTIME_FAILURE</c>.
     /// </summary>
     [LibraryImport(LibraryName, EntryPoint = "mimiShowAlert")]
+    [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
     public static partial MimiResult mimiShowAlert(
         MimiInstance instance,
         MimiAlertInfo* alertInfo,
@@ -804,6 +874,7 @@ public static unsafe partial class Mimi
     /// Fails with <c>MIMI_ERROR_HANDLE_INVALID</c>, <c>MIMI_ERROR_WRONG_THREAD</c>, <c>MIMI_ERROR_CALL_ORDER_INVALID</c>, <c>MIMI_ERROR_RUNTIME_FAILURE</c>.
     /// </summary>
     [LibraryImport(LibraryName, EntryPoint = "mimiCancelRequest")]
+    [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
     public static partial MimiResult mimiCancelRequest(MimiRequest request);
 
     /// <summary>
@@ -814,6 +885,7 @@ public static unsafe partial class Mimi
     /// Answered by <c>MIMI_TYPE_EVENT_DATA_FILE_DIALOG_ANSWERED</c>. Fails with <c>MIMI_ERROR_VALIDATION_FAILURE</c>, <c>MIMI_ERROR_HANDLE_INVALID</c>, <c>MIMI_ERROR_WRONG_THREAD</c>, <c>MIMI_ERROR_CALL_ORDER_INVALID</c>, <c>MIMI_ERROR_RUNTIME_FAILURE</c>.
     /// </summary>
     [LibraryImport(LibraryName, EntryPoint = "mimiShowOpenFileDialog")]
+    [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
     public static partial MimiResult mimiShowOpenFileDialog(
         MimiInstance instance,
         MimiOpenFileDialogInfo* dialogInfo,
@@ -828,6 +900,7 @@ public static unsafe partial class Mimi
     /// Answered by <c>MIMI_TYPE_EVENT_DATA_FILE_DIALOG_ANSWERED</c>. Fails with <c>MIMI_ERROR_VALIDATION_FAILURE</c>, <c>MIMI_ERROR_HANDLE_INVALID</c>, <c>MIMI_ERROR_WRONG_THREAD</c>, <c>MIMI_ERROR_CALL_ORDER_INVALID</c>, <c>MIMI_ERROR_RUNTIME_FAILURE</c>.
     /// </summary>
     [LibraryImport(LibraryName, EntryPoint = "mimiShowSaveFileDialog")]
+    [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
     public static partial MimiResult mimiShowSaveFileDialog(
         MimiInstance instance,
         MimiSaveFileDialogInfo* dialogInfo,
@@ -842,6 +915,7 @@ public static unsafe partial class Mimi
     /// Answered by <c>MIMI_TYPE_EVENT_DATA_REQUEST_FINISHED</c>. Fails with <c>MIMI_ERROR_VALIDATION_FAILURE</c>, <c>MIMI_ERROR_HANDLE_INVALID</c>, <c>MIMI_ERROR_WRONG_THREAD</c>, <c>MIMI_ERROR_CALL_ORDER_INVALID</c>, <c>MIMI_ERROR_RUNTIME_FAILURE</c>.
     /// </summary>
     [LibraryImport(LibraryName, EntryPoint = "mimiSetClipboardText")]
+    [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
     public static partial MimiResult mimiSetClipboardText(
         MimiInstance instance,
         byte* text,
@@ -857,6 +931,7 @@ public static unsafe partial class Mimi
     /// Answered by <c>MIMI_TYPE_EVENT_DATA_CLIPBOARD_TEXT_RECEIVED</c>. Fails with <c>MIMI_ERROR_VALIDATION_FAILURE</c>, <c>MIMI_ERROR_HANDLE_INVALID</c>, <c>MIMI_ERROR_WRONG_THREAD</c>, <c>MIMI_ERROR_CALL_ORDER_INVALID</c>, <c>MIMI_ERROR_RUNTIME_FAILURE</c>.
     /// </summary>
     [LibraryImport(LibraryName, EntryPoint = "mimiRequestClipboardText")]
+    [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
     public static partial MimiResult mimiRequestClipboardText(
         MimiInstance instance,
         void* userData,
@@ -871,6 +946,7 @@ public static unsafe partial class Mimi
     /// Answered by <c>MIMI_TYPE_EVENT_DATA_REQUEST_FINISHED</c>. Fails with <c>MIMI_ERROR_VALIDATION_FAILURE</c>, <c>MIMI_ERROR_HANDLE_INVALID</c>, <c>MIMI_ERROR_WRONG_THREAD</c>, <c>MIMI_ERROR_CALL_ORDER_INVALID</c>, <c>MIMI_ERROR_RUNTIME_FAILURE</c>.
     /// </summary>
     [LibraryImport(LibraryName, EntryPoint = "mimiLaunch")]
+    [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
     public static partial MimiResult mimiLaunch(
         MimiInstance instance,
         MimiLaunchInfo* launchInfo,
@@ -885,6 +961,7 @@ public static unsafe partial class Mimi
     /// Answered by <c>MIMI_TYPE_EVENT_DATA_REQUEST_FINISHED</c>. Fails with <c>MIMI_ERROR_VALIDATION_FAILURE</c>, <c>MIMI_ERROR_HANDLE_INVALID</c>, <c>MIMI_ERROR_WRONG_THREAD</c>, <c>MIMI_ERROR_CALL_ORDER_INVALID</c>, <c>MIMI_ERROR_RUNTIME_FAILURE</c>.
     /// </summary>
     [LibraryImport(LibraryName, EntryPoint = "mimiMoveToTrash")]
+    [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
     public static partial MimiResult mimiMoveToTrash(
         MimiInstance instance,
         MimiTrashInfo* trashInfo,
@@ -899,6 +976,7 @@ public static unsafe partial class Mimi
     /// Answered by <c>MIMI_TYPE_EVENT_DATA_REQUEST_FINISHED</c>. Fails with <c>MIMI_ERROR_VALIDATION_FAILURE</c>, <c>MIMI_ERROR_HANDLE_INVALID</c>, <c>MIMI_ERROR_WRONG_THREAD</c>, <c>MIMI_ERROR_CALL_ORDER_INVALID</c>, <c>MIMI_ERROR_RUNTIME_FAILURE</c>.
     /// </summary>
     [LibraryImport(LibraryName, EntryPoint = "mimiShowNotification")]
+    [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
     public static partial MimiResult mimiShowNotification(
         MimiInstance instance,
         MimiNotificationInfo* notificationInfo,
@@ -913,6 +991,7 @@ public static unsafe partial class Mimi
     /// Fails with <c>MIMI_ERROR_VALIDATION_FAILURE</c>, <c>MIMI_ERROR_HANDLE_INVALID</c>, <c>MIMI_ERROR_WRONG_THREAD</c>, <c>MIMI_ERROR_CALL_ORDER_INVALID</c>, <c>MIMI_ERROR_RUNTIME_FAILURE</c>.
     /// </summary>
     [LibraryImport(LibraryName, EntryPoint = "mimiWithdrawNotification")]
+    [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
     public static partial MimiResult mimiWithdrawNotification(MimiInstance instance, byte* id);
 
     /// <summary>
@@ -923,6 +1002,7 @@ public static unsafe partial class Mimi
     /// Answered by <c>MIMI_TYPE_EVENT_DATA_REQUEST_FINISHED</c>. Fails with <c>MIMI_ERROR_VALIDATION_FAILURE</c>, <c>MIMI_ERROR_HANDLE_INVALID</c>, <c>MIMI_ERROR_WRONG_THREAD</c>, <c>MIMI_ERROR_CALL_ORDER_INVALID</c>, <c>MIMI_ERROR_RUNTIME_FAILURE</c>.
     /// </summary>
     [LibraryImport(LibraryName, EntryPoint = "mimiCaptureWindow")]
+    [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
     public static partial MimiResult mimiCaptureWindow(
         MimiNode window,
         byte* path,
@@ -938,6 +1018,7 @@ public static unsafe partial class Mimi
     /// Fails with <c>MIMI_ERROR_VALIDATION_FAILURE</c>, <c>MIMI_ERROR_WRONG_THREAD</c>, <c>MIMI_ERROR_RUNTIME_FAILURE</c>.
     /// </summary>
     [LibraryImport(LibraryName, EntryPoint = "mimiShowFatalError")]
+    [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
     public static partial MimiResult mimiShowFatalError(byte* title, byte* message);
 
     /// <summary>
@@ -948,6 +1029,7 @@ public static unsafe partial class Mimi
     /// Any thread may call it. Fails with <c>MIMI_ERROR_VALIDATION_FAILURE</c>.
     /// </summary>
     [LibraryImport(LibraryName, EntryPoint = "mimiResultToString")]
+    [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
     public static partial MimiResult mimiResultToString(MimiResult value, byte* buffer);
 
     /// <summary>
@@ -958,6 +1040,7 @@ public static unsafe partial class Mimi
     /// Fails with <c>MIMI_ERROR_VALIDATION_FAILURE</c>, <c>MIMI_ERROR_HANDLE_INVALID</c>, <c>MIMI_ERROR_WRONG_THREAD</c>, <c>MIMI_ERROR_CALL_ORDER_INVALID</c>, <c>MIMI_ERROR_RUNTIME_FAILURE</c>.
     /// </summary>
     [LibraryImport(LibraryName, EntryPoint = "mimiSetRowSelection")]
+    [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
     public static partial MimiResult mimiSetRowSelection(MimiNode node, uint rowCount, ulong* rows);
 
     /// <summary>
@@ -968,6 +1051,7 @@ public static unsafe partial class Mimi
     /// Fails with <c>MIMI_ERROR_VALIDATION_FAILURE</c>, <c>MIMI_ERROR_HANDLE_INVALID</c>, <c>MIMI_ERROR_WRONG_THREAD</c>, <c>MIMI_ERROR_CALL_ORDER_INVALID</c>, <c>MIMI_ERROR_RUNTIME_FAILURE</c>, <c>MIMI_ERROR_SIZE_INSUFFICIENT</c>.
     /// </summary>
     [LibraryImport(LibraryName, EntryPoint = "mimiGetRowSelection")]
+    [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
     public static partial MimiResult mimiGetRowSelection(
         MimiNode node,
         uint rowCapacityInput,
@@ -981,6 +1065,7 @@ public static unsafe partial class Mimi
     /// Fails with <c>MIMI_ERROR_VALIDATION_FAILURE</c>, <c>MIMI_ERROR_HANDLE_INVALID</c>, <c>MIMI_ERROR_WRONG_THREAD</c>, <c>MIMI_ERROR_CALL_ORDER_INVALID</c>, <c>MIMI_ERROR_RUNTIME_FAILURE</c>.
     /// </summary>
     [LibraryImport(LibraryName, EntryPoint = "mimiScrollToRow")]
+    [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
     public static partial MimiResult mimiScrollToRow(MimiNode node, ulong row);
 
     /// <summary>
@@ -991,6 +1076,7 @@ public static unsafe partial class Mimi
     /// Fails with <c>MIMI_ERROR_VALIDATION_FAILURE</c>, <c>MIMI_ERROR_HANDLE_INVALID</c>, <c>MIMI_ERROR_WRONG_THREAD</c>, <c>MIMI_ERROR_CALL_ORDER_INVALID</c>, <c>MIMI_ERROR_RUNTIME_FAILURE</c>.
     /// </summary>
     [LibraryImport(LibraryName, EntryPoint = "mimiSetRowFiles")]
+    [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
     public static partial MimiResult mimiSetRowFiles(
         MimiNode node,
         uint rowCount,
@@ -1006,6 +1092,7 @@ public static unsafe partial class Mimi
     /// Fails with <c>MIMI_ERROR_VALIDATION_FAILURE</c>, <c>MIMI_ERROR_HANDLE_INVALID</c>, <c>MIMI_ERROR_WRONG_THREAD</c>, <c>MIMI_ERROR_CALL_ORDER_INVALID</c>, <c>MIMI_ERROR_RUNTIME_FAILURE</c>.
     /// </summary>
     [LibraryImport(LibraryName, EntryPoint = "mimiSetSidebarSections")]
+    [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
     public static partial MimiResult mimiSetSidebarSections(
         MimiNode sidebar,
         uint sectionCount,
@@ -1020,6 +1107,7 @@ public static unsafe partial class Mimi
     /// Any thread may call it. Fails with <c>MIMI_ERROR_VALIDATION_FAILURE</c>, <c>MIMI_ERROR_HANDLE_INVALID</c>, <c>MIMI_ERROR_CALL_ORDER_INVALID</c>, <c>MIMI_ERROR_RUNTIME_FAILURE</c>.
     /// </summary>
     [LibraryImport(LibraryName, EntryPoint = "mimiAcquireSurface")]
+    [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
     public static partial MimiResult mimiAcquireSurface(MimiNode node, MimiSurface* surface);
 
     /// <summary>
@@ -1028,6 +1116,7 @@ public static unsafe partial class Mimi
     /// Any thread may call it. Fails with <c>MIMI_ERROR_HANDLE_INVALID</c>, <c>MIMI_ERROR_RUNTIME_FAILURE</c>.
     /// </summary>
     [LibraryImport(LibraryName, EntryPoint = "mimiReleaseSurface")]
+    [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
     public static partial MimiResult mimiReleaseSurface(MimiSurface surface);
 
     /// <summary>
@@ -1038,6 +1127,7 @@ public static unsafe partial class Mimi
     /// Any thread may call it. Fails with <c>MIMI_ERROR_VALIDATION_FAILURE</c>, <c>MIMI_ERROR_HANDLE_INVALID</c>, <c>MIMI_ERROR_RUNTIME_FAILURE</c>.
     /// </summary>
     [LibraryImport(LibraryName, EntryPoint = "mimiGetSurfaceSize")]
+    [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
     public static partial MimiResult mimiGetSurfaceSize(MimiSurface surface, MimiSurfaceSize* size);
 
     /// <summary>
@@ -1048,6 +1138,7 @@ public static unsafe partial class Mimi
     /// Any thread may call it. Fails with <c>MIMI_ERROR_VALIDATION_FAILURE</c>, <c>MIMI_ERROR_HANDLE_INVALID</c>, <c>MIMI_ERROR_RUNTIME_FAILURE</c>.
     /// </summary>
     [LibraryImport(LibraryName, EntryPoint = "mimiGetSurfacePlatform")]
+    [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
     public static partial MimiResult mimiGetSurfacePlatform(
         MimiSurface surface,
         MimiSurfacePlatform* platform
@@ -1061,6 +1152,7 @@ public static unsafe partial class Mimi
     /// Any thread may call it. Fails with <c>MIMI_ERROR_VALIDATION_FAILURE</c>.
     /// </summary>
     [LibraryImport(LibraryName, EntryPoint = "mimiKeyCodeToString")]
+    [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
     public static partial MimiResult mimiKeyCodeToString(MimiKeyCode code, byte* buffer);
 
     /// <summary>
@@ -1071,6 +1163,7 @@ public static unsafe partial class Mimi
     /// Fails with <c>MIMI_ERROR_VALIDATION_FAILURE</c>, <c>MIMI_ERROR_HANDLE_INVALID</c>, <c>MIMI_ERROR_WRONG_THREAD</c>, <c>MIMI_ERROR_CALL_ORDER_INVALID</c>, <c>MIMI_ERROR_RUNTIME_FAILURE</c>.
     /// </summary>
     [LibraryImport(LibraryName, EntryPoint = "mimiSetCursorImage")]
+    [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
     public static partial MimiResult mimiSetCursorImage(
         MimiNode node,
         MimiImagePixels* pixels,
@@ -1085,6 +1178,7 @@ public static unsafe partial class Mimi
     /// Fails with <c>MIMI_ERROR_VALIDATION_FAILURE</c>, <c>MIMI_ERROR_HANDLE_INVALID</c>, <c>MIMI_ERROR_WRONG_THREAD</c>, <c>MIMI_ERROR_CALL_ORDER_INVALID</c>, <c>MIMI_ERROR_RUNTIME_FAILURE</c>.
     /// </summary>
     [LibraryImport(LibraryName, EntryPoint = "mimiSetTextCursor")]
+    [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
     public static partial MimiResult mimiSetTextCursor(MimiNode node, MimiRect2Df* rect);
 
     /// <summary>
@@ -1095,6 +1189,7 @@ public static unsafe partial class Mimi
     /// Fails with <c>MIMI_ERROR_VALIDATION_FAILURE</c>, <c>MIMI_ERROR_HANDLE_INVALID</c>, <c>MIMI_ERROR_WRONG_THREAD</c>, <c>MIMI_ERROR_CALL_ORDER_INVALID</c>, <c>MIMI_ERROR_RUNTIME_FAILURE</c>.
     /// </summary>
     [LibraryImport(LibraryName, EntryPoint = "mimiCreateTable")]
+    [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
     public static partial MimiResult mimiCreateTable(
         MimiInstance instance,
         MimiTableCreateInfo* createInfo,
@@ -1107,6 +1202,7 @@ public static unsafe partial class Mimi
     /// Fails with <c>MIMI_ERROR_VALIDATION_FAILURE</c>, <c>MIMI_ERROR_HANDLE_INVALID</c>, <c>MIMI_ERROR_WRONG_THREAD</c>, <c>MIMI_ERROR_CALL_ORDER_INVALID</c>, <c>MIMI_ERROR_RUNTIME_FAILURE</c>.
     /// </summary>
     [LibraryImport(LibraryName, EntryPoint = "mimiSetTableSort")]
+    [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
     public static partial MimiResult mimiSetTableSort(
         MimiNode table,
         uint column,
@@ -1121,6 +1217,7 @@ public static unsafe partial class Mimi
     /// Fails with <c>MIMI_ERROR_VALIDATION_FAILURE</c>, <c>MIMI_ERROR_HANDLE_INVALID</c>, <c>MIMI_ERROR_WRONG_THREAD</c>, <c>MIMI_ERROR_CALL_ORDER_INVALID</c>, <c>MIMI_ERROR_RUNTIME_FAILURE</c>.
     /// </summary>
     [LibraryImport(LibraryName, EntryPoint = "mimiSetTableColumnTitle")]
+    [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
     public static partial MimiResult mimiSetTableColumnTitle(
         MimiNode table,
         uint column,
@@ -1135,6 +1232,7 @@ public static unsafe partial class Mimi
     /// Fails with <c>MIMI_ERROR_VALIDATION_FAILURE</c>, <c>MIMI_ERROR_HANDLE_INVALID</c>, <c>MIMI_ERROR_WRONG_THREAD</c>, <c>MIMI_ERROR_CALL_ORDER_INVALID</c>, <c>MIMI_ERROR_RUNTIME_FAILURE</c>.
     /// </summary>
     [LibraryImport(LibraryName, EntryPoint = "mimiCreateTimer")]
+    [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
     public static partial MimiResult mimiCreateTimer(
         MimiInstance instance,
         MimiTimerCreateInfo* createInfo,
@@ -1149,6 +1247,7 @@ public static unsafe partial class Mimi
     /// Fails with <c>MIMI_ERROR_HANDLE_INVALID</c>, <c>MIMI_ERROR_WRONG_THREAD</c>, <c>MIMI_ERROR_CALL_ORDER_INVALID</c>, <c>MIMI_ERROR_RUNTIME_FAILURE</c>.
     /// </summary>
     [LibraryImport(LibraryName, EntryPoint = "mimiGetTimerUserData")]
+    [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
     public static partial MimiResult mimiGetTimerUserData(MimiTimer timer, void** userData);
 
     /// <summary>
@@ -1157,6 +1256,7 @@ public static unsafe partial class Mimi
     /// Fails with <c>MIMI_ERROR_HANDLE_INVALID</c>, <c>MIMI_ERROR_WRONG_THREAD</c>, <c>MIMI_ERROR_CALL_ORDER_INVALID</c>, <c>MIMI_ERROR_RUNTIME_FAILURE</c>.
     /// </summary>
     [LibraryImport(LibraryName, EntryPoint = "mimiDestroyTimer")]
+    [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
     public static partial MimiResult mimiDestroyTimer(MimiTimer timer);
 
     /// <summary>
@@ -1165,6 +1265,7 @@ public static unsafe partial class Mimi
     /// Any thread may call it. Fails with <c>MIMI_ERROR_HANDLE_INVALID</c>, <c>MIMI_ERROR_CALL_ORDER_INVALID</c>, <c>MIMI_ERROR_RUNTIME_FAILURE</c>.
     /// </summary>
     [LibraryImport(LibraryName, EntryPoint = "mimiPostEvent")]
+    [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
     public static partial MimiResult mimiPostEvent(MimiInstance instance, void* userData);
 
     /// <summary>
@@ -1175,6 +1276,7 @@ public static unsafe partial class Mimi
     /// Fails with <c>MIMI_ERROR_VALIDATION_FAILURE</c>, <c>MIMI_ERROR_HANDLE_INVALID</c>, <c>MIMI_ERROR_WRONG_THREAD</c>, <c>MIMI_ERROR_CALL_ORDER_INVALID</c>, <c>MIMI_ERROR_RUNTIME_FAILURE</c>.
     /// </summary>
     [LibraryImport(LibraryName, EntryPoint = "mimiCreateTree")]
+    [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
     public static partial MimiResult mimiCreateTree(
         MimiInstance instance,
         MimiTreeCreateInfo* createInfo,
@@ -1189,6 +1291,7 @@ public static unsafe partial class Mimi
     /// Fails with <c>MIMI_ERROR_VALIDATION_FAILURE</c>, <c>MIMI_ERROR_HANDLE_INVALID</c>, <c>MIMI_ERROR_WRONG_THREAD</c>, <c>MIMI_ERROR_CALL_ORDER_INVALID</c>, <c>MIMI_ERROR_RUNTIME_FAILURE</c>.
     /// </summary>
     [LibraryImport(LibraryName, EntryPoint = "mimiSetTreeRoots")]
+    [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
     public static partial MimiResult mimiSetTreeRoots(
         MimiNode tree,
         uint itemCount,
@@ -1203,6 +1306,7 @@ public static unsafe partial class Mimi
     /// Fails with <c>MIMI_ERROR_VALIDATION_FAILURE</c>, <c>MIMI_ERROR_HANDLE_INVALID</c>, <c>MIMI_ERROR_WRONG_THREAD</c>, <c>MIMI_ERROR_CALL_ORDER_INVALID</c>, <c>MIMI_ERROR_RUNTIME_FAILURE</c>.
     /// </summary>
     [LibraryImport(LibraryName, EntryPoint = "mimiSetTreeChildren")]
+    [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
     public static partial MimiResult mimiSetTreeChildren(
         MimiNode tree,
         ulong parent,
@@ -1216,6 +1320,7 @@ public static unsafe partial class Mimi
     /// Fails with <c>MIMI_ERROR_VALIDATION_FAILURE</c>, <c>MIMI_ERROR_HANDLE_INVALID</c>, <c>MIMI_ERROR_WRONG_THREAD</c>, <c>MIMI_ERROR_CALL_ORDER_INVALID</c>, <c>MIMI_ERROR_RUNTIME_FAILURE</c>.
     /// </summary>
     [LibraryImport(LibraryName, EntryPoint = "mimiSetTreeRowLoading")]
+    [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
     public static partial MimiResult mimiSetTreeRowLoading(
         MimiNode tree,
         ulong row,
@@ -1230,6 +1335,7 @@ public static unsafe partial class Mimi
     /// Fails with <c>MIMI_ERROR_VALIDATION_FAILURE</c>, <c>MIMI_ERROR_HANDLE_INVALID</c>, <c>MIMI_ERROR_WRONG_THREAD</c>, <c>MIMI_ERROR_CALL_ORDER_INVALID</c>, <c>MIMI_ERROR_RUNTIME_FAILURE</c>, <c>MIMI_ERROR_SIZE_INSUFFICIENT</c>.
     /// </summary>
     [LibraryImport(LibraryName, EntryPoint = "mimiGetTreeExpanded")]
+    [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
     public static partial MimiResult mimiGetTreeExpanded(
         MimiNode tree,
         uint rowCapacityInput,
@@ -1245,6 +1351,7 @@ public static unsafe partial class Mimi
     /// Fails with <c>MIMI_ERROR_VALIDATION_FAILURE</c>, <c>MIMI_ERROR_HANDLE_INVALID</c>, <c>MIMI_ERROR_WRONG_THREAD</c>, <c>MIMI_ERROR_CALL_ORDER_INVALID</c>, <c>MIMI_ERROR_RUNTIME_FAILURE</c>.
     /// </summary>
     [LibraryImport(LibraryName, EntryPoint = "mimiSetTreeExpanded")]
+    [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
     public static partial MimiResult mimiSetTreeExpanded(MimiNode tree, uint rowCount, ulong* rows);
 
     /// <summary>
@@ -1255,6 +1362,7 @@ public static unsafe partial class Mimi
     /// Fails with <c>MIMI_ERROR_VALIDATION_FAILURE</c>, <c>MIMI_ERROR_HANDLE_INVALID</c>, <c>MIMI_ERROR_WRONG_THREAD</c>, <c>MIMI_ERROR_CALL_ORDER_INVALID</c>, <c>MIMI_ERROR_RUNTIME_FAILURE</c>.
     /// </summary>
     [LibraryImport(LibraryName, EntryPoint = "mimiCreateWindow")]
+    [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
     public static partial MimiResult mimiCreateWindow(
         MimiInstance instance,
         MimiWindowCreateInfo* createInfo,
@@ -1267,6 +1375,7 @@ public static unsafe partial class Mimi
     /// Fails with <c>MIMI_ERROR_VALIDATION_FAILURE</c>, <c>MIMI_ERROR_HANDLE_INVALID</c>, <c>MIMI_ERROR_WRONG_THREAD</c>, <c>MIMI_ERROR_CALL_ORDER_INVALID</c>, <c>MIMI_ERROR_RUNTIME_FAILURE</c>.
     /// </summary>
     [LibraryImport(LibraryName, EntryPoint = "mimiSetWindowSize")]
+    [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
     public static partial MimiResult mimiSetWindowSize(MimiNode window, MimiExtent2Df size);
 
     /// <summary>
@@ -1277,6 +1386,7 @@ public static unsafe partial class Mimi
     /// Fails with <c>MIMI_ERROR_VALIDATION_FAILURE</c>, <c>MIMI_ERROR_HANDLE_INVALID</c>, <c>MIMI_ERROR_WRONG_THREAD</c>, <c>MIMI_ERROR_CALL_ORDER_INVALID</c>, <c>MIMI_ERROR_RUNTIME_FAILURE</c>.
     /// </summary>
     [LibraryImport(LibraryName, EntryPoint = "mimiGetWindowSize")]
+    [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
     public static partial MimiResult mimiGetWindowSize(MimiNode window, MimiExtent2Df* size);
 
     /// <summary>
@@ -1285,6 +1395,7 @@ public static unsafe partial class Mimi
     /// Fails with <c>MIMI_ERROR_VALIDATION_FAILURE</c>, <c>MIMI_ERROR_HANDLE_INVALID</c>, <c>MIMI_ERROR_WRONG_THREAD</c>, <c>MIMI_ERROR_CALL_ORDER_INVALID</c>, <c>MIMI_ERROR_RUNTIME_FAILURE</c>.
     /// </summary>
     [LibraryImport(LibraryName, EntryPoint = "mimiSetWindowMinSize")]
+    [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
     public static partial MimiResult mimiSetWindowMinSize(MimiNode window, MimiExtent2Df minSize);
 
     /// <summary>
@@ -1293,6 +1404,7 @@ public static unsafe partial class Mimi
     /// Fails with <c>MIMI_ERROR_VALIDATION_FAILURE</c>, <c>MIMI_ERROR_HANDLE_INVALID</c>, <c>MIMI_ERROR_WRONG_THREAD</c>, <c>MIMI_ERROR_CALL_ORDER_INVALID</c>, <c>MIMI_ERROR_RUNTIME_FAILURE</c>.
     /// </summary>
     [LibraryImport(LibraryName, EntryPoint = "mimiSetWindowFrame")]
+    [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
     public static partial MimiResult mimiSetWindowFrame(
         MimiNode window,
         MimiRect2Df frame,
@@ -1307,6 +1419,7 @@ public static unsafe partial class Mimi
     /// Fails with <c>MIMI_ERROR_VALIDATION_FAILURE</c>, <c>MIMI_ERROR_HANDLE_INVALID</c>, <c>MIMI_ERROR_WRONG_THREAD</c>, <c>MIMI_ERROR_CALL_ORDER_INVALID</c>, <c>MIMI_ERROR_RUNTIME_FAILURE</c>.
     /// </summary>
     [LibraryImport(LibraryName, EntryPoint = "mimiGetWindowFrame")]
+    [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
     public static partial MimiResult mimiGetWindowFrame(
         MimiNode window,
         MimiRect2Df* frame,
@@ -1319,6 +1432,7 @@ public static unsafe partial class Mimi
     /// Fails with <c>MIMI_ERROR_VALIDATION_FAILURE</c>, <c>MIMI_ERROR_HANDLE_INVALID</c>, <c>MIMI_ERROR_WRONG_THREAD</c>, <c>MIMI_ERROR_CALL_ORDER_INVALID</c>, <c>MIMI_ERROR_RUNTIME_FAILURE</c>.
     /// </summary>
     [LibraryImport(LibraryName, EntryPoint = "mimiPresentWindow")]
+    [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
     public static partial MimiResult mimiPresentWindow(MimiNode window);
 
     /// <summary>
@@ -1327,6 +1441,7 @@ public static unsafe partial class Mimi
     /// Fails with <c>MIMI_ERROR_VALIDATION_FAILURE</c>, <c>MIMI_ERROR_HANDLE_INVALID</c>, <c>MIMI_ERROR_WRONG_THREAD</c>, <c>MIMI_ERROR_CALL_ORDER_INVALID</c>, <c>MIMI_ERROR_RUNTIME_FAILURE</c>.
     /// </summary>
     [LibraryImport(LibraryName, EntryPoint = "mimiCenterWindow")]
+    [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
     public static partial MimiResult mimiCenterWindow(MimiNode window);
 
     /// <summary>
@@ -1337,6 +1452,7 @@ public static unsafe partial class Mimi
     /// Fails with <c>MIMI_ERROR_VALIDATION_FAILURE</c>, <c>MIMI_ERROR_HANDLE_INVALID</c>, <c>MIMI_ERROR_WRONG_THREAD</c>, <c>MIMI_ERROR_CALL_ORDER_INVALID</c>, <c>MIMI_ERROR_RUNTIME_FAILURE</c>, <c>MIMI_ERROR_FEATURE_UNSUPPORTED</c>.
     /// </summary>
     [LibraryImport(LibraryName, EntryPoint = "mimiGetWorkArea")]
+    [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
     public static partial MimiResult mimiGetWorkArea(
         MimiInstance instance,
         MimiNode window,
@@ -1349,6 +1465,7 @@ public static unsafe partial class Mimi
     /// Fails with <c>MIMI_ERROR_VALIDATION_FAILURE</c>, <c>MIMI_ERROR_HANDLE_INVALID</c>, <c>MIMI_ERROR_WRONG_THREAD</c>, <c>MIMI_ERROR_CALL_ORDER_INVALID</c>, <c>MIMI_ERROR_RUNTIME_FAILURE</c>.
     /// </summary>
     [LibraryImport(LibraryName, EntryPoint = "mimiSetWindowModal")]
+    [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
     public static partial MimiResult mimiSetWindowModal(
         MimiNode window,
         MimiNode owner,

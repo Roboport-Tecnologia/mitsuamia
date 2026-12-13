@@ -1,6 +1,7 @@
 // mitsuami's counter.c on Mitsuamia.Interop, line for line: a window with a
 // button that counts its clicks, on the C API alone.
 
+using System.Runtime.CompilerServices;
 using System.Runtime.InteropServices;
 using System.Text;
 using Mitsuamia.Interop;
@@ -102,7 +103,7 @@ static unsafe class Counter
         }
     }
 
-    [UnmanagedCallersOnly]
+    [UnmanagedCallersOnly(CallConvs = [typeof(CallConvCdecl)])]
     public static void OnEvent(MimiEventDataBaseHeader* @event, void* userData)
     {
         switch (@event->type)
@@ -119,7 +120,7 @@ static unsafe class Counter
     }
 
     // Why a call failed: the library says so here, while the call returns its code.
-    [UnmanagedCallersOnly]
+    [UnmanagedCallersOnly(CallConvs = [typeof(CallConvCdecl)])]
     public static void OnMessage(
         MimiDebugMessageSeverityFlags severity,
         MimiDebugMessengerCallbackData* data,

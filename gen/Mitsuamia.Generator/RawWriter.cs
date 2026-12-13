@@ -50,7 +50,7 @@ internal sealed class RawWriter(Registry registry)
     }
 
     public string FunctionPointer(FuncPointer f) =>
-        $"delegate* unmanaged<{string.Join(", ", f.Params.Select(p => Type(p.Type)).Append(Type(f.Return)))}>";
+        $"delegate* unmanaged[Cdecl]<{string.Join(", ", f.Params.Select(p => Type(p.Type)).Append(Type(f.Return)))}>";
 
     private string Handles()
     {
@@ -251,6 +251,7 @@ internal sealed class RawWriter(Registry registry)
     private string Commands()
     {
         var w = new Writer("mitsuami's core functions.");
+        w.Line("using System.Runtime.CompilerServices;");
         w.Line("using System.Runtime.InteropServices;");
         w.Line();
         w.Line($"namespace {Namespace};");
@@ -260,6 +261,7 @@ internal sealed class RawWriter(Registry registry)
         {
             CommandDoc(w, c);
             w.Line($"[LibraryImport(LibraryName, EntryPoint = \"{c.Name}\")]");
+            w.Line("[UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]");
             w.Line($"public static partial {Type(c.Return)} {c.Name}({Parameters(c)});");
             w.Line();
         }
@@ -276,20 +278,13 @@ internal sealed class RawWriter(Registry registry)
         var commands = registry.Commands.Where(c => c.Extension is not null).ToList();
         foreach (var c in commands)
         {
-            var pointer =
-                $"delegate* unmanaged<{string.Join(", ", c.Params.Select(ParamType).Append(Type(c.Return)))}>";
-            var args = string.Join(", ", c.Params.Select(p => Names.Id(p.Name)));
-            w.Line($"private static {pointer} _{c.Name};");
+            w.Line($"private static {CommandPointer(c)} _{c.Name};");
             w.Line();
             CommandDoc(w, c);
             w.Line(
                 $"/// <remarks>From <c>{c.Extension}</c>: <c>MIMI_ERROR_FUNCTION_UNSUPPORTED</c> until <see cref=\"LoadInstanceFunctions\"/> finds it.</remarks>"
             );
-            w.Line($"public static {Type(c.Return)} {c.Name}({Parameters(c)}) =>");
-            w.Line(
-                $"    _{c.Name} is null ? MimiResult.MIMI_ERROR_FUNCTION_UNSUPPORTED : _{c.Name}({args});"
-            );
-            w.Line();
+            ExtensionCall(w, c);
         }
         w.Line(
             "/// <summary>Takes the extensions' functions from the instance: those of the extensions it"
@@ -300,14 +295,12 @@ internal sealed class RawWriter(Registry registry)
         w.Line("/// There's one instance per process, so they're kept here. Loaders registered");
         w.Line("/// with <see cref=\"RegisterInstanceFunctionLoader\"/> run too.</summary>");
         w.Open("public static void LoadInstanceFunctions(MimiInstance instance)");
-        w.Line("delegate* unmanaged<void> function;");
+        w.Line("delegate* unmanaged[Cdecl]<void> function;");
         foreach (var c in commands)
         {
-            var pointer =
-                $"delegate* unmanaged<{string.Join(", ", c.Params.Select(ParamType).Append(Type(c.Return)))}>";
             w.Line($"fixed (byte* name = \"{c.Name}\"u8)");
             w.Line(
-                $"    _{c.Name} = !instance.IsNull && mimiGetInstanceProcAddr(instance, name, &function) == MimiResult.MIMI_SUCCESS ? ({pointer})function : null;"
+                $"    _{c.Name} = !instance.IsNull && mimiGetInstanceProcAddr(instance, name, &function) == MimiResult.MIMI_SUCCESS ? ({CommandPointer(c)})function : null;"
             );
         }
         w.Line("RunInstanceFunctionLoaders(instance);");
@@ -331,7 +324,13 @@ internal sealed class RawWriter(Registry registry)
         extensions.ToDictionary(x => $"{ClassName(x)}.g.cs", x => ExtensionFile(x, ns));
 
     /// <summary><c>MIMI_BTV_editor</c>: <c>MimiBtvEditor</c>.</summary>
-    public static string ClassName(string extension) => "Mimi" + Names.Pascal(extension[5..]);
+    public static string ClassName(string extension) =>
+        System.Text.RegularExpressions.Regex.IsMatch(extension, "^MIMI_[A-Z0-9]+_[A-Za-z0-9_]+$")
+            ? "Mimi" + Names.Pascal(extension[5..])
+            // It names the file the bindings go in.
+            : throw new ArgumentException(
+                $"{extension} isn't an extension's name: MIMI_<VENDOR>_<name>"
+            );
 
     private string ExtensionFile(string name, string ns)
     {
@@ -398,7 +397,7 @@ internal sealed class RawWriter(Registry registry)
         );
         w.Line("/// and <c>MIMI_ERROR_FUNCTION_UNSUPPORTED</c> otherwise.</summary>");
         w.Open("public static void LoadInstanceFunctions(MimiInstance instance)");
-        w.Line("delegate* unmanaged<void> function;");
+        w.Line("delegate* unmanaged[Cdecl]<void> function;");
         foreach (var c in commands)
         {
             w.Line($"fixed (byte* name = \"{c.Name}\"u8)");
@@ -423,21 +422,30 @@ internal sealed class RawWriter(Registry registry)
         e.Bitmask ? registry.Bitmasks.First(b => b.Bits == e.Name).Name : e.Name;
 
     private string CommandPointer(Command c) =>
-        $"delegate* unmanaged<{string.Join(", ", c.Params.Select(ParamType).Append(Type(c.Return)))}>";
+        $"delegate* unmanaged[Cdecl]<{string.Join(", ", c.Params.Select(ParamType).Append(Type(c.Return)))}>";
+
+    /// <summary>Calls an extension's function through its pointer, read once: the
+    /// instance's end clears it, maybe on another thread than a surface's call.</summary>
+    private void ExtensionCall(Writer w, Command c)
+    {
+        var args = string.Join(", ", c.Params.Select(p => Names.Id(p.Name)));
+        w.Open($"public static {Type(c.Return)} {c.Name}({Parameters(c)})");
+        w.Line($"var function = _{c.Name};");
+        w.Line(
+            $"return function is null ? MimiResult.MIMI_ERROR_FUNCTION_UNSUPPORTED : function({args});"
+        );
+        w.Close();
+        w.Line();
+    }
 
     private void ExtensionCommand(Writer w, Command c, string cls)
     {
-        var args = string.Join(", ", c.Params.Select(p => Names.Id(p.Name)));
         w.Line($"private static {CommandPointer(c)} _{c.Name};");
         w.Line();
         CommandDoc(w, c);
         w.Line(
             $"/// <remarks><c>MIMI_ERROR_FUNCTION_UNSUPPORTED</c> until <see cref=\"LoadInstanceFunctions\"/> finds it.</remarks>"
         );
-        w.Line($"public static {Type(c.Return)} {c.Name}({Parameters(c)}) =>");
-        w.Line(
-            $"    _{c.Name} is null ? MimiResult.MIMI_ERROR_FUNCTION_UNSUPPORTED : _{c.Name}({args});"
-        );
-        w.Line();
+        ExtensionCall(w, c);
     }
 }

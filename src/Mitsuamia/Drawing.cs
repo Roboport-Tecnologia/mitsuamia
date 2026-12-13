@@ -43,7 +43,9 @@ public sealed unsafe partial class DrawnView
     /// <summary>Asks for a new frame: what it draws changed.</summary>
     public void Redraw() => Check(Mimi.mimiRedraw(Handle));
 
-    [System.Runtime.InteropServices.UnmanagedCallersOnly]
+    [System.Runtime.InteropServices.UnmanagedCallersOnly(
+        CallConvs = [typeof(System.Runtime.CompilerServices.CallConvCdecl)]
+    )]
     private static void Draw(MimiNode node, MimiCanvas canvas, MimiExtent2Df size, void* userData)
     {
         try

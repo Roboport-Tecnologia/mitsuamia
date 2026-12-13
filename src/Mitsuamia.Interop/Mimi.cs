@@ -1,6 +1,12 @@
 using System.Reflection;
 using System.Runtime.InteropServices;
 
+// Found beside the app or where the system keeps libraries, never in the
+// working directory, where Windows' default search would look.
+[assembly: DefaultDllImportSearchPaths(
+    DllImportSearchPath.AssemblyDirectory | DllImportSearchPath.SafeDirectories
+)]
+
 namespace Mitsuamia.Interop;
 
 /// <summary>
@@ -109,6 +115,8 @@ public static unsafe partial class Mimi
     /// library of this API's major beside the app or installed
     /// (<c>libmitsuami.so.1</c>, <c>libmitsuami.1.dylib</c>, <c>mitsuami.dll</c>),
     /// else <c>libmitsuami.so</c> or <c>libmitsuami.dylib</c>, as a build leaves them.
+    /// A library found by search is taken only if its API's major is this one's: an
+    /// unversioned name may be another major's.
     /// </summary>
     private static nint Resolve(string name, Assembly assembly, DllImportSearchPath? path)
     {
@@ -122,9 +130,17 @@ public static unsafe partial class Mimi
             : [$"libmitsuami.so.{CurrentMajor}", "libmitsuami.so"];
         foreach (var candidate in names)
             if (NativeLibrary.TryLoad(candidate, assembly, path, out var handle))
-                return handle;
+            {
+                if (IsCurrentMajor(handle))
+                    return handle;
+                NativeLibrary.Free(handle);
+            }
         return 0;
     }
+
+    private static bool IsCurrentMajor(nint library) =>
+        NativeLibrary.TryGetExport(library, "mimiGetApiVersion", out var version)
+        && MIMI_VERSION_MAJOR(((delegate* unmanaged[Cdecl]<ulong>)version)()) == CurrentMajor;
 }
 
 /// <summary>A boolean, 32 bits as in C: 0 is false and any other value true.</summary>

@@ -100,7 +100,7 @@ public static unsafe partial class MimiRopExtras
         1000000002
     );
 
-    private static delegate* unmanaged<
+    private static delegate* unmanaged[Cdecl]<
         MimiInstance,
         MimiTextAreaCreateInfoROP*,
         MimiNode*,
@@ -120,12 +120,15 @@ public static unsafe partial class MimiRopExtras
         MimiTextAreaCreateInfoROP* createInfo,
         MimiNode* column,
         MimiNode* area
-    ) =>
-        _mimiCreateTextAreaROP is null
+    )
+    {
+        var function = _mimiCreateTextAreaROP;
+        return function is null
             ? MimiResult.MIMI_ERROR_FUNCTION_UNSUPPORTED
-            : _mimiCreateTextAreaROP(instance, createInfo, column, area);
+            : function(instance, createInfo, column, area);
+    }
 
-    private static delegate* unmanaged<MimiNode, byte*, MimiResult> _mimiSetTextAreaValueROP;
+    private static delegate* unmanaged[Cdecl]<MimiNode, byte*, MimiResult> _mimiSetTextAreaValueROP;
 
     /// <summary>
     /// Sets a text area's text, which the user then edits: the hint shows while it's empty. <c>column</c> is the one <c>mimiCreateTextAreaROP</c> made.
@@ -135,12 +138,18 @@ public static unsafe partial class MimiRopExtras
     /// Fails with <c>MIMI_ERROR_VALIDATION_FAILURE</c>, <c>MIMI_ERROR_HANDLE_INVALID</c>, <c>MIMI_ERROR_WRONG_THREAD</c>, <c>MIMI_ERROR_CALL_ORDER_INVALID</c>, <c>MIMI_ERROR_RUNTIME_FAILURE</c>, <c>MIMI_ERROR_FUNCTION_UNSUPPORTED</c>.
     /// </summary>
     /// <remarks><c>MIMI_ERROR_FUNCTION_UNSUPPORTED</c> until <see cref="LoadInstanceFunctions"/> finds it.</remarks>
-    public static MimiResult mimiSetTextAreaValueROP(MimiNode column, byte* value) =>
-        _mimiSetTextAreaValueROP is null
+    public static MimiResult mimiSetTextAreaValueROP(MimiNode column, byte* value)
+    {
+        var function = _mimiSetTextAreaValueROP;
+        return function is null
             ? MimiResult.MIMI_ERROR_FUNCTION_UNSUPPORTED
-            : _mimiSetTextAreaValueROP(column, value);
+            : function(column, value);
+    }
 
-    private static delegate* unmanaged<MimiNode, byte*, MimiResult> _mimiSetTextAreaPlaceholderROP;
+    private static delegate* unmanaged[Cdecl]<
+        MimiNode,
+        byte*,
+        MimiResult> _mimiSetTextAreaPlaceholderROP;
 
     /// <summary>
     /// Sets a text area's placeholder.
@@ -150,12 +159,15 @@ public static unsafe partial class MimiRopExtras
     /// Fails with <c>MIMI_ERROR_VALIDATION_FAILURE</c>, <c>MIMI_ERROR_HANDLE_INVALID</c>, <c>MIMI_ERROR_WRONG_THREAD</c>, <c>MIMI_ERROR_CALL_ORDER_INVALID</c>, <c>MIMI_ERROR_RUNTIME_FAILURE</c>, <c>MIMI_ERROR_FUNCTION_UNSUPPORTED</c>.
     /// </summary>
     /// <remarks><c>MIMI_ERROR_FUNCTION_UNSUPPORTED</c> until <see cref="LoadInstanceFunctions"/> finds it.</remarks>
-    public static MimiResult mimiSetTextAreaPlaceholderROP(MimiNode column, byte* placeholder) =>
-        _mimiSetTextAreaPlaceholderROP is null
+    public static MimiResult mimiSetTextAreaPlaceholderROP(MimiNode column, byte* placeholder)
+    {
+        var function = _mimiSetTextAreaPlaceholderROP;
+        return function is null
             ? MimiResult.MIMI_ERROR_FUNCTION_UNSUPPORTED
-            : _mimiSetTextAreaPlaceholderROP(column, placeholder);
+            : function(column, placeholder);
+    }
 
-    private static delegate* unmanaged<
+    private static delegate* unmanaged[Cdecl]<
         MimiInstance,
         MimiFieldWithErrorCreateInfoROP*,
         MimiNode*,
@@ -173,12 +185,15 @@ public static unsafe partial class MimiRopExtras
         MimiInstance instance,
         MimiFieldWithErrorCreateInfoROP* createInfo,
         MimiNode* column
-    ) =>
-        _mimiCreateFieldWithErrorROP is null
+    )
+    {
+        var function = _mimiCreateFieldWithErrorROP;
+        return function is null
             ? MimiResult.MIMI_ERROR_FUNCTION_UNSUPPORTED
-            : _mimiCreateFieldWithErrorROP(instance, createInfo, column);
+            : function(instance, createInfo, column);
+    }
 
-    private static delegate* unmanaged<MimiNode, byte*, MimiResult> _mimiSetFieldErrorROP;
+    private static delegate* unmanaged[Cdecl]<MimiNode, byte*, MimiResult> _mimiSetFieldErrorROP;
 
     /// <summary>
     /// Sets what's wrong with the field: shown under it, and marked on it; NULL or empty: nothing.
@@ -188,22 +203,25 @@ public static unsafe partial class MimiRopExtras
     /// Fails with <c>MIMI_ERROR_VALIDATION_FAILURE</c>, <c>MIMI_ERROR_HANDLE_INVALID</c>, <c>MIMI_ERROR_WRONG_THREAD</c>, <c>MIMI_ERROR_CALL_ORDER_INVALID</c>, <c>MIMI_ERROR_RUNTIME_FAILURE</c>, <c>MIMI_ERROR_FUNCTION_UNSUPPORTED</c>.
     /// </summary>
     /// <remarks><c>MIMI_ERROR_FUNCTION_UNSUPPORTED</c> until <see cref="LoadInstanceFunctions"/> finds it.</remarks>
-    public static MimiResult mimiSetFieldErrorROP(MimiNode column, byte* error) =>
-        _mimiSetFieldErrorROP is null
+    public static MimiResult mimiSetFieldErrorROP(MimiNode column, byte* error)
+    {
+        var function = _mimiSetFieldErrorROP;
+        return function is null
             ? MimiResult.MIMI_ERROR_FUNCTION_UNSUPPORTED
-            : _mimiSetFieldErrorROP(column, error);
+            : function(column, error);
+    }
 
     /// <summary>Takes its functions from the instance: found if the instance enabled it,
     /// and <c>MIMI_ERROR_FUNCTION_UNSUPPORTED</c> otherwise.</summary>
     public static void LoadInstanceFunctions(MimiInstance instance)
     {
-        delegate* unmanaged<void> function;
+        delegate* unmanaged[Cdecl]<void> function;
         fixed (byte* name = "mimiCreateTextAreaROP"u8)
             _mimiCreateTextAreaROP =
                 !instance.IsNull
                 && Mimi.mimiGetInstanceProcAddr(instance, name, &function)
                     == MimiResult.MIMI_SUCCESS
-                    ? (delegate* unmanaged<
+                    ? (delegate* unmanaged[Cdecl]<
                         MimiInstance,
                         MimiTextAreaCreateInfoROP*,
                         MimiNode*,
@@ -215,21 +233,21 @@ public static unsafe partial class MimiRopExtras
                 !instance.IsNull
                 && Mimi.mimiGetInstanceProcAddr(instance, name, &function)
                     == MimiResult.MIMI_SUCCESS
-                    ? (delegate* unmanaged<MimiNode, byte*, MimiResult>)function
+                    ? (delegate* unmanaged[Cdecl]<MimiNode, byte*, MimiResult>)function
                     : null;
         fixed (byte* name = "mimiSetTextAreaPlaceholderROP"u8)
             _mimiSetTextAreaPlaceholderROP =
                 !instance.IsNull
                 && Mimi.mimiGetInstanceProcAddr(instance, name, &function)
                     == MimiResult.MIMI_SUCCESS
-                    ? (delegate* unmanaged<MimiNode, byte*, MimiResult>)function
+                    ? (delegate* unmanaged[Cdecl]<MimiNode, byte*, MimiResult>)function
                     : null;
         fixed (byte* name = "mimiCreateFieldWithErrorROP"u8)
             _mimiCreateFieldWithErrorROP =
                 !instance.IsNull
                 && Mimi.mimiGetInstanceProcAddr(instance, name, &function)
                     == MimiResult.MIMI_SUCCESS
-                    ? (delegate* unmanaged<
+                    ? (delegate* unmanaged[Cdecl]<
                         MimiInstance,
                         MimiFieldWithErrorCreateInfoROP*,
                         MimiNode*,
@@ -240,7 +258,7 @@ public static unsafe partial class MimiRopExtras
                 !instance.IsNull
                 && Mimi.mimiGetInstanceProcAddr(instance, name, &function)
                     == MimiResult.MIMI_SUCCESS
-                    ? (delegate* unmanaged<MimiNode, byte*, MimiResult>)function
+                    ? (delegate* unmanaged[Cdecl]<MimiNode, byte*, MimiResult>)function
                     : null;
     }
 

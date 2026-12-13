@@ -1,0 +1,2 @@
+# The generator writes LF, and --check compares exactly.
+*.g.cs text eol=lf

@@ -1,4 +1,5 @@
 using System.Collections.Specialized;
+using System.Runtime.CompilerServices;
 using System.Runtime.InteropServices;
 using Mitsuamia.Interop;
 
@@ -14,22 +15,34 @@ namespace Mitsuamia;
 internal sealed class RowKeys<T>(IEqualityComparer<T>? comparer)
     where T : notnull
 {
-    private readonly Dictionary<T, ulong> _keys = new(comparer);
+    // An item's keys, one per row it has: equal items may be rows at once (a log's
+    // repeated line), and keys are unique.
+    private readonly Dictionary<T, List<ulong>> _keys = new(comparer);
     private readonly Dictionary<ulong, T> _items = [];
     private ulong _next;
 
-    public ulong Key(T item)
+    public IEqualityComparer<T>? Comparer => comparer;
+
+    /// <summary>The key of the item's first row.</summary>
+    public ulong Key(T item) => KeyAt(item, 0);
+
+    /// <summary>The key of the item's row number <paramref name="occurrence"/>, 0 its first.</summary>
+    public ulong KeyAt(T item, int occurrence)
     {
-        if (_keys.TryGetValue(item, out var key))
+        if (!_keys.TryGetValue(item, out var keys))
+            _keys[item] = keys = [];
+        while (keys.Count <= occurrence)
         {
-            _items[key] = item;
-            return key;
+            keys.Add(++_next);
+            _items[_next] = item;
         }
-        key = ++_next;
-        _keys[item] = key;
+        var key = keys[occurrence];
         _items[key] = item;
         return key;
     }
+
+    /// <summary>How many rows the item has keys for.</summary>
+    public int Count(T item) => _keys.TryGetValue(item, out var keys) ? keys.Count : 0;
 
     public bool TryGetItem(ulong key, out T item) => _items.TryGetValue(key, out item!);
 
@@ -39,7 +52,9 @@ internal sealed class RowKeys<T>(IEqualityComparer<T>? comparer)
     {
         var current = new List<T>(items.Count);
         foreach (var item in items)
-            if (_keys.TryGetValue(item, out var key) && _items.TryGetValue(key, out var newest))
+            if (
+                _keys.TryGetValue(item, out var keys) && _items.TryGetValue(keys[0], out var newest)
+            )
                 current.Add(newest);
         return current;
     }
@@ -59,10 +74,17 @@ internal sealed class RowKeys<T>(IEqualityComparer<T>? comparer)
     public void Keep(HashSet<ulong> keep)
     {
         foreach (var key in _items.Keys.Where(k => !keep.Contains(k)).ToArray())
-        {
-            _keys.Remove(_items[key]);
-            _items.Remove(key);
-        }
+            Forget(key);
+    }
+
+    /// <summary>Forgets a row's key.</summary>
+    public void Forget(ulong key)
+    {
+        if (!_items.Remove(key, out var item) || !_keys.TryGetValue(item, out var keys))
+            return;
+        keys.Remove(key);
+        if (keys.Count == 0)
+            _keys.Remove(item);
     }
 }
 
@@ -75,11 +97,11 @@ internal static unsafe class RowViews
         void BuildRow(MimiNode row, ulong key, uint column);
     }
 
-    [UnmanagedCallersOnly]
+    [UnmanagedCallersOnly(CallConvs = [typeof(CallConvCdecl)])]
     public static void BuildRow(MimiNode view, MimiNode row, ulong key, void* userData) =>
         Build(view, row, key, 0);
 
-    [UnmanagedCallersOnly]
+    [UnmanagedCallersOnly(CallConvs = [typeof(CallConvCdecl)])]
     public static void BuildCell(
         MimiNode table,
         MimiNode cell,
@@ -144,6 +166,10 @@ internal sealed unsafe class RowList<T>(Node view, IEqualityComparer<T>? compare
     private readonly HashSet<ulong> _shown = [];
     private IReadOnlyList<T> _items = [];
 
+    // 1 while a sync posted from another thread waits: changes coming meanwhile
+    // need no other, and the app's thread's own wait for it.
+    private int _syncPending;
+
     public RowKeys<T> Keys { get; } = new(comparer);
 
     public IReadOnlyList<T> Items
@@ -162,8 +188,13 @@ internal sealed unsafe class RowList<T>(Node view, IEqualityComparer<T>? compare
         // From another thread, the collection may have changed again by the
         // time the app's thread runs: only its whole state is sure then.
         if (!Application.IsUiThread)
-            Application.Post(Sync);
-        else if (!Apply(e))
+        {
+            if (Interlocked.Exchange(ref _syncPending, 1) == 0 && !Application.TryPost(Sync))
+                Volatile.Write(ref _syncPending, 0);
+        }
+        // The rows shown are behind the collection until that sync: an index
+        // would be wrong.
+        else if (Volatile.Read(ref _syncPending) == 1 || !Apply(e))
             Sync();
     }
 
@@ -196,6 +227,9 @@ internal sealed unsafe class RowList<T>(Node view, IEqualityComparer<T>? compare
             }
             case NotifyCollectionChangedAction.Remove when e.OldItems is { } removed:
             {
+                // Which of an item's rows went, the index would have to say.
+                if (removed.Cast<T>().Any(item => Keys.Count(item) > 1))
+                    return false;
                 var keys = removed.Cast<T>().Select(Keys.Key).Distinct().ToArray();
                 if (!keys.All(_shown.Contains))
                     return false;
@@ -205,7 +239,8 @@ internal sealed unsafe class RowList<T>(Node view, IEqualityComparer<T>? compare
                         "mimiRemoveRows"
                     );
                 _shown.ExceptWith(keys);
-                Keys.Keep(_shown);
+                foreach (var key in keys)
+                    Keys.Forget(key);
                 return true;
             }
             default:
@@ -215,9 +250,18 @@ internal sealed unsafe class RowList<T>(Node view, IEqualityComparer<T>? compare
 
     private void Sync()
     {
+        Volatile.Write(ref _syncPending, 0);
         if (view.IsDestroyed)
             return;
-        var keys = _items.Select(Keys.Key).ToArray();
+        // Equal items each have a row: the first, the second…
+        var seen = new Dictionary<T, int>(Keys.Comparer);
+        var keys = new ulong[_items.Count];
+        for (var i = 0; i < keys.Length; i++)
+        {
+            var item = _items[i];
+            ref var count = ref CollectionsMarshal.GetValueRefOrAddDefault(seen, item, out _);
+            keys[i] = Keys.KeyAt(item, count++);
+        }
         fixed (ulong* k = keys)
             MitsuamiException.Check(
                 Mimi.mimiSetRows(view.Handle, (uint)keys.Length, k),
@@ -552,6 +596,10 @@ public sealed unsafe class TreeView<T> : TreeView, RowViews.IRowView
     private readonly HashSet<ulong> _read = [];
     private IReadOnlyList<T> _roots = [];
 
+    // The tree as the platform has it, to forget the items no longer in it.
+    private ulong[] _rootKeys = [];
+    private readonly Dictionary<ulong, ulong[]> _childKeys = [];
+
     /// <summary>Which items are the same row; the items' own equality without one.
     /// Set it as the view is made, before its items: <c>KeyComparer.By(c =&gt; c.SHA)</c>
     /// keeps a commit's row, its selection with it, when a refresh gives a new object.</summary>
@@ -600,8 +648,28 @@ public sealed unsafe class TreeView<T> : TreeView, RowViews.IRowView
             var items = Items(value);
             fixed (MimiTreeItem* i = items)
                 Check(Mimi.mimiSetTreeRoots(Handle, (uint)items.Length, i));
+            _rootKeys = Array.ConvertAll(items, item => item.key);
+            Prune();
             _selected = _keys.Current(_selected);
         }
+    }
+
+    /// <summary>Forgets the items no longer in the tree: rows that stayed keep what
+    /// was under them, as the platform does.</summary>
+    private void Prune()
+    {
+        var reachable = new HashSet<ulong>();
+        var stack = new Stack<ulong>(_rootKeys);
+        while (stack.TryPop(out var key))
+            if (reachable.Add(key) && _childKeys.TryGetValue(key, out var children))
+                foreach (var child in children)
+                    stack.Push(child);
+        foreach (var key in _childKeys.Keys.Where(k => !reachable.Contains(k)).ToArray())
+        {
+            _childKeys.Remove(key);
+            _read.Remove(key);
+        }
+        _keys.Keep(reachable);
     }
 
     /// <summary>Reads an item's children again, as when it changed.</summary>
@@ -609,7 +677,10 @@ public sealed unsafe class TreeView<T> : TreeView, RowViews.IRowView
     {
         var key = _keys.Key(item);
         if (_children(item) is { } children)
+        {
             SetChildren(key, children);
+            Prune();
+        }
     }
 
     /// <summary>Says an item's children are being read (a folder on a network share):
@@ -681,6 +752,7 @@ public sealed unsafe class TreeView<T> : TreeView, RowViews.IRowView
         var items = Items(children);
         fixed (MimiTreeItem* i = items)
             Check(Mimi.mimiSetTreeChildren(Handle, key, (uint)items.Length, i));
+        _childKeys[key] = Array.ConvertAll(items, item => item.key);
         _read.Add(key);
     }
 

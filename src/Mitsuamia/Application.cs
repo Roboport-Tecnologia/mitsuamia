@@ -204,6 +204,18 @@ public static unsafe class Application
     /// <summary>Runs <paramref name="action"/> on the app's thread, soon: from any thread.</summary>
     public static void Post(Action action) => Post(static state => ((Action)state!)(), action);
 
+    /// <summary>Posts, unless the app isn't running (or has just ended): then false.</summary>
+    internal static bool TryPost(Action action)
+    {
+        if (Instance.IsNull)
+            return false;
+        var handle = GCHandle.Alloc(new Posted(static state => ((Action)state!)(), action));
+        if (Mimi.mimiPostEvent(Instance, (void*)GCHandle.ToIntPtr(handle)) >= 0)
+            return true;
+        handle.Free();
+        return false;
+    }
+
     internal static void Post(SendOrPostCallback callback, object? state)
     {
         if (Instance.IsNull)
@@ -386,7 +398,7 @@ public static unsafe class Application
             Mimi.mimiRequestExit(Instance);
     }
 
-    [UnmanagedCallersOnly]
+    [UnmanagedCallersOnly(CallConvs = [typeof(CallConvCdecl)])]
     private static void OnEvent(MimiEventDataBaseHeader* e, void* userData)
     {
         try
@@ -457,7 +469,7 @@ public static unsafe class Application
         }
     }
 
-    [UnmanagedCallersOnly]
+    [UnmanagedCallersOnly(CallConvs = [typeof(CallConvCdecl)])]
     private static void OnMessage(
         MimiDebugMessageSeverityFlags severity,
         MimiDebugMessengerCallbackData* data,

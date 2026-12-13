@@ -53,7 +53,7 @@ public unsafe partial struct MimiDrawnCreateInfo
     /// <summary>
     /// Required.
     /// </summary>
-    public delegate* unmanaged<MimiNode, MimiCanvas, MimiExtent2Df, void*, void> pfnDraw;
+    public delegate* unmanaged[Cdecl]<MimiNode, MimiCanvas, MimiExtent2Df, void*, void> pfnDraw;
 }
 
 /// <summary>
@@ -1291,7 +1291,7 @@ public unsafe partial struct MimiInstanceCreateInfo
     /// <summary>
     /// Hears every event, as it happens: required. Events reach the app only this way, in every mode.
     /// </summary>
-    public delegate* unmanaged<MimiEventDataBaseHeader*, void*, void> pfnEventCallback;
+    public delegate* unmanaged[Cdecl]<MimiEventDataBaseHeader*, void*, void> pfnEventCallback;
 
     /// <summary>
     /// Passed to <c>pfnEventCallback</c>.
@@ -1362,7 +1362,7 @@ public unsafe partial struct MimiDebugMessengerCreateInfo
     /// Which severities it hears; 0: warnings and errors.
     /// </summary>
     public MimiDebugMessageSeverityFlags messageSeverities;
-    public delegate* unmanaged<
+    public delegate* unmanaged[Cdecl]<
         MimiDebugMessageSeverityFlags,
         MimiDebugMessengerCallbackData*,
         void*,
@@ -1571,7 +1571,7 @@ public unsafe partial struct MimiListCreateInfo
     /// <summary>
     /// Required.
     /// </summary>
-    public delegate* unmanaged<MimiNode, MimiNode, ulong, void*, void> pfnBuildRow;
+    public delegate* unmanaged[Cdecl]<MimiNode, MimiNode, ulong, void*, void> pfnBuildRow;
 }
 
 /// <summary>
@@ -2543,7 +2543,7 @@ public unsafe partial struct MimiTableCreateInfo
     /// <summary>
     /// Required.
     /// </summary>
-    public delegate* unmanaged<MimiNode, MimiNode, ulong, uint, void*, void> pfnBuildCell;
+    public delegate* unmanaged[Cdecl]<MimiNode, MimiNode, ulong, uint, void*, void> pfnBuildCell;
 }
 
 /// <summary>
@@ -2658,7 +2658,7 @@ public unsafe partial struct MimiTreeCreateInfo
     /// <summary>
     /// Required. The row's own container is what the platform indents.
     /// </summary>
-    public delegate* unmanaged<MimiNode, MimiNode, ulong, void*, void> pfnBuildRow;
+    public delegate* unmanaged[Cdecl]<MimiNode, MimiNode, ulong, void*, void> pfnBuildRow;
 }
 
 /// <summary>
@@ -2748,7 +2748,7 @@ public unsafe partial struct MimiAppKitViewCreateInfoROP
     /// <summary>
     /// Required.
     /// </summary>
-    public delegate* unmanaged<void*, void*> pfnCreate;
+    public delegate* unmanaged[Cdecl]<void*, void*> pfnCreate;
 }
 
 /// <summary>
@@ -2869,7 +2869,7 @@ public unsafe partial struct MimiGtkViewCreateInfoROP
     /// <summary>
     /// Required.
     /// </summary>
-    public delegate* unmanaged<void*, void*> pfnCreate;
+    public delegate* unmanaged[Cdecl]<void*, void*> pfnCreate;
 }
 
 /// <summary>
@@ -2896,7 +2896,7 @@ public unsafe partial struct MimiQtViewCreateInfoROP
     /// <summary>
     /// Required.
     /// </summary>
-    public delegate* unmanaged<void*, void*> pfnCreate;
+    public delegate* unmanaged[Cdecl]<void*, void*> pfnCreate;
 }
 
 /// <summary>
@@ -3034,7 +3034,7 @@ public unsafe partial struct MimiWinUiViewCreateInfoROP
     /// <summary>
     /// Required.
     /// </summary>
-    public delegate* unmanaged<void*, void*> pfnCreate;
+    public delegate* unmanaged[Cdecl]<void*, void*> pfnCreate;
 }
 
 /// <summary>
