@@ -128,6 +128,17 @@ static partial class Tests
             return Task.CompletedTask;
         });
 
+        yield return ("layout properties start as the library starts them", () =>
+        {
+            var column = new Column();
+            window.Content = column;
+            Expect.Equal(Length.Auto, column.Width);
+            Expect.Equal(Length.Points(0), column.Gap);
+            Expect.Equal(1f, column.Shrink);
+            Expect.Equal(0f, column.Grow);
+            return Task.CompletedTask;
+        });
+
         yield return ("layout properties set their mask's bit", () =>
         {
             var column = new Column

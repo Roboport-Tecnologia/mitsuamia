@@ -109,7 +109,7 @@ Application.Run("com.example.Counter", "Counter", () =>
   kinds are the registry's) and its events, so a property its kind
   doesn't take doesn't compile. What every kind takes is on `Node`, the
   layout included (a property per `MimiLayoutInfo` member, each setting
-  its mask's bit). A grid's child is placed as CSS places it:
+  its mask's bit, and reading the member's `default=` until it's set). A grid's child is placed as CSS places it:
   `GridColumn = 2` is a line, `GridPlacement.Spanning(2, 3)` a line and a
   span. Containers take their children as arguments:
   `new Column(a, b) { Gap = Spacing.Md }` (C# can't mix a collection
@@ -129,8 +129,8 @@ Application.Run("com.example.Counter", "Counter", () =>
   keeps mitsuami's name, though `System.ComponentModel` has one too: a
   file that imports both writes `using Container = Mitsuamia.Container;`.
 - **Properties read back** what was last set, or what the user changed
-  where an event reports it (a field's text, a checkbox's state): the C
-  API has no getters. Before the first set they read the registry's
+  where an event's member reports it (`reports=`: a field's text, a
+  checkbox's state): the C API has no getters. Before the first set they read the registry's
   default (`default=`, per kind with `defaults=`), and a set equal to it
   is skipped; where the platform picks the value (`platform`), the getter
   reads the type's empty value and the first set always goes. Every node raises `PropertyChanged`, so nodes bind as
@@ -215,7 +215,9 @@ Nothing known now. What was found while generating these layers
 (2026-12-12) came with mitsuami c-api: which kinds a call takes and makes
 with `608b48d`; property defaults, the header's inline helpers, a setter
 that mirrors an output's property, and an extension's outputs and inputs
-in the tree with `2625f5b` (libmitsuami `650ac28`).
+in the tree with `2625f5b` (libmitsuami `650ac28`); which property an
+event reports, and the layout's defaults, with `f7d9687` (libmitsuami
+`74467be`).
 
 ## 3. The XAML converter
 

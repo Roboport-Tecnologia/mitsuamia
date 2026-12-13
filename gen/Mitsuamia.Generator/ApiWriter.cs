@@ -93,21 +93,6 @@ internal sealed partial class ApiWriter(Registry registry)
         "WindowCloseRequested",
     ];
 
-    /// <summary>An event's field that reports a property's new value: the property
-    /// follows it, so its getter tells what the user did.</summary>
-    private static readonly Dictionary<string, (string Field, string Property)> Follows = new()
-    {
-        ["TextChanged"] = ("text", "Text"),
-        ["Toggled"] = ("checked", "IsChecked"),
-        ["NumberChanged"] = ("value", "Value"),
-        ["SelectionChanged"] = ("index", "SelectedIndex"),
-        ["ColorChanged"] = ("color", "Color"),
-        ["PopoverShownChanged"] = ("shown", "IsShown"),
-        ["WindowFullScreenChanged"] = ("fullScreen", "IsFullScreen"),
-        ["WindowMaximizedChanged"] = ("maximized", "IsMaximized"),
-        ["SidebarShownChanged"] = ("shown", "IsSidebarShown"),
-    };
-
     /// <summary>Enums the API keeps to itself: the property enums, which its
     /// properties replace, and the structure types.</summary>
     private static bool PublicEnum(EnumType e) =>
@@ -276,6 +261,28 @@ internal sealed partial class ApiWriter(Registry registry)
     }
 
     private static string EventName(StructType s) => s.Name["MimiEventData".Length..];
+
+    /// <summary>A registry value in a raw type, as default= writes it: an enum value's
+    /// name, a number, MIMI_TRUE/MIMI_FALSE, or a struct's members in order
+    /// (<c>MIMI_LENGTH_UNIT_POINTS,0</c>); a struct of one type takes one value for all
+    /// (an edges' length).</summary>
+    private string RawValue(string type, string value)
+    {
+        if (type == "MimiBool32")
+            return value == "MIMI_TRUE" ? "true" : "false";
+        if (registry.Enums.TryGetValue(type, out _))
+            return $"{type}.{value}";
+        if (registry.Structs.FirstOrDefault(s => s.Name == type) is not { } s)
+            return value;
+        var members = s.Members;
+        var parts = value.Split(',');
+        if (
+            members.Select(m => m.Type.Name).Distinct().Count() == 1
+            && parts.Length < members.Count
+        )
+            return $"new() {{ {string.Join(", ", members.Select(m => $"{m.Name} = {RawValue(m.Type.Name, value)}"))} }}";
+        return $"new() {{ {string.Join(", ", parts.Select((p, i) => $"{members[i].Name} = {RawValue(members[i].Type.Name, p)}"))} }}";
+    }
 
     /// <summary>A setter's value's <c>mirrors=</c>: the output of the create call its
     /// node came from (<c>made=</c>), and the property value it is.</summary>
@@ -520,15 +527,17 @@ internal sealed partial class ApiWriter(Registry registry)
             var args = fields.Select(f => FieldValue(f, s)).ToList();
             for (var i = 0; i < fields.Count; i++)
                 w.Line($"            var a{i} = {args[i]};");
+            // A member that reports a property's new value (reports=): the property
+            // follows it, so its getter tells what the user did.
+            var reported = fields.FindIndex(f => f.Reports is not null);
             if (
-                Follows.TryGetValue(e.Name, out var follow)
-                && props.FirstOrDefault(p => p.Name == follow.Property) is { } followed
+                reported >= 0
+                && props.FirstOrDefault(p => p.Value == fields[reported].Reports) is { } followed
             )
             {
-                var i = fields.FindIndex(f => f.Name == follow.Field);
-                w.Line(
-                    $"            Set(ref _{Names.Lower(followed.Name)}, a{i}, nameof({followed.Name}));"
-                );
+                var field = "_" + Names.Lower(followed.Name);
+                w.Line($"            {field}Known = true;");
+                w.Line($"            Set(ref {field}, a{reported}, nameof({followed.Name}));");
             }
             w.Line(
                 $"            _{Names.Lower(name)}?.Invoke({string.Join(", ", Enumerable.Range(0, fields.Count).Select(i => $"a{i}"))});"
@@ -833,6 +842,21 @@ internal sealed partial class ApiWriter(Registry registry)
                 w.Line($"private IReadOnlyList<Track> _{m.Name} = [];");
             w.Line();
         }
+        // What the library starts every node at (default= on each member).
+        w.Line("/// <summary>The layout every node starts at, before any set.</summary>");
+        w.Line("private static MimiLayoutInfo LayoutDefaults() =>");
+        w.Line("    new()");
+        w.Line("    {");
+        foreach (
+            var m in info.Members.Where(m =>
+                m.Mask is not null && !counts.Contains(m.Name) && m.Len is null
+            )
+        )
+            w.Line(
+                $"        {m.Name} = {RawValue(m.Type.Name, m.Default ?? throw new InvalidOperationException($"MimiLayoutInfo.{m.Name} has no default="))},"
+            );
+        w.Line("    };");
+        w.Line();
         // The tracks are copied into the struct only for the call.
         w.Open("private void SetLayout(MimiLayoutFlags bit)");
         w.Line("var info = _layout;");

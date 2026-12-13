@@ -25,7 +25,7 @@ public abstract unsafe partial class Node : INotifyPropertyChanged
     private static readonly Dictionary<ulong, Node> Live = [];
 
     private readonly List<Node> _children = [];
-    private MimiLayoutInfo _layout = new() { shrink = 1 };
+    private MimiLayoutInfo _layout = LayoutDefaults();
 
     private protected Node(MimiNode handle)
     {

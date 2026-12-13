@@ -39,6 +39,13 @@ internal sealed record Field(
     /// <summary>For a create info's node: the output the call moves it into.</summary>
     public string? Reparents { get; init; }
 
+    /// <summary>For an event's member: the property whose new value it carries.</summary>
+    public string? Reports { get; init; }
+
+    /// <summary>For a member of a struct with a mask: its value before any set,
+    /// written as a property's is (a length as <c>UNIT,value</c>).</summary>
+    public string? Default { get; init; }
+
     /// <summary>For a setter's value: the output and the property it is
     /// (<c>area.MIMI_TEXT_PROPERTY_VALUE</c>), which the user may change after.</summary>
     public string? Mirrors { get; init; }
@@ -440,6 +447,8 @@ internal sealed partial class Registry
             Parent = e?.Attribute("parent")?.Value,
             Reparents = e?.Attribute("reparents")?.Value,
             Mirrors = e?.Attribute("mirrors")?.Value,
+            Reports = e?.Attribute("reports")?.Value,
+            Default = e?.Attribute("default")?.Value,
         };
     }
 

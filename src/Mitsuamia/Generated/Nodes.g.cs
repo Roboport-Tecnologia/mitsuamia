@@ -1670,6 +1670,7 @@ public unsafe partial class ToggleButton : Node
             {
                 var ev = (MimiEventDataToggled*)e;
                 var a0 = (bool)ev->@checked;
+                _isCheckedKnown = true;
                 Set(ref _isChecked, a0, nameof(IsChecked));
                 _toggled?.Invoke(a0);
                 return true;
@@ -2469,6 +2470,7 @@ public unsafe partial class TextInput : Node
             {
                 var ev = (MimiEventDataTextChanged*)e;
                 var a0 = Utf8.Read(ev->text);
+                _textKnown = true;
                 Set(ref _text, a0, nameof(Text));
                 _textChanged?.Invoke(a0);
                 return true;
@@ -2707,6 +2709,7 @@ public unsafe partial class PasswordInput : Node
             {
                 var ev = (MimiEventDataTextChanged*)e;
                 var a0 = Utf8.Read(ev->text);
+                _textKnown = true;
                 Set(ref _text, a0, nameof(Text));
                 _textChanged?.Invoke(a0);
                 return true;
@@ -2956,6 +2959,7 @@ public unsafe partial class SearchInput : Node
             {
                 var ev = (MimiEventDataTextChanged*)e;
                 var a0 = Utf8.Read(ev->text);
+                _textKnown = true;
                 Set(ref _text, a0, nameof(Text));
                 _textChanged?.Invoke(a0);
                 return true;
@@ -3313,6 +3317,7 @@ public unsafe partial class TextArea : Node
             {
                 var ev = (MimiEventDataTextChanged*)e;
                 var a0 = Utf8.Read(ev->text);
+                _textKnown = true;
                 Set(ref _text, a0, nameof(Text));
                 _textChanged?.Invoke(a0);
                 return true;
@@ -3492,6 +3497,7 @@ public unsafe partial class CheckBox : Node
             {
                 var ev = (MimiEventDataToggled*)e;
                 var a0 = (bool)ev->@checked;
+                _isCheckedKnown = true;
                 Set(ref _isChecked, a0, nameof(IsChecked));
                 _toggled?.Invoke(a0);
                 return true;
@@ -3644,6 +3650,7 @@ public unsafe partial class Switch : Node
             {
                 var ev = (MimiEventDataToggled*)e;
                 var a0 = (bool)ev->@checked;
+                _isCheckedKnown = true;
                 Set(ref _isChecked, a0, nameof(IsChecked));
                 _toggled?.Invoke(a0);
                 return true;
@@ -3821,6 +3828,7 @@ public unsafe partial class Select : Node
             {
                 var ev = (MimiEventDataSelectionChanged*)e;
                 var a0 = (int)ev->index;
+                _selectedIndexKnown = true;
                 Set(ref _selectedIndex, a0, nameof(SelectedIndex));
                 _selectionChanged?.Invoke(a0);
                 return true;
@@ -3996,6 +4004,7 @@ public unsafe partial class RadioGroup : Node
             {
                 var ev = (MimiEventDataSelectionChanged*)e;
                 var a0 = (int)ev->index;
+                _selectedIndexKnown = true;
                 Set(ref _selectedIndex, a0, nameof(SelectedIndex));
                 _selectionChanged?.Invoke(a0);
                 return true;
@@ -4171,6 +4180,7 @@ public unsafe partial class Slider : Node
             {
                 var ev = (MimiEventDataNumberChanged*)e;
                 var a0 = ev->value;
+                _valueKnown = true;
                 Set(ref _value, a0, nameof(Value));
                 _numberChanged?.Invoke(a0);
                 return true;
@@ -4343,6 +4353,7 @@ public unsafe partial class NumberInput : Node
             {
                 var ev = (MimiEventDataNumberChanged*)e;
                 var a0 = ev->value;
+                _valueKnown = true;
                 Set(ref _value, a0, nameof(Value));
                 _numberChanged?.Invoke(a0);
                 return true;
@@ -4488,6 +4499,7 @@ public unsafe partial class ColorWell : Node
             {
                 var ev = (MimiEventDataColorChanged*)e;
                 var a0 = Color.From(ev->color);
+                _colorKnown = true;
                 Set(ref _color, a0, nameof(Color));
                 _colorChanged?.Invoke(a0);
                 return true;
@@ -5686,6 +5698,7 @@ public unsafe partial class SplitView : Node, IEnumerable<Node>
             {
                 var ev = (MimiEventDataNumberChanged*)e;
                 var a0 = ev->value;
+                _valueKnown = true;
                 Set(ref _value, a0, nameof(Value));
                 _numberChanged?.Invoke(a0);
                 return true;
@@ -5888,6 +5901,7 @@ public unsafe partial class TabView : Node, IEnumerable<Node>
             {
                 var ev = (MimiEventDataSelectionChanged*)e;
                 var a0 = (int)ev->index;
+                _selectedIndexKnown = true;
                 Set(ref _selectedIndex, a0, nameof(SelectedIndex));
                 _selectionChanged?.Invoke(a0);
                 return true;
@@ -6182,6 +6196,7 @@ public unsafe partial class DocumentTabs : Node
             {
                 var ev = (MimiEventDataSelectionChanged*)e;
                 var a0 = (int)ev->index;
+                _selectedIndexKnown = true;
                 Set(ref _selectedIndex, a0, nameof(SelectedIndex));
                 _selectionChanged?.Invoke(a0);
                 return true;
@@ -6303,6 +6318,7 @@ public unsafe partial class Popover : Node, IEnumerable<Node>
             {
                 var ev = (MimiEventDataPopoverShownChanged*)e;
                 var a0 = (bool)ev->shown;
+                _isShownKnown = true;
                 Set(ref _isShown, a0, nameof(IsShown));
                 _popoverShownChanged?.Invoke(a0);
                 return true;
@@ -6533,6 +6549,7 @@ public unsafe partial class Sidebar : Node
             {
                 var ev = (MimiEventDataSelectionChanged*)e;
                 var a0 = (int)ev->index;
+                _selectedIndexKnown = true;
                 Set(ref _selectedIndex, a0, nameof(SelectedIndex));
                 _selectionChanged?.Invoke(a0);
                 return true;
@@ -6548,6 +6565,7 @@ public unsafe partial class Sidebar : Node
             {
                 var ev = (MimiEventDataSidebarShownChanged*)e;
                 var a0 = (bool)ev->shown;
+                _isSidebarShownKnown = true;
                 Set(ref _isSidebarShown, a0, nameof(IsSidebarShown));
                 _shownChanged?.Invoke(a0);
                 return true;
@@ -7335,6 +7353,7 @@ public unsafe partial class Window : Node, IEnumerable<Node>
             {
                 var ev = (MimiEventDataWindowFullScreenChanged*)e;
                 var a0 = (bool)ev->fullScreen;
+                _isFullScreenKnown = true;
                 Set(ref _isFullScreen, a0, nameof(IsFullScreen));
                 _fullScreenChanged?.Invoke(a0);
                 return true;
@@ -7343,6 +7362,7 @@ public unsafe partial class Window : Node, IEnumerable<Node>
             {
                 var ev = (MimiEventDataWindowMaximizedChanged*)e;
                 var a0 = (bool)ev->maximized;
+                _isMaximizedKnown = true;
                 Set(ref _isMaximized, a0, nameof(IsMaximized));
                 _maximizedChanged?.Invoke(a0);
                 return true;

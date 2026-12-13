@@ -680,6 +680,56 @@ public abstract unsafe partial class Node
         }
     }
 
+    /// <summary>The layout every node starts at, before any set.</summary>
+    private static MimiLayoutInfo LayoutDefaults() =>
+        new()
+        {
+            direction = MimiLayoutDirection.MIMI_LAYOUT_DIRECTION_COLUMN,
+            wrap = false,
+            gap = new() { unit = MimiLengthUnit.MIMI_LENGTH_UNIT_POINTS, value = 0 },
+            rowGap = new() { unit = MimiLengthUnit.MIMI_LENGTH_UNIT_POINTS, value = 0 },
+            columnGap = new() { unit = MimiLengthUnit.MIMI_LENGTH_UNIT_POINTS, value = 0 },
+            padding = new()
+            {
+                top = new() { unit = MimiLengthUnit.MIMI_LENGTH_UNIT_POINTS, value = 0 },
+                end = new() { unit = MimiLengthUnit.MIMI_LENGTH_UNIT_POINTS, value = 0 },
+                bottom = new() { unit = MimiLengthUnit.MIMI_LENGTH_UNIT_POINTS, value = 0 },
+                start = new() { unit = MimiLengthUnit.MIMI_LENGTH_UNIT_POINTS, value = 0 },
+            },
+            margin = new()
+            {
+                top = new() { unit = MimiLengthUnit.MIMI_LENGTH_UNIT_POINTS, value = 0 },
+                end = new() { unit = MimiLengthUnit.MIMI_LENGTH_UNIT_POINTS, value = 0 },
+                bottom = new() { unit = MimiLengthUnit.MIMI_LENGTH_UNIT_POINTS, value = 0 },
+                start = new() { unit = MimiLengthUnit.MIMI_LENGTH_UNIT_POINTS, value = 0 },
+            },
+            width = new() { unit = MimiLengthUnit.MIMI_LENGTH_UNIT_AUTO },
+            height = new() { unit = MimiLengthUnit.MIMI_LENGTH_UNIT_AUTO },
+            minWidth = new() { unit = MimiLengthUnit.MIMI_LENGTH_UNIT_AUTO },
+            minHeight = new() { unit = MimiLengthUnit.MIMI_LENGTH_UNIT_AUTO },
+            maxWidth = new() { unit = MimiLengthUnit.MIMI_LENGTH_UNIT_AUTO },
+            maxHeight = new() { unit = MimiLengthUnit.MIMI_LENGTH_UNIT_AUTO },
+            basis = new() { unit = MimiLengthUnit.MIMI_LENGTH_UNIT_AUTO },
+            grow = 0,
+            shrink = 1,
+            alignItems = MimiAlign.MIMI_ALIGN_AUTO,
+            alignSelf = MimiAlign.MIMI_ALIGN_AUTO,
+            justifyContent = MimiJustify.MIMI_JUSTIFY_AUTO,
+            position = MimiPosition.MIMI_POSITION_RELATIVE,
+            inset = new()
+            {
+                top = new() { unit = MimiLengthUnit.MIMI_LENGTH_UNIT_AUTO },
+                end = new() { unit = MimiLengthUnit.MIMI_LENGTH_UNIT_AUTO },
+                bottom = new() { unit = MimiLengthUnit.MIMI_LENGTH_UNIT_AUTO },
+                start = new() { unit = MimiLengthUnit.MIMI_LENGTH_UNIT_AUTO },
+            },
+            hidden = false,
+            gridRow = new() { start = 0, span = 0 },
+            gridColumn = new() { start = 0, span = 0 },
+            aspectRatio = 0,
+            justifySelf = MimiAlign.MIMI_ALIGN_AUTO,
+        };
+
     private void SetLayout(MimiLayoutFlags bit)
     {
         var info = _layout;
