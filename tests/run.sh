@@ -19,10 +19,19 @@ dotnet tool restore >/dev/null
 dotnet csharpier check .
 dotnet build Mitsuamia.slnx -warnaserror -nologo -v quiet
 
-display=:$((90 + $$ % 9))
-gtk4-broadwayd "$display" >/dev/null 2>&1 &
-broadway=$!
+# Broadway serves its display over HTTP, without a password: only to this
+# machine. A display another run holds makes the daemon quit, so the next
+# one is tried.
+broadway=
+for n in 0 1 2 3 4 5 6 7 8; do
+    display=:$((90 + ($$ + n) % 9))
+    gtk4-broadwayd --address 127.0.0.1 "$display" >/dev/null 2>&1 &
+    broadway=$!
+    sleep 1
+    kill -0 "$broadway" 2>/dev/null && break
+    broadway=
+done
+[ -n "$broadway" ] || { echo "gtk4-broadwayd didn't start on :90 to :98" >&2; exit 1; }
 trap 'kill $broadway 2>/dev/null' EXIT
-sleep 1
 GDK_BACKEND=broadway BROADWAY_DISPLAY="$display" \
     dotnet tests/Mitsuamia.Tests/bin/Debug/net10.0/Mitsuamia.Tests.dll
