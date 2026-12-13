@@ -15,6 +15,12 @@
     <ProjectReference Include="../../src/Mitsuamia/Mitsuamia.csproj" />
   </ItemGroup>
 
+  <!-- What pages read at run time: the Languages page's translations, the
+       Image page's picture. -->
+  <ItemGroup>
+    <None Include="Assets/**" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+
   <!-- What mitsuamia's package brings in on its own (buildTransitive). -->
   <Import Project="../../src/Mitsuamia/buildTransitive/Mitsuamia.targets" />
 </Project>
