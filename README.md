@@ -51,9 +51,16 @@ An app that uses an extension of mitsuami's C API that isn't libmitsuami's
 extension's registry fragment, with `mitsuamia-gen`:
 
 ```sh
-dotnet tool install Mitsuamia.Generator    # the version of the Mitsuamia.Interop it references
-dotnet mitsuamia-gen mimi_btv_editor.xml --namespace SourceGit.Native --out Native
+dotnet run --project ../mitsuamia/gen/Mitsuamia.Generator -- \
+    mimi_btv_editor.xml --namespace SourceGit.Native --out Native
 ```
+
+Run from the checkout the app references Mitsuamia from, it reads the
+registry that checkout's Mitsuamia.Interop was generated from. Once the
+packages are published, the same is the dotnet tool `mitsuamia-gen`
+(package `Mitsuamia.Generator`, of the Mitsuamia.Interop's version). It's
+run by hand, not by the build: the output is committed and reviewed like
+the rest of the app's code.
 
 It writes `Native/MimiBtvEditor.g.cs`: the extension's types, and a class
 with its functions and constants (`using static SourceGit.Native.MimiBtvEditor;`
