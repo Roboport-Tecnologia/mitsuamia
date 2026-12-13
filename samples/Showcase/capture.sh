@@ -6,7 +6,8 @@
 #
 #   MITSUAMI_LIBRARY=/path/to/libmitsuami.so samples/Showcase/capture.sh <folder> [title]
 #
-# With a title, only that page. SHOWCASE_CAPTURE_WAIT is the wait for a
+# With a title, only that page. The File icon page shows the checkout, not
+# the home folder, so captures don't list the user's files. SHOWCASE_CAPTURE_WAIT is the wait for a
 # page to settle before it's captured, in milliseconds (200; on Broadway,
 # whose frames are slow, 1500 shows tables' final widths).
 set -e
@@ -31,6 +32,6 @@ done
 trap 'kill $broadway 2>/dev/null' EXIT
 
 GDK_BACKEND=broadway BROADWAY_DISPLAY="$display" \
-    SHOWCASE_CAPTURE="$folder" SHOWCASE_CAPTURE_ONLY="$2" \
+    SHOWCASE_CAPTURE="$folder" SHOWCASE_CAPTURE_ONLY="$2" SHOWCASE_FOLDER="$root" \
     SHOWCASE_CAPTURE_WAIT="${SHOWCASE_CAPTURE_WAIT:-1500}" \
     dotnet "$root/samples/Showcase/bin/Debug/net10.0/Showcase.dll"
