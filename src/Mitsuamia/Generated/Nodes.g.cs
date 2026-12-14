@@ -2376,6 +2376,13 @@ public unsafe partial class TextInput : Node
     private string _error = "";
     private bool _errorKnown = true;
 
+    /// <summary>Error as an extension's setter set it, which calls the library itself.</summary>
+    internal void MirrorError(string value)
+    {
+        _errorKnown = true;
+        Set(ref _error, value, nameof(Error));
+    }
+
     /// <summary><see cref="Error"/>, to bind.</summary>
     public static readonly NodeProperty<TextInput, string> ErrorProperty = new(
         nameof(Error),
@@ -2676,6 +2683,13 @@ public unsafe partial class PasswordInput : Node
     }
     private string _error = "";
     private bool _errorKnown = true;
+
+    /// <summary>Error as an extension's setter set it, which calls the library itself.</summary>
+    internal void MirrorError(string value)
+    {
+        _errorKnown = true;
+        Set(ref _error, value, nameof(Error));
+    }
 
     /// <summary><see cref="Error"/>, to bind.</summary>
     public static readonly NodeProperty<PasswordInput, string> ErrorProperty = new(
@@ -3203,6 +3217,13 @@ public unsafe partial class TextArea : Node
     }
     private string _error = "";
     private bool _errorKnown = true;
+
+    /// <summary>Error as an extension's setter set it, which calls the library itself.</summary>
+    internal void MirrorError(string value)
+    {
+        _errorKnown = true;
+        Set(ref _error, value, nameof(Error));
+    }
 
     /// <summary><see cref="Error"/>, to bind.</summary>
     public static readonly NodeProperty<TextArea, string> ErrorProperty = new(

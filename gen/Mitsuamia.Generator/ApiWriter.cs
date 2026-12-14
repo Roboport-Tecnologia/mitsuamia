@@ -187,8 +187,9 @@ internal sealed partial class ApiWriter(Registry registry)
         foreach (var c in registry.Commands)
         foreach (var p in c.Params.Where(p => p.Mirrors is not null))
         {
-            var (output, property) = Mirror(c, p);
-            _mirrored.Add((output.Kind!, property));
+            var mirror = Mirror(c, p);
+            foreach (var kind in mirror.Kinds)
+                _mirrored.Add((kind, mirror.Property));
         }
 
         // A property that turns an event on is set by the event's handlers.
@@ -284,20 +285,54 @@ internal sealed partial class ApiWriter(Registry registry)
         return $"new() {{ {string.Join(", ", parts.Select((p, i) => $"{members[i].Name} = {RawValue(members[i].Type.Name, p)}"))} }}";
     }
 
-    /// <summary>A setter's value's <c>mirrors=</c>: the output of the create call its
-    /// node came from (<c>made=</c>), and the property value it is.</summary>
-    private (Field Output, string Property) Mirror(Command setter, Field value)
+    /// <summary>What a setter's value mirrors (<c>mirrors=</c>): a node of the create
+    /// call its node came from (<c>made=</c>), and the property value it is. The node
+    /// is one of the call's outputs, of its one kind (<c>area.…</c>), or a node the app
+    /// gave in its create info (<c>createInfo.field.…</c>), of any kind that takes the
+    /// property.</summary>
+    private sealed record MirrorOf(string Node, bool Input, string[] Kinds, string Property)
+    {
+        /// <summary>Where the extension's class keeps the node: its output's property, or
+        /// the field that keeps the input.</summary>
+        public string Target => Input ? "_" + Node : Names.Upper(Node);
+    }
+
+    private MirrorOf Mirror(Command setter, Field value)
     {
         var made = setter.Params[0].Made!.Split('.');
-        var parts = value.Mirrors!.Split('.', 2);
         var create = registry.Commands.First(c => c.Name == made[0]);
-        var output = create.Params.First(p => p.Name == parts[0]);
+        if (value.Mirrors!.StartsWith("createInfo.", StringComparison.Ordinal))
+        {
+            var parts = value.Mirrors.Split('.', 3);
+            var kinds = _props.FirstOrDefault(p => p.Value == parts[2])?.Kinds
+                ?? registry
+                    .Enums.Values.SelectMany(e => e.Values)
+                    .First(v => v.Name == parts[2])
+                    .List("kinds");
+            return new MirrorOf(parts[1], true, kinds, parts[2]);
+        }
+        var output = create.Params.First(p => p.Name == value.Mirrors.Split('.', 2)[0]);
         if (output.Kind is null)
             throw new InvalidOperationException(
-                $"{setter.Name}: {parts[0]} mirrors a property, so it needs a kind="
+                $"{setter.Name}: {output.Name} mirrors a property, so it needs a kind="
             );
-        return (output, parts[1]);
+        return new MirrorOf(output.Name, false, [output.Kind], value.Mirrors.Split('.', 2)[1]);
     }
+
+    /// <summary>The mirrored property's value, read on its node.</summary>
+    private string MirrorRead(MirrorOf m, string prop) =>
+        m.Input
+            ? $"{m.Target} switch {{ {string.Join(" ", m.Kinds.Select(k => $"{KindClass(k)} n => n.{prop},"))} _ => \"\" }}"
+            : $"{m.Target}.{prop}";
+
+    /// <summary>Tells the mirrored node the setter set its property.</summary>
+    private string MirrorWrite(MirrorOf m, string prop, string value) =>
+        m.Input
+            ? $"switch ({m.Target}) {{ {string.Join(" ", m.Kinds.Select(k => $"case {KindClass(k)} n: n.Mirror{prop}({value}); break;"))} }}"
+            : $"{m.Target}.Mirror{prop}({value});";
+
+    private string KindClass(string kind) =>
+        $"{Namespace}.{_kinds.First(k => k.Name == kind).Class}";
 
     /// <summary>A property's value before any set (<c>default=</c>) in C#: null when it's
     /// <c>platform</c>, which picks it.</summary>
@@ -1120,21 +1155,31 @@ internal sealed partial class ApiWriter(Registry registry)
                 setters.FirstOrDefault(c => SetterName(c, cls, tag) == Names.Upper(m.Name)) is { } s
             )
             {
-                if (s.Params[1].Mirrors is not null)
+                if (s.Params[1].Mirrors is { } && Mirror(s, s.Params[1]) is { Input: false } mirror)
                 {
-                    var (output, property) = Mirror(s, s.Params[1]);
-                    var prop = _props.First(p => p.Value == property).Name;
-                    var target = Output(output.Name);
-                    w.Line($"    {target}.Mirror{prop}({Names.Id(m.Name)} ?? \"\");");
-                    // The user's edits are the output's, and this property's too.
-                    w.Line(
-                        $"    {target}.PropertyChanged += (_, e) => {{ if (e.PropertyName == nameof({OutputClass(output)}.{prop})) Changed(nameof({Names.Upper(m.Name)})); }};"
-                    );
+                    var prop = _props.First(p => p.Value == mirror.Property).Name;
+                    w.Line("    " + MirrorWrite(mirror, prop, $"{Names.Id(m.Name)} ?? \"\""));
                 }
                 else
                     w.Line($"    _{m.Name} = {Names.Id(m.Name)} ?? \"\";");
             }
+        // A mirrored property is its node's, which the user may change: this class's
+        // property changes with it.
+        foreach (var c in setters.Where(c => c.Params[1].Mirrors is not null))
+        {
+            var mirror = Mirror(c, c.Params[1]);
+            var prop = _props.First(p => p.Value == mirror.Property).Name;
+            if (mirror.Input)
+                w.Line($"    {mirror.Target} = {Names.Id(mirror.Node)};");
+            w.Line(
+                $"    {mirror.Target}.PropertyChanged += (_, e) => {{ if (e.PropertyName == \"{prop}\") Changed(nameof({SetterName(c, cls, tag)})); }};"
+            );
+        }
         w.Line("}");
+        w.Line();
+        foreach (var c in setters.Where(c => c.Params[1].Mirrors is not null))
+            if (Mirror(c, c.Params[1]) is { Input: true } mirror)
+                w.Line($"private readonly Node {mirror.Target};");
         w.Line();
         w.Open(
             $"private static MimiNode Create({string.Join(", ", ordered.Select(m => $"{InputType(m)} {Names.Id(m.Name)}"))}, out MimiNode[] made)"
@@ -1183,18 +1228,17 @@ internal sealed partial class ApiWriter(Registry registry)
             w.Doc(c.Comment);
             if (value.Type.IsCString && value.Mirrors is not null)
             {
-                // What the user edits is the output's: read it there.
-                var (output, property) = Mirror(c, value);
-                var prop = _props.First(p => p.Value == property).Name;
-                var target = Names.Upper(output.Name);
+                // What the user edits is the node's: read it there.
+                var mirror = Mirror(c, value);
+                var prop = _props.First(p => p.Value == mirror.Property).Name;
                 w.Open($"public string {name}");
-                w.Line($"get => {target}.{prop};");
+                w.Line($"get => {MirrorRead(mirror, prop)};");
                 w.Open("set");
                 var bytes = value.Path ? "Utf8.PathBytes" : "Utf8.Bytes";
                 w.Line(
                     $"fixed (byte* v = {bytes}(value)) Check(Mimi.{c.Name}(Handle, v), \"{c.Name}\");"
                 );
-                w.Line($"{target}.Mirror{prop}(value);");
+                w.Line(MirrorWrite(mirror, prop, "value"));
                 w.Close();
                 w.Close();
             }

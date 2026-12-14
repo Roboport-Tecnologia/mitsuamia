@@ -178,7 +178,7 @@ public static unsafe partial class Mimi
     private static delegate* unmanaged[Cdecl]<MimiNode, byte*, MimiResult> _mimiSetFieldErrorROP;
 
     /// <summary>
-    /// Sets what's wrong with the field: shown under it, and marked on it; NULL or empty: nothing.
+    /// Sets what's wrong with the field: shown under it, and marked on it, where it reads back as the field's <c>MIMI_TEXT_PROPERTY_ERROR</c>; NULL or empty: nothing.
     /// <para/>
     /// <c>error</c> is null or a NUL-terminated string.
     /// <para/>

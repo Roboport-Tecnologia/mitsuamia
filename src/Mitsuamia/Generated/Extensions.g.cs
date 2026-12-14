@@ -21,16 +21,16 @@ namespace Mitsuamia.Extras
             Area = (Mitsuamia.TextArea)Adopt(made[0]);
             this.Took(Area);
             Area.MirrorPlaceholder(placeholder ?? "");
-            Area.PropertyChanged += (_, e) =>
-            {
-                if (e.PropertyName == nameof(Mitsuamia.TextArea.Placeholder))
-                    Changed(nameof(Placeholder));
-            };
             Area.MirrorText(value ?? "");
             Area.PropertyChanged += (_, e) =>
             {
-                if (e.PropertyName == nameof(Mitsuamia.TextArea.Text))
+                if (e.PropertyName == "Text")
                     Changed(nameof(Value));
+            };
+            Area.PropertyChanged += (_, e) =>
+            {
+                if (e.PropertyName == "Placeholder")
+                    Changed(nameof(Placeholder));
             };
         }
 
@@ -115,7 +115,15 @@ namespace Mitsuamia.Extras
             : base(Create(content, field, out var made))
         {
             this.Took(content);
+            _field = field;
+            _field.PropertyChanged += (_, e) =>
+            {
+                if (e.PropertyName == "Error")
+                    Changed(nameof(Error));
+            };
         }
+
+        private readonly Node _field;
 
         private static MimiNode Create(Node content, Node field, out MimiNode[] made)
         {
@@ -139,20 +147,37 @@ namespace Mitsuamia.Extras
         }
 
         /// <summary>
-        /// Sets what's wrong with the field: shown under it, and marked on it; NULL or empty: nothing.
+        /// Sets what's wrong with the field: shown under it, and marked on it, where it reads back as the field's <c>MIMI_TEXT_PROPERTY_ERROR</c>; NULL or empty: nothing.
         /// <para/>
         /// <c>error</c> is null or a NUL-terminated string.
         /// </summary>
         public string Error
         {
-            get => _error;
+            get =>
+                _field switch
+                {
+                    Mitsuamia.TextInput n => n.Error,
+                    Mitsuamia.PasswordInput n => n.Error,
+                    Mitsuamia.TextArea n => n.Error,
+                    _ => "",
+                };
             set
             {
                 fixed (byte* v = Utf8.Bytes(value))
                     Check(Mimi.mimiSetFieldErrorROP(Handle, v), "mimiSetFieldErrorROP");
-                Set(ref _error, value);
+                switch (_field)
+                {
+                    case Mitsuamia.TextInput n:
+                        n.MirrorError(value);
+                        break;
+                    case Mitsuamia.PasswordInput n:
+                        n.MirrorError(value);
+                        break;
+                    case Mitsuamia.TextArea n:
+                        n.MirrorError(value);
+                        break;
+                }
             }
         }
-        private string _error = "";
     }
 }

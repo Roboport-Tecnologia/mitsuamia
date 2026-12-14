@@ -1624,6 +1624,22 @@ public static unsafe partial class Mimi
     );
 
     /// <summary>
+    /// How a table is sorted now: as <c>mimiSetTableSort</c> set it, or as the user chose by its header (<c>TABLE_SORT_CHANGED</c>). <c>*sorted</c> is false while it's unsorted, as it starts, and then <c>*column</c> and <c>*order</c> say nothing.
+    /// <para/>
+    /// <c>sorted</c>, <c>column</c> and <c>order</c> are valid for writes.
+    /// <para/>
+    /// Fails with <c>MIMI_ERROR_VALIDATION_FAILURE</c>, <c>MIMI_ERROR_HANDLE_INVALID</c>, <c>MIMI_ERROR_WRONG_THREAD</c>, <c>MIMI_ERROR_CALL_ORDER_INVALID</c>, <c>MIMI_ERROR_RUNTIME_FAILURE</c>.
+    /// </summary>
+    [LibraryImport(LibraryName, EntryPoint = "mimiGetTableSort")]
+    [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
+    public static partial MimiResult mimiGetTableSort(
+        MimiNode table,
+        MimiBool32* sorted,
+        uint* column,
+        MimiSortOrder* order
+    );
+
+    /// <summary>
     /// Changes a column's title: a new language, say.
     /// <para/>
     /// <c>title</c> is a NUL-terminated string.

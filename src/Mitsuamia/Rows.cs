@@ -561,6 +561,20 @@ public sealed unsafe class TableView<T> : TableView, RowViews.IRowView
     public void SetSort(int column, SortOrder order) =>
         Check(Mimi.mimiSetTableSort(Handle, (uint)column, (MimiSortOrder)order));
 
+    /// <summary>The column it shows sorted by, and which way, as the app or the user
+    /// last left it; null while it's shown unsorted.</summary>
+    public (int Column, SortOrder Order)? Sort
+    {
+        get
+        {
+            MimiBool32 sorted;
+            uint column;
+            MimiSortOrder order;
+            Check(Mimi.mimiGetTableSort(Handle, &sorted, &column, &order));
+            return sorted ? ((int)column, (SortOrder)order) : null;
+        }
+    }
+
     /// <summary>Changes a column's title.</summary>
     public void SetColumnTitle(int column, string title)
     {

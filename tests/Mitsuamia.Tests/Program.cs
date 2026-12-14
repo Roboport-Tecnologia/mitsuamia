@@ -731,6 +731,10 @@ static partial class Tests
             var withError = new Mitsuamia.Extras.FieldWithError(field, field);
             Expect.Equal<Node?>(withError, field.Parent);
             Expect.Equal(0, row.Children.Count);
+            // mirrors="createInfo.field…": the error is the field's own.
+            withError.Error = "Required";
+            Expect.Equal("Required", field.Error);
+            Expect.Equal("Required", withError.Error);
             window.Content = new Column(area, withError, row);
             return Task.CompletedTask;
         });
@@ -865,6 +869,25 @@ static partial class Tests
         {
             // The tests run on GTK (Broadway).
             Expect.Equal(Toolkit.Gtk, Application.Toolkit);
+            return Task.CompletedTask;
+        });
+
+        yield return ("a table says how it's sorted", () =>
+        {
+            var table = new TableView<string>(
+                new TableColumn<string>("Name", s => new TextBlock(s))
+                {
+                    Flags = TableColumnFlags.Sortable,
+                }
+            )
+            {
+                Items = ["b", "a"],
+                Height = 120,
+            };
+            window.Content = table;
+            Expect.Equal<(int, SortOrder)?>(null, table.Sort);
+            table.SetSort(0, SortOrder.Descending);
+            Expect.Equal<(int, SortOrder)?>((0, SortOrder.Descending), table.Sort);
             return Task.CompletedTask;
         });
 

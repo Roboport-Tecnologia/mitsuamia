@@ -1522,6 +1522,10 @@ public unsafe partial struct MimiLayoutInfo
     public MimiJustify justifyContent;
     public MimiPosition position;
     public MimiEdges inset;
+
+    /// <summary>
+    /// A node is a grid while it has tracks, its rows' or its columns': none for both makes it a flex box again.
+    /// </summary>
     public uint gridRowCount;
     public MimiTrack* gridRows;
     public uint gridColumnCount;
