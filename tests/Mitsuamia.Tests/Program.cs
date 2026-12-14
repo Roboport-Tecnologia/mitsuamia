@@ -154,6 +154,17 @@ static partial class Tests
             return Task.CompletedTask;
         });
 
+        yield return ("a row or a column can run the other way", () =>
+        {
+            var row = new Row(new TextBlock("first"), new TextBlock("last"))
+            {
+                Direction = LayoutDirection.RowReverse,
+            };
+            window.Content = new Column(row) { Direction = LayoutDirection.ColumnReverse };
+            Expect.Equal(LayoutDirection.RowReverse, row.Direction);
+            return Task.CompletedTask;
+        });
+
         yield return ("layout properties set their mask's bit", () =>
         {
             var column = new Column

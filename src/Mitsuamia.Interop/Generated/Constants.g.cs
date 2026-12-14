@@ -84,6 +84,10 @@ public static partial class Mimi
         MimiLayoutDirection.MIMI_LAYOUT_DIRECTION_COLUMN;
     public const MimiLayoutDirection MIMI_LAYOUT_DIRECTION_ROW =
         MimiLayoutDirection.MIMI_LAYOUT_DIRECTION_ROW;
+    public const MimiLayoutDirection MIMI_LAYOUT_DIRECTION_ROW_REVERSE =
+        MimiLayoutDirection.MIMI_LAYOUT_DIRECTION_ROW_REVERSE;
+    public const MimiLayoutDirection MIMI_LAYOUT_DIRECTION_COLUMN_REVERSE =
+        MimiLayoutDirection.MIMI_LAYOUT_DIRECTION_COLUMN_REVERSE;
     public const MimiAlign MIMI_ALIGN_AUTO = MimiAlign.MIMI_ALIGN_AUTO;
     public const MimiAlign MIMI_ALIGN_START = MimiAlign.MIMI_ALIGN_START;
     public const MimiAlign MIMI_ALIGN_END = MimiAlign.MIMI_ALIGN_END;

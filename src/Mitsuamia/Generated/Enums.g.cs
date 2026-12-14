@@ -152,6 +152,16 @@ public enum LayoutDirection
 {
     Column = 0,
     Row = 1,
+
+    /// <summary>
+    /// A row from its end: the first child at the end of the text's direction.
+    /// </summary>
+    RowReverse = 2,
+
+    /// <summary>
+    /// A column from the bottom: the first child last.
+    /// </summary>
+    ColumnReverse = 3,
 }
 
 /// <summary>

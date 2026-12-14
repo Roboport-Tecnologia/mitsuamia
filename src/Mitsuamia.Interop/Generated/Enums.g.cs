@@ -152,6 +152,16 @@ public enum MimiLayoutDirection
 {
     MIMI_LAYOUT_DIRECTION_COLUMN = 0,
     MIMI_LAYOUT_DIRECTION_ROW = 1,
+
+    /// <summary>
+    /// A row from its end: the first child at the end of the text's direction.
+    /// </summary>
+    MIMI_LAYOUT_DIRECTION_ROW_REVERSE = 2,
+
+    /// <summary>
+    /// A column from the bottom: the first child last.
+    /// </summary>
+    MIMI_LAYOUT_DIRECTION_COLUMN_REVERSE = 3,
 }
 
 /// <summary>
