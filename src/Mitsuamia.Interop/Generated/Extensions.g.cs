@@ -605,7 +605,7 @@ public static unsafe partial class Mimi
     private static delegate* unmanaged[Cdecl]<MimiNode, MimiShortcut*, MimiResult> _mimiPressKeyROP;
 
     /// <summary>
-    /// Presses a key and releases it on a node, with the modifiers <c>key</c> holds, as the keyboard does: the focused control takes it, or the node's keys (<c>mimiSetKeys</c>) where it doesn't use it.
+    /// Presses a key and releases it on a node, with the modifiers <c>key</c> holds, as the keyboard does: focused on the node, where it takes focus, else on the window's focus. Shortcuts take it first (the nodes' keys, <c>mimiSetKeys</c>, and the menus'), then the focused control; a key nothing takes is <c>FEATURE_UNSUPPORTED</c>. A text field takes its editing keys (Ctrl+A), and passes the others on, as a user's do.
     /// <para/>
     /// <c>key</c> points to a <c>MimiShortcut</c>.
     /// <para/>
@@ -621,7 +621,7 @@ public static unsafe partial class Mimi
     private static delegate* unmanaged[Cdecl]<MimiNode, byte*, MimiResult> _mimiTypeTextROP;
 
     /// <summary>
-    /// Types <c>text</c> into a node a key at a time, as the keyboard does: each character a key pressed.
+    /// Types <c>text</c> into a node a key at a time, as the keyboard does: each character a key pressed, where the caret is. Where a text the app set leaves the caret is the platform's (GTK's at its end, Qt's at its start), as it is for a user: <c>MIMI_A11Y_ACTION_SET_VALUE_ROP</c> replaces the whole text instead.
     /// <para/>
     /// <c>text</c> is a NUL-terminated string.
     /// <para/>

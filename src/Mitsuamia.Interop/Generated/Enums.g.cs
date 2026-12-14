@@ -2179,7 +2179,7 @@ public enum MimiA11yActionROP
     MIMI_A11Y_ACTION_CLOSE_TAB_ROP = 1000011411,
 
     /// <summary>
-    /// Choose the item with id <c>index</c> of the node's context menu, without the menu opening. On a sidebar, its own (<c>MIMI_MENU_TARGET_CONTEXT_MENU</c>). A menu built as it opens (<c>MIMI_BOOL_PROPERTY_BUILDS_CONTEXT_MENU</c>, and <c>…_BUTTON_MENU</c> for <c>MENU_ITEM_ROP</c>) is built first, as the user's opening builds it: the app hears <c>MENU_OPENING</c> during the call.
+    /// Choose the item with id <c>index</c> of the node's context menu, without the menu opening. On a sidebar, its own (<c>MIMI_MENU_TARGET_CONTEXT_MENU</c>): Kirigami's sidebar shows none, as KDE's mostly don't, and refuses it (<c>FEATURE_UNSUPPORTED</c>), as a platform ignores a property it has no place for. A menu built as it opens (<c>MIMI_BOOL_PROPERTY_BUILDS_CONTEXT_MENU</c>, and <c>…_BUTTON_MENU</c> for <c>MENU_ITEM_ROP</c>) is built first, as the user's opening builds it: the app hears <c>MENU_OPENING</c> during the call.
     /// </summary>
     MIMI_A11Y_ACTION_CONTEXT_MENU_ITEM_ROP = 1000011412,
 
