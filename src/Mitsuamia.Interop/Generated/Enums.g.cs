@@ -1552,6 +1552,9 @@ public enum MimiStructureType
     MIMI_TYPE_DEBUG_MESSENGER_CREATE_INFO = 2,
     MIMI_TYPE_DEBUG_MESSENGER_CALLBACK_DATA = 3,
     MIMI_TYPE_EXTENSION_PROPERTIES = 4,
+    MIMI_TYPE_EXTENSION_REGISTRATION_INFO = 5,
+    MIMI_TYPE_REQUEST_CREATE_INFO = 6,
+    MIMI_TYPE_EXTENSION_LOAD_INFO = 7,
     MIMI_TYPE_NODE_CREATE_INFO = 10,
     MIMI_TYPE_WINDOW_CREATE_INFO = 11,
     MIMI_TYPE_SCROLL_VIEW_CREATE_INFO = 12,
@@ -1894,6 +1897,15 @@ public enum MimiScrollViewCreateFlags : ulong
 }
 
 /// <summary>
+/// <c>MimiExtensionRegistrationInfo</c>'s flags: none yet.
+/// </summary>
+[Flags]
+public enum MimiExtensionRegistrationFlags : ulong
+{
+    None = 0,
+}
+
+/// <summary>
 /// The modifiers a shortcut holds down: a new modifier is a new bit.
 /// </summary>
 [Flags]
@@ -1973,6 +1985,15 @@ public enum MimiTrashFlags : ulong
 /// </summary>
 [Flags]
 public enum MimiNotificationFlags : ulong
+{
+    None = 0,
+}
+
+/// <summary>
+/// <c>MimiRequestCreateInfo</c>'s flags: none yet.
+/// </summary>
+[Flags]
+public enum MimiRequestCreateFlags : ulong
 {
     None = 0,
 }

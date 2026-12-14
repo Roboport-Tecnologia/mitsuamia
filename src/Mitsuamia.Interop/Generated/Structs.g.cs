@@ -1766,6 +1766,104 @@ public unsafe partial struct MimiScrollViewCreateInfo
 }
 
 /// <summary>
+/// A function an extension adds, as <c>mimiGetInstanceProcAddr</c> gives it to an instance that enabled the extension.
+/// </summary>
+[StructLayout(LayoutKind.Sequential)]
+public unsafe partial struct MimiExtensionFunction
+{
+    /// <summary>
+    /// Its name, ending in the extension's tag (<c>"mimiCreateChartACME"</c>).
+    /// </summary>
+    public byte* name;
+    public delegate* unmanaged[Cdecl]<void> pfnFunction;
+}
+
+/// <summary>
+/// What <c>mimiRegisterExtension</c> registers: an extension a plug-in holds.
+/// </summary>
+[StructLayout(LayoutKind.Sequential)]
+public unsafe partial struct MimiExtensionRegistrationInfo
+{
+    /// <summary>A MimiExtensionRegistrationInfo, its <c>type</c> filled in.</summary>
+    public MimiExtensionRegistrationInfo()
+    {
+        type = MimiStructureType.MIMI_TYPE_EXTENSION_REGISTRATION_INFO;
+    }
+
+    public MimiStructureType type;
+    public void* next;
+
+    /// <summary>
+    /// Reserved: 0.
+    /// </summary>
+    public MimiExtensionRegistrationFlags flags;
+
+    /// <summary>
+    /// The API version the plug-in was written against (<c>MIMI_CURRENT_API_VERSION</c>): the newest it calls.
+    /// </summary>
+    public ulong apiVersion;
+
+    /// <summary>
+    /// <c>MIMI_&lt;TAG&gt;_&lt;name&gt;</c>, as the registry reserves it, or with a tag that starts with <c>X</c> for a number nobody reserved.
+    /// </summary>
+    public byte* extensionName;
+
+    /// <summary>
+    /// Its own version, which <c>mimiEnumerateInstanceExtensionProperties</c> gives.
+    /// </summary>
+    public uint extensionVersion;
+
+    /// <summary>
+    /// Its number: its values are <c>1000000000 + (number - 1) * 1000</c> and the 999 after. The one the registry reserved for its name, or one of <c>MIMI_ADHOC_EXTENSION_NUMBER_FIRST</c> to <c>…_LAST</c>.
+    /// </summary>
+    public uint extensionNumber;
+    public uint requiredExtensionCount;
+
+    /// <summary>
+    /// The extensions that must be enabled with it.
+    /// </summary>
+    public byte** requiredExtensionNames;
+    public uint functionCount;
+    public MimiExtensionFunction* functions;
+    public uint usedExtensionCount;
+
+    /// <summary>
+    /// The extensions it builds on where the library has them, which an instance that enables it enables with it: what differs by platform (a GPU surface's handles), so the app needn't know which. One the library hasn't is passed over.
+    /// </summary>
+    public byte** usedExtensionNames;
+}
+
+/// <summary>
+/// What a plug-in's <c>mimiExtensionMain</c> is given: the library that loads it.
+/// </summary>
+[StructLayout(LayoutKind.Sequential)]
+public unsafe partial struct MimiExtensionLoadInfo
+{
+    /// <summary>A MimiExtensionLoadInfo, its <c>type</c> filled in.</summary>
+    public MimiExtensionLoadInfo()
+    {
+        type = MimiStructureType.MIMI_TYPE_EXTENSION_LOAD_INFO;
+    }
+
+    public MimiStructureType type;
+    public void* next;
+
+    /// <summary>
+    /// The library's API version (<c>mimiGetApiVersion</c>): a plug-in that needs a newer one fails its load.
+    /// </summary>
+    public ulong apiVersion;
+
+    /// <summary>
+    /// How the plug-in gets the API's functions. It links no <c>mimi*</c> function: it gets each through this, so it works in any library that has the API, whatever its name.
+    /// </summary>
+    public delegate* unmanaged[Cdecl]<
+        MimiInstance,
+        byte*,
+        delegate* unmanaged[Cdecl]<void>*,
+        MimiResult> pfnGetProcAddr;
+}
+
+/// <summary>
 /// Distances in from each side of a box, in points, by where text starts and ends.
 /// </summary>
 [StructLayout(LayoutKind.Sequential)]
@@ -2045,6 +2143,53 @@ public unsafe partial struct MimiNotificationInfo
     public byte* id;
     public byte* title;
     public byte* body;
+}
+
+/// <summary>
+/// What <c>mimiCreateRequest</c> makes: a request of an extension's, answered by an event of its own.
+/// </summary>
+[StructLayout(LayoutKind.Sequential)]
+public unsafe partial struct MimiRequestCreateInfo
+{
+    /// <summary>A MimiRequestCreateInfo, its <c>type</c> filled in.</summary>
+    public MimiRequestCreateInfo()
+    {
+        type = MimiStructureType.MIMI_TYPE_REQUEST_CREATE_INFO;
+    }
+
+    public MimiStructureType type;
+    public void* next;
+
+    /// <summary>
+    /// Reserved: 0.
+    /// </summary>
+    public MimiRequestCreateFlags flags;
+
+    /// <summary>
+    /// The node the request is about: destroyed, the request is cancelled. <c>MIMI_NULL_HANDLE</c>: none.
+    /// </summary>
+    public MimiNode node;
+
+    /// <summary>
+    /// The app's, given back in the answer.
+    /// </summary>
+    public void* userData;
+
+    /// <summary>
+    /// The answer's <c>type</c>: an event of the extension's, 200 to 299 in its range.
+    /// </summary>
+    public MimiStructureType answerType;
+
+    /// <summary>
+    /// The answer's size in bytes: a cancelled answer is that many, zero after its header (<c>MimiEventDataRequestHeader</c>).
+    /// </summary>
+    public uint answerSize;
+    public delegate* unmanaged[Cdecl]<MimiRequest, void*, void> pfnCancelled;
+
+    /// <summary>
+    /// Given to <c>pfnCancelled</c>.
+    /// </summary>
+    public void* extensionData;
 }
 
 /// <summary>

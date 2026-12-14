@@ -20,6 +20,16 @@ public static partial class Mimi
     public const int MIMI_MAX_EXTENSION_NAME_SIZE = 128;
 
     /// <summary>
+    /// The numbers of extensions nobody reserved: one in the works, or an app's own. Their tag starts with <c>X</c> (<c>MIMI_XBTV_editor</c>), which no reserved tag does, and they're picked without asking: two that picked the same can't both be registered.
+    /// </summary>
+    public const uint MIMI_ADHOC_EXTENSION_NUMBER_FIRST = 10000;
+
+    /// <summary>
+    /// The last number of the range <c>MIMI_ADHOC_EXTENSION_NUMBER_FIRST</c> starts.
+    /// </summary>
+    public const uint MIMI_ADHOC_EXTENSION_NUMBER_LAST = 20000;
+
+    /// <summary>
     /// The size of the buffer <c>mimiResultToString</c> writes.
     /// </summary>
     public const int MIMI_MAX_RESULT_STRING_SIZE = 64;
@@ -724,6 +734,12 @@ public static partial class Mimi
         MimiStructureType.MIMI_TYPE_DEBUG_MESSENGER_CALLBACK_DATA;
     public const MimiStructureType MIMI_TYPE_EXTENSION_PROPERTIES =
         MimiStructureType.MIMI_TYPE_EXTENSION_PROPERTIES;
+    public const MimiStructureType MIMI_TYPE_EXTENSION_REGISTRATION_INFO =
+        MimiStructureType.MIMI_TYPE_EXTENSION_REGISTRATION_INFO;
+    public const MimiStructureType MIMI_TYPE_REQUEST_CREATE_INFO =
+        MimiStructureType.MIMI_TYPE_REQUEST_CREATE_INFO;
+    public const MimiStructureType MIMI_TYPE_EXTENSION_LOAD_INFO =
+        MimiStructureType.MIMI_TYPE_EXTENSION_LOAD_INFO;
     public const MimiStructureType MIMI_TYPE_NODE_CREATE_INFO =
         MimiStructureType.MIMI_TYPE_NODE_CREATE_INFO;
     public const MimiStructureType MIMI_TYPE_WINDOW_CREATE_INFO =

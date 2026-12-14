@@ -34,12 +34,19 @@ The first app ported is [SourceGit](https://github.com/Roboport-Tecnologia/sourc
 
 ## Trying it
 
-Build [libmitsuami](https://github.com/Roboport-Tecnologia/libmitsuami), point
-`MITSUAMI_LIBRARY` at it (or install it), and run a sample:
+Build [libmitsuami](https://github.com/Roboport-Tecnologia/libmitsuami) with
+`make` (or install it), point `MITSUAMI_LIBRARY` at the library it stages,
+and run a sample:
 
 ```sh
-MITSUAMI_LIBRARY=../libmitsuami/target/release/libmitsuami.so dotnet run --project samples/Counter
+make -C ../libmitsuami
+MITSUAMI_LIBRARY=../libmitsuami/build/lib/libmitsuami.so dotnet run --project samples/Counter
 ```
+
+`make` stages extras' widgets beside the library too, as a plug-in
+(`build/lib/mitsuami/extensions`), which is where libmitsuami looks for
+them: Cargo's own `target` folder doesn't have that folder. An app that
+ships libmitsuami ships its `mitsuami/extensions` folder with it.
 
 `samples/Counter.Raw` is the same counter on Mitsuamia.Interop alone, and
 `samples/Clone` a form on a CommunityToolkit.Mvvm view model, and
@@ -87,7 +94,7 @@ and paths; `MitsuamiException.ThrowIfFailed` checks results.
 ## Generating and testing
 
 ```sh
-scripts/update-registry.sh ../libmitsuami/target/release/share/mitsuami/registry
+scripts/update-registry.sh ../libmitsuami/build/share/mitsuami/registry
 MITSUAMI_LIBRARY=... tests/run.sh
 ```
 

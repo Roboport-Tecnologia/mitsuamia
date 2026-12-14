@@ -6,7 +6,7 @@ it. The C showcase (`../mitsuami-c-showcase`) is the same on the C API.
 This one finds what Mitsuamia, the layer apps write, lacks.
 
 ```sh
-MITSUAMI_LIBRARY=../libmitsuami/target/debug/libmitsuami.so dotnet run --project samples/Showcase
+MITSUAMI_LIBRARY=../libmitsuami/build/lib/libmitsuami.so dotnet run --project samples/Showcase
 SHOWCASE_PAGE=Table ...            # start on a page
 samples/Showcase/capture.sh <folder> [title]   # every page (or one) to NN.png
 ```

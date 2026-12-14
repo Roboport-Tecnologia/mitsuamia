@@ -123,6 +123,279 @@ public static unsafe partial class Mimi
     );
 
     /// <summary>
+    /// The <c>userData</c> a listener was added to <c>node</c> with: where what follows a node keeps its state, found again from the node alone, as the app finds its own in an event's <c>nodeUserData</c>. <c>pfnListener</c> is the key, so each finds only its own. <c>*found</c> says whether <c>node</c> has that listener; without it, or once the node is gone, it's false and <c>*userData</c> NULL, and nothing is said to the messenger, as <c>mimiIsNodeValid</c> says nothing: asking is how a control's functions tell their own nodes from others. Added twice, the first.
+    /// <para/>
+    /// <c>found</c> and <c>userData</c> are valid for writes.
+    /// <para/>
+    /// Fails with <c>MIMI_ERROR_VALIDATION_FAILURE</c>, <c>MIMI_ERROR_WRONG_THREAD</c>, <c>MIMI_ERROR_CALL_ORDER_INVALID</c>, <c>MIMI_ERROR_RUNTIME_FAILURE</c>.
+    /// </summary>
+    [LibraryImport(LibraryName, EntryPoint = "mimiGetNodeListenerData")]
+    [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
+    public static partial MimiResult mimiGetNodeListenerData(
+        MimiNode node,
+        delegate* unmanaged[Cdecl]<MimiEventDataBaseHeader*, void*, void> pfnListener,
+        MimiBool32* found,
+        void** userData
+    );
+
+    /// <summary>
+    /// Calls <c>pfnListener</c> with each event about <c>node</c> from now on, before the app's callback gets it, <c>MIMI_TYPE_EVENT_DATA_NODE_DESTROYED</c> last: for extensions, whose controls are made of nodes the app hears from too. <c>userData</c> is the listener's own; the node's stays the app's. A node has as many listeners as were added, called in that order, and they go with it: there's no removing one. A listener hears an event; it can't keep it from the app.
+    /// <para/>
+    /// Fails with <c>MIMI_ERROR_VALIDATION_FAILURE</c>, <c>MIMI_ERROR_HANDLE_INVALID</c>, <c>MIMI_ERROR_WRONG_THREAD</c>, <c>MIMI_ERROR_CALL_ORDER_INVALID</c>, <c>MIMI_ERROR_RUNTIME_FAILURE</c>.
+    /// </summary>
+    [LibraryImport(LibraryName, EntryPoint = "mimiAddNodeListener")]
+    [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
+    public static partial MimiResult mimiAddNodeListener(
+        MimiNode node,
+        delegate* unmanaged[Cdecl]<MimiEventDataBaseHeader*, void*, void> pfnListener,
+        void* userData
+    );
+
+    /// <summary>
+    /// One of a node's texts, by the two-call idiom (§8): what <c>mimiSetTextProperty</c> set, or the user typed since. One never set is empty. A path is in the platform's encoding, as it's set.
+    /// <para/>
+    /// <c>countOutput</c> is valid for a write; <c>buffer</c> holds <c>capacityInput</c> bytes.
+    /// <para/>
+    /// Fails with <c>MIMI_ERROR_VALIDATION_FAILURE</c>, <c>MIMI_ERROR_HANDLE_INVALID</c>, <c>MIMI_ERROR_WRONG_THREAD</c>, <c>MIMI_ERROR_CALL_ORDER_INVALID</c>, <c>MIMI_ERROR_RUNTIME_FAILURE</c>, <c>MIMI_ERROR_SIZE_INSUFFICIENT</c>.
+    /// </summary>
+    [LibraryImport(LibraryName, EntryPoint = "mimiGetTextProperty")]
+    [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
+    public static partial MimiResult mimiGetTextProperty(
+        MimiNode node,
+        MimiTextProperty property,
+        uint capacityInput,
+        uint* countOutput,
+        byte* buffer
+    );
+
+    /// <summary>
+    /// One of a node's flags: what <c>mimiSetBoolProperty</c> set, or the user changed since (a checkbox ticked, a window maximized). <c>*set</c>, if given, is whether the node has a value of its own; without one, <c>*value</c> is the property's default, and false where that's the platform's own.
+    /// <para/>
+    /// <c>set</c> is null or valid for a write; <c>value</c> is valid for a write.
+    /// <para/>
+    /// Fails with <c>MIMI_ERROR_VALIDATION_FAILURE</c>, <c>MIMI_ERROR_HANDLE_INVALID</c>, <c>MIMI_ERROR_WRONG_THREAD</c>, <c>MIMI_ERROR_CALL_ORDER_INVALID</c>, <c>MIMI_ERROR_RUNTIME_FAILURE</c>.
+    /// </summary>
+    [LibraryImport(LibraryName, EntryPoint = "mimiGetBoolProperty")]
+    [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
+    public static partial MimiResult mimiGetBoolProperty(
+        MimiNode node,
+        MimiBoolProperty property,
+        MimiBool32* set,
+        MimiBool32* value
+    );
+
+    /// <summary>
+    /// One of a node's numbers: what <c>mimiSetNumberProperty</c> set, or the user changed since (a slider dragged). <c>*set</c>, if given, is whether the node has a value of its own; without one, <c>*value</c> is the property's default, and 0 where that's the platform's own.
+    /// <para/>
+    /// <c>set</c> is null or valid for a write; <c>value</c> is valid for a write.
+    /// <para/>
+    /// Fails with <c>MIMI_ERROR_VALIDATION_FAILURE</c>, <c>MIMI_ERROR_HANDLE_INVALID</c>, <c>MIMI_ERROR_WRONG_THREAD</c>, <c>MIMI_ERROR_CALL_ORDER_INVALID</c>, <c>MIMI_ERROR_RUNTIME_FAILURE</c>.
+    /// </summary>
+    [LibraryImport(LibraryName, EntryPoint = "mimiGetNumberProperty")]
+    [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
+    public static partial MimiResult mimiGetNumberProperty(
+        MimiNode node,
+        MimiNumberProperty property,
+        MimiBool32* set,
+        double* value
+    );
+
+    /// <summary>
+    /// A node's range, as <c>mimiSetNumberRange</c> set it: <c>*step</c> is 0 for none. <c>*set</c>, if given, is whether it was set; without, each is 0 and the range is the platform's own.
+    /// <para/>
+    /// <c>set</c> is null or valid for a write; <c>min</c>, <c>max</c> and <c>step</c> are valid for writes.
+    /// <para/>
+    /// Fails with <c>MIMI_ERROR_VALIDATION_FAILURE</c>, <c>MIMI_ERROR_HANDLE_INVALID</c>, <c>MIMI_ERROR_WRONG_THREAD</c>, <c>MIMI_ERROR_CALL_ORDER_INVALID</c>, <c>MIMI_ERROR_RUNTIME_FAILURE</c>.
+    /// </summary>
+    [LibraryImport(LibraryName, EntryPoint = "mimiGetNumberRange")]
+    [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
+    public static partial MimiResult mimiGetNumberRange(
+        MimiNode node,
+        MimiBool32* set,
+        double* min,
+        double* max,
+        double* step
+    );
+
+    /// <summary>
+    /// One of a node's choices: what <c>mimiSetEnumProperty</c> set, a value of the enum the property names. <c>*set</c>, if given, is whether the node has a value of its own; without one, <c>*value</c> is the property's default.
+    /// <para/>
+    /// <c>set</c> is null or valid for a write; <c>value</c> is valid for a write.
+    /// <para/>
+    /// Fails with <c>MIMI_ERROR_VALIDATION_FAILURE</c>, <c>MIMI_ERROR_HANDLE_INVALID</c>, <c>MIMI_ERROR_WRONG_THREAD</c>, <c>MIMI_ERROR_CALL_ORDER_INVALID</c>, <c>MIMI_ERROR_RUNTIME_FAILURE</c>.
+    /// </summary>
+    [LibraryImport(LibraryName, EntryPoint = "mimiGetEnumProperty")]
+    [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
+    public static partial MimiResult mimiGetEnumProperty(
+        MimiNode node,
+        MimiEnumProperty property,
+        MimiBool32* set,
+        int* value
+    );
+
+    /// <summary>
+    /// One of a node's colours: what <c>mimiSetColorProperty</c> set, or the user picked since (a colour well). <c>*set</c>, if given, is whether the node has a colour of its own; without one it's the platform's, and <c>*value</c> is zero.
+    /// <para/>
+    /// <c>set</c> is null or valid for a write; <c>value</c> is valid for a write.
+    /// <para/>
+    /// Fails with <c>MIMI_ERROR_VALIDATION_FAILURE</c>, <c>MIMI_ERROR_HANDLE_INVALID</c>, <c>MIMI_ERROR_WRONG_THREAD</c>, <c>MIMI_ERROR_CALL_ORDER_INVALID</c>, <c>MIMI_ERROR_RUNTIME_FAILURE</c>.
+    /// </summary>
+    [LibraryImport(LibraryName, EntryPoint = "mimiGetColorProperty")]
+    [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
+    public static partial MimiResult mimiGetColorProperty(
+        MimiNode node,
+        MimiColorProperty property,
+        MimiBool32* set,
+        MimiColor* value
+    );
+
+    /// <summary>
+    /// One of a node's lists of strings: <c>*valueCount</c> is how many it has (0 for one never set), and the string at <c>index</c>, if there's one, is given by the two-call idiom (§8). With <c>index</c> past the last, only the count is: <c>*countOutput</c> is 0.
+    /// <para/>
+    /// <c>valueCount</c> and <c>countOutput</c> are valid for writes; <c>buffer</c> holds <c>capacityInput</c> bytes.
+    /// <para/>
+    /// Fails with <c>MIMI_ERROR_VALIDATION_FAILURE</c>, <c>MIMI_ERROR_HANDLE_INVALID</c>, <c>MIMI_ERROR_WRONG_THREAD</c>, <c>MIMI_ERROR_CALL_ORDER_INVALID</c>, <c>MIMI_ERROR_RUNTIME_FAILURE</c>, <c>MIMI_ERROR_SIZE_INSUFFICIENT</c>.
+    /// </summary>
+    [LibraryImport(LibraryName, EntryPoint = "mimiGetStringsProperty")]
+    [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
+    public static partial MimiResult mimiGetStringsProperty(
+        MimiNode node,
+        MimiStringsProperty property,
+        uint index,
+        uint* valueCount,
+        uint capacityInput,
+        uint* countOutput,
+        byte* buffer
+    );
+
+    /// <summary>
+    /// One of a node's indices: what <c>mimiSetIndexProperty</c> set, or the user chose since; -1 for none. <c>*set</c>, if given, is whether the node has a value of its own; without one, <c>*index</c> is the property's default.
+    /// <para/>
+    /// <c>set</c> is null or valid for a write; <c>index</c> is valid for a write.
+    /// <para/>
+    /// Fails with <c>MIMI_ERROR_VALIDATION_FAILURE</c>, <c>MIMI_ERROR_HANDLE_INVALID</c>, <c>MIMI_ERROR_WRONG_THREAD</c>, <c>MIMI_ERROR_CALL_ORDER_INVALID</c>, <c>MIMI_ERROR_RUNTIME_FAILURE</c>.
+    /// </summary>
+    [LibraryImport(LibraryName, EntryPoint = "mimiGetIndexProperty")]
+    [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
+    public static partial MimiResult mimiGetIndexProperty(
+        MimiNode node,
+        MimiIndexProperty property,
+        MimiBool32* set,
+        int* index
+    );
+
+    /// <summary>
+    /// A node's layout, as <c>mimiSetLayout</c> set it and as it started: every field of <c>*layoutInfo</c> is filled, and its <c>mask</c> names them all but the grid's tracks, so the struct can be given back to <c>mimiSetLayout</c> as it is, or with a field changed. <c>gap</c> is the rows' gap. A grid's tracks are counted (<c>gridRowCount</c>, <c>gridColumnCount</c>) and their pointers NULL: <c>mimiGetGridTracks</c> gives them.
+    /// <para/>
+    /// <c>layoutInfo</c> points to a <c>MimiLayoutInfo</c>, its <c>type</c> set.
+    /// <para/>
+    /// Fails with <c>MIMI_ERROR_VALIDATION_FAILURE</c>, <c>MIMI_ERROR_HANDLE_INVALID</c>, <c>MIMI_ERROR_WRONG_THREAD</c>, <c>MIMI_ERROR_CALL_ORDER_INVALID</c>, <c>MIMI_ERROR_RUNTIME_FAILURE</c>.
+    /// </summary>
+    [LibraryImport(LibraryName, EntryPoint = "mimiGetLayout")]
+    [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
+    public static partial MimiResult mimiGetLayout(MimiNode node, MimiLayoutInfo* layoutInfo);
+
+    /// <summary>
+    /// A grid's tracks, by the two-call idiom: its rows' with <c>MIMI_LAYOUT_GRID_ROWS_BIT</c>, its columns' with <c>MIMI_LAYOUT_GRID_COLUMNS_BIT</c>, as <c>mimiSetLayout</c> takes them. None for a node that isn't a grid. A track of one size has it as both its least and its most.
+    /// <para/>
+    /// <c>trackCountOutput</c> is valid for a write; <c>tracks</c> holds <c>trackCapacityInput</c> tracks.
+    /// <para/>
+    /// Fails with <c>MIMI_ERROR_VALIDATION_FAILURE</c>, <c>MIMI_ERROR_HANDLE_INVALID</c>, <c>MIMI_ERROR_WRONG_THREAD</c>, <c>MIMI_ERROR_CALL_ORDER_INVALID</c>, <c>MIMI_ERROR_RUNTIME_FAILURE</c>, <c>MIMI_ERROR_SIZE_INSUFFICIENT</c>.
+    /// </summary>
+    [LibraryImport(LibraryName, EntryPoint = "mimiGetGridTracks")]
+    [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
+    public static partial MimiResult mimiGetGridTracks(
+        MimiNode node,
+        MimiLayoutFlags axis,
+        uint trackCapacityInput,
+        uint* trackCountOutput,
+        MimiTrack* tracks
+    );
+
+    /// <summary>
+    /// How many suggestions a field has, as <c>mimiSetSuggestions</c> set them: <c>mimiGetSuggestionTitle</c> and <c>mimiGetSuggestionDetail</c> read each.
+    /// <para/>
+    /// <c>suggestionCount</c> is valid for writes.
+    /// <para/>
+    /// Fails with <c>MIMI_ERROR_VALIDATION_FAILURE</c>, <c>MIMI_ERROR_HANDLE_INVALID</c>, <c>MIMI_ERROR_WRONG_THREAD</c>, <c>MIMI_ERROR_CALL_ORDER_INVALID</c>, <c>MIMI_ERROR_RUNTIME_FAILURE</c>.
+    /// </summary>
+    [LibraryImport(LibraryName, EntryPoint = "mimiGetSuggestionCount")]
+    [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
+    public static partial MimiResult mimiGetSuggestionCount(MimiNode node, uint* suggestionCount);
+
+    /// <summary>
+    /// The title of a field's suggestion <c>index</c>, by the two-call idiom (§8). <c>index</c> past the last is <c>VALIDATION_FAILURE</c>.
+    /// <para/>
+    /// <c>titleCountOutput</c> is valid for writes; <c>title</c> holds <c>titleCapacityInput</c> bytes.
+    /// <para/>
+    /// Fails with <c>MIMI_ERROR_VALIDATION_FAILURE</c>, <c>MIMI_ERROR_HANDLE_INVALID</c>, <c>MIMI_ERROR_WRONG_THREAD</c>, <c>MIMI_ERROR_CALL_ORDER_INVALID</c>, <c>MIMI_ERROR_RUNTIME_FAILURE</c>, <c>MIMI_ERROR_SIZE_INSUFFICIENT</c>.
+    /// </summary>
+    [LibraryImport(LibraryName, EntryPoint = "mimiGetSuggestionTitle")]
+    [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
+    public static partial MimiResult mimiGetSuggestionTitle(
+        MimiNode node,
+        uint index,
+        uint titleCapacityInput,
+        uint* titleCountOutput,
+        byte* title
+    );
+
+    /// <summary>
+    /// The detail of a field's suggestion <c>index</c>, by the two-call idiom (§8): a suggestion without one has an empty one. <c>index</c> past the last is <c>VALIDATION_FAILURE</c>.
+    /// <para/>
+    /// <c>detailCountOutput</c> is valid for writes; <c>detail</c> holds <c>detailCapacityInput</c> bytes.
+    /// <para/>
+    /// Fails with <c>MIMI_ERROR_VALIDATION_FAILURE</c>, <c>MIMI_ERROR_HANDLE_INVALID</c>, <c>MIMI_ERROR_WRONG_THREAD</c>, <c>MIMI_ERROR_CALL_ORDER_INVALID</c>, <c>MIMI_ERROR_RUNTIME_FAILURE</c>, <c>MIMI_ERROR_SIZE_INSUFFICIENT</c>.
+    /// </summary>
+    [LibraryImport(LibraryName, EntryPoint = "mimiGetSuggestionDetail")]
+    [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
+    public static partial MimiResult mimiGetSuggestionDetail(
+        MimiNode node,
+        uint index,
+        uint detailCapacityInput,
+        uint* detailCountOutput,
+        byte* detail
+    );
+
+    /// <summary>
+    /// The keys a node takes, as <c>mimiSetKeys</c> set them, by the two-call idiom.
+    /// <para/>
+    /// <c>keyCountOutput</c> is valid for a write; <c>keys</c> holds <c>keyCapacityInput</c> shortcuts.
+    /// <para/>
+    /// Fails with <c>MIMI_ERROR_VALIDATION_FAILURE</c>, <c>MIMI_ERROR_HANDLE_INVALID</c>, <c>MIMI_ERROR_WRONG_THREAD</c>, <c>MIMI_ERROR_CALL_ORDER_INVALID</c>, <c>MIMI_ERROR_RUNTIME_FAILURE</c>, <c>MIMI_ERROR_SIZE_INSUFFICIENT</c>.
+    /// </summary>
+    [LibraryImport(LibraryName, EntryPoint = "mimiGetKeys")]
+    [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
+    public static partial MimiResult mimiGetKeys(
+        MimiNode node,
+        uint keyCapacityInput,
+        uint* keyCountOutput,
+        MimiShortcut* keys
+    );
+
+    /// <summary>
+    /// The role <c>mimiSetA11yRole</c> gave a node: <c>MIMI_A11Y_ROLE_DEFAULT</c> for one that has its kind's own.
+    /// <para/>
+    /// <c>role</c> is valid for a write.
+    /// <para/>
+    /// Fails with <c>MIMI_ERROR_VALIDATION_FAILURE</c>, <c>MIMI_ERROR_HANDLE_INVALID</c>, <c>MIMI_ERROR_WRONG_THREAD</c>, <c>MIMI_ERROR_CALL_ORDER_INVALID</c>, <c>MIMI_ERROR_RUNTIME_FAILURE</c>.
+    /// </summary>
+    [LibraryImport(LibraryName, EntryPoint = "mimiGetA11yRole")]
+    [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
+    public static partial MimiResult mimiGetA11yRole(MimiNode node, MimiA11yRole* role);
+
+    /// <summary>
+    /// The node <c>mimiSetA11yLabelledBy</c> named as a node's label: <c>MIMI_NULL_HANDLE</c> for none, or once that node is gone.
+    /// <para/>
+    /// <c>label</c> is valid for a write.
+    /// <para/>
+    /// Fails with <c>MIMI_ERROR_VALIDATION_FAILURE</c>, <c>MIMI_ERROR_HANDLE_INVALID</c>, <c>MIMI_ERROR_WRONG_THREAD</c>, <c>MIMI_ERROR_CALL_ORDER_INVALID</c>, <c>MIMI_ERROR_RUNTIME_FAILURE</c>.
+    /// </summary>
+    [LibraryImport(LibraryName, EntryPoint = "mimiGetA11yLabelledBy")]
+    [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
+    public static partial MimiResult mimiGetA11yLabelledBy(MimiNode node, MimiNode* label);
+
+    /// <summary>
     /// Shows pixels from memory in an image; they're copied, so <c>pixels</c> and its data may go when this returns. A file is <c>MIMI_TEXT_PROPERTY_IMAGE_FILE</c>.
     /// <para/>
     /// <c>pixels</c> points to a valid <c>MimiImagePixels</c>, whose <c>data</c> holds <c>height</c> rows of <c>rowPitch</c> bytes (the last needs only <c>width * 4</c>).
@@ -589,6 +862,76 @@ public static unsafe partial class Mimi
     public static partial MimiResult mimiGetNodeKind(MimiNode node, MimiNodeKind* kind);
 
     /// <summary>
+    /// Adds an extension to those this library has, for the rest of the process: what a plug-in does as it's loaded, before the instance that enables it is made. From then on <c>mimiEnumerateInstanceExtensionProperties</c> lists it, an instance enables it by name, and <c>mimiGetInstanceProcAddr</c> gives that instance its functions. The strings and arrays are copied.
+    /// <para/>
+    /// It's refused if it was written against another major of the API or a newer minor than this library's (<c>MIMI_ERROR_API_VERSION_UNSUPPORTED</c>), and if its name or its number is another extension's here (<c>MIMI_ERROR_LIMIT_REACHED</c>): two that picked one unreserved number, or one plug-in loaded twice. A tag that starts with <c>X</c> goes with a number of the unreserved range, and no other does. Any thread may call it, with or without an instance.
+    /// <para/>
+    /// <c>registrationInfo</c> points to a valid <c>MimiExtensionRegistrationInfo</c>.
+    /// <para/>
+    /// Any thread may call it. Fails with <c>MIMI_ERROR_VALIDATION_FAILURE</c>, <c>MIMI_ERROR_API_VERSION_UNSUPPORTED</c>, <c>MIMI_ERROR_LIMIT_REACHED</c>, <c>MIMI_ERROR_RUNTIME_FAILURE</c>.
+    /// </summary>
+    [LibraryImport(LibraryName, EntryPoint = "mimiRegisterExtension")]
+    [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
+    public static partial MimiResult mimiRegisterExtension(
+        MimiExtensionRegistrationInfo* registrationInfo
+    );
+
+    /// <summary>
+    /// Whether <c>instance</c> enabled the extension named <c>extensionName</c>: what an extension's functions check before they do anything, as the library's own do. One this library doesn't have isn't enabled. Any thread may call it.
+    /// <para/>
+    /// <c>extensionName</c> is a NUL-terminated string; <c>enabled</c> is valid for a write.
+    /// <para/>
+    /// Any thread may call it. Fails with <c>MIMI_ERROR_VALIDATION_FAILURE</c>, <c>MIMI_ERROR_HANDLE_INVALID</c>, <c>MIMI_ERROR_RUNTIME_FAILURE</c>.
+    /// </summary>
+    [LibraryImport(LibraryName, EntryPoint = "mimiIsExtensionEnabled")]
+    [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
+    public static partial MimiResult mimiIsExtensionEnabled(
+        MimiInstance instance,
+        byte* extensionName,
+        MimiBool32* enabled
+    );
+
+    /// <summary>
+    /// Tells the instance's debug messenger a message, as the library tells it its own: how an extension's function says what was wrong with a call, or warns about one. <c>messageSeverity</c> is one severity; <c>callbackData</c> has the message's id (<c>"ACME-CreateChart-series"</c>), the function it's about and its words, the result the function returns (<c>MIMI_SUCCESS</c> for a warning) and the node it's about, if any, whose <c>nodeName</c> the library fills in. Without a messenger, warnings and errors go to stderr. Any thread may call it.
+    /// <para/>
+    /// <c>callbackData</c> points to a valid <c>MimiDebugMessengerCallbackData</c>.
+    /// <para/>
+    /// Any thread may call it. Fails with <c>MIMI_ERROR_VALIDATION_FAILURE</c>, <c>MIMI_ERROR_HANDLE_INVALID</c>, <c>MIMI_ERROR_RUNTIME_FAILURE</c>.
+    /// </summary>
+    [LibraryImport(LibraryName, EntryPoint = "mimiSubmitDebugMessage")]
+    [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
+    public static partial MimiResult mimiSubmitDebugMessage(
+        MimiInstance instance,
+        MimiDebugMessageSeverityFlags messageSeverity,
+        MimiDebugMessengerCallbackData* callbackData
+    );
+
+    /// <summary>
+    /// Sends an extension's own event to the app's callback, now: <c>event</c> is a struct of the extension's, its <c>type</c> in the extension's range, and it's the app's until the callback returns. One about a node (101 to 199 in the range) starts as <c>MimiEventDataNodeHeader</c> does, its listeners hear it first, and it's dropped if the node is gone: nothing follows a node's <c>NODE_DESTROYED</c>. A request's answer (200 to 299) goes with <c>mimiAnswerRequest</c> instead.
+    /// <para/>
+    /// <c>event</c> points to an event that starts with its <c>type</c> and <c>next</c>, and, if it's about a node, the node and its <c>userData</c>.
+    /// <para/>
+    /// Fails with <c>MIMI_ERROR_VALIDATION_FAILURE</c>, <c>MIMI_ERROR_HANDLE_INVALID</c>, <c>MIMI_ERROR_WRONG_THREAD</c>, <c>MIMI_ERROR_CALL_ORDER_INVALID</c>, <c>MIMI_ERROR_RUNTIME_FAILURE</c>.
+    /// </summary>
+    [LibraryImport(LibraryName, EntryPoint = "mimiEmitEvent")]
+    [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
+    public static partial MimiResult mimiEmitEvent(
+        MimiInstance instance,
+        MimiEventDataBaseHeader* @event
+    );
+
+    /// <summary>
+    /// Loads the plug-in at <c>path</c> and calls its <c>mimiExtensionMain</c>, which registers its extensions: before the instance that enables them is made. It stays loaded for the rest of the process, and loading it again does nothing. <c>MIMI_ERROR_FILE_ACCESS_ERROR</c>: the platform couldn't load it, or it has no <c>mimiExtensionMain</c>; <c>MIMI_ERROR_INITIALIZATION_FAILED</c>: its <c>mimiExtensionMain</c> failed. The library loads those in the folders of <c>MIMI_EXTENSION_PATH</c> itself (<c>mimiEnumerateInstanceExtensionProperties</c>). Any thread may call it, with or without an instance.
+    /// <para/>
+    /// <c>path</c> is a NUL-terminated path, and the library there is a plug-in for this API: its code runs.
+    /// <para/>
+    /// Any thread may call it. Fails with <c>MIMI_ERROR_VALIDATION_FAILURE</c>, <c>MIMI_ERROR_FILE_ACCESS_ERROR</c>, <c>MIMI_ERROR_INITIALIZATION_FAILED</c>, <c>MIMI_ERROR_RUNTIME_FAILURE</c>.
+    /// </summary>
+    [LibraryImport(LibraryName, EntryPoint = "mimiLoadExtensionLibrary")]
+    [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
+    public static partial MimiResult mimiLoadExtensionLibrary(byte* path);
+
+    /// <summary>
     /// Sets one of a node's texts.
     /// <para/>
     /// <c>value</c> is null or a NUL-terminated string.
@@ -1031,6 +1374,48 @@ public static unsafe partial class Mimi
     public static partial MimiResult mimiShowFatalError(byte* title, byte* message);
 
     /// <summary>
+    /// Makes a request for an extension's call, as the core's alerts and dialogs are (the app may cancel it, and exactly one answer comes): the extension gives <c>*request</c> to the app, and answers it with <c>mimiAnswerRequest</c> when it has what was asked for. If it's cancelled first, by the app (<c>mimiCancelRequest</c>), the end of <c>createInfo-&gt;node</c> or of the instance, the library calls <c>pfnCancelled</c>, then sends the answer itself: <c>answerSize</c> bytes, zero but for its header, whose outcome is <c>MIMI_REQUEST_OUTCOME_CANCELLED</c>. An answer the extension sends after that goes nowhere.
+    /// <para/>
+    /// <c>createInfo</c> points to a valid <c>MimiRequestCreateInfo</c>; <c>request</c> is valid for a write.
+    /// <para/>
+    /// Fails with <c>MIMI_ERROR_VALIDATION_FAILURE</c>, <c>MIMI_ERROR_HANDLE_INVALID</c>, <c>MIMI_ERROR_WRONG_THREAD</c>, <c>MIMI_ERROR_CALL_ORDER_INVALID</c>, <c>MIMI_ERROR_RUNTIME_FAILURE</c>.
+    /// </summary>
+    [LibraryImport(LibraryName, EntryPoint = "mimiCreateRequest")]
+    [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
+    public static partial MimiResult mimiCreateRequest(
+        MimiInstance instance,
+        MimiRequestCreateInfo* createInfo,
+        MimiRequest* request
+    );
+
+    /// <summary>
+    /// Answers a request <c>mimiCreateRequest</c> made: sends <c>answer</c>, an event of the extension's that starts as <c>MimiEventDataRequestHeader</c> does (its <c>type</c> the request's <c>answerType</c>, its <c>request</c> this one, the <c>userData</c> the request was made with, and how it ended), to the app's callback, now. It's the app's until the callback returns. After it the request's handle is gone. One already cancelled has had its answer, or is about to: this one goes nowhere, and the call succeeds.
+    /// <para/>
+    /// <c>answer</c> points to an event that starts as <c>MimiEventDataRequestHeader</c> does.
+    /// <para/>
+    /// Fails with <c>MIMI_ERROR_VALIDATION_FAILURE</c>, <c>MIMI_ERROR_HANDLE_INVALID</c>, <c>MIMI_ERROR_WRONG_THREAD</c>, <c>MIMI_ERROR_CALL_ORDER_INVALID</c>, <c>MIMI_ERROR_RUNTIME_FAILURE</c>.
+    /// </summary>
+    [LibraryImport(LibraryName, EntryPoint = "mimiAnswerRequest")]
+    [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
+    public static partial MimiResult mimiAnswerRequest(
+        MimiRequest request,
+        MimiEventDataBaseHeader* answer
+    );
+
+    /// <summary>
+    /// Sends a request's answer to <c>pfnListener</c>, and not to the app's callback: for a request that isn't the app's (a dialog or the clipboard an extension asks for), whose <c>userData</c> the app wouldn't know. Called once, with the answer the request's call names, as the app's callback would be; <c>userData</c> is the listener's, and the answer has the request's. Set it as the request is made: an answer never comes inside the call that makes it.
+    /// <para/>
+    /// Fails with <c>MIMI_ERROR_VALIDATION_FAILURE</c>, <c>MIMI_ERROR_HANDLE_INVALID</c>, <c>MIMI_ERROR_WRONG_THREAD</c>, <c>MIMI_ERROR_CALL_ORDER_INVALID</c>, <c>MIMI_ERROR_RUNTIME_FAILURE</c>.
+    /// </summary>
+    [LibraryImport(LibraryName, EntryPoint = "mimiSetRequestListener")]
+    [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
+    public static partial MimiResult mimiSetRequestListener(
+        MimiRequest request,
+        delegate* unmanaged[Cdecl]<MimiEventDataBaseHeader*, void*, void> pfnListener,
+        void* userData
+    );
+
+    /// <summary>
     /// Writes a result's name (<c>"MIMI_ERROR_HANDLE_INVALID"</c>) into <c>buffer</c>, which holds <c>MIMI_MAX_RESULT_STRING_SIZE</c> bytes. A code this library doesn't know is named <c>MIMI_UNKNOWN_SUCCESS_&lt;n&gt;</c> or <c>MIMI_UNKNOWN_FAILURE_&lt;n&gt;</c>. Any thread may call it.
     /// <para/>
     /// <c>buffer</c> is null or holds <c>MIMI_MAX_RESULT_STRING_SIZE</c> bytes.
@@ -1276,6 +1661,32 @@ public static unsafe partial class Mimi
     [LibraryImport(LibraryName, EntryPoint = "mimiPostEvent")]
     [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
     public static partial MimiResult mimiPostEvent(MimiInstance instance, void* userData);
+
+    /// <summary>
+    /// Calls <c>pfnCallback</c> with <c>userData</c> on the instance's thread, soon, in turn with what <c>mimiPostEvent</c> posts: the way back to it from other threads for what isn't the app's (an extension's own threads), whose post the app's callback shouldn't get. Any thread may call it, while the instance exists and its run hasn't ended; what's posted before the run ends is called before <c>mimiRunInstance</c> returns.
+    /// <para/>
+    /// Any thread may call it. Fails with <c>MIMI_ERROR_VALIDATION_FAILURE</c>, <c>MIMI_ERROR_HANDLE_INVALID</c>, <c>MIMI_ERROR_CALL_ORDER_INVALID</c>, <c>MIMI_ERROR_RUNTIME_FAILURE</c>.
+    /// </summary>
+    [LibraryImport(LibraryName, EntryPoint = "mimiPostCallback")]
+    [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
+    public static partial MimiResult mimiPostCallback(
+        MimiInstance instance,
+        delegate* unmanaged[Cdecl]<void*, void> pfnCallback,
+        void* userData
+    );
+
+    /// <summary>
+    /// Sends a timer's <c>MIMI_TYPE_EVENT_DATA_TIMER_FIRED</c> to <c>pfnListener</c> from now on, and no longer to the app's callback: for a timer that isn't the app's (an extension's), whose <c>userData</c> the app wouldn't know. <c>userData</c> is the listener's; the event has the timer's. It goes with the timer.
+    /// <para/>
+    /// Fails with <c>MIMI_ERROR_VALIDATION_FAILURE</c>, <c>MIMI_ERROR_HANDLE_INVALID</c>, <c>MIMI_ERROR_WRONG_THREAD</c>, <c>MIMI_ERROR_CALL_ORDER_INVALID</c>, <c>MIMI_ERROR_RUNTIME_FAILURE</c>.
+    /// </summary>
+    [LibraryImport(LibraryName, EntryPoint = "mimiSetTimerListener")]
+    [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
+    public static partial MimiResult mimiSetTimerListener(
+        MimiTimer timer,
+        delegate* unmanaged[Cdecl]<MimiEventDataBaseHeader*, void*, void> pfnListener,
+        void* userData
+    );
 
     /// <summary>
     /// Makes a tree: the platform's own tree control, which draws disclosures, indents the levels, and has the app build each row (with <c>pfnBuildRow</c>) only as it shows it. Its rows are <c>mimiSetTreeRoots</c>' and <c>mimiSetTreeChildren</c>'s; every row starts closed.

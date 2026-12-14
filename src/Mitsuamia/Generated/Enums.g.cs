@@ -1224,6 +1224,15 @@ public enum ScrollViewCreateFlags : ulong
 }
 
 /// <summary>
+/// <c>MimiExtensionRegistrationInfo</c>'s flags: none yet.
+/// </summary>
+[Flags]
+public enum ExtensionRegistrationFlags : ulong
+{
+    None = 0,
+}
+
+/// <summary>
 /// The modifiers a shortcut holds down: a new modifier is a new bit.
 /// </summary>
 [Flags]
@@ -1303,6 +1312,15 @@ public enum TrashFlags : ulong
 /// </summary>
 [Flags]
 public enum NotificationFlags : ulong
+{
+    None = 0,
+}
+
+/// <summary>
+/// <c>MimiRequestCreateInfo</c>'s flags: none yet.
+/// </summary>
+[Flags]
+public enum RequestCreateFlags : ulong
 {
     None = 0,
 }
