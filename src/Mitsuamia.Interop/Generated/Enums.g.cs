@@ -1770,7 +1770,7 @@ public enum MimiInstanceCreateFlags : ulong
     MIMI_INSTANCE_CREATE_RUNS_WITHOUT_WINDOWS_BIT = 0x2,
 
     /// <summary>
-    /// The host owns the loop: the platform starts as the instance is made, and the host's loop turns it, the platform's own (a GTK, Qt or AppKit app hosting the windows) or its code through <c>mimiPumpEvents</c>. <c>mimiRunInstance</c> isn't called. Not with <c>MIMI_INSTANCE_CREATE_SINGLE_INSTANCE_BIT</c>: the host's app is the instance.
+    /// The host owns the loop: the platform starts as the instance is made, and the host's loop turns it, the platform's own (a GTK, Qt or AppKit app hosting the windows) or its code through <c>mimiPumpEvents</c>. <c>mimiRunInstance</c> isn't called. Not with <c>MIMI_INSTANCE_CREATE_SINGLE_INSTANCE_BIT</c>: the host's app is the instance. As a run does, it ends when its last window goes, and at once if it has none when <c>INSTANCE_READY</c>'s callback returns: a host that makes its windows later, or only shows dialogs or a tray, adds <c>MIMI_INSTANCE_CREATE_RUNS_WITHOUT_WINDOWS_BIT</c> and ends it with <c>mimiRequestExit</c> or <c>mimiDestroyInstance</c>.
     /// </summary>
     MIMI_INSTANCE_CREATE_EMBEDDED_BIT = 0x4,
 }
