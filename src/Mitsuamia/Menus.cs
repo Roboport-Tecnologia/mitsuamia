@@ -251,6 +251,15 @@ public sealed record TrayIcon(string Title, IReadOnlyList<MenuEntry> Menu)
 {
     public string? IconName { get; init; }
     public string? IconFile { get; init; }
+
+    /// <summary>The icon's file in memory (a PNG), for one the app carries.</summary>
+    public ReadOnlyMemory<byte> IconData { get; init; }
+
+    /// <summary>The icon to show while the system is dark, as a file or in memory;
+    /// none: <see cref="IconFile"/> or <see cref="IconData"/> there too.</summary>
+    public string? DarkIconFile { get; init; }
+    public ReadOnlyMemory<byte> DarkIconData { get; init; }
+
     public string? ToolTip { get; init; }
 }
 
@@ -275,6 +284,11 @@ public static unsafe partial class Tray
                     title = arena.String(icon.Title),
                     iconName = arena.String(icon.IconName),
                     iconFile = arena.String(icon.IconFile),
+                    iconDataSize = (uint)icon.IconData.Length,
+                    iconData = Bytes(arena, icon.IconData.Span),
+                    darkIconFile = arena.String(icon.DarkIconFile),
+                    darkIconDataSize = (uint)icon.DarkIconData.Length,
+                    darkIconData = Bytes(arena, icon.DarkIconData.Span),
                     tooltip = arena.String(icon.ToolTip),
                     itemCount = count,
                     items = (MimiMenuItem*)items,
@@ -284,6 +298,16 @@ public static unsafe partial class Tray
             "mimiSetTray"
         );
         Menus.SetGlobal(null, MimiMenuTarget.MIMI_MENU_TARGET_TRAY, actions);
+    }
+
+    /// <summary>A copy of the bytes for the call; none: null.</summary>
+    private static byte* Bytes(Arena arena, ReadOnlySpan<byte> bytes)
+    {
+        if (bytes.IsEmpty)
+            return null;
+        var copy = arena.Array<byte>(bytes.Length);
+        bytes.CopyTo(new Span<byte>(copy, bytes.Length));
+        return copy;
     }
 
     /// <summary>Whether the platform shows the tray icon: some desktops have no tray.</summary>

@@ -139,6 +139,32 @@ public static unsafe partial class Mimi
     );
 
     /// <summary>
+    /// Calls <c>pfnListener</c> with each of the instance's events that's about no node (a notification clicked, the app launched again, its language changed), before the app's callback, which hears them too: for a plug-in, whose views hear what the app hears. Events a listener takes in the app's place (a request's answer, a timer's, the app's menus' choices with <c>mimiSetMenuListener</c>) aren't these. <c>userData</c> is the listener's; <c>mimiRemoveInstanceListener</c> takes it away.
+    /// <para/>
+    /// Fails with <c>MIMI_ERROR_VALIDATION_FAILURE</c>, <c>MIMI_ERROR_HANDLE_INVALID</c>, <c>MIMI_ERROR_WRONG_THREAD</c>, <c>MIMI_ERROR_CALL_ORDER_INVALID</c>, <c>MIMI_ERROR_RUNTIME_FAILURE</c>.
+    /// </summary>
+    [LibraryImport(LibraryName, EntryPoint = "mimiAddInstanceListener")]
+    [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
+    public static partial MimiResult mimiAddInstanceListener(
+        MimiInstance instance,
+        delegate* unmanaged[Cdecl]<MimiEventDataBaseHeader*, void*, void> pfnListener,
+        void* userData
+    );
+
+    /// <summary>
+    /// Takes away an instance listener <c>mimiAddInstanceListener</c> added, by its function and <c>userData</c>; added twice, once. One that isn't there changes nothing.
+    /// <para/>
+    /// Fails with <c>MIMI_ERROR_VALIDATION_FAILURE</c>, <c>MIMI_ERROR_HANDLE_INVALID</c>, <c>MIMI_ERROR_WRONG_THREAD</c>, <c>MIMI_ERROR_CALL_ORDER_INVALID</c>, <c>MIMI_ERROR_RUNTIME_FAILURE</c>.
+    /// </summary>
+    [LibraryImport(LibraryName, EntryPoint = "mimiRemoveInstanceListener")]
+    [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
+    public static partial MimiResult mimiRemoveInstanceListener(
+        MimiInstance instance,
+        delegate* unmanaged[Cdecl]<MimiEventDataBaseHeader*, void*, void> pfnListener,
+        void* userData
+    );
+
+    /// <summary>
     /// Calls <c>pfnListener</c> with each event about <c>node</c> from now on, before the app's callback gets it, <c>MIMI_TYPE_EVENT_DATA_NODE_DESTROYED</c> last: for extensions, whose controls are made of nodes the app hears from too. <c>userData</c> is the listener's own; the node's stays the app's. A node has as many listeners as were added, called in that order, and they go with it: there's no removing one. A listener hears an event; it can't keep it from the app.
     /// <para/>
     /// Fails with <c>MIMI_ERROR_VALIDATION_FAILURE</c>, <c>MIMI_ERROR_HANDLE_INVALID</c>, <c>MIMI_ERROR_WRONG_THREAD</c>, <c>MIMI_ERROR_CALL_ORDER_INVALID</c>, <c>MIMI_ERROR_RUNTIME_FAILURE</c>.

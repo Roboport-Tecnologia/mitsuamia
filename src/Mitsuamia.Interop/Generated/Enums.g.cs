@@ -125,6 +125,31 @@ public enum MimiLengthUnit
     /// A fraction of a grid's free space: grid tracks only.
     /// </summary>
     MIMI_LENGTH_UNIT_FR = 7,
+
+    /// <summary>
+    /// A percentage of the window's content's width.
+    /// </summary>
+    MIMI_LENGTH_UNIT_VW = 8,
+
+    /// <summary>
+    /// A percentage of the window's content's height.
+    /// </summary>
+    MIMI_LENGTH_UNIT_VH = 9,
+
+    /// <summary>
+    /// A percentage of the window's content's smaller side.
+    /// </summary>
+    MIMI_LENGTH_UNIT_VMIN = 10,
+
+    /// <summary>
+    /// A percentage of the window's content's larger side.
+    /// </summary>
+    MIMI_LENGTH_UNIT_VMAX = 11,
+
+    /// <summary>
+    /// Its content's least size: grid tracks only, as both a track's least and its most.
+    /// </summary>
+    MIMI_LENGTH_UNIT_MIN_CONTENT = 12,
 }
 
 /// <summary>
@@ -196,6 +221,27 @@ public enum MimiJustify
     MIMI_JUSTIFY_SPACE_BETWEEN = 5,
     MIMI_JUSTIFY_SPACE_AROUND = 6,
     MIMI_JUSTIFY_SPACE_EVENLY = 7,
+}
+
+/// <summary>
+/// How a container lays out its children.
+/// </summary>
+public enum MimiDisplay
+{
+    /// <summary>
+    /// In a row or a column (<c>direction</c>).
+    /// </summary>
+    MIMI_DISPLAY_FLEX = 0,
+
+    /// <summary>
+    /// In a grid's tracks (<c>gridRows</c>, <c>gridColumns</c>).
+    /// </summary>
+    MIMI_DISPLAY_GRID = 1,
+
+    /// <summary>
+    /// One below the other, each as wide as the container, as a page's paragraphs.
+    /// </summary>
+    MIMI_DISPLAY_BLOCK = 2,
 }
 
 /// <summary>
@@ -794,6 +840,11 @@ public enum MimiEnumProperty
     /// A GPU surface's cursor: <c>MimiCursor</c>. An image of the app's is <c>mimiSetCursorImage</c>'s.
     /// </summary>
     MIMI_ENUM_PROPERTY_CURSOR = 18,
+
+    /// <summary>
+    /// Which way a scroll view scrolls: <c>MimiScrollAxes</c>, as it was made (<c>mimiCreateScrollView</c>) or set since.
+    /// </summary>
+    MIMI_ENUM_PROPERTY_SCROLL_AXES = 19,
 }
 
 /// <summary>
@@ -1550,6 +1601,11 @@ public enum MimiSortOrder
 {
     MIMI_SORT_ORDER_ASCENDING = 0,
     MIMI_SORT_ORDER_DESCENDING = 1,
+
+    /// <summary>
+    /// Unsorted, as a table starts: <c>mimiSetTableSort</c>'s column is passed over.
+    /// </summary>
+    MIMI_SORT_ORDER_NONE = 2,
 }
 
 /// <summary>
@@ -1862,6 +1918,16 @@ public enum MimiLayoutFlags : ulong
     /// <c>justifySelf</c>: where a grid's child sits across its cell.
     /// </summary>
     MIMI_LAYOUT_JUSTIFY_SELF_BIT = 0x4000000,
+
+    /// <summary>
+    /// <c>display</c>: a flex box, a grid or a block.
+    /// </summary>
+    MIMI_LAYOUT_DISPLAY_BIT = 0x8000000,
+
+    /// <summary>
+    /// <c>alignContent</c>: where a wrapped flex box's lines go across it.
+    /// </summary>
+    MIMI_LAYOUT_ALIGN_CONTENT_BIT = 0x10000000,
 }
 
 /// <summary>

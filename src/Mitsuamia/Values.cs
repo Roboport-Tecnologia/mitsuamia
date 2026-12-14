@@ -12,6 +12,23 @@ public readonly record struct Length(LengthUnit Unit, float Value)
     /// <summary>As long as its content at its widest.</summary>
     public static Length MaxContent => new(LengthUnit.MaxContent, 0);
 
+    /// <summary>As short as its content can be (its longest word, for text): a grid
+    /// track's only, as both its least and its most.</summary>
+    public static Length MinContent => new(LengthUnit.MinContent, 0);
+
+    /// <summary>A percentage of its window's content: its width, its height, the
+    /// shorter of the two, the longer.</summary>
+    public static Length Vw(float percent) => new(LengthUnit.Vw, percent);
+
+    /// <inheritdoc cref="Vw"/>
+    public static Length Vh(float percent) => new(LengthUnit.Vh, percent);
+
+    /// <inheritdoc cref="Vw"/>
+    public static Length Vmin(float percent) => new(LengthUnit.Vmin, percent);
+
+    /// <inheritdoc cref="Vw"/>
+    public static Length Vmax(float percent) => new(LengthUnit.Vmax, percent);
+
     public static Length Points(float points) => new(LengthUnit.Points, points);
 
     public static Length Percent(float percent) => new(LengthUnit.Percent, percent);
@@ -46,6 +63,12 @@ public readonly record struct Length(LengthUnit Unit, float Value)
             LengthUnit.Spacing => ((Spacing)(int)Value).ToString(),
             LengthUnit.Percent => $"{Value}%",
             LengthUnit.Fr => $"{Value}fr",
+            LengthUnit.MaxContent => "max-content",
+            LengthUnit.MinContent => "min-content",
+            LengthUnit.Vw => $"{Value}vw",
+            LengthUnit.Vh => $"{Value}vh",
+            LengthUnit.Vmin => $"{Value}vmin",
+            LengthUnit.Vmax => $"{Value}vmax",
             _ => $"{Value}{Unit}",
         };
 }

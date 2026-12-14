@@ -1219,6 +1219,11 @@ public unsafe partial struct MimiEventDataReopened
     /// Paths in the platform's own encoding, not necessarily UTF-8: on Unix their bytes, on Windows WTF-8.
     /// </summary>
     public byte** files;
+
+    /// <summary>
+    /// The folder the new launch was started in, which relative files and arguments are from; NULL where the platform doesn't say.
+    /// </summary>
+    public byte* workingDirectory;
 }
 
 /// <summary>
@@ -1543,6 +1548,16 @@ public unsafe partial struct MimiLayoutInfo
     /// In a grid's cell, where it sits along the row (<c>alignSelf</c> is along the column).
     /// </summary>
     public MimiAlign justifySelf;
+
+    /// <summary>
+    /// How it lays out its children. Setting a grid's tracks makes it a grid too, and none left a flex box again.
+    /// </summary>
+    public MimiDisplay display;
+
+    /// <summary>
+    /// Where a wrapped flex box's lines go across it, and the room between them.
+    /// </summary>
+    public MimiJustify alignContent;
 }
 
 /// <summary>
@@ -1670,6 +1685,19 @@ public unsafe partial struct MimiTrayInfo
     public byte* tooltip;
     public uint itemCount;
     public MimiMenuItem* items;
+
+    /// <summary>
+    /// The bytes of an image file (PNG everywhere, others where the platform reads them), as the app embeds it, for <c>iconFile</c>'s place.
+    /// </summary>
+    public uint iconDataSize;
+    public byte* iconData;
+
+    /// <summary>
+    /// An image for dark backgrounds, where the platform wants one (a file); <c>darkIconData</c> its bytes. Neither: the icon above everywhere.
+    /// </summary>
+    public byte* darkIconFile;
+    public uint darkIconDataSize;
+    public byte* darkIconData;
 }
 
 /// <summary>

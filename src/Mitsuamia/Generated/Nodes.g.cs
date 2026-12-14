@@ -7664,6 +7664,33 @@ public unsafe partial class ScrollView : Node, IEnumerable<Node>
     );
 
     /// <summary>
+    /// Which way a scroll view scrolls: <c>MimiScrollAxes</c>, as it was made (<c>mimiCreateScrollView</c>) or set since.
+    /// <para/>
+    /// <c>MIMI_ENUM_PROPERTY_SCROLL_AXES</c>.
+    /// </summary>
+    public ScrollAxes ScrollAxes
+    {
+        get => _scrollAxes;
+        set
+        {
+            if (_scrollAxesKnown && EqualityComparer<ScrollAxes>.Default.Equals(_scrollAxes, value))
+                return;
+            SetEnum(MimiEnumProperty.MIMI_ENUM_PROPERTY_SCROLL_AXES, (int)value);
+            _scrollAxesKnown = true;
+            Set(ref _scrollAxes, value);
+        }
+    }
+    private ScrollAxes _scrollAxes = ScrollAxes.Vertical;
+    private bool _scrollAxesKnown = true;
+
+    /// <summary><see cref="ScrollAxes"/>, to bind.</summary>
+    public static readonly NodeProperty<ScrollView, ScrollAxes> ScrollAxesProperty = new(
+        nameof(ScrollAxes),
+        static n => n.ScrollAxes,
+        static (n, v) => n.ScrollAxes = v
+    );
+
+    /// <summary>
     /// The node took the keyboard focus, or lost it.
     /// <para/>
     /// Its handlers take <c>focused</c>.

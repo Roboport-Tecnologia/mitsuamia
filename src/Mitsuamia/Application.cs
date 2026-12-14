@@ -112,8 +112,10 @@ public static unsafe class Application
     public static event Action<Exception>? UnhandledException;
 
     /// <summary>The app was opened again while running (a second launch, the Dock's
-    /// icon): with the arguments and files it was opened with.</summary>
-    public static event Action<IReadOnlyList<string>, IReadOnlyList<string>>? Reopened;
+    /// icon): with the arguments and files it was opened with, and the folder the
+    /// launch started in, which relative ones are from (null where the platform
+    /// doesn't say).</summary>
+    public static event Action<IReadOnlyList<string>, IReadOnlyList<string>, string?>? Reopened;
 
     /// <summary>The user clicked a notification the app showed: its id.</summary>
     public static event Action<string>? NotificationActivated;
@@ -535,7 +537,8 @@ public static unsafe class Application
                 var r = (MimiEventDataReopened*)e;
                 Reopened?.Invoke(
                     Utf8.Read(r->arguments, r->argumentCount),
-                    Utf8.ReadPaths(r->files, r->fileCount)
+                    Utf8.ReadPaths(r->files, r->fileCount),
+                    r->workingDirectory is null ? null : Utf8.ReadPath(r->workingDirectory)
                 );
                 break;
             }

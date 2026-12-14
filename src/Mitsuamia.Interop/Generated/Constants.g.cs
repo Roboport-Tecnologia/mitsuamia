@@ -73,6 +73,12 @@ public static partial class Mimi
     public const MimiLengthUnit MIMI_LENGTH_UNIT_MAX_CONTENT =
         MimiLengthUnit.MIMI_LENGTH_UNIT_MAX_CONTENT;
     public const MimiLengthUnit MIMI_LENGTH_UNIT_FR = MimiLengthUnit.MIMI_LENGTH_UNIT_FR;
+    public const MimiLengthUnit MIMI_LENGTH_UNIT_VW = MimiLengthUnit.MIMI_LENGTH_UNIT_VW;
+    public const MimiLengthUnit MIMI_LENGTH_UNIT_VH = MimiLengthUnit.MIMI_LENGTH_UNIT_VH;
+    public const MimiLengthUnit MIMI_LENGTH_UNIT_VMIN = MimiLengthUnit.MIMI_LENGTH_UNIT_VMIN;
+    public const MimiLengthUnit MIMI_LENGTH_UNIT_VMAX = MimiLengthUnit.MIMI_LENGTH_UNIT_VMAX;
+    public const MimiLengthUnit MIMI_LENGTH_UNIT_MIN_CONTENT =
+        MimiLengthUnit.MIMI_LENGTH_UNIT_MIN_CONTENT;
     public const MimiSpacing MIMI_SPACING_NONE = MimiSpacing.MIMI_SPACING_NONE;
     public const MimiSpacing MIMI_SPACING_XS = MimiSpacing.MIMI_SPACING_XS;
     public const MimiSpacing MIMI_SPACING_SM = MimiSpacing.MIMI_SPACING_SM;
@@ -102,6 +108,9 @@ public static partial class Mimi
     public const MimiJustify MIMI_JUSTIFY_SPACE_BETWEEN = MimiJustify.MIMI_JUSTIFY_SPACE_BETWEEN;
     public const MimiJustify MIMI_JUSTIFY_SPACE_AROUND = MimiJustify.MIMI_JUSTIFY_SPACE_AROUND;
     public const MimiJustify MIMI_JUSTIFY_SPACE_EVENLY = MimiJustify.MIMI_JUSTIFY_SPACE_EVENLY;
+    public const MimiDisplay MIMI_DISPLAY_FLEX = MimiDisplay.MIMI_DISPLAY_FLEX;
+    public const MimiDisplay MIMI_DISPLAY_GRID = MimiDisplay.MIMI_DISPLAY_GRID;
+    public const MimiDisplay MIMI_DISPLAY_BLOCK = MimiDisplay.MIMI_DISPLAY_BLOCK;
     public const MimiPosition MIMI_POSITION_RELATIVE = MimiPosition.MIMI_POSITION_RELATIVE;
     public const MimiPosition MIMI_POSITION_ABSOLUTE = MimiPosition.MIMI_POSITION_ABSOLUTE;
     public const MimiMenuItemKind MIMI_MENU_ITEM_KIND_ITEM =
@@ -332,6 +341,8 @@ public static partial class Mimi
         MimiEnumProperty.MIMI_ENUM_PROPERTY_PLACEMENT;
     public const MimiEnumProperty MIMI_ENUM_PROPERTY_CURSOR =
         MimiEnumProperty.MIMI_ENUM_PROPERTY_CURSOR;
+    public const MimiEnumProperty MIMI_ENUM_PROPERTY_SCROLL_AXES =
+        MimiEnumProperty.MIMI_ENUM_PROPERTY_SCROLL_AXES;
     public const MimiTextStyle MIMI_TEXT_STYLE_BODY = MimiTextStyle.MIMI_TEXT_STYLE_BODY;
     public const MimiTextStyle MIMI_TEXT_STYLE_LARGE_TITLE =
         MimiTextStyle.MIMI_TEXT_STYLE_LARGE_TITLE;
@@ -729,6 +740,7 @@ public static partial class Mimi
     public const MimiSortOrder MIMI_SORT_ORDER_ASCENDING = MimiSortOrder.MIMI_SORT_ORDER_ASCENDING;
     public const MimiSortOrder MIMI_SORT_ORDER_DESCENDING =
         MimiSortOrder.MIMI_SORT_ORDER_DESCENDING;
+    public const MimiSortOrder MIMI_SORT_ORDER_NONE = MimiSortOrder.MIMI_SORT_ORDER_NONE;
     public const MimiStructureType MIMI_TYPE_UNKNOWN = MimiStructureType.MIMI_TYPE_UNKNOWN;
     public const MimiStructureType MIMI_TYPE_INSTANCE_CREATE_INFO =
         MimiStructureType.MIMI_TYPE_INSTANCE_CREATE_INFO;
@@ -1019,6 +1031,9 @@ public static partial class Mimi
         MimiLayoutFlags.MIMI_LAYOUT_ASPECT_RATIO_BIT;
     public const MimiLayoutFlags MIMI_LAYOUT_JUSTIFY_SELF_BIT =
         MimiLayoutFlags.MIMI_LAYOUT_JUSTIFY_SELF_BIT;
+    public const MimiLayoutFlags MIMI_LAYOUT_DISPLAY_BIT = MimiLayoutFlags.MIMI_LAYOUT_DISPLAY_BIT;
+    public const MimiLayoutFlags MIMI_LAYOUT_ALIGN_CONTENT_BIT =
+        MimiLayoutFlags.MIMI_LAYOUT_ALIGN_CONTENT_BIT;
     public const MimiFileDropFlags MIMI_FILE_DROP_FOLDERS_BIT =
         MimiFileDropFlags.MIMI_FILE_DROP_FOLDERS_BIT;
     public const MimiFileDropFlags MIMI_FILE_DROP_ANY_FILE_BIT =

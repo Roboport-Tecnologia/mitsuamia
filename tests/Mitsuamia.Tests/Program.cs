@@ -154,6 +154,32 @@ static partial class Tests
             return Task.CompletedTask;
         });
 
+        yield return ("a node lays out as a grid, a block, or a flex box", () =>
+        {
+            var box = new Container(new TextBlock("a"), new TextBlock("b"))
+            {
+                Display = Display.Block,
+                AlignContent = Justify.Center,
+                Width = Length.Vw(50),
+            };
+            var grid = new Container(new TextBlock("a")) { GridColumns = [Length.MinContent] };
+            window.Content = new Column(box, grid);
+            Expect.Equal(Display.Block, box.Display);
+            Expect.Equal("50vw", box.Width.ToString());
+            return Task.CompletedTask;
+        });
+
+        yield return ("a scroll view's axes change after it's made", () =>
+        {
+            var scroll = new ScrollView(new TextBlock("wide"))
+            {
+                ScrollAxes = ScrollAxes.Horizontal,
+            };
+            window.Content = scroll;
+            Expect.Equal(ScrollAxes.Horizontal, scroll.ScrollAxes);
+            return Task.CompletedTask;
+        });
+
         yield return ("a row or a column can run the other way", () =>
         {
             var row = new Row(new TextBlock("first"), new TextBlock("last"))
@@ -899,6 +925,8 @@ static partial class Tests
             Expect.Equal<(int, SortOrder)?>(null, table.Sort);
             table.SetSort(0, SortOrder.Descending);
             Expect.Equal<(int, SortOrder)?>((0, SortOrder.Descending), table.Sort);
+            table.ClearSort();
+            Expect.Equal<(int, SortOrder)?>(null, table.Sort);
             return Task.CompletedTask;
         });
 

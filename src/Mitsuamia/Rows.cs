@@ -561,6 +561,10 @@ public sealed unsafe class TableView<T> : TableView, RowViews.IRowView
     public void SetSort(int column, SortOrder order) =>
         Check(Mimi.mimiSetTableSort(Handle, (uint)column, (MimiSortOrder)order));
 
+    /// <summary>Shows it unsorted again.</summary>
+    public void ClearSort() =>
+        Check(Mimi.mimiSetTableSort(Handle, 0, MimiSortOrder.MIMI_SORT_ORDER_NONE));
+
     /// <summary>The column it shows sorted by, and which way, as the app or the user
     /// last left it; null while it's shown unsorted.</summary>
     public (int Column, SortOrder Order)? Sort

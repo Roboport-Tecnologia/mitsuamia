@@ -680,6 +680,56 @@ public abstract unsafe partial class Node
         }
     }
 
+    /// <summary>
+    /// How it lays out its children. Setting a grid's tracks makes it a grid too, and none left a flex box again.
+    /// <para/>
+    /// <c>MimiLayoutInfo.display</c>.
+    /// </summary>
+    public Display Display
+    {
+        get => (Display)_layout.display;
+        set
+        {
+            var old = _layout.display;
+            _layout.display = (MimiDisplay)value;
+            try
+            {
+                SetLayout(MimiLayoutFlags.MIMI_LAYOUT_DISPLAY_BIT);
+            }
+            catch
+            {
+                _layout.display = old;
+                throw;
+            }
+            Changed(nameof(Display));
+        }
+    }
+
+    /// <summary>
+    /// Where a wrapped flex box's lines go across it, and the room between them.
+    /// <para/>
+    /// <c>MimiLayoutInfo.alignContent</c>.
+    /// </summary>
+    public Justify AlignContent
+    {
+        get => (Justify)_layout.alignContent;
+        set
+        {
+            var old = _layout.alignContent;
+            _layout.alignContent = (MimiJustify)value;
+            try
+            {
+                SetLayout(MimiLayoutFlags.MIMI_LAYOUT_ALIGN_CONTENT_BIT);
+            }
+            catch
+            {
+                _layout.alignContent = old;
+                throw;
+            }
+            Changed(nameof(AlignContent));
+        }
+    }
+
     /// <summary>The layout every node starts at, before any set.</summary>
     private static MimiLayoutInfo LayoutDefaults() =>
         new()
@@ -728,6 +778,8 @@ public abstract unsafe partial class Node
             gridColumn = new() { start = 0, span = 0 },
             aspectRatio = 0,
             justifySelf = MimiAlign.MIMI_ALIGN_AUTO,
+            display = MimiDisplay.MIMI_DISPLAY_FLEX,
+            alignContent = MimiJustify.MIMI_JUSTIFY_AUTO,
         };
 
     private void SetLayout(MimiLayoutFlags bit)

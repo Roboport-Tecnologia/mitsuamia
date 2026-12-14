@@ -125,6 +125,31 @@ public enum LengthUnit
     /// A fraction of a grid's free space: grid tracks only.
     /// </summary>
     Fr = 7,
+
+    /// <summary>
+    /// A percentage of the window's content's width.
+    /// </summary>
+    Vw = 8,
+
+    /// <summary>
+    /// A percentage of the window's content's height.
+    /// </summary>
+    Vh = 9,
+
+    /// <summary>
+    /// A percentage of the window's content's smaller side.
+    /// </summary>
+    Vmin = 10,
+
+    /// <summary>
+    /// A percentage of the window's content's larger side.
+    /// </summary>
+    Vmax = 11,
+
+    /// <summary>
+    /// Its content's least size: grid tracks only, as both a track's least and its most.
+    /// </summary>
+    MinContent = 12,
 }
 
 /// <summary>
@@ -196,6 +221,27 @@ public enum Justify
     SpaceBetween = 5,
     SpaceAround = 6,
     SpaceEvenly = 7,
+}
+
+/// <summary>
+/// How a container lays out its children.
+/// </summary>
+public enum Display
+{
+    /// <summary>
+    /// In a row or a column (<c>direction</c>).
+    /// </summary>
+    Flex = 0,
+
+    /// <summary>
+    /// In a grid's tracks (<c>gridRows</c>, <c>gridColumns</c>).
+    /// </summary>
+    Grid = 1,
+
+    /// <summary>
+    /// One below the other, each as wide as the container, as a page's paragraphs.
+    /// </summary>
+    Block = 2,
 }
 
 /// <summary>
@@ -995,6 +1041,11 @@ public enum SortOrder
 {
     Ascending = 0,
     Descending = 1,
+
+    /// <summary>
+    /// Unsorted, as a table starts: <c>mimiSetTableSort</c>'s column is passed over.
+    /// </summary>
+    None = 2,
 }
 
 /// <summary>
@@ -1189,6 +1240,16 @@ public enum LayoutFlags : ulong
     /// <c>justifySelf</c>: where a grid's child sits across its cell.
     /// </summary>
     JustifySelf = 0x4000000,
+
+    /// <summary>
+    /// <c>display</c>: a flex box, a grid or a block.
+    /// </summary>
+    Display = 0x8000000,
+
+    /// <summary>
+    /// <c>alignContent</c>: where a wrapped flex box's lines go across it.
+    /// </summary>
+    AlignContent = 0x10000000,
 }
 
 /// <summary>
