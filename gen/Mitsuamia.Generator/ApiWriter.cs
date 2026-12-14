@@ -114,7 +114,6 @@ internal sealed partial class ApiWriter(Registry registry)
         string Value,
         string Name,
         string Type,
-        string? Default,
         string[] Kinds,
         string? Enum,
         string? Comment,
@@ -123,17 +122,6 @@ internal sealed partial class ApiWriter(Registry registry)
     {
         /// <summary>A path, in the platform's encoding (<c>path=</c>).</summary>
         public bool Path { get; init; }
-
-        /// <summary>The type's own empty value: what a getter reads while the value is
-        /// the platform's (a null <see cref="Default"/>).</summary>
-        public string Fallback { get; init; } = "default";
-
-        /// <summary>Kinds whose default differs (<c>defaults=</c>): null where it's the platform's.</summary>
-        public Dictionary<string, string?> KindDefaults { get; init; } = [];
-
-        /// <summary>The value before any set on a kind: null when the platform picks it.</summary>
-        public string? DefaultFor(string kind) =>
-            KindDefaults.TryGetValue(kind, out var d) ? d : Default;
     }
 
     private sealed record Event(
@@ -199,15 +187,15 @@ internal sealed partial class ApiWriter(Registry registry)
             enablers[by] = EventName(s);
 
         foreach (
-            var (family, enumName, type, fallback) in new[]
+            var (family, enumName, type) in new[]
             {
-                ("TEXT", "MimiTextProperty", "string", "\"\""),
-                ("BOOL", "MimiBoolProperty", "bool", "false"),
-                ("NUMBER", "MimiNumberProperty", "double", "0"),
-                ("ENUM", "MimiEnumProperty", "", ""),
-                ("COLOR", "MimiColorProperty", "Color", "default"),
-                ("STRINGS", "MimiStringsProperty", "IReadOnlyList<string>", "[]"),
-                ("INDEX", "MimiIndexProperty", "int", "0"),
+                ("TEXT", "MimiTextProperty", "string"),
+                ("BOOL", "MimiBoolProperty", "bool"),
+                ("NUMBER", "MimiNumberProperty", "double"),
+                ("ENUM", "MimiEnumProperty", ""),
+                ("COLOR", "MimiColorProperty", "Color"),
+                ("STRINGS", "MimiStringsProperty", "IReadOnlyList<string>"),
+                ("INDEX", "MimiIndexProperty", "int"),
             }
         )
         {
@@ -217,17 +205,12 @@ internal sealed partial class ApiWriter(Registry registry)
                 var name = PropertyNames.GetValueOrDefault($"{family}.{bare}")
                     ?? (family == "BOOL" ? BoolName(bare) : Names.Pascal(bare));
                 var propType = family == "ENUM" ? EnumName(v.Attr("enum")!) : type;
-                var kindDefaults = (v.Attr("defaults") ?? "")
-                    .Split(' ', StringSplitOptions.RemoveEmptyEntries)
-                    .Select(d => d.Split('=', 2))
-                    .ToDictionary(d => d[0], d => DefaultValue(family, v, d[1]));
                 _props.Add(
                     new Prop(
                         family,
                         v.Name,
                         name,
                         propType,
-                        DefaultValue(family, v, v.Attr("default")),
                         v.List("kinds"),
                         v.Attr("enum"),
                         v.Comment,
@@ -235,8 +218,6 @@ internal sealed partial class ApiWriter(Registry registry)
                     )
                     {
                         Path = v.Attr("path") == "true",
-                        Fallback = family == "ENUM" ? "default" : fallback,
-                        KindDefaults = kindDefaults,
                     }
                 );
             }
@@ -262,28 +243,6 @@ internal sealed partial class ApiWriter(Registry registry)
     }
 
     private static string EventName(StructType s) => s.Name["MimiEventData".Length..];
-
-    /// <summary>A registry value in a raw type, as default= writes it: an enum value's
-    /// name, a number, MIMI_TRUE/MIMI_FALSE, or a struct's members in order
-    /// (<c>MIMI_LENGTH_UNIT_POINTS,0</c>); a struct of one type takes one value for all
-    /// (an edges' length).</summary>
-    private string RawValue(string type, string value)
-    {
-        if (type == "MimiBool32")
-            return value == "MIMI_TRUE" ? "true" : "false";
-        if (registry.Enums.TryGetValue(type, out _))
-            return $"{type}.{value}";
-        if (registry.Structs.FirstOrDefault(s => s.Name == type) is not { } s)
-            return value;
-        var members = s.Members;
-        var parts = value.Split(',');
-        if (
-            members.Select(m => m.Type.Name).Distinct().Count() == 1
-            && parts.Length < members.Count
-        )
-            return $"new() {{ {string.Join(", ", members.Select(m => $"{m.Name} = {RawValue(m.Type.Name, value)}"))} }}";
-        return $"new() {{ {string.Join(", ", parts.Select((p, i) => $"{members[i].Name} = {RawValue(members[i].Type.Name, p)}"))} }}";
-    }
 
     /// <summary>What a setter's value mirrors (<c>mirrors=</c>): a node of the create
     /// call its node came from (<c>made=</c>), and the property value it is. The node
@@ -325,38 +284,14 @@ internal sealed partial class ApiWriter(Registry registry)
             ? $"{m.Target} switch {{ {string.Join(" ", m.Kinds.Select(k => $"{KindClass(k)} n => n.{prop},"))} _ => \"\" }}"
             : $"{m.Target}.{prop}";
 
-    /// <summary>Tells the mirrored node the setter set its property.</summary>
-    private string MirrorWrite(MirrorOf m, string prop, string value) =>
+    /// <summary>Tells the mirrored node the setter changed its property.</summary>
+    private string MirrorWrite(MirrorOf m, string prop) =>
         m.Input
-            ? $"switch ({m.Target}) {{ {string.Join(" ", m.Kinds.Select(k => $"case {KindClass(k)} n: n.Mirror{prop}({value}); break;"))} }}"
-            : $"{m.Target}.Mirror{prop}({value});";
+            ? $"switch ({m.Target}) {{ {string.Join(" ", m.Kinds.Select(k => $"case {KindClass(k)} n: n.Mirrored{prop}(); break;"))} }}"
+            : $"{m.Target}.Mirrored{prop}();";
 
     private string KindClass(string kind) =>
         $"{Namespace}.{_kinds.First(k => k.Name == kind).Class}";
-
-    /// <summary>A property's value before any set (<c>default=</c>) in C#: null when it's
-    /// <c>platform</c>, which picks it.</summary>
-    private string? DefaultValue(string family, EnumValue v, string? value) =>
-        value switch
-        {
-            null => throw new InvalidOperationException($"{v.Name} has no default="),
-            "platform" => null,
-            _ => family switch
-            {
-                "TEXT" => SymbolDisplay(value),
-                "BOOL" => value == "MIMI_TRUE" ? "true" : "false",
-                "NUMBER" or "INDEX" => value,
-                "ENUM" => $"{EnumName(v.Attr("enum")!)}.{EnumValue(v.Attr("enum")!, value)}",
-                "STRINGS" when value.Length == 0 => "[]",
-                _ => throw new InvalidOperationException($"{v.Name}: default=\"{value}\""),
-            },
-        };
-
-    private static string SymbolDisplay(string text) =>
-        "\""
-        + text.Replace("\\", "\\\\", StringComparison.Ordinal)
-            .Replace("\"", "\\\"", StringComparison.Ordinal)
-        + "\"";
 
     /// <summary><c>ENABLED</c>: <c>IsEnabled</c>; a verb or a noun keeps its name.</summary>
     private static string BoolName(string bare) => "Is" + Names.Pascal(bare);
@@ -498,7 +433,7 @@ internal sealed partial class ApiWriter(Registry registry)
                         $"/// <summary>A new {kind.Class} with its {p.Name}, in no tree until it's added to one.</summary>"
                     );
                     w.Line(
-                        $"public {kind.Class}(string {Names.Lower(p.Name)}) : base(Create({Names.Lower(p.Name)})) {{ _{Names.Lower(p.Name)} = {Names.Lower(p.Name)}; }}"
+                        $"public {kind.Class}(string {Names.Lower(p.Name)}) : base(Create({Names.Lower(p.Name)})) {{ }}"
                     );
                 }
                 w.Line();
@@ -535,6 +470,7 @@ internal sealed partial class ApiWriter(Registry registry)
             else
                 Property(w, kind, p);
         }
+        Mirrored(w, kind, props);
         foreach (var e in events)
             EventMember(w, kind, e);
 
@@ -569,11 +505,7 @@ internal sealed partial class ApiWriter(Registry registry)
                 reported >= 0
                 && props.FirstOrDefault(p => p.Value == fields[reported].Reports) is { } followed
             )
-            {
-                var field = "_" + Names.Lower(followed.Name);
-                w.Line($"            {field}Known = true;");
-                w.Line($"            Set(ref {field}, a{reported}, nameof({followed.Name}));");
-            }
+                w.Line($"            Changed(nameof({followed.Name}));");
             w.Line(
                 $"            _{Names.Lower(name)}?.Invoke({string.Join(", ", Enumerable.Range(0, fields.Count).Select(i => $"a{i}"))});"
             );
@@ -586,55 +518,70 @@ internal sealed partial class ApiWriter(Registry registry)
         w.Line("}");
     }
 
-    private void Property(Writer w, Kind kind, Prop p)
+    /// <summary>A property, read through its getter: what the node holds, as the
+    /// platform shows it, the user's changes included. A set is skipped only for a
+    /// value the node has of its own already; one it shows by default (the
+    /// registry's, or the platform's) is sent.</summary>
+    private static void Property(Writer w, Kind kind, Prop p)
     {
-        var field = "_" + Names.Lower(p.Name);
         var cls = kind.Class;
+        var (family, cast) = p.Family switch
+        {
+            "TEXT" => ("Text", ""),
+            "BOOL" => ("Bool", ""),
+            "NUMBER" => ("Number", ""),
+            "ENUM" => ("Enum", $"({p.Type})"),
+            "COLOR" => ("Color", ""),
+            "STRINGS" => ("Strings", ""),
+            "INDEX" => ("Index", ""),
+            _ => throw new InvalidOperationException(p.Family),
+        };
+        var key = $"Mimi{family}Property.{p.Value}";
+        var getter = p.Family == "TEXT" && p.Path ? "GetPath" : "Get" + family;
         w.Doc(p.Comment, $"<c>{p.Value}</c>.");
         w.Open($"public {p.Type} {p.Name}");
-        w.Line($"get => {field};");
+        w.Line($"get => {cast}{getter}({key});");
         w.Open("set");
-        // While the platform picks the value, a set equal to the getter's still goes.
         w.Line(
-            $"if ({field}Known && EqualityComparer<{p.Type}>.Default.Equals({field}, value)) return;"
+            p.Family switch
+            {
+                "TEXT" => $"if ({getter}({key}) == (value ?? \"\")) return;",
+                "STRINGS" => $"if ({getter}({key}).SequenceEqual(value ?? [])) return;",
+                _ =>
+                    $"if (Own{family}({key}, out var current) && EqualityComparer<{p.Type}>.Default.Equals({cast}current, value)) return;",
+            }
         );
         w.Line(
             p.Family switch
             {
-                "TEXT" when p.Path => $"SetPath(MimiTextProperty.{p.Value}, value);",
-                "TEXT" => $"SetText(MimiTextProperty.{p.Value}, value);",
-                "BOOL" => $"SetBool(MimiBoolProperty.{p.Value}, value);",
-                "NUMBER" => $"SetNumber(MimiNumberProperty.{p.Value}, value);",
-                "ENUM" => $"SetEnum(MimiEnumProperty.{p.Value}, (int)value);",
-                "COLOR" => $"SetColor(MimiColorProperty.{p.Value}, value);",
-                "STRINGS" => $"SetStrings(MimiStringsProperty.{p.Value}, value);",
-                "INDEX" => $"SetIndex(MimiIndexProperty.{p.Value}, value);",
-                _ => throw new InvalidOperationException(p.Family),
+                "TEXT" when p.Path => $"SetPath({key}, value);",
+                "ENUM" => $"SetEnum({key}, (int)value);",
+                _ => $"Set{family}({key}, value);",
             }
         );
-        w.Line($"{field}Known = true;");
-        w.Line($"Set(ref {field}, value);");
+        w.Line($"Changed(nameof({p.Name}));");
         w.Close();
         w.Close();
-        var initial = p.DefaultFor(kind.Name);
-        w.Line($"private {p.Type} {field} = {initial ?? p.Fallback};");
-        w.Line($"private bool {field}Known = {(initial is null ? "false" : "true")};");
-        if (_mirrored.Contains((kind.Name, p.Value)))
-        {
-            w.Line();
-            w.Line(
-                $"/// <summary>{p.Name} as an extension's setter set it, which calls the library itself.</summary>"
-            );
-            w.Line(
-                $"internal void Mirror{p.Name}({p.Type} value) {{ {field}Known = true; Set(ref {field}, value, nameof({p.Name})); }}"
-            );
-        }
         w.Line();
         w.Line($"/// <summary><see cref=\"{p.Name}\"/>, to bind.</summary>");
         w.Line(
             $"public static readonly NodeProperty<{cls}, {p.Type}> {p.Name}Property = new(nameof({p.Name}), static n => n.{p.Name}, static (n, v) => n.{p.Name} = v);"
         );
         w.Line();
+    }
+
+    /// <summary>The properties an extension's setter sets through its own call: they
+    /// say they changed when it does.</summary>
+    private void Mirrored(Writer w, Kind kind, List<Prop> props)
+    {
+        foreach (var p in props.Where(p => _mirrored.Contains((kind.Name, p.Value))))
+        {
+            w.Line(
+                $"/// <summary>{p.Name} changed through an extension's setter, which calls the library itself.</summary>"
+            );
+            w.Line($"internal void Mirrored{p.Name}() => Changed(nameof({p.Name}));");
+            w.Line();
+        }
     }
 
     /// <summary>A property that turns an event on: the event's handlers set it.</summary>
@@ -841,25 +788,19 @@ internal sealed partial class ApiWriter(Registry registry)
         {
             var bit = $"MimiLayoutFlags.{m.Mask}";
             var name = m.Name == "hidden" ? "IsHidden" : Names.Upper(m.Name);
+            // Read from the library's layout; set by changing that member alone.
+            var read = $"GetLayoutInfo().{m.Name}";
             var (type, get, set) = m.Type.Name switch
             {
-                "MimiLength" => (
-                    "Length",
-                    $"Length.From(_layout.{m.Name})",
-                    $"_layout.{m.Name} = value.ToNative()"
-                ),
-                "MimiEdges" => (
-                    "Edges",
-                    $"Edges.From(_layout.{m.Name})",
-                    $"_layout.{m.Name} = value.ToNative()"
-                ),
-                "MimiBool32" => ("bool", $"_layout.{m.Name}", $"_layout.{m.Name} = value"),
-                "float" => ("float", $"_layout.{m.Name}", $"_layout.{m.Name} = value"),
-                "MimiTrack" => ("IReadOnlyList<Track>", $"_{m.Name}", $"_{m.Name} = value"),
+                "MimiLength" => ("Length", $"Length.From({read})", "value.ToNative()"),
+                "MimiEdges" => ("Edges", $"Edges.From({read})", "value.ToNative()"),
+                "MimiBool32" => ("bool", read, "value"),
+                "float" => ("float", read, "value"),
+                "MimiTrack" => ("IReadOnlyList<Track>", $"GetTracks({bit})", ""),
                 _ => (
                     EnumName(m.Type.Name),
-                    $"({EnumName(m.Type.Name)})_layout.{m.Name}",
-                    $"_layout.{m.Name} = ({m.Type.Name})value"
+                    $"({EnumName(m.Type.Name)}){read}",
+                    $"({m.Type.Name})value"
                 ),
             };
             var comment = m.Comment
@@ -867,47 +808,14 @@ internal sealed partial class ApiWriter(Registry registry)
             w.Doc(comment, $"<c>MimiLayoutInfo.{m.Name}</c>.");
             w.Open($"public {type} {name}");
             w.Line($"get => {get};");
-            // A value the library refuses isn't kept.
-            var storage = m.Type.Name == "MimiTrack" ? $"_{m.Name}" : $"_layout.{m.Name}";
             w.Line(
-                $"set {{ var old = {storage}; {set}; try {{ SetLayout({bit}); }} catch {{ {storage} = old; throw; }} Changed(nameof({name})); }}"
+                m.Type.Name == "MimiTrack"
+                    ? $"set {{ SetTracks({bit}, value); Changed(nameof({name})); }}"
+                    : $"set {{ var info = GetLayoutInfo(); info.{m.Name} = {set}; SetLayout(info, {bit}); Changed(nameof({name})); }}"
             );
             w.Close();
-            if (m.Type.Name == "MimiTrack")
-                w.Line($"private IReadOnlyList<Track> _{m.Name} = [];");
             w.Line();
         }
-        // What the library starts every node at (default= on each member).
-        w.Line("/// <summary>The layout every node starts at, before any set.</summary>");
-        w.Line("private static MimiLayoutInfo LayoutDefaults() =>");
-        w.Line("    new()");
-        w.Line("    {");
-        foreach (
-            var m in info.Members.Where(m =>
-                m.Mask is not null && !counts.Contains(m.Name) && m.Len is null
-            )
-        )
-            w.Line(
-                $"        {m.Name} = {RawValue(m.Type.Name, m.Default ?? throw new InvalidOperationException($"MimiLayoutInfo.{m.Name} has no default="))},"
-            );
-        w.Line("    };");
-        w.Line();
-        // The tracks are copied into the struct only for the call.
-        w.Open("private void SetLayout(MimiLayoutFlags bit)");
-        w.Line("var info = _layout;");
-        w.Line("info.mask = bit;");
-        w.Line("var rows = Track.ToNative(_gridRows);");
-        w.Line("var columns = Track.ToNative(_gridColumns);");
-        w.Line("fixed (MimiTrack* r = rows)");
-        w.Line("fixed (MimiTrack* c = columns)");
-        w.Open("");
-        w.Line("info.gridRowCount = (uint)rows.Length;");
-        w.Line("info.gridRows = r;");
-        w.Line("info.gridColumnCount = (uint)columns.Length;");
-        w.Line("info.gridColumns = c;");
-        w.Line("Check(Mimi.mimiSetLayout(Handle, &info));");
-        w.Close();
-        w.Close();
         w.Close();
         return w.ToString();
     }
@@ -1155,12 +1063,8 @@ internal sealed partial class ApiWriter(Registry registry)
                 setters.FirstOrDefault(c => SetterName(c, cls, tag) == Names.Upper(m.Name)) is { } s
             )
             {
-                if (s.Params[1].Mirrors is { } && Mirror(s, s.Params[1]) is { Input: false } mirror)
-                {
-                    var prop = _props.First(p => p.Value == mirror.Property).Name;
-                    w.Line("    " + MirrorWrite(mirror, prop, $"{Names.Id(m.Name)} ?? \"\""));
-                }
-                else
+                // A mirrored one is its node's, which the create call set.
+                if (s.Params[1].Mirrors is null)
                     w.Line($"    _{m.Name} = {Names.Id(m.Name)} ?? \"\";");
             }
         // A mirrored property is its node's, which the user may change: this class's
@@ -1238,7 +1142,7 @@ internal sealed partial class ApiWriter(Registry registry)
                 w.Line(
                     $"fixed (byte* v = {bytes}(value)) Check(Mimi.{c.Name}(Handle, v), \"{c.Name}\");"
                 );
-                w.Line(MirrorWrite(mirror, prop, "value"));
+                w.Line(MirrorWrite(mirror, prop));
                 w.Close();
                 w.Close();
             }

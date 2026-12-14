@@ -140,6 +140,9 @@ public readonly record struct Track(Length Min, Length Max)
     /// <summary>A fraction of the free space, never under its content.</summary>
     public static Track Fr(float fraction) => new(Length.Auto, Length.Fr(fraction));
 
+    internal static Track From(MimiTrack track) =>
+        new(Length.From(track.min), Length.From(track.max));
+
     internal static MimiTrack[] ToNative(IReadOnlyList<Track> tracks)
     {
         var result = new MimiTrack[tracks.Count];

@@ -112,7 +112,7 @@ Application.Run("com.example.Counter", "Counter", () =>
   kinds are the registry's) and its events, so a property its kind
   doesn't take doesn't compile. What every kind takes is on `Node`, the
   layout included (a property per `MimiLayoutInfo` member, each setting
-  its mask's bit, and reading the member's `default=` until it's set). A grid's child is placed as CSS places it:
+  its mask's bit alone). A grid's child is placed as CSS places it:
   `GridColumn = 2` is a line, `GridPlacement.Spanning(2, 3)` a line and a
   span. Containers take their children as arguments:
   `new Column(a, b) { Gap = Spacing.Md }` (C# can't mix a collection
@@ -131,13 +131,17 @@ Application.Run("com.example.Counter", "Counter", () =>
   `VectorPath` (`System.IO.Path`), and `LIST` is `ListView`. `Container`
   keeps mitsuami's name, though `System.ComponentModel` has one too: a
   file that imports both writes `using Container = Mitsuamia.Container;`.
-- **Properties read back** what was last set, or what the user changed
-  where an event's member reports it (`reports=`: a field's text, a
-  checkbox's state): the C API has no getters. Before the first set they read the registry's
-  default (`default=`, per kind with `defaults=`), and a set equal to it
-  is skipped; where the platform picks the value (`platform`), the getter
-  reads the type's empty value and the first set always goes. Every node raises `PropertyChanged`, so nodes bind as
-  view models do.
+- **Properties read the library,** through the getter each setter has
+  (`gets=`): what the node holds as the platform shows it, the user's
+  changes included, so C# keeps no copy to drift. A set is skipped only
+  for a value the node has of its own already; one it shows by default
+  (the registry's, or the platform's own) is sent. The layout's members
+  read the node's layout (`mimiGetLayout`) and set theirs alone. A
+  destroyed node can't be read: read what's needed before (a window's
+  `Closing`). Every node raises `PropertyChanged`, for its own sets, for
+  the user's changes an event reports (`reports=`) and for an
+  extension's setter that sets it (`mirrors=`), so nodes bind as view
+  models do.
 - **Events are C# events** taking the event's fields
   (`TextChanged += text => ...`). One that a property turns on (a box's
   `Clicked`, `MIMI_BOOL_PROPERTY_CLICKABLE`) sets it while it has handlers.

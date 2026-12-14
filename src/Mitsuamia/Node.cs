@@ -25,7 +25,6 @@ public abstract unsafe partial class Node : INotifyPropertyChanged
     private static readonly Dictionary<ulong, Node> Live = [];
 
     private readonly List<Node> _children = [];
-    private MimiLayoutInfo _layout = LayoutDefaults();
 
     private protected Node(MimiNode handle)
     {
@@ -286,6 +285,214 @@ public abstract unsafe partial class Node : INotifyPropertyChanged
     {
         using var strings = new Utf8Array(values ?? []);
         Check(Mimi.mimiSetStringsProperty(Handle, property, (uint)strings.Count, strings.Pointer));
+    }
+
+    // The getters, one per setter: what the node holds, as the platform shows it.
+    // The scalar ones also say whether the node has a value of its own; without
+    // one it shows the property's default.
+
+    private protected string GetText(MimiTextProperty property) =>
+        TwoCall(
+            (capacity, count, buffer) =>
+                Mimi.mimiGetTextProperty(Handle, property, capacity, count, buffer),
+            path: false
+        );
+
+    private protected string GetPath(MimiTextProperty property) =>
+        TwoCall(
+            (capacity, count, buffer) =>
+                Mimi.mimiGetTextProperty(Handle, property, capacity, count, buffer),
+            path: true
+        );
+
+    private protected bool OwnBool(MimiBoolProperty property, out bool value)
+    {
+        MimiBool32 set,
+            v;
+        Check(Mimi.mimiGetBoolProperty(Handle, property, &set, &v));
+        value = v;
+        return set;
+    }
+
+    private protected bool OwnNumber(MimiNumberProperty property, out double value)
+    {
+        MimiBool32 set;
+        double v;
+        Check(Mimi.mimiGetNumberProperty(Handle, property, &set, &v));
+        value = v;
+        return set;
+    }
+
+    private protected bool OwnEnum(MimiEnumProperty property, out int value)
+    {
+        MimiBool32 set;
+        int v;
+        Check(Mimi.mimiGetEnumProperty(Handle, property, &set, &v));
+        value = v;
+        return set;
+    }
+
+    private protected bool OwnColor(MimiColorProperty property, out Color value)
+    {
+        MimiBool32 set;
+        MimiColor v;
+        Check(Mimi.mimiGetColorProperty(Handle, property, &set, &v));
+        value = Color.From(v);
+        return set;
+    }
+
+    private protected bool OwnIndex(MimiIndexProperty property, out int value)
+    {
+        MimiBool32 set;
+        int v;
+        Check(Mimi.mimiGetIndexProperty(Handle, property, &set, &v));
+        value = v;
+        return set;
+    }
+
+    private protected bool GetBool(MimiBoolProperty property)
+    {
+        OwnBool(property, out var v);
+        return v;
+    }
+
+    private protected double GetNumber(MimiNumberProperty property)
+    {
+        OwnNumber(property, out var v);
+        return v;
+    }
+
+    private protected int GetEnum(MimiEnumProperty property)
+    {
+        OwnEnum(property, out var v);
+        return v;
+    }
+
+    private protected Color GetColor(MimiColorProperty property)
+    {
+        OwnColor(property, out var v);
+        return v;
+    }
+
+    private protected int GetIndex(MimiIndexProperty property)
+    {
+        OwnIndex(property, out var v);
+        return v;
+    }
+
+    private protected IReadOnlyList<string> GetStrings(MimiStringsProperty property)
+    {
+        uint count;
+        uint length;
+        Check(
+            Mimi.mimiGetStringsProperty(Handle, property, uint.MaxValue, &count, 0, &length, null)
+        );
+        var values = new string[count];
+        for (uint i = 0; i < count; i++)
+        {
+            var index = i;
+            values[i] = TwoCall(
+                (capacity, written, buffer) =>
+                {
+                    uint n;
+                    return Mimi.mimiGetStringsProperty(
+                        Handle,
+                        property,
+                        index,
+                        &n,
+                        capacity,
+                        written,
+                        buffer
+                    );
+                },
+                path: false
+            );
+        }
+        return values;
+    }
+
+    private protected delegate MimiResult TwoCallRead(uint capacity, uint* count, byte* buffer);
+
+    /// <summary>A string by the two-call idiom: its size, then its bytes, NUL
+    /// included, read as text or as a path. A buffer that turns out too small (it
+    /// changed between the calls) is asked for again.</summary>
+    private protected static string TwoCall(TwoCallRead read, bool path)
+    {
+        while (true)
+        {
+            uint count;
+            MitsuamiException.Check(read(0, &count, null), "two-call size");
+            if (count == 0)
+                return "";
+            var buffer = new byte[count];
+            uint written;
+            fixed (byte* b = buffer)
+            {
+                var result = read(count, &written, b);
+                if (result == MimiResult.MIMI_ERROR_SIZE_INSUFFICIENT)
+                    continue;
+                MitsuamiException.Check(result, "two-call read");
+                return path ? Utf8.ReadPath(b) : Utf8.Read(b);
+            }
+        }
+    }
+
+    // The layout, as the library holds it: the generated layout properties read
+    // and change it a member at a time.
+
+    private MimiLayoutInfo GetLayoutInfo()
+    {
+        var info = new MimiLayoutInfo();
+        Check(Mimi.mimiGetLayout(Handle, &info));
+        return info;
+    }
+
+    /// <summary>Sets one member (or the members one bit covers, as position and inset
+    /// share theirs) of the layout <see cref="GetLayoutInfo"/> gave: the others are
+    /// as the library has them.</summary>
+    private void SetLayout(MimiLayoutInfo info, MimiLayoutFlags bit)
+    {
+        info.mask = bit;
+        Check(Mimi.mimiSetLayout(Handle, &info));
+    }
+
+    private IReadOnlyList<Track> GetTracks(MimiLayoutFlags axis)
+    {
+        while (true)
+        {
+            uint count;
+            Check(Mimi.mimiGetGridTracks(Handle, axis, 0, &count, null));
+            var tracks = new MimiTrack[count];
+            fixed (MimiTrack* t = tracks)
+            {
+                var result = Mimi.mimiGetGridTracks(Handle, axis, count, &count, t);
+                // The tracks changed between the calls: ask again.
+                if (result == MimiResult.MIMI_ERROR_SIZE_INSUFFICIENT)
+                    continue;
+                Check(result);
+            }
+            return [.. tracks.Take((int)count).Select(Track.From)];
+        }
+    }
+
+    private void SetTracks(MimiLayoutFlags axis, IReadOnlyList<Track> tracks)
+    {
+        var native = Track.ToNative(tracks);
+        var info = new MimiLayoutInfo { mask = axis };
+        fixed (MimiTrack* t = native)
+        {
+            if (axis == MimiLayoutFlags.MIMI_LAYOUT_GRID_ROWS_BIT)
+            {
+                info.gridRowCount = (uint)native.Length;
+                info.gridRows = t;
+            }
+            else
+            {
+                info.gridColumnCount = (uint)native.Length;
+                info.gridColumns = t;
+            }
+            Check(Mimi.mimiSetLayout(Handle, &info));
+        }
     }
 
     /// <summary>Keeps a property's value and says it changed, if it did.</summary>

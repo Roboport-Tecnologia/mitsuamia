@@ -9,7 +9,12 @@ public unsafe partial class Slider
     public void SetRange(double min, double max, double step = 0)
     {
         Check(Mimi.mimiSetNumberRange(Handle, min, max, step));
-        Set(ref _value, Math.Clamp(_value, min, max), nameof(Value));
+        // The library clamps the value it shows, without NumberChanged, but reads
+        // back the one set: set the clamped one, so the two agree.
+        var value = Value;
+        var clamped = Math.Clamp(value, min, max);
+        if (clamped != value)
+            Value = clamped;
     }
 }
 
@@ -20,7 +25,12 @@ public unsafe partial class NumberInput
     public void SetRange(double min, double max, double step = 0)
     {
         Check(Mimi.mimiSetNumberRange(Handle, min, max, step));
-        Set(ref _value, Math.Clamp(_value, min, max), nameof(Value));
+        // The library clamps the value it shows, without NumberChanged, but reads
+        // back the one set: set the clamped one, so the two agree.
+        var value = Value;
+        var clamped = Math.Clamp(value, min, max);
+        if (clamped != value)
+            Value = clamped;
     }
 }
 

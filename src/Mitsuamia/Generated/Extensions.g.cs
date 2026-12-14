@@ -20,8 +20,6 @@ namespace Mitsuamia.Extras
         {
             Area = (Mitsuamia.TextArea)Adopt(made[0]);
             this.Took(Area);
-            Area.MirrorPlaceholder(placeholder ?? "");
-            Area.MirrorText(value ?? "");
             Area.PropertyChanged += (_, e) =>
             {
                 if (e.PropertyName == "Text")
@@ -80,7 +78,7 @@ namespace Mitsuamia.Extras
             {
                 fixed (byte* v = Utf8.Bytes(value))
                     Check(Mimi.mimiSetTextAreaValueROP(Handle, v), "mimiSetTextAreaValueROP");
-                Area.MirrorText(value);
+                Area.MirroredText();
             }
         }
 
@@ -99,7 +97,7 @@ namespace Mitsuamia.Extras
                         Mimi.mimiSetTextAreaPlaceholderROP(Handle, v),
                         "mimiSetTextAreaPlaceholderROP"
                     );
-                Area.MirrorPlaceholder(value);
+                Area.MirroredPlaceholder();
             }
         }
     }
@@ -168,13 +166,13 @@ namespace Mitsuamia.Extras
                 switch (_field)
                 {
                     case Mitsuamia.TextInput n:
-                        n.MirrorError(value);
+                        n.MirroredError();
                         break;
                     case Mitsuamia.PasswordInput n:
-                        n.MirrorError(value);
+                        n.MirroredError();
                         break;
                     case Mitsuamia.TextArea n:
-                        n.MirrorError(value);
+                        n.MirroredError();
                         break;
                 }
             }

@@ -18,10 +18,7 @@ public unsafe partial class Window
         WindowSizing sizing = WindowSizing.Fixed,
         WindowCreateFlags flags = WindowCreateFlags.None
     )
-        : base(Create(title, size, sizing, flags))
-    {
-        _title = title;
-    }
+        : base(Create(title, size, sizing, flags)) { }
 
     private static MimiNode Create(
         string title,

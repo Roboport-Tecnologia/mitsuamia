@@ -424,11 +424,8 @@ static partial class Tests
             window.Content = label;
             label.Bind(TextBlock.TextProperty, vm, () => vm.Name);
             label.Destroy();
-            return After.Turn(() =>
-            {
-                vm.Name = "b";
-                Expect.Equal("a", label.Text);
-            });
+            // A binding still listening would set the destroyed label, and throw.
+            return After.Turn(() => vm.Name = "b");
         });
 
         yield return ("commands run on click and disable", () =>
