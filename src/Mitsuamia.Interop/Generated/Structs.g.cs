@@ -88,7 +88,7 @@ public unsafe partial struct MimiEventDataDrawnPointer
     public MimiNode node;
 
     /// <summary>
-    /// The <c>userData</c> the node was made with.
+    /// The node's <c>userData</c>: what it was made with, or what <c>mimiSetNodeUserData</c> set since.
     /// </summary>
     public void* nodeUserData;
     public MimiPointerKind kind;
@@ -112,7 +112,7 @@ public unsafe partial struct MimiEventDataDrawnAction
     public MimiNode node;
 
     /// <summary>
-    /// The <c>userData</c> the node was made with.
+    /// The node's <c>userData</c>: what it was made with, or what <c>mimiSetNodeUserData</c> set since.
     /// </summary>
     public void* nodeUserData;
     public MimiDrawnAction action;
@@ -180,7 +180,7 @@ public unsafe partial struct MimiEventDataInstanceEnded
 }
 
 /// <summary>
-/// How every event about a node starts: after <c>type</c> and <c>next</c>, the node and the <c>userData</c> it was made with. <c>mimiGetEventNode</c> gives it for any event, so an app that keeps an object per node sends each event to its object without a case per event type.
+/// How every event about a node starts: after <c>type</c> and <c>next</c>, the node and its <c>userData</c> (what it was made with, or what <c>mimiSetNodeUserData</c> set since). <c>mimiGetEventNode</c> gives it for any event, so an app that keeps an object per node sends each event to its object without a case per event type.
 /// </summary>
 [StructLayout(LayoutKind.Sequential)]
 public unsafe partial struct MimiEventDataNodeHeader
@@ -194,7 +194,7 @@ public unsafe partial struct MimiEventDataNodeHeader
     public MimiNode node;
 
     /// <summary>
-    /// The <c>userData</c> the node was made with.
+    /// The node's <c>userData</c>: what it was made with, or what <c>mimiSetNodeUserData</c> set since.
     /// </summary>
     public void* nodeUserData;
 }
@@ -237,7 +237,7 @@ public unsafe partial struct MimiEventDataNodeDestroyed
     public MimiNode node;
 
     /// <summary>
-    /// The <c>userData</c> the node was made with.
+    /// The node's <c>userData</c>: what it was made with, or what <c>mimiSetNodeUserData</c> set since.
     /// </summary>
     public void* nodeUserData;
 
@@ -264,7 +264,7 @@ public unsafe partial struct MimiEventDataClicked
     public MimiNode node;
 
     /// <summary>
-    /// The <c>userData</c> the node was made with.
+    /// The node's <c>userData</c>: what it was made with, or what <c>mimiSetNodeUserData</c> set since.
     /// </summary>
     public void* nodeUserData;
 }
@@ -286,7 +286,7 @@ public unsafe partial struct MimiEventDataDoubleClicked
     public MimiNode node;
 
     /// <summary>
-    /// The <c>userData</c> the node was made with.
+    /// The node's <c>userData</c>: what it was made with, or what <c>mimiSetNodeUserData</c> set since.
     /// </summary>
     public void* nodeUserData;
 }
@@ -308,7 +308,7 @@ public unsafe partial struct MimiEventDataTextChanged
     public MimiNode node;
 
     /// <summary>
-    /// The <c>userData</c> the node was made with.
+    /// The node's <c>userData</c>: what it was made with, or what <c>mimiSetNodeUserData</c> set since.
     /// </summary>
     public void* nodeUserData;
     public byte* text;
@@ -331,7 +331,7 @@ public unsafe partial struct MimiEventDataToggled
     public MimiNode node;
 
     /// <summary>
-    /// The <c>userData</c> the node was made with.
+    /// The node's <c>userData</c>: what it was made with, or what <c>mimiSetNodeUserData</c> set since.
     /// </summary>
     public void* nodeUserData;
     public MimiBool32 @checked;
@@ -354,7 +354,7 @@ public unsafe partial struct MimiEventDataNumberChanged
     public MimiNode node;
 
     /// <summary>
-    /// The <c>userData</c> the node was made with.
+    /// The node's <c>userData</c>: what it was made with, or what <c>mimiSetNodeUserData</c> set since.
     /// </summary>
     public void* nodeUserData;
     public double value;
@@ -377,7 +377,7 @@ public unsafe partial struct MimiEventDataSelectionChanged
     public MimiNode node;
 
     /// <summary>
-    /// The <c>userData</c> the node was made with.
+    /// The node's <c>userData</c>: what it was made with, or what <c>mimiSetNodeUserData</c> set since.
     /// </summary>
     public void* nodeUserData;
     public uint index;
@@ -413,7 +413,7 @@ public unsafe partial struct MimiEventDataColorChanged
     public MimiNode node;
 
     /// <summary>
-    /// The <c>userData</c> the node was made with.
+    /// The node's <c>userData</c>: what it was made with, or what <c>mimiSetNodeUserData</c> set since.
     /// </summary>
     public void* nodeUserData;
     public MimiColor color;
@@ -436,7 +436,7 @@ public unsafe partial struct MimiEventDataSubmitted
     public MimiNode node;
 
     /// <summary>
-    /// The <c>userData</c> the node was made with.
+    /// The node's <c>userData</c>: what it was made with, or what <c>mimiSetNodeUserData</c> set since.
     /// </summary>
     public void* nodeUserData;
 }
@@ -458,7 +458,7 @@ public unsafe partial struct MimiEventDataSearched
     public MimiNode node;
 
     /// <summary>
-    /// The <c>userData</c> the node was made with.
+    /// The node's <c>userData</c>: what it was made with, or what <c>mimiSetNodeUserData</c> set since.
     /// </summary>
     public void* nodeUserData;
     public byte* text;
@@ -481,7 +481,7 @@ public unsafe partial struct MimiEventDataSuggestionChosen
     public MimiNode node;
 
     /// <summary>
-    /// The <c>userData</c> the node was made with.
+    /// The node's <c>userData</c>: what it was made with, or what <c>mimiSetNodeUserData</c> set since.
     /// </summary>
     public void* nodeUserData;
     public uint index;
@@ -504,7 +504,7 @@ public unsafe partial struct MimiEventDataFocusChanged
     public MimiNode node;
 
     /// <summary>
-    /// The <c>userData</c> the node was made with.
+    /// The node's <c>userData</c>: what it was made with, or what <c>mimiSetNodeUserData</c> set since.
     /// </summary>
     public void* nodeUserData;
     public MimiBool32 focused;
@@ -527,7 +527,7 @@ public unsafe partial struct MimiEventDataHoverChanged
     public MimiNode node;
 
     /// <summary>
-    /// The <c>userData</c> the node was made with.
+    /// The node's <c>userData</c>: what it was made with, or what <c>mimiSetNodeUserData</c> set since.
     /// </summary>
     public void* nodeUserData;
     public MimiBool32 hovered;
@@ -550,7 +550,7 @@ public unsafe partial struct MimiEventDataKeyPressed
     public MimiNode node;
 
     /// <summary>
-    /// The <c>userData</c> the node was made with.
+    /// The node's <c>userData</c>: what it was made with, or what <c>mimiSetNodeUserData</c> set since.
     /// </summary>
     public void* nodeUserData;
     public uint index;
@@ -573,7 +573,7 @@ public unsafe partial struct MimiEventDataScrolled
     public MimiNode node;
 
     /// <summary>
-    /// The <c>userData</c> the node was made with.
+    /// The node's <c>userData</c>: what it was made with, or what <c>mimiSetNodeUserData</c> set since.
     /// </summary>
     public void* nodeUserData;
     public MimiOffset2Df offset;
@@ -596,7 +596,7 @@ public unsafe partial struct MimiEventDataPopoverShownChanged
     public MimiNode node;
 
     /// <summary>
-    /// The <c>userData</c> the node was made with.
+    /// The node's <c>userData</c>: what it was made with, or what <c>mimiSetNodeUserData</c> set since.
     /// </summary>
     public void* nodeUserData;
     public MimiBool32 shown;
@@ -619,7 +619,7 @@ public unsafe partial struct MimiEventDataTabCloseRequested
     public MimiNode node;
 
     /// <summary>
-    /// The <c>userData</c> the node was made with.
+    /// The node's <c>userData</c>: what it was made with, or what <c>mimiSetNodeUserData</c> set since.
     /// </summary>
     public void* nodeUserData;
     public uint index;
@@ -642,7 +642,7 @@ public unsafe partial struct MimiEventDataTabMoved
     public MimiNode node;
 
     /// <summary>
-    /// The <c>userData</c> the node was made with.
+    /// The node's <c>userData</c>: what it was made with, or what <c>mimiSetNodeUserData</c> set since.
     /// </summary>
     public void* nodeUserData;
     public uint fromIndex;
@@ -666,7 +666,7 @@ public unsafe partial struct MimiEventDataNewTabRequested
     public MimiNode node;
 
     /// <summary>
-    /// The <c>userData</c> the node was made with.
+    /// The node's <c>userData</c>: what it was made with, or what <c>mimiSetNodeUserData</c> set since.
     /// </summary>
     public void* nodeUserData;
 }
@@ -688,7 +688,7 @@ public unsafe partial struct MimiEventDataWindowCloseRequested
     public MimiNode node;
 
     /// <summary>
-    /// The <c>userData</c> the node was made with.
+    /// The node's <c>userData</c>: what it was made with, or what <c>mimiSetNodeUserData</c> set since.
     /// </summary>
     public void* nodeUserData;
 }
@@ -710,7 +710,7 @@ public unsafe partial struct MimiEventDataWindowResized
     public MimiNode node;
 
     /// <summary>
-    /// The <c>userData</c> the node was made with.
+    /// The node's <c>userData</c>: what it was made with, or what <c>mimiSetNodeUserData</c> set since.
     /// </summary>
     public void* nodeUserData;
     public MimiExtent2Df size;
@@ -733,7 +733,7 @@ public unsafe partial struct MimiEventDataWindowActiveChanged
     public MimiNode node;
 
     /// <summary>
-    /// The <c>userData</c> the node was made with.
+    /// The node's <c>userData</c>: what it was made with, or what <c>mimiSetNodeUserData</c> set since.
     /// </summary>
     public void* nodeUserData;
     public MimiBool32 active;
@@ -756,7 +756,7 @@ public unsafe partial struct MimiEventDataWindowFullScreenChanged
     public MimiNode node;
 
     /// <summary>
-    /// The <c>userData</c> the node was made with.
+    /// The node's <c>userData</c>: what it was made with, or what <c>mimiSetNodeUserData</c> set since.
     /// </summary>
     public void* nodeUserData;
     public MimiBool32 fullScreen;
@@ -779,7 +779,7 @@ public unsafe partial struct MimiEventDataWindowMaximizedChanged
     public MimiNode node;
 
     /// <summary>
-    /// The <c>userData</c> the node was made with.
+    /// The node's <c>userData</c>: what it was made with, or what <c>mimiSetNodeUserData</c> set since.
     /// </summary>
     public void* nodeUserData;
     public MimiBool32 maximized;
@@ -812,7 +812,7 @@ public unsafe partial struct MimiEventDataWindowFrameChanged
     public MimiNode node;
 
     /// <summary>
-    /// The <c>userData</c> the node was made with.
+    /// The node's <c>userData</c>: what it was made with, or what <c>mimiSetNodeUserData</c> set since.
     /// </summary>
     public void* nodeUserData;
     public MimiRect2Df frame;
@@ -836,7 +836,7 @@ public unsafe partial struct MimiEventDataNodeResized
     public MimiNode node;
 
     /// <summary>
-    /// The <c>userData</c> the node was made with.
+    /// The node's <c>userData</c>: what it was made with, or what <c>mimiSetNodeUserData</c> set since.
     /// </summary>
     public void* nodeUserData;
     public MimiExtent2Df size;
@@ -859,7 +859,7 @@ public unsafe partial struct MimiEventDataMenuItemChosen
     public MimiNode node;
 
     /// <summary>
-    /// The <c>userData</c> the node was made with.
+    /// The node's <c>userData</c>: what it was made with, or what <c>mimiSetNodeUserData</c> set since.
     /// </summary>
     public void* nodeUserData;
     public MimiMenuTarget menu;
@@ -887,7 +887,7 @@ public unsafe partial struct MimiEventDataMenuOpening
     public MimiNode node;
 
     /// <summary>
-    /// The <c>userData</c> the node was made with.
+    /// The node's <c>userData</c>: what it was made with, or what <c>mimiSetNodeUserData</c> set since.
     /// </summary>
     public void* nodeUserData;
     public MimiMenuTarget menu;
@@ -910,7 +910,7 @@ public unsafe partial struct MimiEventDataFilesDropped
     public MimiNode node;
 
     /// <summary>
-    /// The <c>userData</c> the node was made with.
+    /// The node's <c>userData</c>: what it was made with, or what <c>mimiSetNodeUserData</c> set since.
     /// </summary>
     public void* nodeUserData;
     public uint pathCount;
@@ -938,7 +938,7 @@ public unsafe partial struct MimiEventDataFileDropHoverChanged
     public MimiNode node;
 
     /// <summary>
-    /// The <c>userData</c> the node was made with.
+    /// The node's <c>userData</c>: what it was made with, or what <c>mimiSetNodeUserData</c> set since.
     /// </summary>
     public void* nodeUserData;
     public MimiBool32 hovering;
@@ -961,7 +961,7 @@ public unsafe partial struct MimiEventDataSidebarShownChanged
     public MimiNode node;
 
     /// <summary>
-    /// The <c>userData</c> the node was made with.
+    /// The node's <c>userData</c>: what it was made with, or what <c>mimiSetNodeUserData</c> set since.
     /// </summary>
     public void* nodeUserData;
     public MimiBool32 shown;
@@ -984,7 +984,7 @@ public unsafe partial struct MimiEventDataSidebarItemActivated
     public MimiNode node;
 
     /// <summary>
-    /// The <c>userData</c> the node was made with.
+    /// The node's <c>userData</c>: what it was made with, or what <c>mimiSetNodeUserData</c> set since.
     /// </summary>
     public void* nodeUserData;
     public uint index;
@@ -2236,7 +2236,7 @@ public unsafe partial struct MimiEventDataRowSelectionChanged
     public MimiNode node;
 
     /// <summary>
-    /// The <c>userData</c> the node was made with.
+    /// The node's <c>userData</c>: what it was made with, or what <c>mimiSetNodeUserData</c> set since.
     /// </summary>
     public void* nodeUserData;
     public uint rowCount;
@@ -2260,7 +2260,7 @@ public unsafe partial struct MimiEventDataRowActivated
     public MimiNode node;
 
     /// <summary>
-    /// The <c>userData</c> the node was made with.
+    /// The node's <c>userData</c>: what it was made with, or what <c>mimiSetNodeUserData</c> set since.
     /// </summary>
     public void* nodeUserData;
     public ulong row;
@@ -2283,7 +2283,7 @@ public unsafe partial struct MimiEventDataRowsMoved
     public MimiNode node;
 
     /// <summary>
-    /// The <c>userData</c> the node was made with.
+    /// The node's <c>userData</c>: what it was made with, or what <c>mimiSetNodeUserData</c> set since.
     /// </summary>
     public void* nodeUserData;
     public uint rowCount;
@@ -2372,7 +2372,7 @@ public unsafe partial struct MimiEventDataSurfaceReady
     public MimiNode node;
 
     /// <summary>
-    /// The <c>userData</c> the node was made with.
+    /// The node's <c>userData</c>: what it was made with, or what <c>mimiSetNodeUserData</c> set since.
     /// </summary>
     public void* nodeUserData;
     public MimiSurfaceSize size;
@@ -2395,7 +2395,7 @@ public unsafe partial struct MimiEventDataSurfaceResized
     public MimiNode node;
 
     /// <summary>
-    /// The <c>userData</c> the node was made with.
+    /// The node's <c>userData</c>: what it was made with, or what <c>mimiSetNodeUserData</c> set since.
     /// </summary>
     public void* nodeUserData;
     public MimiSurfaceSize size;
@@ -2418,7 +2418,7 @@ public unsafe partial struct MimiEventDataSurfaceKey
     public MimiNode node;
 
     /// <summary>
-    /// The <c>userData</c> the node was made with.
+    /// The node's <c>userData</c>: what it was made with, or what <c>mimiSetNodeUserData</c> set since.
     /// </summary>
     public void* nodeUserData;
     public MimiKeyCode keyCode;
@@ -2463,7 +2463,7 @@ public unsafe partial struct MimiEventDataSurfaceText
     public MimiNode node;
 
     /// <summary>
-    /// The <c>userData</c> the node was made with.
+    /// The node's <c>userData</c>: what it was made with, or what <c>mimiSetNodeUserData</c> set since.
     /// </summary>
     public void* nodeUserData;
     public byte* text;
@@ -2486,7 +2486,7 @@ public unsafe partial struct MimiEventDataSurfacePreedit
     public MimiNode node;
 
     /// <summary>
-    /// The <c>userData</c> the node was made with.
+    /// The node's <c>userData</c>: what it was made with, or what <c>mimiSetNodeUserData</c> set since.
     /// </summary>
     public void* nodeUserData;
     public byte* text;
@@ -2510,7 +2510,7 @@ public unsafe partial struct MimiEventDataSurfaceDeleteSurrounding
     public MimiNode node;
 
     /// <summary>
-    /// The <c>userData</c> the node was made with.
+    /// The node's <c>userData</c>: what it was made with, or what <c>mimiSetNodeUserData</c> set since.
     /// </summary>
     public void* nodeUserData;
     public uint before;
@@ -2534,7 +2534,7 @@ public unsafe partial struct MimiEventDataSurfacePointerMoved
     public MimiNode node;
 
     /// <summary>
-    /// The <c>userData</c> the node was made with.
+    /// The node's <c>userData</c>: what it was made with, or what <c>mimiSetNodeUserData</c> set since.
     /// </summary>
     public void* nodeUserData;
     public MimiOffset2Df position;
@@ -2558,7 +2558,7 @@ public unsafe partial struct MimiEventDataSurfacePointerLeft
     public MimiNode node;
 
     /// <summary>
-    /// The <c>userData</c> the node was made with.
+    /// The node's <c>userData</c>: what it was made with, or what <c>mimiSetNodeUserData</c> set since.
     /// </summary>
     public void* nodeUserData;
 }
@@ -2580,7 +2580,7 @@ public unsafe partial struct MimiEventDataSurfaceButton
     public MimiNode node;
 
     /// <summary>
-    /// The <c>userData</c> the node was made with.
+    /// The node's <c>userData</c>: what it was made with, or what <c>mimiSetNodeUserData</c> set since.
     /// </summary>
     public void* nodeUserData;
     public MimiMouseButton button;
@@ -2611,7 +2611,7 @@ public unsafe partial struct MimiEventDataSurfaceScroll
     public MimiNode node;
 
     /// <summary>
-    /// The <c>userData</c> the node was made with.
+    /// The node's <c>userData</c>: what it was made with, or what <c>mimiSetNodeUserData</c> set since.
     /// </summary>
     public void* nodeUserData;
     public MimiScrollUnit unit;
@@ -2636,7 +2636,7 @@ public unsafe partial struct MimiEventDataSurfaceMotion
     public MimiNode node;
 
     /// <summary>
-    /// The <c>userData</c> the node was made with.
+    /// The node's <c>userData</c>: what it was made with, or what <c>mimiSetNodeUserData</c> set since.
     /// </summary>
     public void* nodeUserData;
     public MimiOffset2Df delta;
@@ -2659,7 +2659,7 @@ public unsafe partial struct MimiEventDataSurfaceRawMotion
     public MimiNode node;
 
     /// <summary>
-    /// The <c>userData</c> the node was made with.
+    /// The node's <c>userData</c>: what it was made with, or what <c>mimiSetNodeUserData</c> set since.
     /// </summary>
     public void* nodeUserData;
     public MimiOffset2Df delta;
@@ -2682,7 +2682,7 @@ public unsafe partial struct MimiEventDataPointerLockEnded
     public MimiNode node;
 
     /// <summary>
-    /// The <c>userData</c> the node was made with.
+    /// The node's <c>userData</c>: what it was made with, or what <c>mimiSetNodeUserData</c> set since.
     /// </summary>
     public void* nodeUserData;
 }
@@ -2704,7 +2704,7 @@ public unsafe partial struct MimiEventDataKeyboardGrabEnded
     public MimiNode node;
 
     /// <summary>
-    /// The <c>userData</c> the node was made with.
+    /// The node's <c>userData</c>: what it was made with, or what <c>mimiSetNodeUserData</c> set since.
     /// </summary>
     public void* nodeUserData;
 }
@@ -2796,7 +2796,7 @@ public unsafe partial struct MimiEventDataTableSortChanged
     public MimiNode node;
 
     /// <summary>
-    /// The <c>userData</c> the node was made with.
+    /// The node's <c>userData</c>: what it was made with, or what <c>mimiSetNodeUserData</c> set since.
     /// </summary>
     public void* nodeUserData;
     public uint column;
@@ -2911,7 +2911,7 @@ public unsafe partial struct MimiEventDataTreeRowExpandedChanged
     public MimiNode node;
 
     /// <summary>
-    /// The <c>userData</c> the node was made with.
+    /// The node's <c>userData</c>: what it was made with, or what <c>mimiSetNodeUserData</c> set since.
     /// </summary>
     public void* nodeUserData;
     public ulong row;
