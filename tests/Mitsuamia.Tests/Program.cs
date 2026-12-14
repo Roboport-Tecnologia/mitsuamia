@@ -101,6 +101,21 @@ static partial class Tests
             });
         });
 
+        yield return ("a detached node leaves its parent, and can go back", () =>
+        {
+            var label = new TextBlock("moved");
+            var first = new Column(label);
+            var second = new Column();
+            window.Content = new Row(first, second);
+            label.Detach();
+            Expect.Equal<Node?>(null, label.Parent);
+            Expect.Equal(0, first.Children.Count);
+            Expect.False(label.IsDestroyed, "it lives on");
+            second.Add(label);
+            Expect.Equal<Node?>(second, label.Parent);
+            return Task.CompletedTask;
+        });
+
         yield return ("destroying a parent destroys its subtree", () =>
         {
             var inner = new TextBlock("inner");

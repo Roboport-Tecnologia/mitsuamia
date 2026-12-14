@@ -20,7 +20,12 @@ namespace Mitsuamia.Extras
         {
             Area = (Mitsuamia.TextArea)Adopt(made[0]);
             this.Took(Area);
-            _placeholder = placeholder ?? "";
+            Area.MirrorPlaceholder(placeholder ?? "");
+            Area.PropertyChanged += (_, e) =>
+            {
+                if (e.PropertyName == nameof(Mitsuamia.TextArea.Placeholder))
+                    Changed(nameof(Placeholder));
+            };
             Area.MirrorText(value ?? "");
             Area.PropertyChanged += (_, e) =>
             {
@@ -80,13 +85,13 @@ namespace Mitsuamia.Extras
         }
 
         /// <summary>
-        /// Sets a text area's placeholder.
+        /// Sets a text area's placeholder, which the area holds on every toolkit, as its <c>MIMI_TEXT_PROPERTY_PLACEHOLDER</c>, whether its own shows it or the hint over it does.
         /// <para/>
         /// <c>placeholder</c> is a NUL-terminated string.
         /// </summary>
         public string Placeholder
         {
-            get => _placeholder;
+            get => Area.Placeholder;
             set
             {
                 fixed (byte* v = Utf8.Bytes(value))
@@ -94,10 +99,9 @@ namespace Mitsuamia.Extras
                         Mimi.mimiSetTextAreaPlaceholderROP(Handle, v),
                         "mimiSetTextAreaPlaceholderROP"
                     );
-                Set(ref _placeholder, value);
+                Area.MirrorPlaceholder(value);
             }
         }
-        private string _placeholder = "";
     }
 
     /// <summary>

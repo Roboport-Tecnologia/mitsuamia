@@ -817,6 +817,15 @@ public static unsafe partial class Mimi
     public static partial MimiResult mimiInsertChild(MimiNode parent, MimiNode child, uint index);
 
     /// <summary>
+    /// Takes a node out of its parent and keeps it, in no tree, as it was made: until it's put somewhere again (<c>mimiAppendChildren</c>, <c>mimiInsertChild</c>) or destroyed. A node in no tree already is left as it is. A list's, table's or tree's rows are the library's, which takes them out as it lets them go: <c>VALIDATION_FAILURE</c>.
+    /// <para/>
+    /// Fails with <c>MIMI_ERROR_VALIDATION_FAILURE</c>, <c>MIMI_ERROR_HANDLE_INVALID</c>, <c>MIMI_ERROR_WRONG_THREAD</c>, <c>MIMI_ERROR_CALL_ORDER_INVALID</c>, <c>MIMI_ERROR_RUNTIME_FAILURE</c>.
+    /// </summary>
+    [LibraryImport(LibraryName, EntryPoint = "mimiDetachNode")]
+    [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
+    public static partial MimiResult mimiDetachNode(MimiNode node);
+
+    /// <summary>
     /// A node's parent: <c>MIMI_NULL_HANDLE</c> for a window, or a node in no tree.
     /// <para/>
     /// <c>parent</c> is valid for a write.

@@ -50,7 +50,8 @@ public unsafe partial class Window
     /// and toolbar items are added beside it (<see cref="Add(Node)"/>).</summary>
     public Node? Content
     {
-        get => _content is { IsDestroyed: false } ? _content : null;
+        // Not once it's destroyed, or taken out (Detach).
+        get => _content is { IsDestroyed: false } c && c.Parent == this ? c : null;
         set
         {
             if (value == Content)

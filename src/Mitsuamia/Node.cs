@@ -114,6 +114,13 @@ public abstract unsafe partial class Node : INotifyPropertyChanged
             child.Destroy();
     }
 
+    private protected void DetachCore()
+    {
+        Check(Mimi.mimiDetachNode(Handle));
+        Parent?._children.Remove(this);
+        Parent = null;
+    }
+
     /// <summary>Destroys it, and everything in it. It's out of the tree when this
     /// returns; each node's <see cref="Destroyed"/> comes after.</summary>
     public void Destroy()

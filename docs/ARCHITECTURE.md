@@ -142,7 +142,8 @@ Application.Run("com.example.Counter", "Counter", () =>
   (`TextChanged += text => ...`). One that a property turns on (a box's
   `Clicked`, `MIMI_BOOL_PROPERTY_CLICKABLE`) sets it while it has handlers.
 - **The tree owns nodes.** A node lives, its handlers too, until it's
-  destroyed: by `Destroy()`, with its parent, or with the app. Nodes are
+  destroyed: by `Destroy()`, with its parent, or with the app.
+  `Detach()` takes it out of its parent alive, to be added elsewhere. Nodes are
   found by handle in a table that holds them until `NODE_DESTROYED`: the C
   API fixes `userData` at creation, before the C# object exists. A node
   destroyed by the app leaves the tree as the call returns; its

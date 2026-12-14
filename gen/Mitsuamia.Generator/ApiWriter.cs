@@ -943,6 +943,12 @@ internal sealed partial class ApiWriter(Registry registry)
             "/// sets); null fits the path's own bounds.</summary>",
             "public void SetVectorIcon(string pathData, Rect? viewBox = null) => SetVectorIconCore(pathData, viewBox);",
         ],
+        ["mimiDetachNode"] =
+        [
+            "/// <summary>Takes it out of its parent and keeps it, in no tree, until it's added",
+            "/// somewhere again or destroyed: to move it, or to show it again later.</summary>",
+            "public void Detach() => DetachCore();",
+        ],
         ["mimiGetScrollOffset"] =
         [
             "/// <summary>How far it's scrolled.</summary>",

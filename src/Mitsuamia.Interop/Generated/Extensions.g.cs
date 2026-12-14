@@ -134,7 +134,7 @@ public static unsafe partial class Mimi
         MimiResult> _mimiSetTextAreaPlaceholderROP;
 
     /// <summary>
-    /// Sets a text area's placeholder.
+    /// Sets a text area's placeholder, which the area holds on every toolkit, as its <c>MIMI_TEXT_PROPERTY_PLACEHOLDER</c>, whether its own shows it or the hint over it does.
     /// <para/>
     /// <c>placeholder</c> is a NUL-terminated string.
     /// <para/>

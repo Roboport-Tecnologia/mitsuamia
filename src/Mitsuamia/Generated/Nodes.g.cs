@@ -748,6 +748,11 @@ public unsafe partial class Container : Node, IEnumerable<Node>
         add => _fileDropHoverChanged += value;
         remove => _fileDropHoverChanged -= value;
     }
+
+    // mimiDetachNode
+    /// <summary>Takes it out of its parent and keeps it, in no tree, until it's added
+    /// somewhere again or destroyed: to move it, or to show it again later.</summary>
+    public void Detach() => DetachCore();
 }
 
 /// <summary>
@@ -1015,6 +1020,11 @@ public unsafe partial class TextBlock : Node
                 return base.DispatchKind(e);
         }
     }
+
+    // mimiDetachNode
+    /// <summary>Takes it out of its parent and keeps it, in no tree, until it's added
+    /// somewhere again or destroyed: to move it, or to show it again later.</summary>
+    public void Detach() => DetachCore();
 }
 
 /// <summary>
@@ -1344,6 +1354,11 @@ public unsafe partial class Button : Node
     /// sets); null fits the path's own bounds.</summary>
     public void SetVectorIcon(string pathData, Rect? viewBox = null) =>
         SetVectorIconCore(pathData, viewBox);
+
+    // mimiDetachNode
+    /// <summary>Takes it out of its parent and keeps it, in no tree, until it's added
+    /// somewhere again or destroyed: to move it, or to show it again later.</summary>
+    public void Detach() => DetachCore();
 }
 
 /// <summary>
@@ -1694,6 +1709,11 @@ public unsafe partial class ToggleButton : Node
     /// sets); null fits the path's own bounds.</summary>
     public void SetVectorIcon(string pathData, Rect? viewBox = null) =>
         SetVectorIconCore(pathData, viewBox);
+
+    // mimiDetachNode
+    /// <summary>Takes it out of its parent and keeps it, in no tree, until it's added
+    /// somewhere again or destroyed: to move it, or to show it again later.</summary>
+    public void Detach() => DetachCore();
 }
 
 /// <summary>
@@ -1914,6 +1934,11 @@ public unsafe partial class MenuButton : Node
     /// sets); null fits the path's own bounds.</summary>
     public void SetVectorIcon(string pathData, Rect? viewBox = null) =>
         SetVectorIconCore(pathData, viewBox);
+
+    // mimiDetachNode
+    /// <summary>Takes it out of its parent and keeps it, in no tree, until it's added
+    /// somewhere again or destroyed: to move it, or to show it again later.</summary>
+    public void Detach() => DetachCore();
 
     /// <summary>
     /// A menu button's or split button's menu.
@@ -2233,6 +2258,11 @@ public unsafe partial class SplitButton : Node
     public void SetVectorIcon(string pathData, Rect? viewBox = null) =>
         SetVectorIconCore(pathData, viewBox);
 
+    // mimiDetachNode
+    /// <summary>Takes it out of its parent and keeps it, in no tree, until it's added
+    /// somewhere again or destroyed: to move it, or to show it again later.</summary>
+    public void Detach() => DetachCore();
+
     /// <summary>
     /// A menu button's or split button's menu.
     /// <para/>
@@ -2544,6 +2574,11 @@ public unsafe partial class TextInput : Node
         add => _keyPressed += value;
         remove => _keyPressed -= value;
     }
+
+    // mimiDetachNode
+    /// <summary>Takes it out of its parent and keeps it, in no tree, until it's added
+    /// somewhere again or destroyed: to move it, or to show it again later.</summary>
+    public void Detach() => DetachCore();
 }
 
 /// <summary>
@@ -2767,6 +2802,11 @@ public unsafe partial class PasswordInput : Node
                 return base.DispatchKind(e);
         }
     }
+
+    // mimiDetachNode
+    /// <summary>Takes it out of its parent and keeps it, in no tree, until it's added
+    /// somewhere again or destroyed: to move it, or to show it again later.</summary>
+    public void Detach() => DetachCore();
 }
 
 /// <summary>
@@ -3047,6 +3087,11 @@ public unsafe partial class SearchInput : Node
         add => _keyPressed += value;
         remove => _keyPressed -= value;
     }
+
+    // mimiDetachNode
+    /// <summary>Takes it out of its parent and keeps it, in no tree, until it's added
+    /// somewhere again or destroyed: to move it, or to show it again later.</summary>
+    public void Detach() => DetachCore();
 }
 
 /// <summary>
@@ -3124,6 +3169,13 @@ public unsafe partial class TextArea : Node
     }
     private string _placeholder = "";
     private bool _placeholderKnown = true;
+
+    /// <summary>Placeholder as an extension's setter set it, which calls the library itself.</summary>
+    internal void MirrorPlaceholder(string value)
+    {
+        _placeholderKnown = true;
+        Set(ref _placeholder, value, nameof(Placeholder));
+    }
 
     /// <summary><see cref="Placeholder"/>, to bind.</summary>
     public static readonly NodeProperty<TextArea, string> PlaceholderProperty = new(
@@ -3369,6 +3421,11 @@ public unsafe partial class TextArea : Node
                 return base.DispatchKind(e);
         }
     }
+
+    // mimiDetachNode
+    /// <summary>Takes it out of its parent and keeps it, in no tree, until it's added
+    /// somewhere again or destroyed: to move it, or to show it again later.</summary>
+    public void Detach() => DetachCore();
 }
 
 /// <summary>
@@ -3549,6 +3606,11 @@ public unsafe partial class CheckBox : Node
                 return base.DispatchKind(e);
         }
     }
+
+    // mimiDetachNode
+    /// <summary>Takes it out of its parent and keeps it, in no tree, until it's added
+    /// somewhere again or destroyed: to move it, or to show it again later.</summary>
+    public void Detach() => DetachCore();
 }
 
 /// <summary>
@@ -3702,6 +3764,11 @@ public unsafe partial class Switch : Node
                 return base.DispatchKind(e);
         }
     }
+
+    // mimiDetachNode
+    /// <summary>Takes it out of its parent and keeps it, in no tree, until it's added
+    /// somewhere again or destroyed: to move it, or to show it again later.</summary>
+    public void Detach() => DetachCore();
 }
 
 /// <summary>
@@ -3880,6 +3947,11 @@ public unsafe partial class Select : Node
                 return base.DispatchKind(e);
         }
     }
+
+    // mimiDetachNode
+    /// <summary>Takes it out of its parent and keeps it, in no tree, until it's added
+    /// somewhere again or destroyed: to move it, or to show it again later.</summary>
+    public void Detach() => DetachCore();
 }
 
 /// <summary>
@@ -4056,6 +4128,11 @@ public unsafe partial class RadioGroup : Node
                 return base.DispatchKind(e);
         }
     }
+
+    // mimiDetachNode
+    /// <summary>Takes it out of its parent and keeps it, in no tree, until it's added
+    /// somewhere again or destroyed: to move it, or to show it again later.</summary>
+    public void Detach() => DetachCore();
 }
 
 /// <summary>
@@ -4232,6 +4309,11 @@ public unsafe partial class Slider : Node
                 return base.DispatchKind(e);
         }
     }
+
+    // mimiDetachNode
+    /// <summary>Takes it out of its parent and keeps it, in no tree, until it's added
+    /// somewhere again or destroyed: to move it, or to show it again later.</summary>
+    public void Detach() => DetachCore();
 }
 
 /// <summary>
@@ -4405,6 +4487,11 @@ public unsafe partial class NumberInput : Node
                 return base.DispatchKind(e);
         }
     }
+
+    // mimiDetachNode
+    /// <summary>Takes it out of its parent and keeps it, in no tree, until it's added
+    /// somewhere again or destroyed: to move it, or to show it again later.</summary>
+    public void Detach() => DetachCore();
 }
 
 /// <summary>
@@ -4551,6 +4638,11 @@ public unsafe partial class ColorWell : Node
                 return base.DispatchKind(e);
         }
     }
+
+    // mimiDetachNode
+    /// <summary>Takes it out of its parent and keeps it, in no tree, until it's added
+    /// somewhere again or destroyed: to move it, or to show it again later.</summary>
+    public void Detach() => DetachCore();
 }
 
 /// <summary>
@@ -4649,6 +4741,11 @@ public unsafe partial class ProgressBar : Node
                 return base.DispatchKind(e);
         }
     }
+
+    // mimiDetachNode
+    /// <summary>Takes it out of its parent and keeps it, in no tree, until it's added
+    /// somewhere again or destroyed: to move it, or to show it again later.</summary>
+    public void Detach() => DetachCore();
 }
 
 /// <summary>
@@ -4747,6 +4844,11 @@ public unsafe partial class Spinner : Node
                 return base.DispatchKind(e);
         }
     }
+
+    // mimiDetachNode
+    /// <summary>Takes it out of its parent and keeps it, in no tree, until it's added
+    /// somewhere again or destroyed: to move it, or to show it again later.</summary>
+    public void Detach() => DetachCore();
 }
 
 /// <summary>
@@ -4821,6 +4923,11 @@ public unsafe partial class Separator : Node
                 return base.DispatchKind(e);
         }
     }
+
+    // mimiDetachNode
+    /// <summary>Takes it out of its parent and keeps it, in no tree, until it's added
+    /// somewhere again or destroyed: to move it, or to show it again later.</summary>
+    public void Detach() => DetachCore();
 }
 
 /// <summary>
@@ -4957,6 +5064,11 @@ public unsafe partial class Image : Node
         float scale = 1,
         int rowPitch = 0
     ) => SetPixelsCore(width, height, rgba, scale, rowPitch);
+
+    // mimiDetachNode
+    /// <summary>Takes it out of its parent and keeps it, in no tree, until it's added
+    /// somewhere again or destroyed: to move it, or to show it again later.</summary>
+    public void Detach() => DetachCore();
 }
 
 /// <summary>
@@ -5125,6 +5237,11 @@ public unsafe partial class SymbolIcon : Node
     /// sets); null fits the path's own bounds.</summary>
     public void SetVectorIcon(string pathData, Rect? viewBox = null) =>
         SetVectorIconCore(pathData, viewBox);
+
+    // mimiDetachNode
+    /// <summary>Takes it out of its parent and keeps it, in no tree, until it's added
+    /// somewhere again or destroyed: to move it, or to show it again later.</summary>
+    public void Detach() => DetachCore();
 }
 
 /// <summary>
@@ -5316,6 +5433,11 @@ public unsafe partial class FileIcon : Node
                 return base.DispatchKind(e);
         }
     }
+
+    // mimiDetachNode
+    /// <summary>Takes it out of its parent and keeps it, in no tree, until it's added
+    /// somewhere again or destroyed: to move it, or to show it again later.</summary>
+    public void Detach() => DetachCore();
 }
 
 /// <summary>
@@ -5627,6 +5749,11 @@ public unsafe partial class Group : Node, IEnumerable<Node>
         add => _fileDropHoverChanged += value;
         remove => _fileDropHoverChanged -= value;
     }
+
+    // mimiDetachNode
+    /// <summary>Takes it out of its parent and keeps it, in no tree, until it's added
+    /// somewhere again or destroyed: to move it, or to show it again later.</summary>
+    public void Detach() => DetachCore();
 }
 
 /// <summary>
@@ -5773,6 +5900,11 @@ public unsafe partial class SplitView : Node, IEnumerable<Node>
 
     System.Collections.IEnumerator System.Collections.IEnumerable.GetEnumerator() =>
         EnumerateChildren();
+
+    // mimiDetachNode
+    /// <summary>Takes it out of its parent and keeps it, in no tree, until it's added
+    /// somewhere again or destroyed: to move it, or to show it again later.</summary>
+    public void Detach() => DetachCore();
 }
 
 /// <summary>
@@ -5976,6 +6108,11 @@ public unsafe partial class TabView : Node, IEnumerable<Node>
 
     System.Collections.IEnumerator System.Collections.IEnumerable.GetEnumerator() =>
         EnumerateChildren();
+
+    // mimiDetachNode
+    /// <summary>Takes it out of its parent and keeps it, in no tree, until it's added
+    /// somewhere again or destroyed: to move it, or to show it again later.</summary>
+    public void Detach() => DetachCore();
 }
 
 /// <summary>
@@ -6270,6 +6407,11 @@ public unsafe partial class DocumentTabs : Node
                 return base.DispatchKind(e);
         }
     }
+
+    // mimiDetachNode
+    /// <summary>Takes it out of its parent and keeps it, in no tree, until it's added
+    /// somewhere again or destroyed: to move it, or to show it again later.</summary>
+    public void Detach() => DetachCore();
 }
 
 /// <summary>
@@ -6386,6 +6528,11 @@ public unsafe partial class Popover : Node, IEnumerable<Node>
 
     System.Collections.IEnumerator System.Collections.IEnumerable.GetEnumerator() =>
         EnumerateChildren();
+
+    // mimiDetachNode
+    /// <summary>Takes it out of its parent and keeps it, in no tree, until it's added
+    /// somewhere again or destroyed: to move it, or to show it again later.</summary>
+    public void Detach() => DetachCore();
 }
 
 /// <summary>
@@ -6454,6 +6601,11 @@ public unsafe partial class ToolbarItem : Node, IEnumerable<Node>
 
     System.Collections.IEnumerator System.Collections.IEnumerable.GetEnumerator() =>
         EnumerateChildren();
+
+    // mimiDetachNode
+    /// <summary>Takes it out of its parent and keeps it, in no tree, until it's added
+    /// somewhere again or destroyed: to move it, or to show it again later.</summary>
+    public void Detach() => DetachCore();
 }
 
 /// <summary>
@@ -6618,6 +6770,11 @@ public unsafe partial class Sidebar : Node
                 return base.DispatchKind(e);
         }
     }
+
+    // mimiDetachNode
+    /// <summary>Takes it out of its parent and keeps it, in no tree, until it's added
+    /// somewhere again or destroyed: to move it, or to show it again later.</summary>
+    public void Detach() => DetachCore();
 }
 
 /// <summary>
@@ -7161,6 +7318,11 @@ public unsafe partial class GpuSurface : Node
                 return base.DispatchKind(e);
         }
     }
+
+    // mimiDetachNode
+    /// <summary>Takes it out of its parent and keeps it, in no tree, until it's added
+    /// somewhere again or destroyed: to move it, or to show it again later.</summary>
+    public void Detach() => DetachCore();
 }
 
 /// <summary>
@@ -7549,6 +7711,11 @@ public unsafe partial class ScrollView : Node, IEnumerable<Node>
     System.Collections.IEnumerator System.Collections.IEnumerable.GetEnumerator() =>
         EnumerateChildren();
 
+    // mimiDetachNode
+    /// <summary>Takes it out of its parent and keeps it, in no tree, until it's added
+    /// somewhere again or destroyed: to move it, or to show it again later.</summary>
+    public void Detach() => DetachCore();
+
     // mimiGetScrollOffset
     /// <summary>How far it's scrolled.</summary>
     public Point ScrollOffset => ScrollOffsetCore;
@@ -7681,6 +7848,11 @@ public unsafe partial class ListView : Node
         add => _keyPressed += value;
         remove => _keyPressed -= value;
     }
+
+    // mimiDetachNode
+    /// <summary>Takes it out of its parent and keeps it, in no tree, until it's added
+    /// somewhere again or destroyed: to move it, or to show it again later.</summary>
+    public void Detach() => DetachCore();
 
     // mimiGetScrollOffset
     /// <summary>How far it's scrolled.</summary>
@@ -7815,6 +7987,11 @@ public unsafe partial class TableView : Node
         remove => _keyPressed -= value;
     }
 
+    // mimiDetachNode
+    /// <summary>Takes it out of its parent and keeps it, in no tree, until it's added
+    /// somewhere again or destroyed: to move it, or to show it again later.</summary>
+    public void Detach() => DetachCore();
+
     // mimiGetScrollOffset
     /// <summary>How far it's scrolled.</summary>
     public Point ScrollOffset => ScrollOffsetCore;
@@ -7947,6 +8124,11 @@ public unsafe partial class TreeView : Node
         add => _keyPressed += value;
         remove => _keyPressed -= value;
     }
+
+    // mimiDetachNode
+    /// <summary>Takes it out of its parent and keeps it, in no tree, until it's added
+    /// somewhere again or destroyed: to move it, or to show it again later.</summary>
+    public void Detach() => DetachCore();
 }
 
 /// <summary>
@@ -8026,4 +8208,9 @@ public unsafe partial class DrawnView : Node
                 return base.DispatchKind(e);
         }
     }
+
+    // mimiDetachNode
+    /// <summary>Takes it out of its parent and keeps it, in no tree, until it's added
+    /// somewhere again or destroyed: to move it, or to show it again later.</summary>
+    public void Detach() => DetachCore();
 }
