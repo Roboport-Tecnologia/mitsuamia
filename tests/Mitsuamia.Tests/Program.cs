@@ -835,6 +835,17 @@ static partial class Tests
             return Task.CompletedTask;
         });
 
+        yield return ("the platform's metrics are read", () =>
+        {
+            var metrics = Application.Metrics;
+            Expect.True(metrics.ScaleFactor > 0, "a scale");
+            Expect.True(metrics.BodySize > 0, "a body size");
+            // The spacings grow, and a split's divider has a width.
+            Expect.True(metrics.SpacingXs < metrics.SpacingXl, "spacings grow");
+            Expect.True(metrics.SplitDivider > 0, "a divider");
+            return Task.CompletedTask;
+        });
+
         yield return ("the toolkit is the library's", () =>
         {
             // The tests run on GTK (Broadway).

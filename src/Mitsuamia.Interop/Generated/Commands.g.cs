@@ -764,6 +764,15 @@ public static unsafe partial class Mimi
     );
 
     /// <summary>
+    /// Gives a node the <c>userData</c> its events carry (<c>nodeUserData</c>), in place of what it was made with: for a node made by code that had none to give, such as a plug-in's views built in Rust. NULL takes it away. The app frees what it pointed to, at <c>NODE_DESTROYED</c> as ever.
+    /// <para/>
+    /// Fails with <c>MIMI_ERROR_VALIDATION_FAILURE</c>, <c>MIMI_ERROR_HANDLE_INVALID</c>, <c>MIMI_ERROR_WRONG_THREAD</c>, <c>MIMI_ERROR_CALL_ORDER_INVALID</c>, <c>MIMI_ERROR_RUNTIME_FAILURE</c>.
+    /// </summary>
+    [LibraryImport(LibraryName, EntryPoint = "mimiSetNodeUserData")]
+    [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
+    public static partial MimiResult mimiSetNodeUserData(MimiNode node, void* userData);
+
+    /// <summary>
     /// Names a node for the debug messenger's messages only: a message about it carries the name in <c>nodeName</c>, and stderr's say it. NULL or empty takes the name away. It goes with the node.
     /// <para/>
     /// <c>name</c> is null or a NUL-terminated string.

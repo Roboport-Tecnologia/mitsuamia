@@ -1908,6 +1908,29 @@ public unsafe partial struct MimiPlatformMetrics
     public MimiBool32 darkMode;
     public MimiBool32 highContrast;
     public MimiBool32 reducedMotion;
+
+    /// <summary>
+    /// The spacing scale, in points: what <c>MIMI_LENGTH_UNIT_SPACING</c>'s <c>MIMI_SPACING_XS</c> to <c>MIMI_SPACING_XL</c>, and <c>MIMI_SPACING_INDENT</c>, are on this platform.
+    /// </summary>
+    public float spacingXs;
+    public float spacingSm;
+    public float spacingMd;
+    public float spacingLg;
+    public float spacingXl;
+    public float spacingIndent;
+
+    /// <summary>
+    /// Where a tab view, a group without a title, one with a title and a text area put their content, from their edges, in points; <c>start</c> is the left.
+    /// </summary>
+    public MimiInsets tabInsets;
+    public MimiInsets groupInsets;
+    public MimiInsets titledGroupInsets;
+    public MimiInsets textAreaInsets;
+
+    /// <summary>
+    /// A split's divider's thickness, in points.
+    /// </summary>
+    public float splitDivider;
 }
 
 /// <summary>

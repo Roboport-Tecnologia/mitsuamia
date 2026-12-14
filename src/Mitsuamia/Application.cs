@@ -51,7 +51,9 @@ public sealed record DebugMessage(
 }
 
 /// <summary>The platform's metrics (<see cref="Application.Metrics"/>): pixels to the
-/// point, each text style's size in points, and the user's appearance settings.</summary>
+/// point, each text style's size in points, the user's appearance settings, each
+/// <see cref="Spacing"/> in points, and how far its tabs, groups and text areas inset
+/// their content, all as the platform draws them.</summary>
 public sealed record PlatformMetrics(
     float ScaleFactor,
     float BodySize,
@@ -63,7 +65,18 @@ public sealed record PlatformMetrics(
     float MonospaceSize,
     bool DarkMode,
     bool HighContrast,
-    bool ReducedMotion
+    bool ReducedMotion,
+    float SpacingXs,
+    float SpacingSm,
+    float SpacingMd,
+    float SpacingLg,
+    float SpacingXl,
+    float SpacingIndent,
+    Edges TabInsets,
+    Edges GroupInsets,
+    Edges TitledGroupInsets,
+    Edges TextAreaInsets,
+    float SplitDivider
 );
 
 /// <summary>
@@ -330,8 +343,20 @@ public static unsafe class Application
                 metrics.monospaceSize,
                 metrics.darkMode,
                 metrics.highContrast,
-                metrics.reducedMotion
+                metrics.reducedMotion,
+                metrics.spacingXs,
+                metrics.spacingSm,
+                metrics.spacingMd,
+                metrics.spacingLg,
+                metrics.spacingXl,
+                metrics.spacingIndent,
+                Insets(metrics.tabInsets),
+                Insets(metrics.groupInsets),
+                Insets(metrics.titledGroupInsets),
+                Insets(metrics.textAreaInsets),
+                metrics.splitDivider
             );
+            static Edges Insets(MimiInsets i) => new(i.top, i.end, i.bottom, i.start);
         }
     }
 
