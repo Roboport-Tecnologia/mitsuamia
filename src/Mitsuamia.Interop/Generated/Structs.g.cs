@@ -1835,6 +1835,11 @@ public unsafe partial struct MimiExtensionRegistrationInfo
     /// The extensions it builds on where the library has them, which an instance that enables it enables with it: what differs by platform (a GPU surface's handles), so the app needn't know which. One the library hasn't is passed over.
     /// </summary>
     public byte** usedExtensionNames;
+
+    /// <summary>
+    /// Called as each instance that enabled it ends, by its run ending or by <c>mimiDestroyInstance</c>, once: before the library answers its waiting requests and tells its node listeners their nodes ended, so the plug-in can let go of what it keeps for that instance. Its calls still work then.
+    /// </summary>
+    public delegate* unmanaged[Cdecl]<MimiInstance, void> pfnInstanceEnding;
 }
 
 /// <summary>
