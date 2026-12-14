@@ -143,7 +143,9 @@ Application.Run("com.example.Counter", "Counter", () =>
   `Clicked`, `MIMI_BOOL_PROPERTY_CLICKABLE`) sets it while it has handlers.
 - **The tree owns nodes.** A node lives, its handlers too, until it's
   destroyed: by `Destroy()`, with its parent, or with the app.
-  `Detach()` takes it out of its parent alive, to be added elsewhere. Nodes are
+  `Detach()` takes it out of its parent alive, to be added elsewhere.
+  A `Fragment` holds nodes laid out as its parent's own, to add, move or
+  take away a group at once. Nodes are
   found by handle in a table that holds them until `NODE_DESTROYED`: the C
   API fixes `userData` at creation, before the C# object exists. A node
   destroyed by the app leaves the tree as the call returns; its

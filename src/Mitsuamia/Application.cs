@@ -184,7 +184,7 @@ public static unsafe class Application
                 apiVersion = Mimi.MIMI_CURRENT_API_VERSION,
             },
             iconName = arena.String(options.IconName),
-            iconFile = arena.String(options.IconFile),
+            iconFile = arena.Path(options.IconFile),
             enabledExtensionCount = (uint)options.Extensions.Count,
             enabledExtensionNames = arena.Strings(options.Extensions),
             pfnEventCallback = &OnEvent,
@@ -317,6 +317,19 @@ public static unsafe class Application
                 fixed (byte* name = properties[i].extensionName)
                     result[i] = (Utf8.Read(name), properties[i].extensionVersion);
             return result;
+        }
+    }
+
+    /// <summary>How long the app's clock has run: the one its timers fire by, which a
+    /// test drives.</summary>
+    public static TimeSpan Time
+    {
+        get
+        {
+            VerifyAccess();
+            ulong microseconds;
+            Check(Mimi.mimiGetInstanceTime(Instance, &microseconds));
+            return TimeSpan.FromMicroseconds(microseconds);
         }
     }
 

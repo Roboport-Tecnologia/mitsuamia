@@ -186,6 +186,7 @@ public static partial class Mimi
     public const MimiNodeKind MIMI_NODE_KIND_TREE = MimiNodeKind.MIMI_NODE_KIND_TREE;
     public const MimiNodeKind MIMI_NODE_KIND_DRAWN = MimiNodeKind.MIMI_NODE_KIND_DRAWN;
     public const MimiNodeKind MIMI_NODE_KIND_NATIVE_VIEW = MimiNodeKind.MIMI_NODE_KIND_NATIVE_VIEW;
+    public const MimiNodeKind MIMI_NODE_KIND_FRAGMENT = MimiNodeKind.MIMI_NODE_KIND_FRAGMENT;
     public const MimiScrollAxes MIMI_SCROLL_AXES_VERTICAL =
         MimiScrollAxes.MIMI_SCROLL_AXES_VERTICAL;
     public const MimiScrollAxes MIMI_SCROLL_AXES_HORIZONTAL =

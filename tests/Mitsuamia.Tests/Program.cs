@@ -180,6 +180,23 @@ static partial class Tests
             return Task.CompletedTask;
         });
 
+        yield return ("a fragment's nodes are its parent's", () =>
+        {
+            var fragment = new Fragment(new TextBlock("one"), new TextBlock("two"));
+            var row = new Row(new TextBlock("before"), fragment);
+            window.Content = row;
+            Expect.Equal(2, fragment.Children.Count);
+            Expect.Equal<Node?>(row, fragment.Parent);
+            return Task.CompletedTask;
+        });
+
+        yield return ("the app's clock runs", async () =>
+        {
+            var start = Application.Time;
+            await Task.Delay(20);
+            Expect.True(Application.Time > start, "time went on");
+        });
+
         yield return ("a row or a column can run the other way", () =>
         {
             var row = new Row(new TextBlock("first"), new TextBlock("last"))

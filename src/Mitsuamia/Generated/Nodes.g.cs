@@ -357,6 +357,7 @@ public abstract unsafe partial class Node
             MimiNodeKind.MIMI_NODE_KIND_TABLE => new TableView(handle),
             MimiNodeKind.MIMI_NODE_KIND_TREE => new TreeView(handle),
             MimiNodeKind.MIMI_NODE_KIND_DRAWN => new DrawnView(handle),
+            MimiNodeKind.MIMI_NODE_KIND_FRAGMENT => new Fragment(handle),
             _ => new ForeignNode(handle),
         };
     }
@@ -8256,6 +8257,60 @@ public unsafe partial class DrawnView : Node
                 return base.DispatchKind(e);
         }
     }
+
+    // mimiDetachNode
+    /// <summary>Takes it out of its parent and keeps it, in no tree, until it's added
+    /// somewhere again or destroyed: to move it, or to show it again later.</summary>
+    public void Detach() => DetachCore();
+}
+
+/// <summary>
+/// A group of nodes laid out as its parent's own children, never shown itself: what a binding's control flow (a part shown or not, a list of views) keeps its nodes in, so changing them changes the parent's in place. <c>mimiCreateNode</c> makes it; it takes no properties.
+/// <para/>
+/// A node of kind <c>MIMI_NODE_KIND_FRAGMENT</c>.
+/// </summary>
+public unsafe partial class Fragment : Node, IEnumerable<Node>
+{
+    private static MimiNode Create(string? text = null) =>
+        CreateNode(MimiNodeKind.MIMI_NODE_KIND_FRAGMENT, text);
+
+    /// <summary>A new Fragment, in no tree until it's added to one.</summary>
+    public Fragment()
+        : base(Create()) { }
+
+    internal Fragment(MimiNode node)
+        : base(node) { }
+
+    private protected override bool DispatchKind(MimiEventDataBaseHeader* e)
+    {
+        switch (e->type)
+        {
+            default:
+                return base.DispatchKind(e);
+        }
+    }
+
+    // mimiAppendChildren
+    /// <summary>Adds a node last in this one, from wherever it was.</summary>
+    public void Add(Node child) => AddChild(child);
+
+    /// <summary>Adds nodes last in this one.</summary>
+    public void Add(params ReadOnlySpan<Node> children)
+    {
+        foreach (var child in children)
+            AddChild(child);
+    }
+
+    /// <summary>Puts a node at <paramref name="index"/> among this one's children.</summary>
+    public void Insert(int index, Node child) => InsertChild(index, child);
+
+    /// <summary>Destroys every child.</summary>
+    public void Clear() => ClearChildren();
+
+    public IEnumerator<Node> GetEnumerator() => EnumerateChildren();
+
+    System.Collections.IEnumerator System.Collections.IEnumerable.GetEnumerator() =>
+        EnumerateChildren();
 
     // mimiDetachNode
     /// <summary>Takes it out of its parent and keeps it, in no tree, until it's added

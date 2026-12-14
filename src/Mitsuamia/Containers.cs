@@ -9,6 +9,15 @@ public partial class Container
         : this() => Add(children);
 }
 
+public partial class Fragment
+{
+    /// <summary>Nodes laid out as its parent's own children, with no box of their own:
+    /// a group to add, move or take away at once, as a view's control flow makes
+    /// them.</summary>
+    public Fragment(params ReadOnlySpan<Node> children)
+        : this() => Add(children);
+}
+
 /// <summary>A container that lays its children out down.</summary>
 public class Column : Container
 {

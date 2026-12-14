@@ -1765,6 +1765,20 @@ public static unsafe partial class Mimi
     );
 
     /// <summary>
+    /// How far the instance's clock has run, in microseconds: the time its timers run by, and a plug-in's own, so they fire together. Real time in an app; in a test, the test's own clock.
+    /// <para/>
+    /// <c>microseconds</c> is valid for a write.
+    /// <para/>
+    /// Fails with <c>MIMI_ERROR_HANDLE_INVALID</c>, <c>MIMI_ERROR_WRONG_THREAD</c>, <c>MIMI_ERROR_CALL_ORDER_INVALID</c>, <c>MIMI_ERROR_RUNTIME_FAILURE</c>.
+    /// </summary>
+    [LibraryImport(LibraryName, EntryPoint = "mimiGetInstanceTime")]
+    [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
+    public static partial MimiResult mimiGetInstanceTime(
+        MimiInstance instance,
+        ulong* microseconds
+    );
+
+    /// <summary>
     /// Makes a tree: the platform's own tree control, which draws disclosures, indents the levels, and has the app build each row (with <c>pfnBuildRow</c>) only as it shows it. Its rows are <c>mimiSetTreeRoots</c>' and <c>mimiSetTreeChildren</c>'s; every row starts closed.
     /// <para/>
     /// <c>createInfo</c> points to a valid <c>MimiTreeCreateInfo</c> and its chain; <c>tree</c> is valid for a write.

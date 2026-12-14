@@ -283,10 +283,10 @@ public static unsafe partial class Tray
                 {
                     title = arena.String(icon.Title),
                     iconName = arena.String(icon.IconName),
-                    iconFile = arena.String(icon.IconFile),
+                    iconFile = arena.Path(icon.IconFile),
                     iconDataSize = (uint)icon.IconData.Length,
                     iconData = Bytes(arena, icon.IconData.Span),
-                    darkIconFile = arena.String(icon.DarkIconFile),
+                    darkIconFile = arena.Path(icon.DarkIconFile),
                     darkIconDataSize = (uint)icon.DarkIconData.Length,
                     darkIconData = Bytes(arena, icon.DarkIconData.Span),
                     tooltip = arena.String(icon.ToolTip),
