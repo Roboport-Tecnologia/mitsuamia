@@ -691,6 +691,20 @@ public static unsafe partial class Mimi
     );
 
     /// <summary>
+    /// Sends the choices of the app's menu bar (<c>MIMI_MENU_TARGET_MENU_BAR</c>) or of the tray's menu (<c>MIMI_MENU_TARGET_TRAY</c>) to <c>pfnListener</c> from now on, and no longer to the app's callback: for menus a plug-in set, whose items the app wouldn't know. A window's menu bar's choices are the window's, which its node listeners hear. <c>userData</c> is the listener's. NULL sends them to the app's callback again.
+    /// <para/>
+    /// Fails with <c>MIMI_ERROR_VALIDATION_FAILURE</c>, <c>MIMI_ERROR_HANDLE_INVALID</c>, <c>MIMI_ERROR_WRONG_THREAD</c>, <c>MIMI_ERROR_CALL_ORDER_INVALID</c>, <c>MIMI_ERROR_RUNTIME_FAILURE</c>.
+    /// </summary>
+    [LibraryImport(LibraryName, EntryPoint = "mimiSetMenuListener")]
+    [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
+    public static partial MimiResult mimiSetMenuListener(
+        MimiInstance instance,
+        MimiMenuTarget menu,
+        delegate* unmanaged[Cdecl]<MimiEventDataBaseHeader*, void*, void> pfnListener,
+        void* userData
+    );
+
+    /// <summary>
     /// Shows the app's tray icon (a status item on macOS, an icon in the notification area elsewhere), or changes it. Choosing an item of its menu sends <c>MIMI_TYPE_EVENT_DATA_MENU_ITEM_CHOSEN</c>.
     /// <para/>
     /// <c>trayInfo</c> points to a valid <c>MimiTrayInfo</c>.
