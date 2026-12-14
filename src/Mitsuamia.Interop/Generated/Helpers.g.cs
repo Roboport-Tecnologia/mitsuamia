@@ -33,6 +33,54 @@ public static partial class Mimi
         new() { unit = MimiLengthUnit.MIMI_LENGTH_UNIT_FR, value = fraction };
 
     /// <summary>
+    /// A length in the node's font size.
+    /// </summary>
+    public static MimiLength mimiLengthEm(float em) =>
+        new() { unit = MimiLengthUnit.MIMI_LENGTH_UNIT_EM, value = em };
+
+    /// <summary>
+    /// A length in the platform's body font size.
+    /// </summary>
+    public static MimiLength mimiLengthRem(float rem) =>
+        new() { unit = MimiLengthUnit.MIMI_LENGTH_UNIT_REM, value = rem };
+
+    /// <summary>
+    /// The node's natural size.
+    /// </summary>
+    public static MimiLength mimiLengthMaxContent() =>
+        new() { unit = MimiLengthUnit.MIMI_LENGTH_UNIT_MAX_CONTENT, value = 0 };
+
+    /// <summary>
+    /// Its content's least size: grid tracks only.
+    /// </summary>
+    public static MimiLength mimiLengthMinContent() =>
+        new() { unit = MimiLengthUnit.MIMI_LENGTH_UNIT_MIN_CONTENT, value = 0 };
+
+    /// <summary>
+    /// A percentage of the window's content's width.
+    /// </summary>
+    public static MimiLength mimiLengthVw(float percent) =>
+        new() { unit = MimiLengthUnit.MIMI_LENGTH_UNIT_VW, value = percent };
+
+    /// <summary>
+    /// A percentage of the window's content's height.
+    /// </summary>
+    public static MimiLength mimiLengthVh(float percent) =>
+        new() { unit = MimiLengthUnit.MIMI_LENGTH_UNIT_VH, value = percent };
+
+    /// <summary>
+    /// A percentage of the window's content's smaller side.
+    /// </summary>
+    public static MimiLength mimiLengthVmin(float percent) =>
+        new() { unit = MimiLengthUnit.MIMI_LENGTH_UNIT_VMIN, value = percent };
+
+    /// <summary>
+    /// A percentage of the window's content's larger side.
+    /// </summary>
+    public static MimiLength mimiLengthVmax(float percent) =>
+        new() { unit = MimiLengthUnit.MIMI_LENGTH_UNIT_VMAX, value = percent };
+
+    /// <summary>
     /// The same length on every side.
     /// </summary>
     public static MimiEdges mimiEdgesAll(MimiLength length) =>
