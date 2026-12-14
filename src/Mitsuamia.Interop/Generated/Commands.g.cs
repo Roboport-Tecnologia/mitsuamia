@@ -513,6 +513,8 @@ public static unsafe partial class Mimi
     /// <summary>
     /// Destroys the instance, after <c>mimiRunInstance</c> has returned (or before it ran); another may be made then. An embedded instance may be destroyed whenever the host is done with it, but from the event callback only for <c>MIMI_TYPE_EVENT_DATA_INSTANCE_ENDED</c>: what's left of its app ends first, every node sending <c>NODE_DESTROYED</c>, and its windows close. <c>MIMI_NULL_HANDLE</c> does nothing.
     /// <para/>
+    /// Plug-ins stay loaded for the process (§10), so the functions <c>mimiGetInstanceProcAddr</c> gave stay callable, but hold no instance: called after this, they're <c>CALL_ORDER_INVALID</c> until another instance is made, and then this one's nodes are <c>HANDLE_INVALID</c> to them. Ask the next instance for its own.
+    /// <para/>
     /// Fails with <c>MIMI_ERROR_HANDLE_INVALID</c>, <c>MIMI_ERROR_WRONG_THREAD</c>, <c>MIMI_ERROR_CALL_ORDER_INVALID</c>, <c>MIMI_ERROR_RUNTIME_FAILURE</c>.
     /// </summary>
     [LibraryImport(LibraryName, EntryPoint = "mimiDestroyInstance")]
