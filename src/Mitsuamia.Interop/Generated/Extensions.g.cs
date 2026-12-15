@@ -322,7 +322,7 @@ public static unsafe partial class Mimi
         MimiResult> _mimiSetQtBoolPropertyROP;
 
     /// <summary>
-    /// Sets a property of a QML object (a tweak's item, or one found in it): what C can't do itself, <c>QObject::setProperty</c>, as Rust's <c>QmlObject</c> does (<c>flat</c>, <c>keyNavigationWraps</c>). A name the object hasn't is a dynamic property it gets, as Qt makes one. A tweak may call it.
+    /// Sets a property of a QML object (a tweak's item, or one found in it): what C can't do itself, <c>QObject::setProperty</c>, as Rust's <c>QmlObject</c> does (a button's <c>flat</c>, <c>keyNavigationWraps</c>). A name the object hasn't is a dynamic property it gets, as Qt makes one. A tweak may call it.
     /// <para/>
     /// <c>object</c> is a live <c>QObject *</c> on the instance's thread; <c>name</c> is a NUL-terminated string.
     /// <para/>
