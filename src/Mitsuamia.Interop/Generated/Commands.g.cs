@@ -1033,7 +1033,7 @@ public static unsafe partial class Mimi
     );
 
     /// <summary>
-    /// A slider's or number field's range, and its step (0: the platform's). Set it before its value: the platform clamps the value it shows into the new range, and sends no <c>NUMBER_CHANGED</c> for it, as for any change the app makes. An app (or a binding) keeping the value clamps its own copy too, or sets the value again after.
+    /// A slider's or number field's range, and its step (0: the platform's). A value past the new range moves to its nearer end, as the platform shows it, and <c>mimiGetNumberProperty</c> reads it there; a value set past the range later does the same. No <c>NUMBER_CHANGED</c> comes for it, as for any change the app makes: an app (or a binding) keeping the value clamps its own copy too.
     /// <para/>
     /// Fails with <c>MIMI_ERROR_VALIDATION_FAILURE</c>, <c>MIMI_ERROR_HANDLE_INVALID</c>, <c>MIMI_ERROR_WRONG_THREAD</c>, <c>MIMI_ERROR_CALL_ORDER_INVALID</c>, <c>MIMI_ERROR_RUNTIME_FAILURE</c>.
     /// </summary>

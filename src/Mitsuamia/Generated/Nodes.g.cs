@@ -4045,7 +4045,7 @@ public unsafe partial class Slider : Node
     );
 
     /// <summary>
-    /// A progress bar's, a slider's or a number field's value; a split's first pane's length, in points.
+    /// A progress bar's, a slider's or a number field's value; a split's first pane's length, in points. A slider's or number field's is kept within its range (<c>mimiSetNumberRange</c>).
     /// <para/>
     /// <c>MIMI_NUMBER_PROPERTY_VALUE</c>.
     /// </summary>
@@ -4246,7 +4246,7 @@ public unsafe partial class NumberInput : Node
     );
 
     /// <summary>
-    /// A progress bar's, a slider's or a number field's value; a split's first pane's length, in points.
+    /// A progress bar's, a slider's or a number field's value; a split's first pane's length, in points. A slider's or number field's is kept within its range (<c>mimiSetNumberRange</c>).
     /// <para/>
     /// <c>MIMI_NUMBER_PROPERTY_VALUE</c>.
     /// </summary>
@@ -5560,7 +5560,7 @@ public unsafe partial class SplitView : Node, IEnumerable<Node>
         : base(node) { }
 
     /// <summary>
-    /// A progress bar's, a slider's or a number field's value; a split's first pane's length, in points.
+    /// A progress bar's, a slider's or a number field's value; a split's first pane's length, in points. A slider's or number field's is kept within its range (<c>mimiSetNumberRange</c>).
     /// <para/>
     /// <c>MIMI_NUMBER_PROPERTY_VALUE</c>.
     /// </summary>
