@@ -1074,7 +1074,7 @@ public enum WindowSizing
     FollowContentHeightUntilResized = 3,
 
     /// <summary>
-    /// <c>size</c> is a fraction (0 to 1) of the screen's work area.
+    /// <c>size</c> is a fraction of the screen's work area, each side above 0 and at most 1.
     /// </summary>
     ScreenFraction = 4,
 }

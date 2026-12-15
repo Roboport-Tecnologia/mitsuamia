@@ -1757,7 +1757,7 @@ public enum MimiWindowSizing
     MIMI_WINDOW_SIZING_FOLLOW_CONTENT_HEIGHT_UNTIL_RESIZED = 3,
 
     /// <summary>
-    /// <c>size</c> is a fraction (0 to 1) of the screen's work area.
+    /// <c>size</c> is a fraction of the screen's work area, each side above 0 and at most 1.
     /// </summary>
     MIMI_WINDOW_SIZING_SCREEN_FRACTION = 4,
 }

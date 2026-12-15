@@ -510,7 +510,7 @@ public static unsafe partial class Mimi
     );
 
     /// <summary>
-    /// Turns an embedded instance's platform loop from the host's own: what's ready, after waiting up to <c>timeoutNs</c> nanoseconds for something to be (0: not at all; negative: as long as it takes), calling the event callback from inside. <c>MIMI_TIMEOUT_EXPIRED</c> if nothing came. A platform's nested loop (a menu tracked, a live resize on macOS) keeps it from returning until that ends, the callback called meanwhile. <c>MIMI_ERROR_FEATURE_UNSUPPORTED</c> where the platform's loop can only be its own app's: a host that runs that loop calls nothing.
+    /// Turns an embedded instance's platform loop from the host's own: what's ready, after waiting up to <c>timeoutNs</c> nanoseconds for something to be (0: not at all; negative: as long as it takes; in whole milliseconds, rounded up), calling the event callback from inside. <c>MIMI_TIMEOUT_EXPIRED</c> if nothing came. A platform's nested loop (a menu tracked, a live resize on macOS) keeps it from returning until that ends, the callback called meanwhile. <c>MIMI_ERROR_FEATURE_UNSUPPORTED</c> where the platform's loop can only be its own app's: a host that runs that loop calls nothing.
     /// <para/>
     /// Fails with <c>MIMI_ERROR_HANDLE_INVALID</c>, <c>MIMI_ERROR_WRONG_THREAD</c>, <c>MIMI_ERROR_CALL_ORDER_INVALID</c>, <c>MIMI_ERROR_FEATURE_UNSUPPORTED</c>, <c>MIMI_ERROR_RUNTIME_FAILURE</c>.
     /// </summary>
