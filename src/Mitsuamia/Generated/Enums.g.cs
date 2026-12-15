@@ -79,6 +79,65 @@ public enum TranslationArgType
     /// A moment, <c>number</c> seconds since 1970 (UTC), for Fluent's <c>DATETIME</c>.
     /// </summary>
     Date = 2,
+
+    /// <summary>
+    /// No value: a selector's default variant, an empty placeable.
+    /// </summary>
+    None = 3,
+}
+
+/// <summary>
+/// How a number is written.
+/// </summary>
+public enum NumberStyle
+{
+    Decimal = 0,
+
+    /// <summary>
+    /// The value times 100, with the region's percent sign.
+    /// </summary>
+    Percent = 1,
+
+    /// <summary>
+    /// An amount of <c>MimiNumberFormat.currency</c>.
+    /// </summary>
+    Currency = 2,
+}
+
+/// <summary>
+/// How a currency is named next to its amount.
+/// </summary>
+public enum CurrencyDisplay
+{
+    /// <summary>
+    /// Its symbol (€), where the region has one.
+    /// </summary>
+    Symbol = 0,
+
+    /// <summary>
+    /// Its code (EUR).
+    /// </summary>
+    Code = 1,
+
+    /// <summary>
+    /// Its name (euros), where the platform has one.
+    /// </summary>
+    Name = 2,
+}
+
+/// <summary>
+/// How long a date or a time is written, from the shortest (<c>9/29/26</c>, <c>3:04 PM</c>) to the longest (<c>Tuesday, September 29, 2026</c>).
+/// </summary>
+public enum DateTimeStyle
+{
+    /// <summary>
+    /// Not shown.
+    /// </summary>
+    None = 0,
+    Short = 1,
+    Medium = 2,
+    Long = 3,
+    Full = 4,
 }
 
 /// <summary>
@@ -1168,6 +1227,31 @@ public enum DebugMessageSeverityFlags : ulong
     /// A call failed.
     /// </summary>
     Error = 0x1000,
+}
+
+/// <summary>
+/// Which of <c>MimiNumberFormat</c>'s fields are given: those left out are the default, as Fluent's <c>NUMBER()</c> options left out are. Other bits are refused, so a field added later is never read by mistake.
+/// </summary>
+[Flags]
+public enum NumberFormatFlags : ulong
+{
+    None = 0,
+    Style = 0x1,
+    UseGrouping = 0x2,
+    MinimumIntegerDigits = 0x4,
+    MinimumFractionDigits = 0x8,
+    MaximumFractionDigits = 0x10,
+    MinimumSignificantDigits = 0x20,
+    MaximumSignificantDigits = 0x40,
+}
+
+/// <summary>
+/// Reserved: 0.
+/// </summary>
+[Flags]
+public enum DateTimeFormatFlags : ulong
+{
+    None = 0,
 }
 
 /// <summary>

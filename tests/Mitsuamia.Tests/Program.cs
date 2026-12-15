@@ -916,6 +916,25 @@ static partial class Tests
             return Task.CompletedTask;
         });
 
+        yield return ("numbers and dates are written as the region writes them", () =>
+        {
+            var plain = Translations.FormatNumber(1234.5);
+            Expect.True(plain.Contains("234", StringComparison.Ordinal), $"a number: {plain}");
+            var fixedDigits = Translations.FormatNumber(
+                2,
+                new NumberFormat { MinimumFractionDigits = 2, UseGrouping = false }
+            );
+            Expect.True(
+                fixedDigits.EndsWith("00", StringComparison.Ordinal),
+                $"two digits: {fixedDigits}"
+            );
+            var date = Translations.FormatDateTime(
+                new DateTimeOffset(2026, 12, 15, 12, 0, 0, TimeSpan.Zero)
+            );
+            Expect.True(date.Contains("26", StringComparison.Ordinal), $"a date: {date}");
+            return Task.CompletedTask;
+        });
+
         yield return ("the toolkit is the library's", () =>
         {
             // The tests run on GTK (Broadway).

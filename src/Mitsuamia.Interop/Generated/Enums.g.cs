@@ -79,6 +79,65 @@ public enum MimiTranslationArgType
     /// A moment, <c>number</c> seconds since 1970 (UTC), for Fluent's <c>DATETIME</c>.
     /// </summary>
     MIMI_TRANSLATION_ARG_TYPE_DATE = 2,
+
+    /// <summary>
+    /// No value: a selector's default variant, an empty placeable.
+    /// </summary>
+    MIMI_TRANSLATION_ARG_TYPE_NONE = 3,
+}
+
+/// <summary>
+/// How a number is written.
+/// </summary>
+public enum MimiNumberStyle
+{
+    MIMI_NUMBER_STYLE_DECIMAL = 0,
+
+    /// <summary>
+    /// The value times 100, with the region's percent sign.
+    /// </summary>
+    MIMI_NUMBER_STYLE_PERCENT = 1,
+
+    /// <summary>
+    /// An amount of <c>MimiNumberFormat.currency</c>.
+    /// </summary>
+    MIMI_NUMBER_STYLE_CURRENCY = 2,
+}
+
+/// <summary>
+/// How a currency is named next to its amount.
+/// </summary>
+public enum MimiCurrencyDisplay
+{
+    /// <summary>
+    /// Its symbol (€), where the region has one.
+    /// </summary>
+    MIMI_CURRENCY_DISPLAY_SYMBOL = 0,
+
+    /// <summary>
+    /// Its code (EUR).
+    /// </summary>
+    MIMI_CURRENCY_DISPLAY_CODE = 1,
+
+    /// <summary>
+    /// Its name (euros), where the platform has one.
+    /// </summary>
+    MIMI_CURRENCY_DISPLAY_NAME = 2,
+}
+
+/// <summary>
+/// How long a date or a time is written, from the shortest (<c>9/29/26</c>, <c>3:04 PM</c>) to the longest (<c>Tuesday, September 29, 2026</c>).
+/// </summary>
+public enum MimiDateTimeStyle
+{
+    /// <summary>
+    /// Not shown.
+    /// </summary>
+    MIMI_DATE_TIME_STYLE_NONE = 0,
+    MIMI_DATE_TIME_STYLE_SHORT = 1,
+    MIMI_DATE_TIME_STYLE_MEDIUM = 2,
+    MIMI_DATE_TIME_STYLE_LONG = 3,
+    MIMI_DATE_TIME_STYLE_FULL = 4,
 }
 
 /// <summary>
@@ -1650,6 +1709,8 @@ public enum MimiStructureType
     MIMI_TYPE_TREE_CREATE_INFO = 39,
     MIMI_TYPE_DRAWN_CREATE_INFO = 40,
     MIMI_TYPE_PLATFORM_METRICS = 41,
+    MIMI_TYPE_NUMBER_FORMAT = 42,
+    MIMI_TYPE_DATE_TIME_FORMAT = 43,
     MIMI_TYPE_ALERT_BUTTON = 30,
     MIMI_TYPE_FILE_FILTER = 31,
     MIMI_TYPE_EVENT_DATA_INSTANCE_READY = 100,
@@ -1851,6 +1912,31 @@ public enum MimiDebugMessageSeverityFlags : ulong
     /// A call failed.
     /// </summary>
     MIMI_DEBUG_MESSAGE_SEVERITY_ERROR_BIT = 0x1000,
+}
+
+/// <summary>
+/// Which of <c>MimiNumberFormat</c>'s fields are given: those left out are the default, as Fluent's <c>NUMBER()</c> options left out are. Other bits are refused, so a field added later is never read by mistake.
+/// </summary>
+[Flags]
+public enum MimiNumberFormatFlags : ulong
+{
+    None = 0,
+    MIMI_NUMBER_FORMAT_STYLE_BIT = 0x1,
+    MIMI_NUMBER_FORMAT_USE_GROUPING_BIT = 0x2,
+    MIMI_NUMBER_FORMAT_MINIMUM_INTEGER_DIGITS_BIT = 0x4,
+    MIMI_NUMBER_FORMAT_MINIMUM_FRACTION_DIGITS_BIT = 0x8,
+    MIMI_NUMBER_FORMAT_MAXIMUM_FRACTION_DIGITS_BIT = 0x10,
+    MIMI_NUMBER_FORMAT_MINIMUM_SIGNIFICANT_DIGITS_BIT = 0x20,
+    MIMI_NUMBER_FORMAT_MAXIMUM_SIGNIFICANT_DIGITS_BIT = 0x40,
+}
+
+/// <summary>
+/// Reserved: 0.
+/// </summary>
+[Flags]
+public enum MimiDateTimeFormatFlags : ulong
+{
+    None = 0,
 }
 
 /// <summary>

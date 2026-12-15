@@ -44,7 +44,7 @@ internal static class LanguagesPage
             ),
             "en-US"
         );
-        static string T(string id, params IReadOnlyList<(string, object)> args) =>
+        static string T(string id, params IReadOnlyList<(string, object?)> args) =>
             Translations.Translate(id, args);
 
         // The language select: 0 is the system's.

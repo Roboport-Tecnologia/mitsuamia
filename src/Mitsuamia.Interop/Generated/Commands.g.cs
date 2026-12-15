@@ -564,6 +564,25 @@ public static unsafe partial class Mimi
     );
 
     /// <summary>
+    /// An extension's own translations, apart from the app's, so their ids never meet: what a plug-in's text is looked up in (<c>mimiTranslateExtension</c>). Given again, they replace the last.
+    /// <para/>
+    /// The extension's language follows the app's: the language the app shows when the extension has it, else the first of the user's it has, then <c>fallbackLanguage</c> (NULL: the first one given). A change to the app's language, or to these, comes as <c>MIMI_TYPE_EVENT_DATA_LANGUAGE_CHANGED</c>, which an extension hears with <c>mimiAddInstanceListener</c>. They're checked as <c>mimiSetLocales</c> checks the app's. <c>extensionName</c> is an extension the instance enabled: any other is <c>MIMI_ERROR_EXTENSION_NOT_PRESENT</c>.
+    /// <para/>
+    /// <c>extensionName</c> is a NUL-terminated string; <c>locales</c> points to <c>localeCount</c> locales.
+    /// <para/>
+    /// Fails with <c>MIMI_ERROR_VALIDATION_FAILURE</c>, <c>MIMI_ERROR_HANDLE_INVALID</c>, <c>MIMI_ERROR_WRONG_THREAD</c>, <c>MIMI_ERROR_CALL_ORDER_INVALID</c>, <c>MIMI_ERROR_RUNTIME_FAILURE</c>, <c>MIMI_ERROR_EXTENSION_NOT_PRESENT</c>.
+    /// </summary>
+    [LibraryImport(LibraryName, EntryPoint = "mimiSetExtensionLocales")]
+    [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
+    public static partial MimiResult mimiSetExtensionLocales(
+        MimiInstance instance,
+        byte* extensionName,
+        uint localeCount,
+        MimiLocale* locales,
+        byte* fallbackLanguage
+    );
+
+    /// <summary>
     /// Shows the app in <c>language</c>, if it has translations for it, over the user's languages; NULL goes back to them.
     /// <para/>
     /// <c>language</c> is null or a NUL-terminated string.
@@ -604,6 +623,62 @@ public static unsafe partial class Mimi
         byte* id,
         uint argCount,
         MimiTranslationArg* args,
+        uint textCapacityInput,
+        uint* textCountOutput,
+        byte* text
+    );
+
+    /// <summary>
+    /// The message <c>id</c> of an extension's own translations (<c>mimiSetExtensionLocales</c>), in the app's language as far as the extension has it, with its arguments, by the two-call idiom. Numbers and dates are written as the app's are. A message they don't have comes back as its id, and one that doesn't format as far as it does; the messenger warns of each, once, naming the extension. One of mitsuami's own strings they don't give is the app's. <c>extensionName</c> is an extension the instance enabled.
+    /// <para/>
+    /// <c>extensionName</c> and <c>id</c> are NUL-terminated strings; <c>args</c> points to <c>argCount</c> arguments; <c>textCountOutput</c> is valid for a write; <c>text</c> holds <c>textCapacityInput</c> bytes.
+    /// <para/>
+    /// Fails with <c>MIMI_ERROR_VALIDATION_FAILURE</c>, <c>MIMI_ERROR_HANDLE_INVALID</c>, <c>MIMI_ERROR_WRONG_THREAD</c>, <c>MIMI_ERROR_CALL_ORDER_INVALID</c>, <c>MIMI_ERROR_RUNTIME_FAILURE</c>, <c>MIMI_ERROR_EXTENSION_NOT_PRESENT</c>, <c>MIMI_ERROR_SIZE_INSUFFICIENT</c>.
+    /// </summary>
+    [LibraryImport(LibraryName, EntryPoint = "mimiTranslateExtension")]
+    [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
+    public static partial MimiResult mimiTranslateExtension(
+        MimiInstance instance,
+        byte* extensionName,
+        byte* id,
+        uint argCount,
+        MimiTranslationArg* args,
+        uint textCapacityInput,
+        uint* textCountOutput,
+        byte* text
+    );
+
+    /// <summary>
+    /// <c>value</c> written as the user's region writes numbers, by the platform's formatter, as the app's messages write them: for a number outside any message (a table's size column), or an extension's. By the two-call idiom.
+    /// <para/>
+    /// <c>format</c> points to a valid <c>MimiNumberFormat</c>; <c>textCountOutput</c> is valid for a write; <c>text</c> holds <c>textCapacityInput</c> bytes.
+    /// <para/>
+    /// Fails with <c>MIMI_ERROR_VALIDATION_FAILURE</c>, <c>MIMI_ERROR_HANDLE_INVALID</c>, <c>MIMI_ERROR_WRONG_THREAD</c>, <c>MIMI_ERROR_CALL_ORDER_INVALID</c>, <c>MIMI_ERROR_RUNTIME_FAILURE</c>, <c>MIMI_ERROR_SIZE_INSUFFICIENT</c>.
+    /// </summary>
+    [LibraryImport(LibraryName, EntryPoint = "mimiFormatNumber")]
+    [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
+    public static partial MimiResult mimiFormatNumber(
+        MimiInstance instance,
+        double value,
+        MimiNumberFormat* format,
+        uint textCapacityInput,
+        uint* textCountOutput,
+        byte* text
+    );
+
+    /// <summary>
+    /// <c>seconds</c> since 1970 (UTC) written as the user's region writes dates and times, in the user's time zone, by the platform's formatter, as the app's messages write them. By the two-call idiom.
+    /// <para/>
+    /// <c>format</c> points to a valid <c>MimiDateTimeFormat</c>; <c>textCountOutput</c> is valid for a write; <c>text</c> holds <c>textCapacityInput</c> bytes.
+    /// <para/>
+    /// Fails with <c>MIMI_ERROR_VALIDATION_FAILURE</c>, <c>MIMI_ERROR_HANDLE_INVALID</c>, <c>MIMI_ERROR_WRONG_THREAD</c>, <c>MIMI_ERROR_CALL_ORDER_INVALID</c>, <c>MIMI_ERROR_RUNTIME_FAILURE</c>, <c>MIMI_ERROR_SIZE_INSUFFICIENT</c>.
+    /// </summary>
+    [LibraryImport(LibraryName, EntryPoint = "mimiFormatDateTime")]
+    [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
+    public static partial MimiResult mimiFormatDateTime(
+        MimiInstance instance,
+        double seconds,
+        MimiDateTimeFormat* format,
         uint textCapacityInput,
         uint* textCountOutput,
         byte* text

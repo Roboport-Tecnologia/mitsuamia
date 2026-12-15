@@ -216,6 +216,12 @@ Application.Run("com.example.Counter", "Counter", () =>
   after its properties, through the native extension the app enabled.
   `Application.Metrics` has the platform's scale, text sizes and
   appearance.
+- **Translations and formats.** `Translations` takes the app's Fluent
+  catalogs and translates from them, its arguments strings, numbers,
+  moments or none (null); `FormatNumber` and `FormatDateTime` write a
+  number or a moment outside any message as the user's region writes
+  them, by the platform's formatter. An extension's own catalogs
+  (`mimiSetExtensionLocales`) are its plug-in's, in the raw layer.
 - **Sidebar items' menus** come with the sections (`SidebarItem.Menu`),
   one table of actions for all of them: their items' ids differ.
 - **Drawn views:** `new DrawnView(size, (canvas, size) => ...)` draws with

@@ -1440,6 +1440,79 @@ public unsafe partial struct MimiTranslationArg
 }
 
 /// <summary>
+/// How <c>mimiFormatNumber</c> writes a number: Fluent's <c>NUMBER()</c> options, which are ECMAScript <c>Intl.NumberFormat</c>'s. Each platform does what its own formatter can of them. A mask of 0 is a plain decimal, grouped.
+/// </summary>
+[StructLayout(LayoutKind.Sequential)]
+public unsafe partial struct MimiNumberFormat
+{
+    /// <summary>A MimiNumberFormat, its <c>type</c> filled in.</summary>
+    public MimiNumberFormat()
+    {
+        type = MimiStructureType.MIMI_TYPE_NUMBER_FORMAT;
+    }
+
+    public MimiStructureType type;
+    public void* next;
+    public MimiNumberFormatFlags mask;
+    public MimiNumberStyle style;
+
+    /// <summary>
+    /// For <c>MIMI_NUMBER_STYLE_CURRENCY</c>: its ISO 4217 code (<c>EUR</c>).
+    /// </summary>
+    public byte* currency;
+    public MimiCurrencyDisplay currencyDisplay;
+
+    /// <summary>
+    /// Separators between groups of digits, where the region has them.
+    /// </summary>
+    public MimiBool32 useGrouping;
+
+    /// <summary>
+    /// 1 to 21.
+    /// </summary>
+    public uint minimumIntegerDigits;
+
+    /// <summary>
+    /// 0 to 100, no more than the maximum. The fraction digits left out are the style's own (a decimal's 0 to 3, a currency's cents), which the defaults here are a decimal's.
+    /// </summary>
+    public uint minimumFractionDigits;
+
+    /// <summary>
+    /// 0 to 100.
+    /// </summary>
+    public uint maximumFractionDigits;
+
+    /// <summary>
+    /// 1 to 21, no more than the maximum: significant digits, in place of the fraction digits when either is given.
+    /// </summary>
+    public uint minimumSignificantDigits;
+
+    /// <summary>
+    /// 1 to 21.
+    /// </summary>
+    public uint maximumSignificantDigits;
+}
+
+/// <summary>
+/// How <c>mimiFormatDateTime</c> writes a moment: Fluent's <c>DATETIME()</c> <c>dateStyle</c> and <c>timeStyle</c>. Each platform maps them to the styles it has. Neither: the date, short.
+/// </summary>
+[StructLayout(LayoutKind.Sequential)]
+public unsafe partial struct MimiDateTimeFormat
+{
+    /// <summary>A MimiDateTimeFormat, its <c>type</c> filled in.</summary>
+    public MimiDateTimeFormat()
+    {
+        type = MimiStructureType.MIMI_TYPE_DATE_TIME_FORMAT;
+    }
+
+    public MimiStructureType type;
+    public void* next;
+    public MimiDateTimeFormatFlags flags;
+    public MimiDateTimeStyle dateStyle;
+    public MimiDateTimeStyle timeStyle;
+}
+
+/// <summary>
 /// A length: <c>mimiLengthPoints(8)</c>, <c>mimiLengthSpacing(MIMI_SPACING_MD)</c>.
 /// </summary>
 [StructLayout(LayoutKind.Sequential)]

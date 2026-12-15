@@ -64,6 +64,30 @@ public static partial class Mimi
         MimiTranslationArgType.MIMI_TRANSLATION_ARG_TYPE_NUMBER;
     public const MimiTranslationArgType MIMI_TRANSLATION_ARG_TYPE_DATE =
         MimiTranslationArgType.MIMI_TRANSLATION_ARG_TYPE_DATE;
+    public const MimiTranslationArgType MIMI_TRANSLATION_ARG_TYPE_NONE =
+        MimiTranslationArgType.MIMI_TRANSLATION_ARG_TYPE_NONE;
+    public const MimiNumberStyle MIMI_NUMBER_STYLE_DECIMAL =
+        MimiNumberStyle.MIMI_NUMBER_STYLE_DECIMAL;
+    public const MimiNumberStyle MIMI_NUMBER_STYLE_PERCENT =
+        MimiNumberStyle.MIMI_NUMBER_STYLE_PERCENT;
+    public const MimiNumberStyle MIMI_NUMBER_STYLE_CURRENCY =
+        MimiNumberStyle.MIMI_NUMBER_STYLE_CURRENCY;
+    public const MimiCurrencyDisplay MIMI_CURRENCY_DISPLAY_SYMBOL =
+        MimiCurrencyDisplay.MIMI_CURRENCY_DISPLAY_SYMBOL;
+    public const MimiCurrencyDisplay MIMI_CURRENCY_DISPLAY_CODE =
+        MimiCurrencyDisplay.MIMI_CURRENCY_DISPLAY_CODE;
+    public const MimiCurrencyDisplay MIMI_CURRENCY_DISPLAY_NAME =
+        MimiCurrencyDisplay.MIMI_CURRENCY_DISPLAY_NAME;
+    public const MimiDateTimeStyle MIMI_DATE_TIME_STYLE_NONE =
+        MimiDateTimeStyle.MIMI_DATE_TIME_STYLE_NONE;
+    public const MimiDateTimeStyle MIMI_DATE_TIME_STYLE_SHORT =
+        MimiDateTimeStyle.MIMI_DATE_TIME_STYLE_SHORT;
+    public const MimiDateTimeStyle MIMI_DATE_TIME_STYLE_MEDIUM =
+        MimiDateTimeStyle.MIMI_DATE_TIME_STYLE_MEDIUM;
+    public const MimiDateTimeStyle MIMI_DATE_TIME_STYLE_LONG =
+        MimiDateTimeStyle.MIMI_DATE_TIME_STYLE_LONG;
+    public const MimiDateTimeStyle MIMI_DATE_TIME_STYLE_FULL =
+        MimiDateTimeStyle.MIMI_DATE_TIME_STYLE_FULL;
     public const MimiLengthUnit MIMI_LENGTH_UNIT_AUTO = MimiLengthUnit.MIMI_LENGTH_UNIT_AUTO;
     public const MimiLengthUnit MIMI_LENGTH_UNIT_POINTS = MimiLengthUnit.MIMI_LENGTH_UNIT_POINTS;
     public const MimiLengthUnit MIMI_LENGTH_UNIT_SPACING = MimiLengthUnit.MIMI_LENGTH_UNIT_SPACING;
@@ -798,6 +822,10 @@ public static partial class Mimi
         MimiStructureType.MIMI_TYPE_DRAWN_CREATE_INFO;
     public const MimiStructureType MIMI_TYPE_PLATFORM_METRICS =
         MimiStructureType.MIMI_TYPE_PLATFORM_METRICS;
+    public const MimiStructureType MIMI_TYPE_NUMBER_FORMAT =
+        MimiStructureType.MIMI_TYPE_NUMBER_FORMAT;
+    public const MimiStructureType MIMI_TYPE_DATE_TIME_FORMAT =
+        MimiStructureType.MIMI_TYPE_DATE_TIME_FORMAT;
     public const MimiStructureType MIMI_TYPE_ALERT_BUTTON =
         MimiStructureType.MIMI_TYPE_ALERT_BUTTON;
     public const MimiStructureType MIMI_TYPE_FILE_FILTER = MimiStructureType.MIMI_TYPE_FILE_FILTER;
@@ -989,6 +1017,20 @@ public static partial class Mimi
         MimiDebugMessageSeverityFlags.MIMI_DEBUG_MESSAGE_SEVERITY_WARNING_BIT;
     public const MimiDebugMessageSeverityFlags MIMI_DEBUG_MESSAGE_SEVERITY_ERROR_BIT =
         MimiDebugMessageSeverityFlags.MIMI_DEBUG_MESSAGE_SEVERITY_ERROR_BIT;
+    public const MimiNumberFormatFlags MIMI_NUMBER_FORMAT_STYLE_BIT =
+        MimiNumberFormatFlags.MIMI_NUMBER_FORMAT_STYLE_BIT;
+    public const MimiNumberFormatFlags MIMI_NUMBER_FORMAT_USE_GROUPING_BIT =
+        MimiNumberFormatFlags.MIMI_NUMBER_FORMAT_USE_GROUPING_BIT;
+    public const MimiNumberFormatFlags MIMI_NUMBER_FORMAT_MINIMUM_INTEGER_DIGITS_BIT =
+        MimiNumberFormatFlags.MIMI_NUMBER_FORMAT_MINIMUM_INTEGER_DIGITS_BIT;
+    public const MimiNumberFormatFlags MIMI_NUMBER_FORMAT_MINIMUM_FRACTION_DIGITS_BIT =
+        MimiNumberFormatFlags.MIMI_NUMBER_FORMAT_MINIMUM_FRACTION_DIGITS_BIT;
+    public const MimiNumberFormatFlags MIMI_NUMBER_FORMAT_MAXIMUM_FRACTION_DIGITS_BIT =
+        MimiNumberFormatFlags.MIMI_NUMBER_FORMAT_MAXIMUM_FRACTION_DIGITS_BIT;
+    public const MimiNumberFormatFlags MIMI_NUMBER_FORMAT_MINIMUM_SIGNIFICANT_DIGITS_BIT =
+        MimiNumberFormatFlags.MIMI_NUMBER_FORMAT_MINIMUM_SIGNIFICANT_DIGITS_BIT;
+    public const MimiNumberFormatFlags MIMI_NUMBER_FORMAT_MAXIMUM_SIGNIFICANT_DIGITS_BIT =
+        MimiNumberFormatFlags.MIMI_NUMBER_FORMAT_MAXIMUM_SIGNIFICANT_DIGITS_BIT;
     public const MimiLayoutFlags MIMI_LAYOUT_DIRECTION_BIT =
         MimiLayoutFlags.MIMI_LAYOUT_DIRECTION_BIT;
     public const MimiLayoutFlags MIMI_LAYOUT_WRAP_BIT = MimiLayoutFlags.MIMI_LAYOUT_WRAP_BIT;
