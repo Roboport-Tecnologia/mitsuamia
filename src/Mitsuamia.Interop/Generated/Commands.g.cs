@@ -1407,7 +1407,7 @@ public static unsafe partial class Mimi
     public static partial MimiResult mimiWithdrawNotification(MimiInstance instance, byte* id);
 
     /// <summary>
-    /// Captures a window's content as the platform draws it, offscreen, and writes it to <c>path</c> (in the platform's own encoding: on Unix its bytes, on Windows WTF-8) as a PNG in pixels (the window's scale), for tests and tools; <c>MIMI_TYPE_EVENT_DATA_REQUEST_FINISHED</c> says how it went.
+    /// Captures a window's content as the platform draws it, offscreen, and writes it to <c>path</c> (in the platform's own encoding: on Unix its bytes, on Windows WTF-8) as a PNG in pixels (the window's scale), for tests and tools; <c>MIMI_TYPE_EVENT_DATA_REQUEST_FINISHED</c> says how it went. It has the toolkit's widgets, not what a GPU surface's renderer draws: on Wayland a surface is a subsurface the toolkit doesn't draw, and elsewhere it's the platform's to include.
     /// <para/>
     /// <c>path</c> is a NUL-terminated string; <c>request</c> is null or valid for a write.
     /// <para/>
