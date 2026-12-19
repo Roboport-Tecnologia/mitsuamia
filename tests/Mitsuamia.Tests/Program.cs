@@ -557,6 +557,15 @@ static partial class Tests
             return Task.CompletedTask;
         });
 
+        yield return ("a scroll view made through the raw layer has its content", () =>
+        {
+            var scroll = (ScrollView)Node.Adopt(RawRequests.ScrollView());
+            window.Content = scroll;
+            scroll.Add(new TextBlock("in"));
+            Expect.Equal(1, scroll.Content.Children.Count);
+            return Task.CompletedTask;
+        });
+
         yield return ("children keep the library's order: content, toolbar items, sidebar", () =>
         {
             var other = new Window("Order", new(200, 100));
@@ -1121,6 +1130,18 @@ static partial class Tests
 
 static unsafe class RawRequests
 {
+    public static MimiNode ScrollView()
+    {
+        var info = new MimiScrollViewCreateInfo();
+        MimiNode view,
+            content;
+        MitsuamiException.ThrowIfFailed(
+            Mimi.mimiCreateScrollView(Application.Instance, &info, &view, &content),
+            "mimiCreateScrollView"
+        );
+        return view;
+    }
+
     /// <summary>A post the app makes through the raw layer, with its own userData.</summary>
     public static void PostForeign(nint userData) =>
         MitsuamiException.ThrowIfFailed(

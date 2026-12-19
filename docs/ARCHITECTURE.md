@@ -148,6 +148,10 @@ Application.Run("com.example.Counter", "Counter", () =>
 - **Events are C# events** taking the event's fields
   (`TextChanged += text => ...`). One that a property turns on (a box's
   `Clicked`, `MIMI_BOOL_PROPERTY_CLICKABLE`) sets it while it has handlers.
+- **The tree is the library's.** `Parent` and `Children` read it
+  (`mimiGetParent`, `mimiEnumerateChildren`), so they're in its order and
+  hold what its own calls placed: a scroll view's content, an extension's
+  parts. `Destroy` marks what goes with it from the library's subtree.
 - **The tree owns nodes.** A node lives, its handlers too, until it's
   destroyed: by `Destroy()`, with its parent, or with the app.
   `Detach()` takes it out of its parent alive, to be added elsewhere.

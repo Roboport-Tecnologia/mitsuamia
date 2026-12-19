@@ -19,7 +19,6 @@ namespace Mitsuamia.Extras
             : base(Create(placeholder, value, out var made))
         {
             Area = (Mitsuamia.TextArea)Adopt(made[0]);
-            this.Took(Area);
             Area.PropertyChanged += (_, e) =>
             {
                 if (e.PropertyName == "Text")
@@ -112,7 +111,6 @@ namespace Mitsuamia.Extras
         public FieldWithError(Node content, Node field)
             : base(Create(content, field, out var made))
         {
-            this.Took(content);
             _field = field;
             _field.PropertyChanged += (_, e) =>
             {

@@ -1057,17 +1057,8 @@ internal sealed partial class ApiWriter(Registry registry)
             w.Line(
                 $"    {Names.Upper(outputs[i].Name)} = {(OutputClass(outputs[i]) is { } c ? $"({c})" : "")}Adopt(made[{i - 1}]);"
             );
-        // The tree as the call left it: what it made inside an output, and what
-        // it moved there from wherever it was.
-        string Output(string name) => name == outputs[0].Name ? "this" : Names.Upper(name);
-        foreach (var o in outputs.Where(o => o.Parent is not null))
-            w.Line($"    {Output(o.Parent!)}.Took({Names.Upper(o.Name)});");
-        foreach (var m in inputs.Where(m => m.Reparents is not null))
-            w.Line(
-                m.Optional
-                    ? $"    if ({Names.Id(m.Name)} is not null) {Output(m.Reparents!)}.Took({Names.Id(m.Name)});"
-                    : $"    {Output(m.Reparents!)}.Took({Names.Id(m.Name)});"
-            );
+        // What the call made inside an output, or moved there (parent=, reparents=),
+        // the library's tree has: Children and Parent read it there.
         foreach (var m in inputs.Where(m => m.Type.IsCString))
             if (
                 setters.FirstOrDefault(c => SetterName(c, cls, tag) == Names.Upper(m.Name)) is { } s

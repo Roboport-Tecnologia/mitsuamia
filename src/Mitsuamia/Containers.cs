@@ -47,18 +47,10 @@ public partial class Group
 /// <summary>A view that scrolls what's added to it.</summary>
 public unsafe partial class ScrollView
 {
-    // Null for a scroll view adopted from the raw layer, whose content the C API
-    // doesn't give.
-    private readonly Container? _content;
+    private Container? _content;
 
     public ScrollView(ScrollAxes axes = ScrollAxes.Vertical)
-        : this(Create(axes, out var content))
-    {
-        _content = new Container(content);
-        // Its child, as the library has it: what's in it is in the scroll view's
-        // window, and goes with it.
-        Took(_content);
-    }
+        : this(Create(axes, out var content)) => _content = new Container(content);
 
     /// <summary>A scroll view with what it scrolls.</summary>
     public ScrollView(params ReadOnlySpan<Node> children)
@@ -75,12 +67,9 @@ public unsafe partial class ScrollView
         return view;
     }
 
-    /// <summary>The container that scrolls: lay out what's in it here.</summary>
-    public Container Content =>
-        _content
-        ?? throw new InvalidOperationException(
-            "A scroll view adopted from the raw layer has no Content here: add to its content's node."
-        );
+    /// <summary>The container that scrolls: lay out what's in it here.
+    /// One adopted from the raw layer finds it as its child.</summary>
+    public Container Content => _content ??= (Container)Children[0];
 
     private protected override Node ChildHost => Content;
 

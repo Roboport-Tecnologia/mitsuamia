@@ -25,8 +25,6 @@ public abstract unsafe partial class Node : INotifyPropertyChanged
     /// keeps them, and their handlers, alive as long as the tree has them.</summary>
     private static readonly Dictionary<ulong, Node> Live = [];
 
-    private readonly List<Node> _children = [];
-
     private protected Node(MimiNode handle)
     {
         Handle = handle;
@@ -39,11 +37,46 @@ public abstract unsafe partial class Node : INotifyPropertyChanged
     /// <summary>Whether it was destroyed: every call on it fails now.</summary>
     public bool IsDestroyed { get; private set; }
 
+    // The tree is the library's: parents and children are read from it, so they
+    // are in its order (content, then toolbar items, then a sidebar) and hold what
+    // its own calls placed (a scroll view's content, an extension's parts).
+
     /// <summary>The node it's in, or null while it's in no tree.</summary>
-    public Node? Parent { get; private set; }
+    public Node? Parent
+    {
+        get
+        {
+            if (IsDestroyed)
+                return null;
+            MimiNode parent;
+            Check(Mimi.mimiGetParent(Handle, &parent));
+            return parent.IsNull ? null : Adopt(parent);
+        }
+    }
 
     /// <summary>The nodes in it, in order.</summary>
-    public IReadOnlyList<Node> Children => _children;
+    public IReadOnlyList<Node> Children =>
+        IsDestroyed ? [] : Array.ConvertAll(ChildHandles(Handle), Adopt);
+
+    /// <summary>A node's children's handles, by the two-call idiom.</summary>
+    private static MimiNode[] ChildHandles(MimiNode node)
+    {
+        while (true)
+        {
+            uint count;
+            Check(Mimi.mimiEnumerateChildren(node, 0, &count, null));
+            var children = new MimiNode[count];
+            fixed (MimiNode* c = children)
+            {
+                var result = Mimi.mimiEnumerateChildren(node, count, &count, c);
+                // Children came between the calls: ask again.
+                if (result == MimiResult.MIMI_ERROR_SIZE_INSUFFICIENT)
+                    continue;
+                Check(result);
+            }
+            return count == children.Length ? children : children[..(int)count];
+        }
+    }
 
     /// <summary>The window it's in, if it's in one.</summary>
     public Window? Window
@@ -80,7 +113,6 @@ public abstract unsafe partial class Node : INotifyPropertyChanged
         }
         var handle = child.Handle;
         Check(Mimi.mimiAppendChildren(Handle, 1, &handle));
-        Place(child, null);
     }
 
     private protected void InsertChild(int index, Node child)
@@ -92,53 +124,15 @@ public abstract unsafe partial class Node : INotifyPropertyChanged
             return;
         }
         Check(Mimi.mimiInsertChild(Handle, child.Handle, (uint)index));
-        Place(child, index);
     }
-
-    /// <summary>A child the library put in it: an extension's call made it there, or
-    /// moved it there (<c>parent=</c>, <c>reparents=</c>).</summary>
-    internal void Took(Node child) => Place(child, null);
-
-    /// <summary>Where the library puts a child among its siblings: content first,
-    /// then toolbar items and popovers, then a sidebar, each kind in its band, an
-    /// index clamped into the band (mitsuami-ffi's <c>place</c>).</summary>
-    private void Place(Node child, int? index)
-    {
-        child.Parent?._children.Remove(child);
-        var rank = Rank(child);
-        var first = 0;
-        while (first < _children.Count && Rank(_children[first]) < rank)
-            first++;
-        var last = _children.Count;
-        while (last > first && Rank(_children[last - 1]) > rank)
-            last--;
-        _children.Insert(index is { } i ? Math.Clamp(i, first, last) : last, child);
-        child.Parent = this;
-    }
-
-    private static int Rank(Node node) =>
-        node switch
-        {
-            ToolbarItem or Popover => 1,
-            Sidebar => 2,
-            _ => 0,
-        };
 
     private protected void ClearChildren()
     {
-        // From the last: each one leaves the list as it goes.
-        var children = ChildHost._children;
-        for (var i = children.Count - 1; i >= 0; i--)
-            if (i < children.Count)
-                children[i].Destroy();
+        foreach (var child in ChildHost.Children)
+            child.Destroy();
     }
 
-    private protected void DetachCore()
-    {
-        Check(Mimi.mimiDetachNode(Handle));
-        Parent?._children.Remove(this);
-        Parent = null;
-    }
+    private protected void DetachCore() => Check(Mimi.mimiDetachNode(Handle));
 
     /// <summary>Destroys it, and everything in it. It's out of the tree when this
     /// returns; each node's <see cref="Destroyed"/> comes after.</summary>
@@ -146,20 +140,27 @@ public abstract unsafe partial class Node : INotifyPropertyChanged
     {
         if (IsDestroyed)
             return;
+        // What goes with it, read while it's there: each says so at once, though
+        // its Destroyed comes later.
+        var going = new List<Node>();
+        Subtree(Handle, going);
         Check(Mimi.mimiDestroyNode(Handle));
-        Parent?._children.Remove(this);
-        Parent = null;
-        MarkDestroyed();
+        foreach (var node in going)
+            node.IsDestroyed = true;
     }
 
-    private void MarkDestroyed()
+    /// <summary>The nodes of this layer's in a subtree, through the library's nodes
+    /// too (a list's rows).</summary>
+    private static void Subtree(MimiNode handle, List<Node> into)
     {
-        IsDestroyed = true;
-        foreach (var child in _children)
-            child.MarkDestroyed();
+        if (FromHandle(handle) is { } node)
+            into.Add(node);
+        foreach (var child in ChildHandles(handle))
+            Subtree(child, into);
     }
 
-    private protected IEnumerator<Node> EnumerateChildren() => ChildHost._children.GetEnumerator();
+    private protected IEnumerator<Node> EnumerateChildren() =>
+        ((IEnumerable<Node>)ChildHost.Children).GetEnumerator();
 
     private protected Point ScrollOffsetCore
     {
@@ -666,9 +667,6 @@ public abstract unsafe partial class Node : INotifyPropertyChanged
         IsDestroyed = true;
         if (!Live.Remove(Handle.Value))
             return;
-        Parent?._children.Remove(this);
-        Parent = null;
-        _children.Clear();
         OnDestroying();
         // Its tweak isn't called once it's gone.
         ForgetTweak();

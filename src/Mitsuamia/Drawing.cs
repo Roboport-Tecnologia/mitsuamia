@@ -105,6 +105,7 @@ public readonly unsafe ref struct Canvas
 
     private void DrawPath(VectorPath path, Color color, float stroke)
     {
+        // Its own list, not a copy per draw: the call reads it and keeps nothing.
         var elements = path.Elements;
         fixed (MimiPathElement* e = elements)
             MitsuamiException.Check(
@@ -125,7 +126,8 @@ public sealed class VectorPath
 {
     private readonly List<MimiPathElement> _elements = [];
 
-    internal MimiPathElement[] Elements => [.. _elements];
+    internal ReadOnlySpan<MimiPathElement> Elements =>
+        System.Runtime.InteropServices.CollectionsMarshal.AsSpan(_elements);
 
     public VectorPath MoveTo(float x, float y) =>
         Add(MimiPathVerb.MIMI_PATH_VERB_MOVE_TO, new(x, y));
