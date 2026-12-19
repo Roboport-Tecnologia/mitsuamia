@@ -20,22 +20,23 @@ dotnet tool restore >/dev/null
 dotnet csharpier check .
 dotnet build Mitsuamia.slnx -warnaserror -nologo -v quiet
 
-# Broadway serves its display over HTTP, without a password: only to this
-# machine. A display another run holds makes the daemon quit, so the next
-# one is tried.
+# Broadway serves its display over HTTP, without a password: on a socket in
+# a folder only this user enters, not on a TCP port any local user could
+# open and drive the app from. A display another run holds makes the
+# daemon quit, so the next one is tried.
+work="$(mktemp -d)"
 broadway=
+trap 'kill $broadway 2>/dev/null; rm -rf "$work"' EXIT
 for n in 0 1 2 3 4 5 6 7 8; do
     display=:$((90 + ($$ + n) % 9))
-    gtk4-broadwayd --address 127.0.0.1 "$display" >/dev/null 2>&1 &
+    gtk4-broadwayd --unixsocket "$work/broadway-$n.http" "$display" >/dev/null 2>&1 &
     broadway=$!
     sleep 1
     kill -0 "$broadway" 2>/dev/null && break
     broadway=
 done
 [ -n "$broadway" ] || { echo "gtk4-broadwayd didn't start on :90 to :98" >&2; exit 1; }
-work="$(mktemp -d)"
 shots="$work/shots"
-trap 'kill $broadway 2>/dev/null; rm -rf "$work"' EXIT
 GDK_BACKEND=broadway BROADWAY_DISPLAY="$display" \
     dotnet tests/Mitsuamia.Tests/bin/Debug/net10.0/Mitsuamia.Tests.dll
 

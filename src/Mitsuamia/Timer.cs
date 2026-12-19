@@ -9,7 +9,7 @@ internal sealed unsafe class Timer : IDisposable
 {
     private readonly Action _action;
     private readonly bool _repeating;
-    private GCHandle _self;
+    private nint _self;
     private MimiTimer _timer;
 
     public Timer(TimeSpan interval, bool repeating, Action action)
@@ -17,25 +17,26 @@ internal sealed unsafe class Timer : IDisposable
         Application.VerifyAccess();
         _action = action;
         _repeating = repeating;
-        _self = GCHandle.Alloc(this);
+        _self = Tokens.Issue(this);
         var info = new MimiTimerCreateInfo
         {
             flags = repeating ? MimiTimerCreateFlags.MIMI_TIMER_CREATE_REPEAT_BIT : 0,
             intervalMilliseconds = (uint)
                 Math.Clamp(interval.TotalMilliseconds, repeating ? 1 : 0, uint.MaxValue),
-            userData = (void*)GCHandle.ToIntPtr(_self),
+            userData = (void*)_self,
         };
         MimiTimer timer;
         var result = Mimi.mimiCreateTimer(Application.Instance, &info, &timer);
         if (result < 0)
-            _self.Free();
+            Tokens.Release(_self);
         MitsuamiException.Check(result, "mimiCreateTimer");
         _timer = timer;
     }
 
     internal static void Fired(MimiEventDataTimerFired* e)
     {
-        if (e->userData is null || GCHandle.FromIntPtr((nint)e->userData).Target is not Timer timer)
+        // Not this layer's: a timer the app made through the raw layer.
+        if (!Tokens.TryFind((nint)e->userData, out Timer timer))
             return;
         // A one-shot timer stops once it has fired, but stays the app's until
         // it's destroyed.
@@ -67,7 +68,6 @@ internal sealed unsafe class Timer : IDisposable
     private void Forget()
     {
         _timer = default;
-        if (_self.IsAllocated)
-            _self.Free();
+        Tokens.Release(_self);
     }
 }

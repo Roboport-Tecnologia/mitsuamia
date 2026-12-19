@@ -14,18 +14,19 @@ public static unsafe class Translations
     {
         Application.VerifyAccess();
         using var arena = new Arena();
-        var locales = arena.Array<MimiLocale>(sources.Count);
-        var i = 0;
-        foreach (var (language, source) in sources)
-            locales[i++] = new MimiLocale
+        // A copy: counted and read once, however the dictionary changes.
+        var copy = sources.ToArray();
+        var locales = arena.Array<MimiLocale>(copy.Length);
+        for (var i = 0; i < copy.Length; i++)
+            locales[i] = new MimiLocale
             {
-                language = arena.String(language),
-                source = arena.String(source),
+                language = arena.String(copy[i].Key),
+                source = arena.String(copy[i].Value),
             };
         MitsuamiException.Check(
             Mimi.mimiSetLocales(
                 Application.Instance,
-                (uint)sources.Count,
+                (uint)copy.Length,
                 locales,
                 arena.String(fallback)
             ),

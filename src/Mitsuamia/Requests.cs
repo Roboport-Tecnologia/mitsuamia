@@ -7,7 +7,7 @@ namespace Mitsuamia;
 /// One-shot requests as tasks. Each call that asks takes a <c>userData</c> and gives a
 /// <c>MimiRequest</c>; exactly one answer comes, which <c>mimiGetEventRequest</c> finds
 /// whatever its type, so a request is a <see cref="TaskCompletionSource{T}"/> kept in
-/// a <see cref="GCHandle"/> until then. Cancelling its token cancels the request
+/// a token (<see cref="Tokens"/>) until then. Cancelling its token cancels the request
 /// (<c>mimiCancelRequest</c>): what it shows is taken down, and the task is cancelled.
 /// </summary>
 /// <remarks>
@@ -27,7 +27,7 @@ public static unsafe class Requests
 
     private abstract class Pending
     {
-        public GCHandle Self;
+        public nint Self;
         public MimiRequest Request;
         public CancellationTokenRegistration Registration;
         public abstract void Answer(MimiEventDataRequestHeader* header, MimiEventDataBaseHeader* e);
@@ -116,12 +116,22 @@ public static unsafe class Requests
         Application.VerifyAccess();
         token.ThrowIfCancellationRequested();
         var pending = new Pending<T>(read, cancelled, failure, token);
-        pending.Self = GCHandle.Alloc(pending);
+        pending.Self = Tokens.Issue(pending);
         MimiRequest request;
-        var result = ask((void*)GCHandle.ToIntPtr(pending.Self), &request);
+        MimiResult result;
+        try
+        {
+            result = ask((void*)pending.Self, &request);
+        }
+        catch
+        {
+            // Before the library had it (a path with a NUL): it isn't waiting.
+            Tokens.Release(pending.Self);
+            throw;
+        }
         if (result < 0)
         {
-            pending.Self.Free();
+            Tokens.Release(pending.Self);
             MitsuamiException.Check(result, ask.Method.Name);
         }
         pending.Request = request;
@@ -142,14 +152,11 @@ public static unsafe class Requests
     /// <summary>A request's answer, from the instance's callback.</summary>
     internal static void Answer(MimiEventDataRequestHeader* header, MimiEventDataBaseHeader* e)
     {
-        if (header->userData is null)
-            return;
-        var handle = GCHandle.FromIntPtr((nint)header->userData);
-        if (handle.Target is not Pending pending)
+        // Not this layer's: a request the app made through the raw layer.
+        if (!Tokens.TryTake((nint)header->userData, out Pending pending))
             return;
         Waiting.Remove(pending);
         pending.Registration.Dispose();
-        handle.Free();
         pending.Answer(header, e);
     }
 
@@ -160,7 +167,7 @@ public static unsafe class Requests
         foreach (var pending in Waiting.ToArray())
         {
             pending.Registration.Dispose();
-            pending.Self.Free();
+            Tokens.Release(pending.Self);
             pending.Abandon();
         }
         Waiting.Clear();
@@ -324,8 +331,8 @@ public static unsafe class Dialogs
             native[i] = new MimiFileFilter
             {
                 name = arena.String(filters[i].Name),
-                extensionCount = (uint)filters[i].Extensions.Count,
-                extensions = arena.Strings(filters[i].Extensions.ToArray()),
+                extensions = arena.Strings(filters[i].Extensions, out var extensionCount),
+                extensionCount = extensionCount,
             };
         return native;
     }
@@ -385,7 +392,14 @@ public static unsafe class Launcher
         Uri uri,
         Window? owner = null,
         CancellationToken token = default
-    ) => Launch(MimiLaunchTarget.MIMI_LAUNCH_TARGET_URL, uri.ToString(), owner, token);
+    ) =>
+        // As given, escapes and all: ToString() unescapes it, a different address.
+        Launch(
+            MimiLaunchTarget.MIMI_LAUNCH_TARGET_URL,
+            uri.IsAbsoluteUri ? uri.AbsoluteUri : uri.OriginalString,
+            owner,
+            token
+        );
 
     private static Task<bool> Launch(
         MimiLaunchTarget target,
@@ -432,8 +446,8 @@ public static unsafe class Launcher
                 {
                     window = owner?.Handle ?? default,
                     userData = userData,
-                    pathCount = (uint)paths.Count,
-                    paths = arena.Paths(paths.ToArray()),
+                    paths = arena.Paths(paths, out var pathCount),
+                    pathCount = pathCount,
                 };
                 return Mimi.mimiMoveToTrash(Application.Instance, &info, request);
             },

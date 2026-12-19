@@ -143,7 +143,7 @@ internal static unsafe class RowViews
         var list = files.ToList();
         var keys = list.Select(f => rows.Key(f.Item)).ToArray();
         using var arena = new Arena();
-        var paths = arena.Paths(list.Select(f => f.Path).ToArray());
+        var paths = arena.Paths(list.Select(f => f.Path), out _);
         fixed (ulong* k = keys)
             MitsuamiException.Check(
                 Mimi.mimiSetRowFiles(view, (uint)keys.Length, k, paths),

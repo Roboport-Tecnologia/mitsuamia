@@ -185,8 +185,85 @@ internal sealed partial class Registry
             if (registry.Extensions.All(x => x.Name != ExtensionName(doc)))
                 registry.ReadFragment(doc);
         }
+        registry.Validate();
         return registry;
     }
+
+    /// <summary>
+    /// Refuses a registry whose names or values would be anything but names and
+    /// values in the C# written from it: an app's fragment is its author's, and
+    /// what it says is compiled into the app (mitsuamia-gen). Names are
+    /// identifiers; values are integers or a quoted name.
+    /// </summary>
+    private void Validate()
+    {
+        static void Name(string name, string what)
+        {
+            if (!IdentifierRegex().IsMatch(name))
+                throw new InvalidDataException($"{what} \"{name}\" isn't an identifier");
+        }
+        static void Value(string value, string what)
+        {
+            if (!ValueRegex().IsMatch(value))
+                throw new InvalidDataException(
+                    $"{what}'s value \"{value}\" isn't a number or a quoted name"
+                );
+        }
+        foreach (var c in Constants.Concat(Extensions.SelectMany(x => x.Constants)))
+        {
+            Name(c.Name, "a constant");
+            Value(c.Value, c.Name);
+        }
+        foreach (var e in Enums.Values)
+        {
+            Name(e.Name, "an enum");
+            foreach (var v in e.Values)
+            {
+                Name(v.Name, "an enum value");
+                Value(v.Value, v.Name);
+            }
+        }
+        foreach (var s in Structs)
+        {
+            Name(s.Name, "a struct");
+            foreach (var m in s.Members)
+            {
+                Name(m.Name, $"{s.Name}'s member");
+                Name(m.Type.Name, $"{s.Name}.{m.Name}'s type");
+                if (m.Type.ArraySize is { } size && !char.IsAsciiDigit(size[0]))
+                    Name(size, $"{s.Name}.{m.Name}'s size");
+            }
+        }
+        foreach (var c in Commands)
+        {
+            Name(c.Name, "a command");
+            Name(c.Return.Name, $"{c.Name}'s return type");
+            foreach (var p in c.Params)
+            {
+                Name(p.Name, $"{c.Name}'s parameter");
+                Name(p.Type.Name, $"{c.Name}.{p.Name}'s type");
+            }
+        }
+        foreach (var f in FuncPointers)
+        {
+            Name(f.Name, "a function pointer");
+            foreach (var p in f.Params)
+                Name(p.Type.Name, $"{f.Name}'s parameter type");
+        }
+        foreach (var h in Handles)
+            Name(h.Name, "a handle");
+        foreach (var b in Bitmasks)
+            Name(b.Name, "a bitmask");
+        foreach (var b in BaseTypes)
+            Name(b.Name, "a base type");
+    }
+
+    [GeneratedRegex("^[A-Za-z_][A-Za-z0-9_]*$")]
+    private static partial Regex IdentifierRegex();
+
+    // An integer, decimal or hex, maybe negative; or an extension's name, quoted.
+    [GeneratedRegex("^(-?[0-9]+|0x[0-9A-Fa-f]+|\"[A-Za-z_][A-Za-z0-9_]*\")$")]
+    private static partial Regex ValueRegex();
 
     /// <summary>The name of the extension a fragment is.</summary>
     public static string ExtensionName(XDocument fragment) =>

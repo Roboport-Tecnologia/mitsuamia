@@ -128,13 +128,15 @@ internal unsafe struct Utf8Array : IDisposable
     public byte** Pointer { get; private set; }
     public int Count { get; }
 
-    public Utf8Array(IReadOnlyCollection<string?> strings)
+    public Utf8Array(IEnumerable<string?> strings)
     {
-        Count = strings.Count;
+        // A copy: a collection another thread changes could hold more by the time
+        // it's read than when it was counted.
+        var copy = strings.ToArray();
+        Count = copy.Length;
         Pointer = (byte**)NativeMemory.AllocZeroed((nuint)Math.Max(Count, 1), (nuint)sizeof(byte*));
-        var i = 0;
-        foreach (var s in strings)
-            Pointer[i++] = Alloc(s);
+        for (var i = 0; i < copy.Length; i++)
+            Pointer[i] = Alloc(copy[i]);
     }
 
     /// <summary>A string copied into native memory, which <see cref="Free"/> releases.</summary>
@@ -185,21 +187,26 @@ internal sealed unsafe class Arena : IDisposable
         return p;
     }
 
-    public byte** Paths(IReadOnlyCollection<string> paths)
+    /// <summary>Paths as a C array, and how many: counted from one copy of them, so
+    /// the count and the array agree however the collection changes.</summary>
+    public byte** Paths(IEnumerable<string> paths, out uint count)
     {
-        var array = Array<nint>(paths.Count);
-        var i = 0;
-        foreach (var path in paths)
-            array[i++] = (nint)Path(path);
+        var copy = paths.ToArray();
+        var array = Array<nint>(copy.Length);
+        for (var i = 0; i < copy.Length; i++)
+            array[i] = (nint)Path(copy[i]);
+        count = (uint)copy.Length;
         return (byte**)array;
     }
 
-    public byte** Strings(IReadOnlyCollection<string> strings)
+    /// <summary>Strings as a C array, and how many, as <see cref="Paths"/> are.</summary>
+    public byte** Strings(IEnumerable<string> strings, out uint count)
     {
-        var array = Array<nint>(strings.Count);
-        var i = 0;
-        foreach (var s in strings)
-            array[i++] = (nint)String(s);
+        var copy = strings.ToArray();
+        var array = Array<nint>(copy.Length);
+        for (var i = 0; i < copy.Length; i++)
+            array[i] = (nint)String(copy[i]);
+        count = (uint)copy.Length;
         return (byte**)array;
     }
 

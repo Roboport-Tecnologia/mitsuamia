@@ -45,7 +45,15 @@ internal sealed class Writer
     /// <summary>The registry's comment as a summary: its code in <c>c</c>, its paragraphs kept.</summary>
     public void Doc(string? comment, string? also = null)
     {
-        var text = comment?.Trim();
+        // Every character C# ends a line at is a line here, so a comment's text
+        // can't end the comment and start code.
+        var text = comment
+            ?.Replace("\r\n", "\n", StringComparison.Ordinal)
+            .Replace('\r', '\n')
+            .Replace('\u0085', '\n')
+            .Replace('\u2028', '\n')
+            .Replace('\u2029', '\n')
+            .Trim();
         if (string.IsNullOrEmpty(text) && also is null)
             return;
         Line("/// <summary>");

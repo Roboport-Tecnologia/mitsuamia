@@ -165,27 +165,55 @@ internal static unsafe class SwitchPage
     [UnmanagedCallersOnly(CallConvs = [typeof(System.Runtime.CompilerServices.CallConvCdecl)])]
     private static int StateSet(nint widget, int on, nint user)
     {
-        var reference = (delegate* unmanaged[Cdecl]<nint, nint>)Ui.GtkFunction("g_object_ref");
-        var timeoutOnce = (delegate* unmanaged[Cdecl]<uint, nint, nint, uint>)
-            Ui.GtkFunction("g_timeout_add_once");
-        var delayed = (Delayed*)NativeMemory.Alloc((nuint)sizeof(Delayed));
-        delayed->Widget = reference(widget);
-        delayed->On = on;
-        delegate* unmanaged[Cdecl]<nint, void> settle = &Settle;
-        timeoutOnce(1000, (nint)settle, (nint)delayed);
-        // Handled: GTK leaves the state alone.
-        return 1;
+        // Nothing may unwind into GTK: a failure leaves the switch to GTK.
+        try
+        {
+            var reference = Ui.GtkFunction("g_object_ref");
+            var timeoutOnce = Ui.GtkFunction("g_timeout_add_once");
+            if (reference == 0 || timeoutOnce == 0)
+                return 0;
+            var delayed = (Delayed*)NativeMemory.Alloc((nuint)sizeof(Delayed));
+            delayed->Widget = ((delegate* unmanaged[Cdecl]<nint, nint>)reference)(widget);
+            delayed->On = on;
+            delegate* unmanaged[Cdecl]<nint, void> settle = &Settle;
+            ((delegate* unmanaged[Cdecl]<uint, nint, nint, uint>)timeoutOnce)(
+                1000,
+                (nint)settle,
+                (nint)delayed
+            );
+            // Handled: GTK leaves the state alone.
+            return 1;
+        }
+        catch (Exception e)
+        {
+            Console.Error.WriteLine($"showcase: the switch's tweak failed: {e}");
+            return 0;
+        }
     }
 
     [UnmanagedCallersOnly(CallConvs = [typeof(System.Runtime.CompilerServices.CallConvCdecl)])]
     private static void Settle(nint user)
     {
         var delayed = (Delayed*)user;
-        var setState = (delegate* unmanaged[Cdecl]<nint, int, void>)
-            Ui.GtkFunction("gtk_switch_set_state");
-        var unref = (delegate* unmanaged[Cdecl]<nint, void>)Ui.GtkFunction("g_object_unref");
-        setState(delayed->Widget, delayed->On);
-        unref(delayed->Widget);
-        NativeMemory.Free(delayed);
+        try
+        {
+            var setState = Ui.GtkFunction("gtk_switch_set_state");
+            var unref = Ui.GtkFunction("g_object_unref");
+            if (setState != 0)
+                ((delegate* unmanaged[Cdecl]<nint, int, void>)setState)(
+                    delayed->Widget,
+                    delayed->On
+                );
+            if (unref != 0)
+                ((delegate* unmanaged[Cdecl]<nint, void>)unref)(delayed->Widget);
+        }
+        catch (Exception e)
+        {
+            Console.Error.WriteLine($"showcase: the switch's tweak failed: {e}");
+        }
+        finally
+        {
+            NativeMemory.Free(delayed);
+        }
     }
 }

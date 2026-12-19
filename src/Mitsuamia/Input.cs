@@ -30,8 +30,8 @@ public abstract unsafe partial class Node
         var info = new MimiFileDropInfo
         {
             flags = (MimiFileDropFlags)flags,
-            extensionCount = (uint)extensions.Count,
-            extensions = arena.Strings(extensions.ToArray()),
+            extensions = arena.Strings(extensions, out var extensionCount),
+            extensionCount = extensionCount,
         };
         Check(Mimi.mimiSetFileDrop(Handle, &info));
     }

@@ -185,8 +185,8 @@ public static unsafe class Application
             },
             iconName = arena.String(options.IconName),
             iconFile = arena.Path(options.IconFile),
-            enabledExtensionCount = (uint)options.Extensions.Count,
-            enabledExtensionNames = arena.Strings(options.Extensions),
+            enabledExtensionNames = arena.Strings(options.Extensions, out var extensionCount),
+            enabledExtensionCount = extensionCount,
             pfnEventCallback = &OnEvent,
         };
         MimiInstance instance;
@@ -243,10 +243,10 @@ public static unsafe class Application
     {
         if (Instance.IsNull)
             return false;
-        var handle = GCHandle.Alloc(new Posted(callback, state));
-        if (Mimi.mimiPostEvent(Instance, (void*)GCHandle.ToIntPtr(handle)) >= 0)
+        var token = Tokens.Issue(new Posted(callback, state));
+        if (Mimi.mimiPostEvent(Instance, (void*)token) >= 0)
             return true;
-        handle.Free();
+        Tokens.Release(token);
         return false;
     }
 
@@ -254,11 +254,11 @@ public static unsafe class Application
     {
         if (Instance.IsNull)
             throw new InvalidOperationException("The app isn't running.");
-        var handle = GCHandle.Alloc(new Posted(callback, state));
-        var result = Mimi.mimiPostEvent(Instance, (void*)GCHandle.ToIntPtr(handle));
+        var token = Tokens.Issue(new Posted(callback, state));
+        var result = Mimi.mimiPostEvent(Instance, (void*)token);
         if (result < 0)
         {
-            handle.Free();
+            Tokens.Release(token);
             MitsuamiException.Check(result, "mimiPostEvent");
         }
     }
@@ -528,10 +528,9 @@ public static unsafe class Application
                 break;
             case MimiStructureType.MIMI_TYPE_EVENT_DATA_POSTED:
             {
-                var handle = GCHandle.FromIntPtr((nint)((MimiEventDataPosted*)e)->userData);
-                var posted = (Posted)handle.Target!;
-                handle.Free();
-                posted.Callback(posted.State);
+                // Not this layer's: the app's own post, through the raw layer.
+                if (Tokens.TryTake((nint)((MimiEventDataPosted*)e)->userData, out Posted posted))
+                    posted.Callback(posted.State);
                 break;
             }
             case MimiStructureType.MIMI_TYPE_EVENT_DATA_TIMER_FIRED:

@@ -935,6 +935,22 @@ static partial class Tests
             return Task.CompletedTask;
         });
 
+        yield return ("an app's own userData isn't taken for this layer's", async () =>
+        {
+            // Posted through the raw layer with a pointer of the app's: the layer
+            // leaves it alone, where it once decoded it as a handle and crashed.
+            RawRequests.PostForeign(42);
+            await After.Turn(() => { });
+            var ran = false;
+            Application.Post(() => ran = true);
+            await After.Turn(() => Expect.True(ran, "the layer's own post still runs"));
+        });
+
+        yield return ("a request whose call throws leaves nothing waiting", async () =>
+        {
+            await Expect.ThrowsAsync<ArgumentException>(() => window.CaptureAsync("bad\0name.png"));
+        });
+
         yield return ("the toolkit is the library's", () =>
         {
             // The tests run on GTK (Broadway).
@@ -1010,6 +1026,13 @@ static partial class Tests
 
 static unsafe class RawRequests
 {
+    /// <summary>A post the app makes through the raw layer, with its own userData.</summary>
+    public static void PostForeign(nint userData) =>
+        MitsuamiException.ThrowIfFailed(
+            Mimi.mimiPostEvent(Application.Instance, (void*)userData),
+            "mimiPostEvent"
+        );
+
     public static Task<string> ClipboardText() =>
         Requests.Start(
             (userData, request) =>
