@@ -51,3 +51,15 @@ GDK_BACKEND=broadway BROADWAY_DISPLAY="$display" \
 pages=$(ls "$shots" | wc -l)
 [ "$pages" -eq 48 ] || { echo "showcase: $pages of 48 pages captured" >&2; exit 1; }
 echo "showcase: 48 pages"
+
+# Quitting with a page shown that undoes what it set outside itself (a menu
+# bar, toolbar items, translations) as it goes: its Destroyed runs as the
+# run ends, and the app must end cleanly.
+for page in Toolbar Menus Shortcuts Languages; do
+    GDK_BACKEND=broadway BROADWAY_DISPLAY="$display" \
+        SHOWCASE_PAGE="$page" SHOWCASE_EXIT_AFTER=1000 SHOWCASE_FOLDER="$root" \
+        dotnet samples/Showcase/bin/Debug/net10.0/Showcase.dll 2>"$work/log" ||
+        { echo "showcase: quitting from $page failed" >&2;
+          grep -v -e Gtk-WARNING -e Gdk-WARNING "$work/log" >&2; exit 1; }
+done
+echo "showcase: quits cleanly"

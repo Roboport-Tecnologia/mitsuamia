@@ -152,6 +152,10 @@ Application.Run("com.example.Counter", "Counter", () =>
   (`mimiGetParent`, `mimiEnumerateChildren`), so they're in its order and
   hold what its own calls placed: a scroll view's content, an extension's
   parts. `Destroy` marks what goes with it from the library's subtree.
+  `IsDestroyed` asks the library too (`mimiIsNodeValid`) on the app's
+  thread: a node gone with a window the user or the platform closed,
+  or the platform took down as the run ended, is gone before its
+  NODE_DESTROYED reaches this layer.
 - **The tree owns nodes.** A node lives, its handlers too, until it's
   destroyed: by `Destroy()`, with its parent, or with the app.
   `Detach()` takes it out of its parent alive, to be added elsewhere.

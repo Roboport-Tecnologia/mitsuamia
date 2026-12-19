@@ -35,7 +35,17 @@ public abstract unsafe partial class Node : INotifyPropertyChanged
     public MimiNode Handle { get; }
 
     /// <summary>Whether it was destroyed: every call on it fails now.</summary>
-    public bool IsDestroyed { get; private set; }
+    public bool IsDestroyed
+    {
+        get =>
+            _destroyed
+            // The library's answer: it counts a node gone with a window the user or
+            // the platform closed, before its NODE_DESTROYED reaches this layer.
+            // Asked on the app's thread only: elsewhere it answers false.
+            || (Application.IsUiThread && !Mimi.mimiIsNodeValid(Handle));
+        private set => _destroyed = value;
+    }
+    private bool _destroyed;
 
     // The tree is the library's: parents and children are read from it, so they
     // are in its order (content, then toolbar items, then a sidebar) and hold what
@@ -135,7 +145,8 @@ public abstract unsafe partial class Node : INotifyPropertyChanged
     private protected void DetachCore() => Check(Mimi.mimiDetachNode(Handle));
 
     /// <summary>Destroys it, and everything in it. It's out of the tree when this
-    /// returns; each node's <see cref="Destroyed"/> comes after.</summary>
+    /// returns; each node's <see cref="Destroyed"/> comes after. One gone already
+    /// (with a window the user closed) is left as it is.</summary>
     public void Destroy()
     {
         if (IsDestroyed)
@@ -143,13 +154,7 @@ public abstract unsafe partial class Node : INotifyPropertyChanged
         // What goes with it, read while it's there: each says so at once, though
         // its Destroyed comes later.
         var going = new List<Node>();
-        // Gone already, with its window as the platform took it down at the run's
-        // end, before its own NODE_DESTROYED came: there's nothing to destroy.
-        if (Subtree(Handle, going) == MimiResult.MIMI_ERROR_HANDLE_INVALID)
-        {
-            IsDestroyed = true;
-            return;
-        }
+        Subtree(Handle, going);
         Check(Mimi.mimiDestroyNode(Handle));
         foreach (var node in going)
             node.IsDestroyed = true;
@@ -157,17 +162,12 @@ public abstract unsafe partial class Node : INotifyPropertyChanged
 
     /// <summary>The nodes of this layer's in a subtree, through the library's nodes
     /// too (a list's rows).</summary>
-    private static MimiResult Subtree(MimiNode handle, List<Node> into)
+    private static void Subtree(MimiNode handle, List<Node> into)
     {
-        uint count;
-        var result = Mimi.mimiEnumerateChildren(handle, 0, &count, null);
-        if (result == MimiResult.MIMI_ERROR_HANDLE_INVALID)
-            return result;
         if (FromHandle(handle) is { } node)
             into.Add(node);
         foreach (var child in ChildHandles(handle))
             Subtree(child, into);
-        return MimiResult.MIMI_SUCCESS;
     }
 
     private protected IEnumerator<Node> EnumerateChildren() =>
