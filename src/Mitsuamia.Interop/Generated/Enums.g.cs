@@ -553,7 +553,7 @@ public enum MimiTextProperty
     MIMI_TEXT_PROPERTY_ERROR = 8,
 
     /// <summary>
-    /// The file or folder a file icon shows the icon of: a path in the platform's own encoding (on Unix its bytes, on Windows WTF-8).
+    /// The file or folder a file icon shows the icon of: a path in the platform's own encoding (on Unix its bytes, on Windows WTF-8). An empty one names nothing, and is refused.
     /// </summary>
     MIMI_TEXT_PROPERTY_FILE = 9,
 

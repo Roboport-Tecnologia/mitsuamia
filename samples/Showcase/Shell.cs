@@ -142,6 +142,10 @@ internal sealed class Shell
             _ = CaptureAll(folder);
         else
             Show(Sidebar.SelectedIndex);
+        // SHOWCASE_EXIT_AFTER=<ms>: end the app then, as Quit does, with the page
+        // still shown: its Destroyed handlers run as the run ends.
+        if (int.TryParse(Environment.GetEnvironmentVariable("SHOWCASE_EXIT_AFTER"), out var exit))
+            Application.After(TimeSpan.FromMilliseconds(exit), Application.Exit);
     }
 
     public Window Window { get; }

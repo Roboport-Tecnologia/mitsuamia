@@ -6,6 +6,7 @@
 //   SHOWCASE_PAGE=<title>       start on that page
 //   SHOWCASE_CAPTURE=<folder>   show each page in turn, write it to
 //                               <folder>/NN.png, and quit
+//   SHOWCASE_EXIT_AFTER=<ms>    end the app then, as Quit does
 
 using Mitsuamia;
 using Showcase;

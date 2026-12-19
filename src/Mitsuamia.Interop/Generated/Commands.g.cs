@@ -941,7 +941,7 @@ public static unsafe partial class Mimi
     public static partial MimiResult mimiDetachNode(MimiNode node);
 
     /// <summary>
-    /// A node's parent: <c>MIMI_NULL_HANDLE</c> for a window, or a node in no tree.
+    /// A node's parent: <c>MIMI_NULL_HANDLE</c> for a window, a node in no tree, or a row's or cell's container while it's built (its list, table or tree places it once the build callback returns).
     /// <para/>
     /// <c>parent</c> is valid for a write.
     /// <para/>
@@ -1024,6 +1024,20 @@ public static unsafe partial class Mimi
         MimiInstance instance,
         byte* extensionName,
         MimiBool32* enabled
+    );
+
+    /// <summary>
+    /// Whether this thread is <c>instance</c>'s, the one its calls are made on: what an extension's functions check before they reach what they keep per thread, as the library's own refuse another thread (<c>MIMI_ERROR_WRONG_THREAD</c>). Any thread may call it.
+    /// <para/>
+    /// <c>isInstanceThread</c> is valid for a write.
+    /// <para/>
+    /// Any thread may call it. Fails with <c>MIMI_ERROR_VALIDATION_FAILURE</c>, <c>MIMI_ERROR_HANDLE_INVALID</c>, <c>MIMI_ERROR_RUNTIME_FAILURE</c>.
+    /// </summary>
+    [LibraryImport(LibraryName, EntryPoint = "mimiIsInstanceThread")]
+    [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
+    public static partial MimiResult mimiIsInstanceThread(
+        MimiInstance instance,
+        MimiBool32* isInstanceThread
     );
 
     /// <summary>
