@@ -496,8 +496,6 @@ internal sealed partial class ApiWriter(Registry registry)
             w.Line("        {");
             w.Line($"            var ev = ({s.Name}*)e;");
             var args = fields.Select(f => FieldValue(f, s)).ToList();
-            for (var i = 0; i < fields.Count; i++)
-                w.Line($"            var a{i} = {args[i]};");
             // A member that reports a property's new value (reports=): the property
             // follows it, so its getter tells what the user did.
             var reported = fields.FindIndex(f => f.Reports is not null);
@@ -506,8 +504,9 @@ internal sealed partial class ApiWriter(Registry registry)
                 && props.FirstOrDefault(p => p.Value == fields[reported].Reports) is { } followed
             )
                 w.Line($"            Changed(nameof({followed.Name}));");
+            // Its fields are read (a text decoded) only for a handler there is.
             w.Line(
-                $"            _{Names.Lower(name)}?.Invoke({string.Join(", ", Enumerable.Range(0, fields.Count).Select(i => $"a{i}"))});"
+                $"            if (_{Names.Lower(name)} is {{ }} handler) handler({string.Join(", ", args)});"
             );
             w.Line("            return true;");
             w.Line("        }");
@@ -542,13 +541,15 @@ internal sealed partial class ApiWriter(Registry registry)
         w.Open($"public {p.Type} {p.Name}");
         w.Line($"get => {cast}{getter}({key});");
         w.Open("set");
+        // The library skips a value equal to the node's: the one read here only
+        // says whether it changed, for what listens.
         w.Line(
             p.Family switch
             {
-                "TEXT" => $"if ({getter}({key}) == (value ?? \"\")) return;",
-                "STRINGS" => $"if ({getter}({key}).SequenceEqual(value ?? [])) return;",
+                "TEXT" => $"if (Listened && {getter}({key}) == (value ?? \"\")) return;",
+                "STRINGS" => $"if (Listened && StringsEqual({key}, value)) return;",
                 _ =>
-                    $"if (Own{family}({key}, out var current) && EqualityComparer<{p.Type}>.Default.Equals({cast}current, value)) return;",
+                    $"if (Listened && Own{family}({key}, out var current) && EqualityComparer<{p.Type}>.Default.Equals({cast}current, value)) return;",
             }
         );
         w.Line(
@@ -784,9 +785,18 @@ internal sealed partial class ApiWriter(Registry registry)
         w.Open("public abstract unsafe partial class Node");
         var info = registry.Struct("MimiLayoutInfo");
         var counts = info.Members.Where(m => m.Len is not null).Select(m => m.Len!).ToHashSet();
+        // A bit that applies several members (position's, which inset shares) sets
+        // them together: the others are read first. One member's bit is set alone.
+        var shared = info
+            .Members.Where(m => m.Mask is not null && !counts.Contains(m.Name))
+            .GroupBy(m => m.Mask)
+            .Where(g => g.Count() > 1)
+            .Select(g => g.Key)
+            .ToHashSet();
         foreach (var m in info.Members.Where(m => m.Mask is not null && !counts.Contains(m.Name)))
         {
             var bit = $"MimiLayoutFlags.{m.Mask}";
+            var start = shared.Contains(m.Mask) ? "GetLayoutInfo()" : "new MimiLayoutInfo()";
             var name = m.Name == "hidden" ? "IsHidden" : Names.Upper(m.Name);
             // Read from the library's layout; set by changing that member alone.
             var read = $"GetLayoutInfo().{m.Name}";
@@ -811,7 +821,7 @@ internal sealed partial class ApiWriter(Registry registry)
             w.Line(
                 m.Type.Name == "MimiTrack"
                     ? $"set {{ SetTracks({bit}, value); Changed(nameof({name})); }}"
-                    : $"set {{ var info = GetLayoutInfo(); info.{m.Name} = {set}; SetLayout(info, {bit}); Changed(nameof({name})); }}"
+                    : $"set {{ var info = {start}; info.{m.Name} = {set}; SetLayout(info, {bit}); Changed(nameof({name})); }}"
             );
             w.Close();
             w.Line();

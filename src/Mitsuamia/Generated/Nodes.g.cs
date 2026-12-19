@@ -21,7 +21,7 @@ public abstract unsafe partial class Node
         get => GetText(MimiTextProperty.MIMI_TEXT_PROPERTY_TOOLTIP);
         set
         {
-            if (GetText(MimiTextProperty.MIMI_TEXT_PROPERTY_TOOLTIP) == (value ?? ""))
+            if (Listened && GetText(MimiTextProperty.MIMI_TEXT_PROPERTY_TOOLTIP) == (value ?? ""))
                 return;
             SetText(MimiTextProperty.MIMI_TEXT_PROPERTY_TOOLTIP, value);
             Changed(nameof(ToolTip));
@@ -45,7 +45,7 @@ public abstract unsafe partial class Node
         get => GetText(MimiTextProperty.MIMI_TEXT_PROPERTY_TEST_ID);
         set
         {
-            if (GetText(MimiTextProperty.MIMI_TEXT_PROPERTY_TEST_ID) == (value ?? ""))
+            if (Listened && GetText(MimiTextProperty.MIMI_TEXT_PROPERTY_TEST_ID) == (value ?? ""))
                 return;
             SetText(MimiTextProperty.MIMI_TEXT_PROPERTY_TEST_ID, value);
             Changed(nameof(TestId));
@@ -69,7 +69,10 @@ public abstract unsafe partial class Node
         get => GetText(MimiTextProperty.MIMI_TEXT_PROPERTY_A11Y_LABEL);
         set
         {
-            if (GetText(MimiTextProperty.MIMI_TEXT_PROPERTY_A11Y_LABEL) == (value ?? ""))
+            if (
+                Listened
+                && GetText(MimiTextProperty.MIMI_TEXT_PROPERTY_A11Y_LABEL) == (value ?? "")
+            )
                 return;
             SetText(MimiTextProperty.MIMI_TEXT_PROPERTY_A11Y_LABEL, value);
             Changed(nameof(AccessibleName));
@@ -93,7 +96,10 @@ public abstract unsafe partial class Node
         get => GetText(MimiTextProperty.MIMI_TEXT_PROPERTY_A11Y_DESCRIPTION);
         set
         {
-            if (GetText(MimiTextProperty.MIMI_TEXT_PROPERTY_A11Y_DESCRIPTION) == (value ?? ""))
+            if (
+                Listened
+                && GetText(MimiTextProperty.MIMI_TEXT_PROPERTY_A11Y_DESCRIPTION) == (value ?? "")
+            )
                 return;
             SetText(MimiTextProperty.MIMI_TEXT_PROPERTY_A11Y_DESCRIPTION, value);
             Changed(nameof(AccessibleDescription));
@@ -117,7 +123,10 @@ public abstract unsafe partial class Node
         get => GetText(MimiTextProperty.MIMI_TEXT_PROPERTY_A11Y_VALUE);
         set
         {
-            if (GetText(MimiTextProperty.MIMI_TEXT_PROPERTY_A11Y_VALUE) == (value ?? ""))
+            if (
+                Listened
+                && GetText(MimiTextProperty.MIMI_TEXT_PROPERTY_A11Y_VALUE) == (value ?? "")
+            )
                 return;
             SetText(MimiTextProperty.MIMI_TEXT_PROPERTY_A11Y_VALUE, value);
             Changed(nameof(AccessibleValue));
@@ -142,7 +151,8 @@ public abstract unsafe partial class Node
         set
         {
             if (
-                OwnBool(MimiBoolProperty.MIMI_BOOL_PROPERTY_A11Y_HIDDEN, out var current)
+                Listened
+                && OwnBool(MimiBoolProperty.MIMI_BOOL_PROPERTY_A11Y_HIDDEN, out var current)
                 && EqualityComparer<bool>.Default.Equals(current, value)
             )
                 return;
@@ -193,7 +203,8 @@ public abstract unsafe partial class Node
         set
         {
             if (
-                OwnEnum(MimiEnumProperty.MIMI_ENUM_PROPERTY_TEXT_ALIGN, out var current)
+                Listened
+                && OwnEnum(MimiEnumProperty.MIMI_ENUM_PROPERTY_TEXT_ALIGN, out var current)
                 && EqualityComparer<TextAlign>.Default.Equals((TextAlign)current, value)
             )
                 return;
@@ -220,7 +231,8 @@ public abstract unsafe partial class Node
         set
         {
             if (
-                OwnEnum(MimiEnumProperty.MIMI_ENUM_PROPERTY_TEXT_DIRECTION, out var current)
+                Listened
+                && OwnEnum(MimiEnumProperty.MIMI_ENUM_PROPERTY_TEXT_DIRECTION, out var current)
                 && EqualityComparer<TextDirection>.Default.Equals((TextDirection)current, value)
             )
                 return;
@@ -263,8 +275,8 @@ public abstract unsafe partial class Node
             case MimiStructureType.MIMI_TYPE_EVENT_DATA_NODE_RESIZED:
             {
                 var ev = (MimiEventDataNodeResized*)e;
-                var a0 = Size.From(ev->size);
-                _sizeChanged?.Invoke(a0);
+                if (_sizeChanged is { } handler)
+                    handler(Size.From(ev->size));
                 return true;
             }
             default:
@@ -361,7 +373,8 @@ public unsafe partial class Container : Node, IEnumerable<Node>
         set
         {
             if (
-                OwnBool(MimiBoolProperty.MIMI_BOOL_PROPERTY_HEADER, out var current)
+                Listened
+                && OwnBool(MimiBoolProperty.MIMI_BOOL_PROPERTY_HEADER, out var current)
                 && EqualityComparer<bool>.Default.Equals(current, value)
             )
                 return;
@@ -400,7 +413,8 @@ public unsafe partial class Container : Node, IEnumerable<Node>
         set
         {
             if (
-                OwnBool(MimiBoolProperty.MIMI_BOOL_PROPERTY_SIDEBAR_PANE, out var current)
+                Listened
+                && OwnBool(MimiBoolProperty.MIMI_BOOL_PROPERTY_SIDEBAR_PANE, out var current)
                 && EqualityComparer<bool>.Default.Equals(current, value)
             )
                 return;
@@ -427,7 +441,8 @@ public unsafe partial class Container : Node, IEnumerable<Node>
         set
         {
             if (
-                OwnBool(MimiBoolProperty.MIMI_BOOL_PROPERTY_CLICK_THROUGH, out var current)
+                Listened
+                && OwnBool(MimiBoolProperty.MIMI_BOOL_PROPERTY_CLICK_THROUGH, out var current)
                 && EqualityComparer<bool>.Default.Equals(current, value)
             )
                 return;
@@ -478,7 +493,8 @@ public unsafe partial class Container : Node, IEnumerable<Node>
         set
         {
             if (
-                OwnEnum(MimiEnumProperty.MIMI_ENUM_PROPERTY_HEADER_EDGE, out var current)
+                Listened
+                && OwnEnum(MimiEnumProperty.MIMI_ENUM_PROPERTY_HEADER_EDGE, out var current)
                 && EqualityComparer<HeaderEdge>.Default.Equals((HeaderEdge)current, value)
             )
                 return;
@@ -625,27 +641,29 @@ public unsafe partial class Container : Node, IEnumerable<Node>
             case MimiStructureType.MIMI_TYPE_EVENT_DATA_CLICKED:
             {
                 var ev = (MimiEventDataClicked*)e;
-                _clicked?.Invoke();
+                if (_clicked is { } handler)
+                    handler();
                 return true;
             }
             case MimiStructureType.MIMI_TYPE_EVENT_DATA_DOUBLE_CLICKED:
             {
                 var ev = (MimiEventDataDoubleClicked*)e;
-                _doubleClicked?.Invoke();
+                if (_doubleClicked is { } handler)
+                    handler();
                 return true;
             }
             case MimiStructureType.MIMI_TYPE_EVENT_DATA_FOCUS_CHANGED:
             {
                 var ev = (MimiEventDataFocusChanged*)e;
-                var a0 = (bool)ev->focused;
-                _focusChanged?.Invoke(a0);
+                if (_focusChanged is { } handler)
+                    handler((bool)ev->focused);
                 return true;
             }
             case MimiStructureType.MIMI_TYPE_EVENT_DATA_HOVER_CHANGED:
             {
                 var ev = (MimiEventDataHoverChanged*)e;
-                var a0 = (bool)ev->hovered;
-                _hoverChanged?.Invoke(a0);
+                if (_hoverChanged is { } handler)
+                    handler((bool)ev->hovered);
                 return true;
             }
             default:
@@ -752,7 +770,7 @@ public unsafe partial class TextBlock : Node
         get => GetText(MimiTextProperty.MIMI_TEXT_PROPERTY_TEXT);
         set
         {
-            if (GetText(MimiTextProperty.MIMI_TEXT_PROPERTY_TEXT) == (value ?? ""))
+            if (Listened && GetText(MimiTextProperty.MIMI_TEXT_PROPERTY_TEXT) == (value ?? ""))
                 return;
             SetText(MimiTextProperty.MIMI_TEXT_PROPERTY_TEXT, value);
             Changed(nameof(Text));
@@ -777,7 +795,8 @@ public unsafe partial class TextBlock : Node
         set
         {
             if (
-                OwnBool(MimiBoolProperty.MIMI_BOOL_PROPERTY_SELECTABLE, out var current)
+                Listened
+                && OwnBool(MimiBoolProperty.MIMI_BOOL_PROPERTY_SELECTABLE, out var current)
                 && EqualityComparer<bool>.Default.Equals(current, value)
             )
                 return;
@@ -804,7 +823,8 @@ public unsafe partial class TextBlock : Node
         set
         {
             if (
-                OwnBool(MimiBoolProperty.MIMI_BOOL_PROPERTY_ITALIC, out var current)
+                Listened
+                && OwnBool(MimiBoolProperty.MIMI_BOOL_PROPERTY_ITALIC, out var current)
                 && EqualityComparer<bool>.Default.Equals(current, value)
             )
                 return;
@@ -831,7 +851,8 @@ public unsafe partial class TextBlock : Node
         set
         {
             if (
-                OwnNumber(MimiNumberProperty.MIMI_NUMBER_PROPERTY_MAX_LINES, out var current)
+                Listened
+                && OwnNumber(MimiNumberProperty.MIMI_NUMBER_PROPERTY_MAX_LINES, out var current)
                 && EqualityComparer<double>.Default.Equals(current, value)
             )
                 return;
@@ -858,7 +879,8 @@ public unsafe partial class TextBlock : Node
         set
         {
             if (
-                OwnEnum(MimiEnumProperty.MIMI_ENUM_PROPERTY_TEXT_STYLE, out var current)
+                Listened
+                && OwnEnum(MimiEnumProperty.MIMI_ENUM_PROPERTY_TEXT_STYLE, out var current)
                 && EqualityComparer<TextStyle>.Default.Equals((TextStyle)current, value)
             )
                 return;
@@ -885,7 +907,8 @@ public unsafe partial class TextBlock : Node
         set
         {
             if (
-                OwnEnum(MimiEnumProperty.MIMI_ENUM_PROPERTY_FONT_WEIGHT, out var current)
+                Listened
+                && OwnEnum(MimiEnumProperty.MIMI_ENUM_PROPERTY_FONT_WEIGHT, out var current)
                 && EqualityComparer<FontWeight>.Default.Equals((FontWeight)current, value)
             )
                 return;
@@ -912,7 +935,8 @@ public unsafe partial class TextBlock : Node
         set
         {
             if (
-                OwnEnum(MimiEnumProperty.MIMI_ENUM_PROPERTY_TRUNCATION, out var current)
+                Listened
+                && OwnEnum(MimiEnumProperty.MIMI_ENUM_PROPERTY_TRUNCATION, out var current)
                 && EqualityComparer<Truncation>.Default.Equals((Truncation)current, value)
             )
                 return;
@@ -939,7 +963,8 @@ public unsafe partial class TextBlock : Node
         set
         {
             if (
-                OwnColor(MimiColorProperty.MIMI_COLOR_PROPERTY_TEXT, out var current)
+                Listened
+                && OwnColor(MimiColorProperty.MIMI_COLOR_PROPERTY_TEXT, out var current)
                 && EqualityComparer<Color>.Default.Equals(current, value)
             )
                 return;
@@ -974,8 +999,8 @@ public unsafe partial class TextBlock : Node
             case MimiStructureType.MIMI_TYPE_EVENT_DATA_FOCUS_CHANGED:
             {
                 var ev = (MimiEventDataFocusChanged*)e;
-                var a0 = (bool)ev->focused;
-                _focusChanged?.Invoke(a0);
+                if (_focusChanged is { } handler)
+                    handler((bool)ev->focused);
                 return true;
             }
             default:
@@ -1018,7 +1043,7 @@ public unsafe partial class Button : Node
         get => GetText(MimiTextProperty.MIMI_TEXT_PROPERTY_LABEL);
         set
         {
-            if (GetText(MimiTextProperty.MIMI_TEXT_PROPERTY_LABEL) == (value ?? ""))
+            if (Listened && GetText(MimiTextProperty.MIMI_TEXT_PROPERTY_LABEL) == (value ?? ""))
                 return;
             SetText(MimiTextProperty.MIMI_TEXT_PROPERTY_LABEL, value);
             Changed(nameof(Label));
@@ -1042,7 +1067,7 @@ public unsafe partial class Button : Node
         get => GetText(MimiTextProperty.MIMI_TEXT_PROPERTY_ICON);
         set
         {
-            if (GetText(MimiTextProperty.MIMI_TEXT_PROPERTY_ICON) == (value ?? ""))
+            if (Listened && GetText(MimiTextProperty.MIMI_TEXT_PROPERTY_ICON) == (value ?? ""))
                 return;
             SetText(MimiTextProperty.MIMI_TEXT_PROPERTY_ICON, value);
             Changed(nameof(Icon));
@@ -1067,7 +1092,8 @@ public unsafe partial class Button : Node
         set
         {
             if (
-                OwnBool(MimiBoolProperty.MIMI_BOOL_PROPERTY_ENABLED, out var current)
+                Listened
+                && OwnBool(MimiBoolProperty.MIMI_BOOL_PROPERTY_ENABLED, out var current)
                 && EqualityComparer<bool>.Default.Equals(current, value)
             )
                 return;
@@ -1094,7 +1120,8 @@ public unsafe partial class Button : Node
         set
         {
             if (
-                OwnBool(MimiBoolProperty.MIMI_BOOL_PROPERTY_ICON_ONLY, out var current)
+                Listened
+                && OwnBool(MimiBoolProperty.MIMI_BOOL_PROPERTY_ICON_ONLY, out var current)
                 && EqualityComparer<bool>.Default.Equals(current, value)
             )
                 return;
@@ -1121,7 +1148,8 @@ public unsafe partial class Button : Node
         set
         {
             if (
-                OwnEnum(MimiEnumProperty.MIMI_ENUM_PROPERTY_BUTTON_ROLE, out var current)
+                Listened
+                && OwnEnum(MimiEnumProperty.MIMI_ENUM_PROPERTY_BUTTON_ROLE, out var current)
                 && EqualityComparer<ButtonRole>.Default.Equals((ButtonRole)current, value)
             )
                 return;
@@ -1148,7 +1176,8 @@ public unsafe partial class Button : Node
         set
         {
             if (
-                OwnEnum(MimiEnumProperty.MIMI_ENUM_PROPERTY_BUTTON_STYLE, out var current)
+                Listened
+                && OwnEnum(MimiEnumProperty.MIMI_ENUM_PROPERTY_BUTTON_STYLE, out var current)
                 && EqualityComparer<ButtonStyle>.Default.Equals((ButtonStyle)current, value)
             )
                 return;
@@ -1175,7 +1204,8 @@ public unsafe partial class Button : Node
         set
         {
             if (
-                OwnColor(MimiColorProperty.MIMI_COLOR_PROPERTY_TEXT, out var current)
+                Listened
+                && OwnColor(MimiColorProperty.MIMI_COLOR_PROPERTY_TEXT, out var current)
                 && EqualityComparer<Color>.Default.Equals(current, value)
             )
                 return;
@@ -1286,14 +1316,15 @@ public unsafe partial class Button : Node
             case MimiStructureType.MIMI_TYPE_EVENT_DATA_CLICKED:
             {
                 var ev = (MimiEventDataClicked*)e;
-                _clicked?.Invoke();
+                if (_clicked is { } handler)
+                    handler();
                 return true;
             }
             case MimiStructureType.MIMI_TYPE_EVENT_DATA_FOCUS_CHANGED:
             {
                 var ev = (MimiEventDataFocusChanged*)e;
-                var a0 = (bool)ev->focused;
-                _focusChanged?.Invoke(a0);
+                if (_focusChanged is { } handler)
+                    handler((bool)ev->focused);
                 return true;
             }
             default:
@@ -1343,7 +1374,7 @@ public unsafe partial class ToggleButton : Node
         get => GetText(MimiTextProperty.MIMI_TEXT_PROPERTY_LABEL);
         set
         {
-            if (GetText(MimiTextProperty.MIMI_TEXT_PROPERTY_LABEL) == (value ?? ""))
+            if (Listened && GetText(MimiTextProperty.MIMI_TEXT_PROPERTY_LABEL) == (value ?? ""))
                 return;
             SetText(MimiTextProperty.MIMI_TEXT_PROPERTY_LABEL, value);
             Changed(nameof(Label));
@@ -1367,7 +1398,7 @@ public unsafe partial class ToggleButton : Node
         get => GetText(MimiTextProperty.MIMI_TEXT_PROPERTY_ICON);
         set
         {
-            if (GetText(MimiTextProperty.MIMI_TEXT_PROPERTY_ICON) == (value ?? ""))
+            if (Listened && GetText(MimiTextProperty.MIMI_TEXT_PROPERTY_ICON) == (value ?? ""))
                 return;
             SetText(MimiTextProperty.MIMI_TEXT_PROPERTY_ICON, value);
             Changed(nameof(Icon));
@@ -1392,7 +1423,8 @@ public unsafe partial class ToggleButton : Node
         set
         {
             if (
-                OwnBool(MimiBoolProperty.MIMI_BOOL_PROPERTY_ENABLED, out var current)
+                Listened
+                && OwnBool(MimiBoolProperty.MIMI_BOOL_PROPERTY_ENABLED, out var current)
                 && EqualityComparer<bool>.Default.Equals(current, value)
             )
                 return;
@@ -1419,7 +1451,8 @@ public unsafe partial class ToggleButton : Node
         set
         {
             if (
-                OwnBool(MimiBoolProperty.MIMI_BOOL_PROPERTY_CHECKED, out var current)
+                Listened
+                && OwnBool(MimiBoolProperty.MIMI_BOOL_PROPERTY_CHECKED, out var current)
                 && EqualityComparer<bool>.Default.Equals(current, value)
             )
                 return;
@@ -1446,7 +1479,8 @@ public unsafe partial class ToggleButton : Node
         set
         {
             if (
-                OwnBool(MimiBoolProperty.MIMI_BOOL_PROPERTY_ICON_ONLY, out var current)
+                Listened
+                && OwnBool(MimiBoolProperty.MIMI_BOOL_PROPERTY_ICON_ONLY, out var current)
                 && EqualityComparer<bool>.Default.Equals(current, value)
             )
                 return;
@@ -1473,7 +1507,8 @@ public unsafe partial class ToggleButton : Node
         set
         {
             if (
-                OwnEnum(MimiEnumProperty.MIMI_ENUM_PROPERTY_BUTTON_STYLE, out var current)
+                Listened
+                && OwnEnum(MimiEnumProperty.MIMI_ENUM_PROPERTY_BUTTON_STYLE, out var current)
                 && EqualityComparer<ButtonStyle>.Default.Equals((ButtonStyle)current, value)
             )
                 return;
@@ -1500,7 +1535,8 @@ public unsafe partial class ToggleButton : Node
         set
         {
             if (
-                OwnColor(MimiColorProperty.MIMI_COLOR_PROPERTY_TEXT, out var current)
+                Listened
+                && OwnColor(MimiColorProperty.MIMI_COLOR_PROPERTY_TEXT, out var current)
                 && EqualityComparer<Color>.Default.Equals(current, value)
             )
                 return;
@@ -1623,22 +1659,23 @@ public unsafe partial class ToggleButton : Node
             case MimiStructureType.MIMI_TYPE_EVENT_DATA_CLICKED:
             {
                 var ev = (MimiEventDataClicked*)e;
-                _clicked?.Invoke();
+                if (_clicked is { } handler)
+                    handler();
                 return true;
             }
             case MimiStructureType.MIMI_TYPE_EVENT_DATA_TOGGLED:
             {
                 var ev = (MimiEventDataToggled*)e;
-                var a0 = (bool)ev->@checked;
                 Changed(nameof(IsChecked));
-                _toggled?.Invoke(a0);
+                if (_toggled is { } handler)
+                    handler((bool)ev->@checked);
                 return true;
             }
             case MimiStructureType.MIMI_TYPE_EVENT_DATA_FOCUS_CHANGED:
             {
                 var ev = (MimiEventDataFocusChanged*)e;
-                var a0 = (bool)ev->focused;
-                _focusChanged?.Invoke(a0);
+                if (_focusChanged is { } handler)
+                    handler((bool)ev->focused);
                 return true;
             }
             default:
@@ -1688,7 +1725,7 @@ public unsafe partial class MenuButton : Node
         get => GetText(MimiTextProperty.MIMI_TEXT_PROPERTY_LABEL);
         set
         {
-            if (GetText(MimiTextProperty.MIMI_TEXT_PROPERTY_LABEL) == (value ?? ""))
+            if (Listened && GetText(MimiTextProperty.MIMI_TEXT_PROPERTY_LABEL) == (value ?? ""))
                 return;
             SetText(MimiTextProperty.MIMI_TEXT_PROPERTY_LABEL, value);
             Changed(nameof(Label));
@@ -1712,7 +1749,7 @@ public unsafe partial class MenuButton : Node
         get => GetText(MimiTextProperty.MIMI_TEXT_PROPERTY_ICON);
         set
         {
-            if (GetText(MimiTextProperty.MIMI_TEXT_PROPERTY_ICON) == (value ?? ""))
+            if (Listened && GetText(MimiTextProperty.MIMI_TEXT_PROPERTY_ICON) == (value ?? ""))
                 return;
             SetText(MimiTextProperty.MIMI_TEXT_PROPERTY_ICON, value);
             Changed(nameof(Icon));
@@ -1737,7 +1774,8 @@ public unsafe partial class MenuButton : Node
         set
         {
             if (
-                OwnBool(MimiBoolProperty.MIMI_BOOL_PROPERTY_ENABLED, out var current)
+                Listened
+                && OwnBool(MimiBoolProperty.MIMI_BOOL_PROPERTY_ENABLED, out var current)
                 && EqualityComparer<bool>.Default.Equals(current, value)
             )
                 return;
@@ -1764,7 +1802,8 @@ public unsafe partial class MenuButton : Node
         set
         {
             if (
-                OwnBool(MimiBoolProperty.MIMI_BOOL_PROPERTY_ICON_ONLY, out var current)
+                Listened
+                && OwnBool(MimiBoolProperty.MIMI_BOOL_PROPERTY_ICON_ONLY, out var current)
                 && EqualityComparer<bool>.Default.Equals(current, value)
             )
                 return;
@@ -1791,7 +1830,8 @@ public unsafe partial class MenuButton : Node
         set
         {
             if (
-                OwnEnum(MimiEnumProperty.MIMI_ENUM_PROPERTY_BUTTON_STYLE, out var current)
+                Listened
+                && OwnEnum(MimiEnumProperty.MIMI_ENUM_PROPERTY_BUTTON_STYLE, out var current)
                 && EqualityComparer<ButtonStyle>.Default.Equals((ButtonStyle)current, value)
             )
                 return;
@@ -1818,7 +1858,8 @@ public unsafe partial class MenuButton : Node
         set
         {
             if (
-                OwnColor(MimiColorProperty.MIMI_COLOR_PROPERTY_TEXT, out var current)
+                Listened
+                && OwnColor(MimiColorProperty.MIMI_COLOR_PROPERTY_TEXT, out var current)
                 && EqualityComparer<Color>.Default.Equals(current, value)
             )
                 return;
@@ -1853,8 +1894,8 @@ public unsafe partial class MenuButton : Node
             case MimiStructureType.MIMI_TYPE_EVENT_DATA_FOCUS_CHANGED:
             {
                 var ev = (MimiEventDataFocusChanged*)e;
-                var a0 = (bool)ev->focused;
-                _focusChanged?.Invoke(a0);
+                if (_focusChanged is { } handler)
+                    handler((bool)ev->focused);
                 return true;
             }
             default:
@@ -1920,7 +1961,7 @@ public unsafe partial class SplitButton : Node
         get => GetText(MimiTextProperty.MIMI_TEXT_PROPERTY_LABEL);
         set
         {
-            if (GetText(MimiTextProperty.MIMI_TEXT_PROPERTY_LABEL) == (value ?? ""))
+            if (Listened && GetText(MimiTextProperty.MIMI_TEXT_PROPERTY_LABEL) == (value ?? ""))
                 return;
             SetText(MimiTextProperty.MIMI_TEXT_PROPERTY_LABEL, value);
             Changed(nameof(Label));
@@ -1944,7 +1985,7 @@ public unsafe partial class SplitButton : Node
         get => GetText(MimiTextProperty.MIMI_TEXT_PROPERTY_ICON);
         set
         {
-            if (GetText(MimiTextProperty.MIMI_TEXT_PROPERTY_ICON) == (value ?? ""))
+            if (Listened && GetText(MimiTextProperty.MIMI_TEXT_PROPERTY_ICON) == (value ?? ""))
                 return;
             SetText(MimiTextProperty.MIMI_TEXT_PROPERTY_ICON, value);
             Changed(nameof(Icon));
@@ -1969,7 +2010,8 @@ public unsafe partial class SplitButton : Node
         set
         {
             if (
-                OwnBool(MimiBoolProperty.MIMI_BOOL_PROPERTY_ENABLED, out var current)
+                Listened
+                && OwnBool(MimiBoolProperty.MIMI_BOOL_PROPERTY_ENABLED, out var current)
                 && EqualityComparer<bool>.Default.Equals(current, value)
             )
                 return;
@@ -1996,7 +2038,8 @@ public unsafe partial class SplitButton : Node
         set
         {
             if (
-                OwnBool(MimiBoolProperty.MIMI_BOOL_PROPERTY_ICON_ONLY, out var current)
+                Listened
+                && OwnBool(MimiBoolProperty.MIMI_BOOL_PROPERTY_ICON_ONLY, out var current)
                 && EqualityComparer<bool>.Default.Equals(current, value)
             )
                 return;
@@ -2023,7 +2066,8 @@ public unsafe partial class SplitButton : Node
         set
         {
             if (
-                OwnEnum(MimiEnumProperty.MIMI_ENUM_PROPERTY_BUTTON_STYLE, out var current)
+                Listened
+                && OwnEnum(MimiEnumProperty.MIMI_ENUM_PROPERTY_BUTTON_STYLE, out var current)
                 && EqualityComparer<ButtonStyle>.Default.Equals((ButtonStyle)current, value)
             )
                 return;
@@ -2050,7 +2094,8 @@ public unsafe partial class SplitButton : Node
         set
         {
             if (
-                OwnColor(MimiColorProperty.MIMI_COLOR_PROPERTY_TEXT, out var current)
+                Listened
+                && OwnColor(MimiColorProperty.MIMI_COLOR_PROPERTY_TEXT, out var current)
                 && EqualityComparer<Color>.Default.Equals(current, value)
             )
                 return;
@@ -2161,14 +2206,15 @@ public unsafe partial class SplitButton : Node
             case MimiStructureType.MIMI_TYPE_EVENT_DATA_CLICKED:
             {
                 var ev = (MimiEventDataClicked*)e;
-                _clicked?.Invoke();
+                if (_clicked is { } handler)
+                    handler();
                 return true;
             }
             case MimiStructureType.MIMI_TYPE_EVENT_DATA_FOCUS_CHANGED:
             {
                 var ev = (MimiEventDataFocusChanged*)e;
-                var a0 = (bool)ev->focused;
-                _focusChanged?.Invoke(a0);
+                if (_focusChanged is { } handler)
+                    handler((bool)ev->focused);
                 return true;
             }
             default:
@@ -2234,7 +2280,7 @@ public unsafe partial class TextInput : Node
         get => GetText(MimiTextProperty.MIMI_TEXT_PROPERTY_VALUE);
         set
         {
-            if (GetText(MimiTextProperty.MIMI_TEXT_PROPERTY_VALUE) == (value ?? ""))
+            if (Listened && GetText(MimiTextProperty.MIMI_TEXT_PROPERTY_VALUE) == (value ?? ""))
                 return;
             SetText(MimiTextProperty.MIMI_TEXT_PROPERTY_VALUE, value);
             Changed(nameof(Text));
@@ -2258,7 +2304,10 @@ public unsafe partial class TextInput : Node
         get => GetText(MimiTextProperty.MIMI_TEXT_PROPERTY_PLACEHOLDER);
         set
         {
-            if (GetText(MimiTextProperty.MIMI_TEXT_PROPERTY_PLACEHOLDER) == (value ?? ""))
+            if (
+                Listened
+                && GetText(MimiTextProperty.MIMI_TEXT_PROPERTY_PLACEHOLDER) == (value ?? "")
+            )
                 return;
             SetText(MimiTextProperty.MIMI_TEXT_PROPERTY_PLACEHOLDER, value);
             Changed(nameof(Placeholder));
@@ -2282,7 +2331,7 @@ public unsafe partial class TextInput : Node
         get => GetText(MimiTextProperty.MIMI_TEXT_PROPERTY_ERROR);
         set
         {
-            if (GetText(MimiTextProperty.MIMI_TEXT_PROPERTY_ERROR) == (value ?? ""))
+            if (Listened && GetText(MimiTextProperty.MIMI_TEXT_PROPERTY_ERROR) == (value ?? ""))
                 return;
             SetText(MimiTextProperty.MIMI_TEXT_PROPERTY_ERROR, value);
             Changed(nameof(Error));
@@ -2307,7 +2356,8 @@ public unsafe partial class TextInput : Node
         set
         {
             if (
-                OwnBool(MimiBoolProperty.MIMI_BOOL_PROPERTY_ENABLED, out var current)
+                Listened
+                && OwnBool(MimiBoolProperty.MIMI_BOOL_PROPERTY_ENABLED, out var current)
                 && EqualityComparer<bool>.Default.Equals(current, value)
             )
                 return;
@@ -2334,7 +2384,8 @@ public unsafe partial class TextInput : Node
         set
         {
             if (
-                OwnBool(MimiBoolProperty.MIMI_BOOL_PROPERTY_READ_ONLY, out var current)
+                Listened
+                && OwnBool(MimiBoolProperty.MIMI_BOOL_PROPERTY_READ_ONLY, out var current)
                 && EqualityComparer<bool>.Default.Equals(current, value)
             )
                 return;
@@ -2361,7 +2412,8 @@ public unsafe partial class TextInput : Node
         set
         {
             if (
-                OwnEnum(MimiEnumProperty.MIMI_ENUM_PROPERTY_TEXT_STYLE, out var current)
+                Listened
+                && OwnEnum(MimiEnumProperty.MIMI_ENUM_PROPERTY_TEXT_STYLE, out var current)
                 && EqualityComparer<TextStyle>.Default.Equals((TextStyle)current, value)
             )
                 return;
@@ -2388,7 +2440,8 @@ public unsafe partial class TextInput : Node
         set
         {
             if (
-                OwnEnum(MimiEnumProperty.MIMI_ENUM_PROPERTY_INPUT_PURPOSE, out var current)
+                Listened
+                && OwnEnum(MimiEnumProperty.MIMI_ENUM_PROPERTY_INPUT_PURPOSE, out var current)
                 && EqualityComparer<InputPurpose>.Default.Equals((InputPurpose)current, value)
             )
                 return;
@@ -2448,22 +2501,23 @@ public unsafe partial class TextInput : Node
             case MimiStructureType.MIMI_TYPE_EVENT_DATA_TEXT_CHANGED:
             {
                 var ev = (MimiEventDataTextChanged*)e;
-                var a0 = Utf8.Read(ev->text);
                 Changed(nameof(Text));
-                _textChanged?.Invoke(a0);
+                if (_textChanged is { } handler)
+                    handler(Utf8.Read(ev->text));
                 return true;
             }
             case MimiStructureType.MIMI_TYPE_EVENT_DATA_SUBMITTED:
             {
                 var ev = (MimiEventDataSubmitted*)e;
-                _submitted?.Invoke();
+                if (_submitted is { } handler)
+                    handler();
                 return true;
             }
             case MimiStructureType.MIMI_TYPE_EVENT_DATA_FOCUS_CHANGED:
             {
                 var ev = (MimiEventDataFocusChanged*)e;
-                var a0 = (bool)ev->focused;
-                _focusChanged?.Invoke(a0);
+                if (_focusChanged is { } handler)
+                    handler((bool)ev->focused);
                 return true;
             }
             default:
@@ -2522,7 +2576,7 @@ public unsafe partial class PasswordInput : Node
         get => GetText(MimiTextProperty.MIMI_TEXT_PROPERTY_VALUE);
         set
         {
-            if (GetText(MimiTextProperty.MIMI_TEXT_PROPERTY_VALUE) == (value ?? ""))
+            if (Listened && GetText(MimiTextProperty.MIMI_TEXT_PROPERTY_VALUE) == (value ?? ""))
                 return;
             SetText(MimiTextProperty.MIMI_TEXT_PROPERTY_VALUE, value);
             Changed(nameof(Text));
@@ -2546,7 +2600,10 @@ public unsafe partial class PasswordInput : Node
         get => GetText(MimiTextProperty.MIMI_TEXT_PROPERTY_PLACEHOLDER);
         set
         {
-            if (GetText(MimiTextProperty.MIMI_TEXT_PROPERTY_PLACEHOLDER) == (value ?? ""))
+            if (
+                Listened
+                && GetText(MimiTextProperty.MIMI_TEXT_PROPERTY_PLACEHOLDER) == (value ?? "")
+            )
                 return;
             SetText(MimiTextProperty.MIMI_TEXT_PROPERTY_PLACEHOLDER, value);
             Changed(nameof(Placeholder));
@@ -2570,7 +2627,7 @@ public unsafe partial class PasswordInput : Node
         get => GetText(MimiTextProperty.MIMI_TEXT_PROPERTY_ERROR);
         set
         {
-            if (GetText(MimiTextProperty.MIMI_TEXT_PROPERTY_ERROR) == (value ?? ""))
+            if (Listened && GetText(MimiTextProperty.MIMI_TEXT_PROPERTY_ERROR) == (value ?? ""))
                 return;
             SetText(MimiTextProperty.MIMI_TEXT_PROPERTY_ERROR, value);
             Changed(nameof(Error));
@@ -2595,7 +2652,8 @@ public unsafe partial class PasswordInput : Node
         set
         {
             if (
-                OwnBool(MimiBoolProperty.MIMI_BOOL_PROPERTY_ENABLED, out var current)
+                Listened
+                && OwnBool(MimiBoolProperty.MIMI_BOOL_PROPERTY_ENABLED, out var current)
                 && EqualityComparer<bool>.Default.Equals(current, value)
             )
                 return;
@@ -2622,7 +2680,8 @@ public unsafe partial class PasswordInput : Node
         set
         {
             if (
-                OwnEnum(MimiEnumProperty.MIMI_ENUM_PROPERTY_TEXT_STYLE, out var current)
+                Listened
+                && OwnEnum(MimiEnumProperty.MIMI_ENUM_PROPERTY_TEXT_STYLE, out var current)
                 && EqualityComparer<TextStyle>.Default.Equals((TextStyle)current, value)
             )
                 return;
@@ -2682,22 +2741,23 @@ public unsafe partial class PasswordInput : Node
             case MimiStructureType.MIMI_TYPE_EVENT_DATA_TEXT_CHANGED:
             {
                 var ev = (MimiEventDataTextChanged*)e;
-                var a0 = Utf8.Read(ev->text);
                 Changed(nameof(Text));
-                _textChanged?.Invoke(a0);
+                if (_textChanged is { } handler)
+                    handler(Utf8.Read(ev->text));
                 return true;
             }
             case MimiStructureType.MIMI_TYPE_EVENT_DATA_SUBMITTED:
             {
                 var ev = (MimiEventDataSubmitted*)e;
-                _submitted?.Invoke();
+                if (_submitted is { } handler)
+                    handler();
                 return true;
             }
             case MimiStructureType.MIMI_TYPE_EVENT_DATA_FOCUS_CHANGED:
             {
                 var ev = (MimiEventDataFocusChanged*)e;
-                var a0 = (bool)ev->focused;
-                _focusChanged?.Invoke(a0);
+                if (_focusChanged is { } handler)
+                    handler((bool)ev->focused);
                 return true;
             }
             default:
@@ -2740,7 +2800,7 @@ public unsafe partial class SearchInput : Node
         get => GetText(MimiTextProperty.MIMI_TEXT_PROPERTY_VALUE);
         set
         {
-            if (GetText(MimiTextProperty.MIMI_TEXT_PROPERTY_VALUE) == (value ?? ""))
+            if (Listened && GetText(MimiTextProperty.MIMI_TEXT_PROPERTY_VALUE) == (value ?? ""))
                 return;
             SetText(MimiTextProperty.MIMI_TEXT_PROPERTY_VALUE, value);
             Changed(nameof(Text));
@@ -2764,7 +2824,10 @@ public unsafe partial class SearchInput : Node
         get => GetText(MimiTextProperty.MIMI_TEXT_PROPERTY_PLACEHOLDER);
         set
         {
-            if (GetText(MimiTextProperty.MIMI_TEXT_PROPERTY_PLACEHOLDER) == (value ?? ""))
+            if (
+                Listened
+                && GetText(MimiTextProperty.MIMI_TEXT_PROPERTY_PLACEHOLDER) == (value ?? "")
+            )
                 return;
             SetText(MimiTextProperty.MIMI_TEXT_PROPERTY_PLACEHOLDER, value);
             Changed(nameof(Placeholder));
@@ -2789,7 +2852,8 @@ public unsafe partial class SearchInput : Node
         set
         {
             if (
-                OwnBool(MimiBoolProperty.MIMI_BOOL_PROPERTY_ENABLED, out var current)
+                Listened
+                && OwnBool(MimiBoolProperty.MIMI_BOOL_PROPERTY_ENABLED, out var current)
                 && EqualityComparer<bool>.Default.Equals(current, value)
             )
                 return;
@@ -2816,7 +2880,8 @@ public unsafe partial class SearchInput : Node
         set
         {
             if (
-                OwnBool(MimiBoolProperty.MIMI_BOOL_PROPERTY_SEARCH_ON_RETURN, out var current)
+                Listened
+                && OwnBool(MimiBoolProperty.MIMI_BOOL_PROPERTY_SEARCH_ON_RETURN, out var current)
                 && EqualityComparer<bool>.Default.Equals(current, value)
             )
                 return;
@@ -2843,7 +2908,8 @@ public unsafe partial class SearchInput : Node
         set
         {
             if (
-                OwnEnum(MimiEnumProperty.MIMI_ENUM_PROPERTY_TEXT_STYLE, out var current)
+                Listened
+                && OwnEnum(MimiEnumProperty.MIMI_ENUM_PROPERTY_TEXT_STYLE, out var current)
                 && EqualityComparer<TextStyle>.Default.Equals((TextStyle)current, value)
             )
                 return;
@@ -2924,36 +2990,37 @@ public unsafe partial class SearchInput : Node
             case MimiStructureType.MIMI_TYPE_EVENT_DATA_TEXT_CHANGED:
             {
                 var ev = (MimiEventDataTextChanged*)e;
-                var a0 = Utf8.Read(ev->text);
                 Changed(nameof(Text));
-                _textChanged?.Invoke(a0);
+                if (_textChanged is { } handler)
+                    handler(Utf8.Read(ev->text));
                 return true;
             }
             case MimiStructureType.MIMI_TYPE_EVENT_DATA_SUBMITTED:
             {
                 var ev = (MimiEventDataSubmitted*)e;
-                _submitted?.Invoke();
+                if (_submitted is { } handler)
+                    handler();
                 return true;
             }
             case MimiStructureType.MIMI_TYPE_EVENT_DATA_SEARCHED:
             {
                 var ev = (MimiEventDataSearched*)e;
-                var a0 = Utf8.Read(ev->text);
-                _searched?.Invoke(a0);
+                if (_searched is { } handler)
+                    handler(Utf8.Read(ev->text));
                 return true;
             }
             case MimiStructureType.MIMI_TYPE_EVENT_DATA_SUGGESTION_CHOSEN:
             {
                 var ev = (MimiEventDataSuggestionChosen*)e;
-                var a0 = (int)ev->index;
-                _suggestionChosen?.Invoke(a0);
+                if (_suggestionChosen is { } handler)
+                    handler((int)ev->index);
                 return true;
             }
             case MimiStructureType.MIMI_TYPE_EVENT_DATA_FOCUS_CHANGED:
             {
                 var ev = (MimiEventDataFocusChanged*)e;
-                var a0 = (bool)ev->focused;
-                _focusChanged?.Invoke(a0);
+                if (_focusChanged is { } handler)
+                    handler((bool)ev->focused);
                 return true;
             }
             default:
@@ -3012,7 +3079,7 @@ public unsafe partial class TextArea : Node
         get => GetText(MimiTextProperty.MIMI_TEXT_PROPERTY_VALUE);
         set
         {
-            if (GetText(MimiTextProperty.MIMI_TEXT_PROPERTY_VALUE) == (value ?? ""))
+            if (Listened && GetText(MimiTextProperty.MIMI_TEXT_PROPERTY_VALUE) == (value ?? ""))
                 return;
             SetText(MimiTextProperty.MIMI_TEXT_PROPERTY_VALUE, value);
             Changed(nameof(Text));
@@ -3036,7 +3103,10 @@ public unsafe partial class TextArea : Node
         get => GetText(MimiTextProperty.MIMI_TEXT_PROPERTY_PLACEHOLDER);
         set
         {
-            if (GetText(MimiTextProperty.MIMI_TEXT_PROPERTY_PLACEHOLDER) == (value ?? ""))
+            if (
+                Listened
+                && GetText(MimiTextProperty.MIMI_TEXT_PROPERTY_PLACEHOLDER) == (value ?? "")
+            )
                 return;
             SetText(MimiTextProperty.MIMI_TEXT_PROPERTY_PLACEHOLDER, value);
             Changed(nameof(Placeholder));
@@ -3060,7 +3130,7 @@ public unsafe partial class TextArea : Node
         get => GetText(MimiTextProperty.MIMI_TEXT_PROPERTY_ERROR);
         set
         {
-            if (GetText(MimiTextProperty.MIMI_TEXT_PROPERTY_ERROR) == (value ?? ""))
+            if (Listened && GetText(MimiTextProperty.MIMI_TEXT_PROPERTY_ERROR) == (value ?? ""))
                 return;
             SetText(MimiTextProperty.MIMI_TEXT_PROPERTY_ERROR, value);
             Changed(nameof(Error));
@@ -3085,7 +3155,8 @@ public unsafe partial class TextArea : Node
         set
         {
             if (
-                OwnBool(MimiBoolProperty.MIMI_BOOL_PROPERTY_ENABLED, out var current)
+                Listened
+                && OwnBool(MimiBoolProperty.MIMI_BOOL_PROPERTY_ENABLED, out var current)
                 && EqualityComparer<bool>.Default.Equals(current, value)
             )
                 return;
@@ -3112,7 +3183,8 @@ public unsafe partial class TextArea : Node
         set
         {
             if (
-                OwnBool(MimiBoolProperty.MIMI_BOOL_PROPERTY_READ_ONLY, out var current)
+                Listened
+                && OwnBool(MimiBoolProperty.MIMI_BOOL_PROPERTY_READ_ONLY, out var current)
                 && EqualityComparer<bool>.Default.Equals(current, value)
             )
                 return;
@@ -3139,7 +3211,8 @@ public unsafe partial class TextArea : Node
         set
         {
             if (
-                OwnBool(MimiBoolProperty.MIMI_BOOL_PROPERTY_LINE_WRAP, out var current)
+                Listened
+                && OwnBool(MimiBoolProperty.MIMI_BOOL_PROPERTY_LINE_WRAP, out var current)
                 && EqualityComparer<bool>.Default.Equals(current, value)
             )
                 return;
@@ -3166,7 +3239,8 @@ public unsafe partial class TextArea : Node
         set
         {
             if (
-                OwnBool(MimiBoolProperty.MIMI_BOOL_PROPERTY_FOLLOWS_END, out var current)
+                Listened
+                && OwnBool(MimiBoolProperty.MIMI_BOOL_PROPERTY_FOLLOWS_END, out var current)
                 && EqualityComparer<bool>.Default.Equals(current, value)
             )
                 return;
@@ -3193,7 +3267,8 @@ public unsafe partial class TextArea : Node
         set
         {
             if (
-                OwnNumber(MimiNumberProperty.MIMI_NUMBER_PROPERTY_LINES, out var current)
+                Listened
+                && OwnNumber(MimiNumberProperty.MIMI_NUMBER_PROPERTY_LINES, out var current)
                 && EqualityComparer<double>.Default.Equals(current, value)
             )
                 return;
@@ -3220,7 +3295,8 @@ public unsafe partial class TextArea : Node
         set
         {
             if (
-                OwnEnum(MimiEnumProperty.MIMI_ENUM_PROPERTY_TEXT_STYLE, out var current)
+                Listened
+                && OwnEnum(MimiEnumProperty.MIMI_ENUM_PROPERTY_TEXT_STYLE, out var current)
                 && EqualityComparer<TextStyle>.Default.Equals((TextStyle)current, value)
             )
                 return;
@@ -3276,16 +3352,16 @@ public unsafe partial class TextArea : Node
             case MimiStructureType.MIMI_TYPE_EVENT_DATA_TEXT_CHANGED:
             {
                 var ev = (MimiEventDataTextChanged*)e;
-                var a0 = Utf8.Read(ev->text);
                 Changed(nameof(Text));
-                _textChanged?.Invoke(a0);
+                if (_textChanged is { } handler)
+                    handler(Utf8.Read(ev->text));
                 return true;
             }
             case MimiStructureType.MIMI_TYPE_EVENT_DATA_FOCUS_CHANGED:
             {
                 var ev = (MimiEventDataFocusChanged*)e;
-                var a0 = (bool)ev->focused;
-                _focusChanged?.Invoke(a0);
+                if (_focusChanged is { } handler)
+                    handler((bool)ev->focused);
                 return true;
             }
             default:
@@ -3328,7 +3404,7 @@ public unsafe partial class CheckBox : Node
         get => GetText(MimiTextProperty.MIMI_TEXT_PROPERTY_LABEL);
         set
         {
-            if (GetText(MimiTextProperty.MIMI_TEXT_PROPERTY_LABEL) == (value ?? ""))
+            if (Listened && GetText(MimiTextProperty.MIMI_TEXT_PROPERTY_LABEL) == (value ?? ""))
                 return;
             SetText(MimiTextProperty.MIMI_TEXT_PROPERTY_LABEL, value);
             Changed(nameof(Label));
@@ -3353,7 +3429,8 @@ public unsafe partial class CheckBox : Node
         set
         {
             if (
-                OwnBool(MimiBoolProperty.MIMI_BOOL_PROPERTY_ENABLED, out var current)
+                Listened
+                && OwnBool(MimiBoolProperty.MIMI_BOOL_PROPERTY_ENABLED, out var current)
                 && EqualityComparer<bool>.Default.Equals(current, value)
             )
                 return;
@@ -3380,7 +3457,8 @@ public unsafe partial class CheckBox : Node
         set
         {
             if (
-                OwnBool(MimiBoolProperty.MIMI_BOOL_PROPERTY_CHECKED, out var current)
+                Listened
+                && OwnBool(MimiBoolProperty.MIMI_BOOL_PROPERTY_CHECKED, out var current)
                 && EqualityComparer<bool>.Default.Equals(current, value)
             )
                 return;
@@ -3407,7 +3485,8 @@ public unsafe partial class CheckBox : Node
         set
         {
             if (
-                OwnBool(MimiBoolProperty.MIMI_BOOL_PROPERTY_MIXED, out var current)
+                Listened
+                && OwnBool(MimiBoolProperty.MIMI_BOOL_PROPERTY_MIXED, out var current)
                 && EqualityComparer<bool>.Default.Equals(current, value)
             )
                 return;
@@ -3454,16 +3533,16 @@ public unsafe partial class CheckBox : Node
             case MimiStructureType.MIMI_TYPE_EVENT_DATA_TOGGLED:
             {
                 var ev = (MimiEventDataToggled*)e;
-                var a0 = (bool)ev->@checked;
                 Changed(nameof(IsChecked));
-                _toggled?.Invoke(a0);
+                if (_toggled is { } handler)
+                    handler((bool)ev->@checked);
                 return true;
             }
             case MimiStructureType.MIMI_TYPE_EVENT_DATA_FOCUS_CHANGED:
             {
                 var ev = (MimiEventDataFocusChanged*)e;
-                var a0 = (bool)ev->focused;
-                _focusChanged?.Invoke(a0);
+                if (_focusChanged is { } handler)
+                    handler((bool)ev->focused);
                 return true;
             }
             default:
@@ -3506,7 +3585,7 @@ public unsafe partial class Switch : Node
         get => GetText(MimiTextProperty.MIMI_TEXT_PROPERTY_LABEL);
         set
         {
-            if (GetText(MimiTextProperty.MIMI_TEXT_PROPERTY_LABEL) == (value ?? ""))
+            if (Listened && GetText(MimiTextProperty.MIMI_TEXT_PROPERTY_LABEL) == (value ?? ""))
                 return;
             SetText(MimiTextProperty.MIMI_TEXT_PROPERTY_LABEL, value);
             Changed(nameof(Label));
@@ -3531,7 +3610,8 @@ public unsafe partial class Switch : Node
         set
         {
             if (
-                OwnBool(MimiBoolProperty.MIMI_BOOL_PROPERTY_ENABLED, out var current)
+                Listened
+                && OwnBool(MimiBoolProperty.MIMI_BOOL_PROPERTY_ENABLED, out var current)
                 && EqualityComparer<bool>.Default.Equals(current, value)
             )
                 return;
@@ -3558,7 +3638,8 @@ public unsafe partial class Switch : Node
         set
         {
             if (
-                OwnBool(MimiBoolProperty.MIMI_BOOL_PROPERTY_CHECKED, out var current)
+                Listened
+                && OwnBool(MimiBoolProperty.MIMI_BOOL_PROPERTY_CHECKED, out var current)
                 && EqualityComparer<bool>.Default.Equals(current, value)
             )
                 return;
@@ -3605,16 +3686,16 @@ public unsafe partial class Switch : Node
             case MimiStructureType.MIMI_TYPE_EVENT_DATA_TOGGLED:
             {
                 var ev = (MimiEventDataToggled*)e;
-                var a0 = (bool)ev->@checked;
                 Changed(nameof(IsChecked));
-                _toggled?.Invoke(a0);
+                if (_toggled is { } handler)
+                    handler((bool)ev->@checked);
                 return true;
             }
             case MimiStructureType.MIMI_TYPE_EVENT_DATA_FOCUS_CHANGED:
             {
                 var ev = (MimiEventDataFocusChanged*)e;
-                var a0 = (bool)ev->focused;
-                _focusChanged?.Invoke(a0);
+                if (_focusChanged is { } handler)
+                    handler((bool)ev->focused);
                 return true;
             }
             default:
@@ -3655,7 +3736,7 @@ public unsafe partial class Select : Node
         get => GetText(MimiTextProperty.MIMI_TEXT_PROPERTY_LABEL);
         set
         {
-            if (GetText(MimiTextProperty.MIMI_TEXT_PROPERTY_LABEL) == (value ?? ""))
+            if (Listened && GetText(MimiTextProperty.MIMI_TEXT_PROPERTY_LABEL) == (value ?? ""))
                 return;
             SetText(MimiTextProperty.MIMI_TEXT_PROPERTY_LABEL, value);
             Changed(nameof(Label));
@@ -3680,7 +3761,8 @@ public unsafe partial class Select : Node
         set
         {
             if (
-                OwnBool(MimiBoolProperty.MIMI_BOOL_PROPERTY_ENABLED, out var current)
+                Listened
+                && OwnBool(MimiBoolProperty.MIMI_BOOL_PROPERTY_ENABLED, out var current)
                 && EqualityComparer<bool>.Default.Equals(current, value)
             )
                 return;
@@ -3706,10 +3788,7 @@ public unsafe partial class Select : Node
         get => GetStrings(MimiStringsProperty.MIMI_STRINGS_PROPERTY_OPTIONS);
         set
         {
-            if (
-                GetStrings(MimiStringsProperty.MIMI_STRINGS_PROPERTY_OPTIONS)
-                    .SequenceEqual(value ?? [])
-            )
+            if (Listened && StringsEqual(MimiStringsProperty.MIMI_STRINGS_PROPERTY_OPTIONS, value))
                 return;
             SetStrings(MimiStringsProperty.MIMI_STRINGS_PROPERTY_OPTIONS, value);
             Changed(nameof(Options));
@@ -3734,7 +3813,8 @@ public unsafe partial class Select : Node
         set
         {
             if (
-                OwnIndex(MimiIndexProperty.MIMI_INDEX_PROPERTY_SELECTED, out var current)
+                Listened
+                && OwnIndex(MimiIndexProperty.MIMI_INDEX_PROPERTY_SELECTED, out var current)
                 && EqualityComparer<int>.Default.Equals(current, value)
             )
                 return;
@@ -3781,16 +3861,16 @@ public unsafe partial class Select : Node
             case MimiStructureType.MIMI_TYPE_EVENT_DATA_SELECTION_CHANGED:
             {
                 var ev = (MimiEventDataSelectionChanged*)e;
-                var a0 = (int)ev->index;
                 Changed(nameof(SelectedIndex));
-                _selectionChanged?.Invoke(a0);
+                if (_selectionChanged is { } handler)
+                    handler((int)ev->index);
                 return true;
             }
             case MimiStructureType.MIMI_TYPE_EVENT_DATA_FOCUS_CHANGED:
             {
                 var ev = (MimiEventDataFocusChanged*)e;
-                var a0 = (bool)ev->focused;
-                _focusChanged?.Invoke(a0);
+                if (_focusChanged is { } handler)
+                    handler((bool)ev->focused);
                 return true;
             }
             default:
@@ -3829,7 +3909,7 @@ public unsafe partial class RadioGroup : Node
         get => GetText(MimiTextProperty.MIMI_TEXT_PROPERTY_LABEL);
         set
         {
-            if (GetText(MimiTextProperty.MIMI_TEXT_PROPERTY_LABEL) == (value ?? ""))
+            if (Listened && GetText(MimiTextProperty.MIMI_TEXT_PROPERTY_LABEL) == (value ?? ""))
                 return;
             SetText(MimiTextProperty.MIMI_TEXT_PROPERTY_LABEL, value);
             Changed(nameof(Label));
@@ -3854,7 +3934,8 @@ public unsafe partial class RadioGroup : Node
         set
         {
             if (
-                OwnBool(MimiBoolProperty.MIMI_BOOL_PROPERTY_ENABLED, out var current)
+                Listened
+                && OwnBool(MimiBoolProperty.MIMI_BOOL_PROPERTY_ENABLED, out var current)
                 && EqualityComparer<bool>.Default.Equals(current, value)
             )
                 return;
@@ -3880,10 +3961,7 @@ public unsafe partial class RadioGroup : Node
         get => GetStrings(MimiStringsProperty.MIMI_STRINGS_PROPERTY_OPTIONS);
         set
         {
-            if (
-                GetStrings(MimiStringsProperty.MIMI_STRINGS_PROPERTY_OPTIONS)
-                    .SequenceEqual(value ?? [])
-            )
+            if (Listened && StringsEqual(MimiStringsProperty.MIMI_STRINGS_PROPERTY_OPTIONS, value))
                 return;
             SetStrings(MimiStringsProperty.MIMI_STRINGS_PROPERTY_OPTIONS, value);
             Changed(nameof(Options));
@@ -3908,7 +3986,8 @@ public unsafe partial class RadioGroup : Node
         set
         {
             if (
-                OwnIndex(MimiIndexProperty.MIMI_INDEX_PROPERTY_SELECTED, out var current)
+                Listened
+                && OwnIndex(MimiIndexProperty.MIMI_INDEX_PROPERTY_SELECTED, out var current)
                 && EqualityComparer<int>.Default.Equals(current, value)
             )
                 return;
@@ -3955,16 +4034,16 @@ public unsafe partial class RadioGroup : Node
             case MimiStructureType.MIMI_TYPE_EVENT_DATA_SELECTION_CHANGED:
             {
                 var ev = (MimiEventDataSelectionChanged*)e;
-                var a0 = (int)ev->index;
                 Changed(nameof(SelectedIndex));
-                _selectionChanged?.Invoke(a0);
+                if (_selectionChanged is { } handler)
+                    handler((int)ev->index);
                 return true;
             }
             case MimiStructureType.MIMI_TYPE_EVENT_DATA_FOCUS_CHANGED:
             {
                 var ev = (MimiEventDataFocusChanged*)e;
-                var a0 = (bool)ev->focused;
-                _focusChanged?.Invoke(a0);
+                if (_focusChanged is { } handler)
+                    handler((bool)ev->focused);
                 return true;
             }
             default:
@@ -4003,7 +4082,7 @@ public unsafe partial class Slider : Node
         get => GetText(MimiTextProperty.MIMI_TEXT_PROPERTY_LABEL);
         set
         {
-            if (GetText(MimiTextProperty.MIMI_TEXT_PROPERTY_LABEL) == (value ?? ""))
+            if (Listened && GetText(MimiTextProperty.MIMI_TEXT_PROPERTY_LABEL) == (value ?? ""))
                 return;
             SetText(MimiTextProperty.MIMI_TEXT_PROPERTY_LABEL, value);
             Changed(nameof(Label));
@@ -4028,7 +4107,8 @@ public unsafe partial class Slider : Node
         set
         {
             if (
-                OwnBool(MimiBoolProperty.MIMI_BOOL_PROPERTY_ENABLED, out var current)
+                Listened
+                && OwnBool(MimiBoolProperty.MIMI_BOOL_PROPERTY_ENABLED, out var current)
                 && EqualityComparer<bool>.Default.Equals(current, value)
             )
                 return;
@@ -4055,7 +4135,8 @@ public unsafe partial class Slider : Node
         set
         {
             if (
-                OwnNumber(MimiNumberProperty.MIMI_NUMBER_PROPERTY_VALUE, out var current)
+                Listened
+                && OwnNumber(MimiNumberProperty.MIMI_NUMBER_PROPERTY_VALUE, out var current)
                 && EqualityComparer<double>.Default.Equals(current, value)
             )
                 return;
@@ -4082,7 +4163,8 @@ public unsafe partial class Slider : Node
         set
         {
             if (
-                OwnEnum(MimiEnumProperty.MIMI_ENUM_PROPERTY_ORIENTATION, out var current)
+                Listened
+                && OwnEnum(MimiEnumProperty.MIMI_ENUM_PROPERTY_ORIENTATION, out var current)
                 && EqualityComparer<Orientation>.Default.Equals((Orientation)current, value)
             )
                 return;
@@ -4129,16 +4211,16 @@ public unsafe partial class Slider : Node
             case MimiStructureType.MIMI_TYPE_EVENT_DATA_NUMBER_CHANGED:
             {
                 var ev = (MimiEventDataNumberChanged*)e;
-                var a0 = ev->value;
                 Changed(nameof(Value));
-                _numberChanged?.Invoke(a0);
+                if (_numberChanged is { } handler)
+                    handler(ev->value);
                 return true;
             }
             case MimiStructureType.MIMI_TYPE_EVENT_DATA_FOCUS_CHANGED:
             {
                 var ev = (MimiEventDataFocusChanged*)e;
-                var a0 = (bool)ev->focused;
-                _focusChanged?.Invoke(a0);
+                if (_focusChanged is { } handler)
+                    handler((bool)ev->focused);
                 return true;
             }
             default:
@@ -4177,7 +4259,7 @@ public unsafe partial class NumberInput : Node
         get => GetText(MimiTextProperty.MIMI_TEXT_PROPERTY_LABEL);
         set
         {
-            if (GetText(MimiTextProperty.MIMI_TEXT_PROPERTY_LABEL) == (value ?? ""))
+            if (Listened && GetText(MimiTextProperty.MIMI_TEXT_PROPERTY_LABEL) == (value ?? ""))
                 return;
             SetText(MimiTextProperty.MIMI_TEXT_PROPERTY_LABEL, value);
             Changed(nameof(Label));
@@ -4202,7 +4284,8 @@ public unsafe partial class NumberInput : Node
         set
         {
             if (
-                OwnBool(MimiBoolProperty.MIMI_BOOL_PROPERTY_ENABLED, out var current)
+                Listened
+                && OwnBool(MimiBoolProperty.MIMI_BOOL_PROPERTY_ENABLED, out var current)
                 && EqualityComparer<bool>.Default.Equals(current, value)
             )
                 return;
@@ -4229,7 +4312,8 @@ public unsafe partial class NumberInput : Node
         set
         {
             if (
-                OwnBool(MimiBoolProperty.MIMI_BOOL_PROPERTY_WRAP_AROUND, out var current)
+                Listened
+                && OwnBool(MimiBoolProperty.MIMI_BOOL_PROPERTY_WRAP_AROUND, out var current)
                 && EqualityComparer<bool>.Default.Equals(current, value)
             )
                 return;
@@ -4256,7 +4340,8 @@ public unsafe partial class NumberInput : Node
         set
         {
             if (
-                OwnNumber(MimiNumberProperty.MIMI_NUMBER_PROPERTY_VALUE, out var current)
+                Listened
+                && OwnNumber(MimiNumberProperty.MIMI_NUMBER_PROPERTY_VALUE, out var current)
                 && EqualityComparer<double>.Default.Equals(current, value)
             )
                 return;
@@ -4303,16 +4388,16 @@ public unsafe partial class NumberInput : Node
             case MimiStructureType.MIMI_TYPE_EVENT_DATA_NUMBER_CHANGED:
             {
                 var ev = (MimiEventDataNumberChanged*)e;
-                var a0 = ev->value;
                 Changed(nameof(Value));
-                _numberChanged?.Invoke(a0);
+                if (_numberChanged is { } handler)
+                    handler(ev->value);
                 return true;
             }
             case MimiStructureType.MIMI_TYPE_EVENT_DATA_FOCUS_CHANGED:
             {
                 var ev = (MimiEventDataFocusChanged*)e;
-                var a0 = (bool)ev->focused;
-                _focusChanged?.Invoke(a0);
+                if (_focusChanged is { } handler)
+                    handler((bool)ev->focused);
                 return true;
             }
             default:
@@ -4351,7 +4436,7 @@ public unsafe partial class ColorWell : Node
         get => GetText(MimiTextProperty.MIMI_TEXT_PROPERTY_LABEL);
         set
         {
-            if (GetText(MimiTextProperty.MIMI_TEXT_PROPERTY_LABEL) == (value ?? ""))
+            if (Listened && GetText(MimiTextProperty.MIMI_TEXT_PROPERTY_LABEL) == (value ?? ""))
                 return;
             SetText(MimiTextProperty.MIMI_TEXT_PROPERTY_LABEL, value);
             Changed(nameof(Label));
@@ -4376,7 +4461,8 @@ public unsafe partial class ColorWell : Node
         set
         {
             if (
-                OwnBool(MimiBoolProperty.MIMI_BOOL_PROPERTY_ENABLED, out var current)
+                Listened
+                && OwnBool(MimiBoolProperty.MIMI_BOOL_PROPERTY_ENABLED, out var current)
                 && EqualityComparer<bool>.Default.Equals(current, value)
             )
                 return;
@@ -4403,7 +4489,8 @@ public unsafe partial class ColorWell : Node
         set
         {
             if (
-                OwnColor(MimiColorProperty.MIMI_COLOR_PROPERTY_COLOR_WELL, out var current)
+                Listened
+                && OwnColor(MimiColorProperty.MIMI_COLOR_PROPERTY_COLOR_WELL, out var current)
                 && EqualityComparer<Color>.Default.Equals(current, value)
             )
                 return;
@@ -4450,16 +4537,16 @@ public unsafe partial class ColorWell : Node
             case MimiStructureType.MIMI_TYPE_EVENT_DATA_COLOR_CHANGED:
             {
                 var ev = (MimiEventDataColorChanged*)e;
-                var a0 = Color.From(ev->color);
                 Changed(nameof(Color));
-                _colorChanged?.Invoke(a0);
+                if (_colorChanged is { } handler)
+                    handler(Color.From(ev->color));
                 return true;
             }
             case MimiStructureType.MIMI_TYPE_EVENT_DATA_FOCUS_CHANGED:
             {
                 var ev = (MimiEventDataFocusChanged*)e;
-                var a0 = (bool)ev->focused;
-                _focusChanged?.Invoke(a0);
+                if (_focusChanged is { } handler)
+                    handler((bool)ev->focused);
                 return true;
             }
             default:
@@ -4498,7 +4585,7 @@ public unsafe partial class ProgressBar : Node
         get => GetText(MimiTextProperty.MIMI_TEXT_PROPERTY_LABEL);
         set
         {
-            if (GetText(MimiTextProperty.MIMI_TEXT_PROPERTY_LABEL) == (value ?? ""))
+            if (Listened && GetText(MimiTextProperty.MIMI_TEXT_PROPERTY_LABEL) == (value ?? ""))
                 return;
             SetText(MimiTextProperty.MIMI_TEXT_PROPERTY_LABEL, value);
             Changed(nameof(Label));
@@ -4523,7 +4610,8 @@ public unsafe partial class ProgressBar : Node
         set
         {
             if (
-                OwnNumber(MimiNumberProperty.MIMI_NUMBER_PROPERTY_PROGRESS, out var current)
+                Listened
+                && OwnNumber(MimiNumberProperty.MIMI_NUMBER_PROPERTY_PROGRESS, out var current)
                 && EqualityComparer<double>.Default.Equals(current, value)
             )
                 return;
@@ -4558,8 +4646,8 @@ public unsafe partial class ProgressBar : Node
             case MimiStructureType.MIMI_TYPE_EVENT_DATA_FOCUS_CHANGED:
             {
                 var ev = (MimiEventDataFocusChanged*)e;
-                var a0 = (bool)ev->focused;
-                _focusChanged?.Invoke(a0);
+                if (_focusChanged is { } handler)
+                    handler((bool)ev->focused);
                 return true;
             }
             default:
@@ -4598,7 +4686,7 @@ public unsafe partial class Spinner : Node
         get => GetText(MimiTextProperty.MIMI_TEXT_PROPERTY_LABEL);
         set
         {
-            if (GetText(MimiTextProperty.MIMI_TEXT_PROPERTY_LABEL) == (value ?? ""))
+            if (Listened && GetText(MimiTextProperty.MIMI_TEXT_PROPERTY_LABEL) == (value ?? ""))
                 return;
             SetText(MimiTextProperty.MIMI_TEXT_PROPERTY_LABEL, value);
             Changed(nameof(Label));
@@ -4623,7 +4711,8 @@ public unsafe partial class Spinner : Node
         set
         {
             if (
-                OwnBool(MimiBoolProperty.MIMI_BOOL_PROPERTY_RUNNING, out var current)
+                Listened
+                && OwnBool(MimiBoolProperty.MIMI_BOOL_PROPERTY_RUNNING, out var current)
                 && EqualityComparer<bool>.Default.Equals(current, value)
             )
                 return;
@@ -4658,8 +4747,8 @@ public unsafe partial class Spinner : Node
             case MimiStructureType.MIMI_TYPE_EVENT_DATA_FOCUS_CHANGED:
             {
                 var ev = (MimiEventDataFocusChanged*)e;
-                var a0 = (bool)ev->focused;
-                _focusChanged?.Invoke(a0);
+                if (_focusChanged is { } handler)
+                    handler((bool)ev->focused);
                 return true;
             }
             default:
@@ -4699,7 +4788,8 @@ public unsafe partial class Separator : Node
         set
         {
             if (
-                OwnEnum(MimiEnumProperty.MIMI_ENUM_PROPERTY_ORIENTATION, out var current)
+                Listened
+                && OwnEnum(MimiEnumProperty.MIMI_ENUM_PROPERTY_ORIENTATION, out var current)
                 && EqualityComparer<Orientation>.Default.Equals((Orientation)current, value)
             )
                 return;
@@ -4734,8 +4824,8 @@ public unsafe partial class Separator : Node
             case MimiStructureType.MIMI_TYPE_EVENT_DATA_FOCUS_CHANGED:
             {
                 var ev = (MimiEventDataFocusChanged*)e;
-                var a0 = (bool)ev->focused;
-                _focusChanged?.Invoke(a0);
+                if (_focusChanged is { } handler)
+                    handler((bool)ev->focused);
                 return true;
             }
             default:
@@ -4774,7 +4864,7 @@ public unsafe partial class Image : Node
         get => GetText(MimiTextProperty.MIMI_TEXT_PROPERTY_LABEL);
         set
         {
-            if (GetText(MimiTextProperty.MIMI_TEXT_PROPERTY_LABEL) == (value ?? ""))
+            if (Listened && GetText(MimiTextProperty.MIMI_TEXT_PROPERTY_LABEL) == (value ?? ""))
                 return;
             SetText(MimiTextProperty.MIMI_TEXT_PROPERTY_LABEL, value);
             Changed(nameof(Label));
@@ -4798,7 +4888,10 @@ public unsafe partial class Image : Node
         get => GetPath(MimiTextProperty.MIMI_TEXT_PROPERTY_IMAGE_FILE);
         set
         {
-            if (GetPath(MimiTextProperty.MIMI_TEXT_PROPERTY_IMAGE_FILE) == (value ?? ""))
+            if (
+                Listened
+                && GetPath(MimiTextProperty.MIMI_TEXT_PROPERTY_IMAGE_FILE) == (value ?? "")
+            )
                 return;
             SetPath(MimiTextProperty.MIMI_TEXT_PROPERTY_IMAGE_FILE, value);
             Changed(nameof(File));
@@ -4823,7 +4916,8 @@ public unsafe partial class Image : Node
         set
         {
             if (
-                OwnEnum(MimiEnumProperty.MIMI_ENUM_PROPERTY_IMAGE_FIT, out var current)
+                Listened
+                && OwnEnum(MimiEnumProperty.MIMI_ENUM_PROPERTY_IMAGE_FIT, out var current)
                 && EqualityComparer<ImageFit>.Default.Equals((ImageFit)current, value)
             )
                 return;
@@ -4858,8 +4952,8 @@ public unsafe partial class Image : Node
             case MimiStructureType.MIMI_TYPE_EVENT_DATA_FOCUS_CHANGED:
             {
                 var ev = (MimiEventDataFocusChanged*)e;
-                var a0 = (bool)ev->focused;
-                _focusChanged?.Invoke(a0);
+                if (_focusChanged is { } handler)
+                    handler((bool)ev->focused);
                 return true;
             }
             default:
@@ -4915,7 +5009,7 @@ public unsafe partial class SymbolIcon : Node
         get => GetText(MimiTextProperty.MIMI_TEXT_PROPERTY_LABEL);
         set
         {
-            if (GetText(MimiTextProperty.MIMI_TEXT_PROPERTY_LABEL) == (value ?? ""))
+            if (Listened && GetText(MimiTextProperty.MIMI_TEXT_PROPERTY_LABEL) == (value ?? ""))
                 return;
             SetText(MimiTextProperty.MIMI_TEXT_PROPERTY_LABEL, value);
             Changed(nameof(Label));
@@ -4939,7 +5033,7 @@ public unsafe partial class SymbolIcon : Node
         get => GetText(MimiTextProperty.MIMI_TEXT_PROPERTY_ICON);
         set
         {
-            if (GetText(MimiTextProperty.MIMI_TEXT_PROPERTY_ICON) == (value ?? ""))
+            if (Listened && GetText(MimiTextProperty.MIMI_TEXT_PROPERTY_ICON) == (value ?? ""))
                 return;
             SetText(MimiTextProperty.MIMI_TEXT_PROPERTY_ICON, value);
             Changed(nameof(Icon));
@@ -4964,7 +5058,8 @@ public unsafe partial class SymbolIcon : Node
         set
         {
             if (
-                OwnNumber(MimiNumberProperty.MIMI_NUMBER_PROPERTY_ICON_SIZE, out var current)
+                Listened
+                && OwnNumber(MimiNumberProperty.MIMI_NUMBER_PROPERTY_ICON_SIZE, out var current)
                 && EqualityComparer<double>.Default.Equals(current, value)
             )
                 return;
@@ -4991,7 +5086,8 @@ public unsafe partial class SymbolIcon : Node
         set
         {
             if (
-                OwnColor(MimiColorProperty.MIMI_COLOR_PROPERTY_TEXT, out var current)
+                Listened
+                && OwnColor(MimiColorProperty.MIMI_COLOR_PROPERTY_TEXT, out var current)
                 && EqualityComparer<Color>.Default.Equals(current, value)
             )
                 return;
@@ -5026,8 +5122,8 @@ public unsafe partial class SymbolIcon : Node
             case MimiStructureType.MIMI_TYPE_EVENT_DATA_FOCUS_CHANGED:
             {
                 var ev = (MimiEventDataFocusChanged*)e;
-                var a0 = (bool)ev->focused;
-                _focusChanged?.Invoke(a0);
+                if (_focusChanged is { } handler)
+                    handler((bool)ev->focused);
                 return true;
             }
             default:
@@ -5079,7 +5175,7 @@ public unsafe partial class FileIcon : Node
         get => GetText(MimiTextProperty.MIMI_TEXT_PROPERTY_LABEL);
         set
         {
-            if (GetText(MimiTextProperty.MIMI_TEXT_PROPERTY_LABEL) == (value ?? ""))
+            if (Listened && GetText(MimiTextProperty.MIMI_TEXT_PROPERTY_LABEL) == (value ?? ""))
                 return;
             SetText(MimiTextProperty.MIMI_TEXT_PROPERTY_LABEL, value);
             Changed(nameof(Label));
@@ -5103,7 +5199,7 @@ public unsafe partial class FileIcon : Node
         get => GetPath(MimiTextProperty.MIMI_TEXT_PROPERTY_FILE);
         set
         {
-            if (GetPath(MimiTextProperty.MIMI_TEXT_PROPERTY_FILE) == (value ?? ""))
+            if (Listened && GetPath(MimiTextProperty.MIMI_TEXT_PROPERTY_FILE) == (value ?? ""))
                 return;
             SetPath(MimiTextProperty.MIMI_TEXT_PROPERTY_FILE, value);
             Changed(nameof(Path));
@@ -5128,7 +5224,8 @@ public unsafe partial class FileIcon : Node
         set
         {
             if (
-                OwnBool(MimiBoolProperty.MIMI_BOOL_PROPERTY_THUMBNAIL, out var current)
+                Listened
+                && OwnBool(MimiBoolProperty.MIMI_BOOL_PROPERTY_THUMBNAIL, out var current)
                 && EqualityComparer<bool>.Default.Equals(current, value)
             )
                 return;
@@ -5155,7 +5252,8 @@ public unsafe partial class FileIcon : Node
         set
         {
             if (
-                OwnNumber(MimiNumberProperty.MIMI_NUMBER_PROPERTY_ICON_SIZE, out var current)
+                Listened
+                && OwnNumber(MimiNumberProperty.MIMI_NUMBER_PROPERTY_ICON_SIZE, out var current)
                 && EqualityComparer<double>.Default.Equals(current, value)
             )
                 return;
@@ -5182,7 +5280,8 @@ public unsafe partial class FileIcon : Node
         set
         {
             if (
-                OwnEnum(MimiEnumProperty.MIMI_ENUM_PROPERTY_FILE_LOOKUP, out var current)
+                Listened
+                && OwnEnum(MimiEnumProperty.MIMI_ENUM_PROPERTY_FILE_LOOKUP, out var current)
                 && EqualityComparer<FileLookup>.Default.Equals((FileLookup)current, value)
             )
                 return;
@@ -5217,8 +5316,8 @@ public unsafe partial class FileIcon : Node
             case MimiStructureType.MIMI_TYPE_EVENT_DATA_FOCUS_CHANGED:
             {
                 var ev = (MimiEventDataFocusChanged*)e;
-                var a0 = (bool)ev->focused;
-                _focusChanged?.Invoke(a0);
+                if (_focusChanged is { } handler)
+                    handler((bool)ev->focused);
                 return true;
             }
             default:
@@ -5263,7 +5362,7 @@ public unsafe partial class Group : Node, IEnumerable<Node>
         get => GetText(MimiTextProperty.MIMI_TEXT_PROPERTY_TITLE);
         set
         {
-            if (GetText(MimiTextProperty.MIMI_TEXT_PROPERTY_TITLE) == (value ?? ""))
+            if (Listened && GetText(MimiTextProperty.MIMI_TEXT_PROPERTY_TITLE) == (value ?? ""))
                 return;
             SetText(MimiTextProperty.MIMI_TEXT_PROPERTY_TITLE, value);
             Changed(nameof(Title));
@@ -5444,27 +5543,29 @@ public unsafe partial class Group : Node, IEnumerable<Node>
             case MimiStructureType.MIMI_TYPE_EVENT_DATA_CLICKED:
             {
                 var ev = (MimiEventDataClicked*)e;
-                _clicked?.Invoke();
+                if (_clicked is { } handler)
+                    handler();
                 return true;
             }
             case MimiStructureType.MIMI_TYPE_EVENT_DATA_DOUBLE_CLICKED:
             {
                 var ev = (MimiEventDataDoubleClicked*)e;
-                _doubleClicked?.Invoke();
+                if (_doubleClicked is { } handler)
+                    handler();
                 return true;
             }
             case MimiStructureType.MIMI_TYPE_EVENT_DATA_FOCUS_CHANGED:
             {
                 var ev = (MimiEventDataFocusChanged*)e;
-                var a0 = (bool)ev->focused;
-                _focusChanged?.Invoke(a0);
+                if (_focusChanged is { } handler)
+                    handler((bool)ev->focused);
                 return true;
             }
             case MimiStructureType.MIMI_TYPE_EVENT_DATA_HOVER_CHANGED:
             {
                 var ev = (MimiEventDataHoverChanged*)e;
-                var a0 = (bool)ev->hovered;
-                _hoverChanged?.Invoke(a0);
+                if (_hoverChanged is { } handler)
+                    handler((bool)ev->hovered);
                 return true;
             }
             default:
@@ -5570,7 +5671,8 @@ public unsafe partial class SplitView : Node, IEnumerable<Node>
         set
         {
             if (
-                OwnNumber(MimiNumberProperty.MIMI_NUMBER_PROPERTY_VALUE, out var current)
+                Listened
+                && OwnNumber(MimiNumberProperty.MIMI_NUMBER_PROPERTY_VALUE, out var current)
                 && EqualityComparer<double>.Default.Equals(current, value)
             )
                 return;
@@ -5597,7 +5699,8 @@ public unsafe partial class SplitView : Node, IEnumerable<Node>
         set
         {
             if (
-                OwnEnum(MimiEnumProperty.MIMI_ENUM_PROPERTY_ORIENTATION, out var current)
+                Listened
+                && OwnEnum(MimiEnumProperty.MIMI_ENUM_PROPERTY_ORIENTATION, out var current)
                 && EqualityComparer<Orientation>.Default.Equals((Orientation)current, value)
             )
                 return;
@@ -5644,16 +5747,16 @@ public unsafe partial class SplitView : Node, IEnumerable<Node>
             case MimiStructureType.MIMI_TYPE_EVENT_DATA_NUMBER_CHANGED:
             {
                 var ev = (MimiEventDataNumberChanged*)e;
-                var a0 = ev->value;
                 Changed(nameof(Value));
-                _numberChanged?.Invoke(a0);
+                if (_numberChanged is { } handler)
+                    handler(ev->value);
                 return true;
             }
             case MimiStructureType.MIMI_TYPE_EVENT_DATA_FOCUS_CHANGED:
             {
                 var ev = (MimiEventDataFocusChanged*)e;
-                var a0 = (bool)ev->focused;
-                _focusChanged?.Invoke(a0);
+                if (_focusChanged is { } handler)
+                    handler((bool)ev->focused);
                 return true;
             }
             default:
@@ -5717,7 +5820,8 @@ public unsafe partial class TabView : Node, IEnumerable<Node>
         set
         {
             if (
-                OwnEnum(MimiEnumProperty.MIMI_ENUM_PROPERTY_TABS_STYLE, out var current)
+                Listened
+                && OwnEnum(MimiEnumProperty.MIMI_ENUM_PROPERTY_TABS_STYLE, out var current)
                 && EqualityComparer<TabsStyle>.Default.Equals((TabsStyle)current, value)
             )
                 return;
@@ -5744,8 +5848,8 @@ public unsafe partial class TabView : Node, IEnumerable<Node>
         set
         {
             if (
-                GetStrings(MimiStringsProperty.MIMI_STRINGS_PROPERTY_TAB_TITLES)
-                    .SequenceEqual(value ?? [])
+                Listened
+                && StringsEqual(MimiStringsProperty.MIMI_STRINGS_PROPERTY_TAB_TITLES, value)
             )
                 return;
             SetStrings(MimiStringsProperty.MIMI_STRINGS_PROPERTY_TAB_TITLES, value);
@@ -5771,8 +5875,7 @@ public unsafe partial class TabView : Node, IEnumerable<Node>
         set
         {
             if (
-                GetStrings(MimiStringsProperty.MIMI_STRINGS_PROPERTY_TAB_ICONS)
-                    .SequenceEqual(value ?? [])
+                Listened && StringsEqual(MimiStringsProperty.MIMI_STRINGS_PROPERTY_TAB_ICONS, value)
             )
                 return;
             SetStrings(MimiStringsProperty.MIMI_STRINGS_PROPERTY_TAB_ICONS, value);
@@ -5798,7 +5901,8 @@ public unsafe partial class TabView : Node, IEnumerable<Node>
         set
         {
             if (
-                OwnIndex(MimiIndexProperty.MIMI_INDEX_PROPERTY_SELECTED, out var current)
+                Listened
+                && OwnIndex(MimiIndexProperty.MIMI_INDEX_PROPERTY_SELECTED, out var current)
                 && EqualityComparer<int>.Default.Equals(current, value)
             )
                 return;
@@ -5845,16 +5949,16 @@ public unsafe partial class TabView : Node, IEnumerable<Node>
             case MimiStructureType.MIMI_TYPE_EVENT_DATA_SELECTION_CHANGED:
             {
                 var ev = (MimiEventDataSelectionChanged*)e;
-                var a0 = (int)ev->index;
                 Changed(nameof(SelectedIndex));
-                _selectionChanged?.Invoke(a0);
+                if (_selectionChanged is { } handler)
+                    handler((int)ev->index);
                 return true;
             }
             case MimiStructureType.MIMI_TYPE_EVENT_DATA_FOCUS_CHANGED:
             {
                 var ev = (MimiEventDataFocusChanged*)e;
-                var a0 = (bool)ev->focused;
-                _focusChanged?.Invoke(a0);
+                if (_focusChanged is { } handler)
+                    handler((bool)ev->focused);
                 return true;
             }
             default:
@@ -5918,7 +6022,8 @@ public unsafe partial class DocumentTabs : Node
         set
         {
             if (
-                OwnBool(MimiBoolProperty.MIMI_BOOL_PROPERTY_TABS_CLOSABLE, out var current)
+                Listened
+                && OwnBool(MimiBoolProperty.MIMI_BOOL_PROPERTY_TABS_CLOSABLE, out var current)
                 && EqualityComparer<bool>.Default.Equals(current, value)
             )
                 return;
@@ -5945,7 +6050,8 @@ public unsafe partial class DocumentTabs : Node
         set
         {
             if (
-                OwnBool(MimiBoolProperty.MIMI_BOOL_PROPERTY_TABS_REORDERABLE, out var current)
+                Listened
+                && OwnBool(MimiBoolProperty.MIMI_BOOL_PROPERTY_TABS_REORDERABLE, out var current)
                 && EqualityComparer<bool>.Default.Equals(current, value)
             )
                 return;
@@ -5972,7 +6078,8 @@ public unsafe partial class DocumentTabs : Node
         set
         {
             if (
-                OwnBool(MimiBoolProperty.MIMI_BOOL_PROPERTY_NEW_TAB_BUTTON, out var current)
+                Listened
+                && OwnBool(MimiBoolProperty.MIMI_BOOL_PROPERTY_NEW_TAB_BUTTON, out var current)
                 && EqualityComparer<bool>.Default.Equals(current, value)
             )
                 return;
@@ -5999,7 +6106,8 @@ public unsafe partial class DocumentTabs : Node
         set
         {
             if (
-                OwnEnum(MimiEnumProperty.MIMI_ENUM_PROPERTY_DOCUMENT_TABS_STYLE, out var current)
+                Listened
+                && OwnEnum(MimiEnumProperty.MIMI_ENUM_PROPERTY_DOCUMENT_TABS_STYLE, out var current)
                 && EqualityComparer<DocumentTabsStyle>.Default.Equals(
                     (DocumentTabsStyle)current,
                     value
@@ -6030,8 +6138,8 @@ public unsafe partial class DocumentTabs : Node
         set
         {
             if (
-                GetStrings(MimiStringsProperty.MIMI_STRINGS_PROPERTY_TAB_TITLES)
-                    .SequenceEqual(value ?? [])
+                Listened
+                && StringsEqual(MimiStringsProperty.MIMI_STRINGS_PROPERTY_TAB_TITLES, value)
             )
                 return;
             SetStrings(MimiStringsProperty.MIMI_STRINGS_PROPERTY_TAB_TITLES, value);
@@ -6054,7 +6162,8 @@ public unsafe partial class DocumentTabs : Node
         set
         {
             if (
-                OwnIndex(MimiIndexProperty.MIMI_INDEX_PROPERTY_SELECTED, out var current)
+                Listened
+                && OwnIndex(MimiIndexProperty.MIMI_INDEX_PROPERTY_SELECTED, out var current)
                 && EqualityComparer<int>.Default.Equals(current, value)
             )
                 return;
@@ -6135,37 +6244,37 @@ public unsafe partial class DocumentTabs : Node
             case MimiStructureType.MIMI_TYPE_EVENT_DATA_SELECTION_CHANGED:
             {
                 var ev = (MimiEventDataSelectionChanged*)e;
-                var a0 = (int)ev->index;
                 Changed(nameof(SelectedIndex));
-                _selectionChanged?.Invoke(a0);
+                if (_selectionChanged is { } handler)
+                    handler((int)ev->index);
                 return true;
             }
             case MimiStructureType.MIMI_TYPE_EVENT_DATA_FOCUS_CHANGED:
             {
                 var ev = (MimiEventDataFocusChanged*)e;
-                var a0 = (bool)ev->focused;
-                _focusChanged?.Invoke(a0);
+                if (_focusChanged is { } handler)
+                    handler((bool)ev->focused);
                 return true;
             }
             case MimiStructureType.MIMI_TYPE_EVENT_DATA_TAB_CLOSE_REQUESTED:
             {
                 var ev = (MimiEventDataTabCloseRequested*)e;
-                var a0 = (int)ev->index;
-                _tabCloseRequested?.Invoke(a0);
+                if (_tabCloseRequested is { } handler)
+                    handler((int)ev->index);
                 return true;
             }
             case MimiStructureType.MIMI_TYPE_EVENT_DATA_TAB_MOVED:
             {
                 var ev = (MimiEventDataTabMoved*)e;
-                var a0 = (int)ev->fromIndex;
-                var a1 = (int)ev->toIndex;
-                _tabMoved?.Invoke(a0, a1);
+                if (_tabMoved is { } handler)
+                    handler((int)ev->fromIndex, (int)ev->toIndex);
                 return true;
             }
             case MimiStructureType.MIMI_TYPE_EVENT_DATA_NEW_TAB_REQUESTED:
             {
                 var ev = (MimiEventDataNewTabRequested*)e;
-                _newTabRequested?.Invoke();
+                if (_newTabRequested is { } handler)
+                    handler();
                 return true;
             }
             default:
@@ -6207,7 +6316,8 @@ public unsafe partial class Popover : Node, IEnumerable<Node>
         set
         {
             if (
-                OwnBool(MimiBoolProperty.MIMI_BOOL_PROPERTY_POPOVER_SHOWN, out var current)
+                Listened
+                && OwnBool(MimiBoolProperty.MIMI_BOOL_PROPERTY_POPOVER_SHOWN, out var current)
                 && EqualityComparer<bool>.Default.Equals(current, value)
             )
                 return;
@@ -6254,16 +6364,16 @@ public unsafe partial class Popover : Node, IEnumerable<Node>
             case MimiStructureType.MIMI_TYPE_EVENT_DATA_FOCUS_CHANGED:
             {
                 var ev = (MimiEventDataFocusChanged*)e;
-                var a0 = (bool)ev->focused;
-                _focusChanged?.Invoke(a0);
+                if (_focusChanged is { } handler)
+                    handler((bool)ev->focused);
                 return true;
             }
             case MimiStructureType.MIMI_TYPE_EVENT_DATA_POPOVER_SHOWN_CHANGED:
             {
                 var ev = (MimiEventDataPopoverShownChanged*)e;
-                var a0 = (bool)ev->shown;
                 Changed(nameof(IsShown));
-                _popoverShownChanged?.Invoke(a0);
+                if (_popoverShownChanged is { } handler)
+                    handler((bool)ev->shown);
                 return true;
             }
             default:
@@ -6335,8 +6445,8 @@ public unsafe partial class ToolbarItem : Node, IEnumerable<Node>
             case MimiStructureType.MIMI_TYPE_EVENT_DATA_FOCUS_CHANGED:
             {
                 var ev = (MimiEventDataFocusChanged*)e;
-                var a0 = (bool)ev->focused;
-                _focusChanged?.Invoke(a0);
+                if (_focusChanged is { } handler)
+                    handler((bool)ev->focused);
                 return true;
             }
             default:
@@ -6400,7 +6510,8 @@ public unsafe partial class Sidebar : Node
         set
         {
             if (
-                OwnBool(MimiBoolProperty.MIMI_BOOL_PROPERTY_SIDEBAR_SHOWN, out var current)
+                Listened
+                && OwnBool(MimiBoolProperty.MIMI_BOOL_PROPERTY_SIDEBAR_SHOWN, out var current)
                 && EqualityComparer<bool>.Default.Equals(current, value)
             )
                 return;
@@ -6427,7 +6538,8 @@ public unsafe partial class Sidebar : Node
         set
         {
             if (
-                OwnIndex(MimiIndexProperty.MIMI_INDEX_PROPERTY_SELECTED, out var current)
+                Listened
+                && OwnIndex(MimiIndexProperty.MIMI_INDEX_PROPERTY_SELECTED, out var current)
                 && EqualityComparer<int>.Default.Equals(current, value)
             )
                 return;
@@ -6498,31 +6610,31 @@ public unsafe partial class Sidebar : Node
             case MimiStructureType.MIMI_TYPE_EVENT_DATA_SELECTION_CHANGED:
             {
                 var ev = (MimiEventDataSelectionChanged*)e;
-                var a0 = (int)ev->index;
                 Changed(nameof(SelectedIndex));
-                _selectionChanged?.Invoke(a0);
+                if (_selectionChanged is { } handler)
+                    handler((int)ev->index);
                 return true;
             }
             case MimiStructureType.MIMI_TYPE_EVENT_DATA_FOCUS_CHANGED:
             {
                 var ev = (MimiEventDataFocusChanged*)e;
-                var a0 = (bool)ev->focused;
-                _focusChanged?.Invoke(a0);
+                if (_focusChanged is { } handler)
+                    handler((bool)ev->focused);
                 return true;
             }
             case MimiStructureType.MIMI_TYPE_EVENT_DATA_SIDEBAR_SHOWN_CHANGED:
             {
                 var ev = (MimiEventDataSidebarShownChanged*)e;
-                var a0 = (bool)ev->shown;
                 Changed(nameof(IsSidebarShown));
-                _shownChanged?.Invoke(a0);
+                if (_shownChanged is { } handler)
+                    handler((bool)ev->shown);
                 return true;
             }
             case MimiStructureType.MIMI_TYPE_EVENT_DATA_SIDEBAR_ITEM_ACTIVATED:
             {
                 var ev = (MimiEventDataSidebarItemActivated*)e;
-                var a0 = (int)ev->index;
-                _itemActivated?.Invoke(a0);
+                if (_itemActivated is { } handler)
+                    handler((int)ev->index);
                 return true;
             }
             default:
@@ -6563,7 +6675,7 @@ public unsafe partial class GpuSurface : Node
         get => GetText(MimiTextProperty.MIMI_TEXT_PROPERTY_LABEL);
         set
         {
-            if (GetText(MimiTextProperty.MIMI_TEXT_PROPERTY_LABEL) == (value ?? ""))
+            if (Listened && GetText(MimiTextProperty.MIMI_TEXT_PROPERTY_LABEL) == (value ?? ""))
                 return;
             SetText(MimiTextProperty.MIMI_TEXT_PROPERTY_LABEL, value);
             Changed(nameof(Label));
@@ -6588,7 +6700,8 @@ public unsafe partial class GpuSurface : Node
         set
         {
             if (
-                OwnBool(MimiBoolProperty.MIMI_BOOL_PROPERTY_TAKES_INPUT, out var current)
+                Listened
+                && OwnBool(MimiBoolProperty.MIMI_BOOL_PROPERTY_TAKES_INPUT, out var current)
                 && EqualityComparer<bool>.Default.Equals(current, value)
             )
                 return;
@@ -6615,7 +6728,8 @@ public unsafe partial class GpuSurface : Node
         set
         {
             if (
-                OwnBool(MimiBoolProperty.MIMI_BOOL_PROPERTY_POINTER_LOCK, out var current)
+                Listened
+                && OwnBool(MimiBoolProperty.MIMI_BOOL_PROPERTY_POINTER_LOCK, out var current)
                 && EqualityComparer<bool>.Default.Equals(current, value)
             )
                 return;
@@ -6642,7 +6756,8 @@ public unsafe partial class GpuSurface : Node
         set
         {
             if (
-                OwnBool(MimiBoolProperty.MIMI_BOOL_PROPERTY_KEYBOARD_GRAB, out var current)
+                Listened
+                && OwnBool(MimiBoolProperty.MIMI_BOOL_PROPERTY_KEYBOARD_GRAB, out var current)
                 && EqualityComparer<bool>.Default.Equals(current, value)
             )
                 return;
@@ -6669,7 +6784,8 @@ public unsafe partial class GpuSurface : Node
         set
         {
             if (
-                OwnBool(MimiBoolProperty.MIMI_BOOL_PROPERTY_TEXT_INPUT, out var current)
+                Listened
+                && OwnBool(MimiBoolProperty.MIMI_BOOL_PROPERTY_TEXT_INPUT, out var current)
                 && EqualityComparer<bool>.Default.Equals(current, value)
             )
                 return;
@@ -6696,7 +6812,8 @@ public unsafe partial class GpuSurface : Node
         set
         {
             if (
-                OwnBool(MimiBoolProperty.MIMI_BOOL_PROPERTY_INPUT_METHOD, out var current)
+                Listened
+                && OwnBool(MimiBoolProperty.MIMI_BOOL_PROPERTY_INPUT_METHOD, out var current)
                 && EqualityComparer<bool>.Default.Equals(current, value)
             )
                 return;
@@ -6723,7 +6840,8 @@ public unsafe partial class GpuSurface : Node
         set
         {
             if (
-                OwnBool(MimiBoolProperty.MIMI_BOOL_PROPERTY_TRANSPARENT, out var current)
+                Listened
+                && OwnBool(MimiBoolProperty.MIMI_BOOL_PROPERTY_TRANSPARENT, out var current)
                 && EqualityComparer<bool>.Default.Equals(current, value)
             )
                 return;
@@ -6750,7 +6868,8 @@ public unsafe partial class GpuSurface : Node
         set
         {
             if (
-                OwnEnum(MimiEnumProperty.MIMI_ENUM_PROPERTY_CURSOR, out var current)
+                Listened
+                && OwnEnum(MimiEnumProperty.MIMI_ENUM_PROPERTY_CURSOR, out var current)
                 && EqualityComparer<Cursor>.Default.Equals((Cursor)current, value)
             )
                 return;
@@ -6947,118 +7066,124 @@ public unsafe partial class GpuSurface : Node
             case MimiStructureType.MIMI_TYPE_EVENT_DATA_FOCUS_CHANGED:
             {
                 var ev = (MimiEventDataFocusChanged*)e;
-                var a0 = (bool)ev->focused;
-                _focusChanged?.Invoke(a0);
+                if (_focusChanged is { } handler)
+                    handler((bool)ev->focused);
                 return true;
             }
             case MimiStructureType.MIMI_TYPE_EVENT_DATA_SURFACE_READY:
             {
                 var ev = (MimiEventDataSurfaceReady*)e;
-                var a0 = SurfaceSize.From(ev->size);
-                _ready?.Invoke(a0);
+                if (_ready is { } handler)
+                    handler(SurfaceSize.From(ev->size));
                 return true;
             }
             case MimiStructureType.MIMI_TYPE_EVENT_DATA_SURFACE_RESIZED:
             {
                 var ev = (MimiEventDataSurfaceResized*)e;
-                var a0 = SurfaceSize.From(ev->size);
-                _resized?.Invoke(a0);
+                if (_resized is { } handler)
+                    handler(SurfaceSize.From(ev->size));
                 return true;
             }
             case MimiStructureType.MIMI_TYPE_EVENT_DATA_SURFACE_KEY:
             {
                 var ev = (MimiEventDataSurfaceKey*)e;
-                var a0 = (KeyCode)ev->keyCode;
-                var a1 = (int)ev->nativeCode;
-                var a2 = (bool)ev->pressed;
-                var a3 = (bool)ev->repeat;
-                var a4 = (KeyModifierFlags)ev->modifiers;
-                var a5 = Utf8.Read(ev->text);
-                var a6 = (int)ev->unmodified;
-                _key?.Invoke(a0, a1, a2, a3, a4, a5, a6);
+                if (_key is { } handler)
+                    handler(
+                        (KeyCode)ev->keyCode,
+                        (int)ev->nativeCode,
+                        (bool)ev->pressed,
+                        (bool)ev->repeat,
+                        (KeyModifierFlags)ev->modifiers,
+                        Utf8.Read(ev->text),
+                        (int)ev->unmodified
+                    );
                 return true;
             }
             case MimiStructureType.MIMI_TYPE_EVENT_DATA_SURFACE_TEXT:
             {
                 var ev = (MimiEventDataSurfaceText*)e;
-                var a0 = Utf8.Read(ev->text);
-                _text?.Invoke(a0);
+                if (_text is { } handler)
+                    handler(Utf8.Read(ev->text));
                 return true;
             }
             case MimiStructureType.MIMI_TYPE_EVENT_DATA_SURFACE_PREEDIT:
             {
                 var ev = (MimiEventDataSurfacePreedit*)e;
-                var a0 = Utf8.Read(ev->text);
-                var a1 = ev->cursor;
-                _preedit?.Invoke(a0, a1);
+                if (_preedit is { } handler)
+                    handler(Utf8.Read(ev->text), ev->cursor);
                 return true;
             }
             case MimiStructureType.MIMI_TYPE_EVENT_DATA_SURFACE_DELETE_SURROUNDING:
             {
                 var ev = (MimiEventDataSurfaceDeleteSurrounding*)e;
-                var a0 = (int)ev->before;
-                var a1 = (int)ev->after;
-                _deleteSurrounding?.Invoke(a0, a1);
+                if (_deleteSurrounding is { } handler)
+                    handler((int)ev->before, (int)ev->after);
                 return true;
             }
             case MimiStructureType.MIMI_TYPE_EVENT_DATA_SURFACE_POINTER_MOVED:
             {
                 var ev = (MimiEventDataSurfacePointerMoved*)e;
-                var a0 = Point.From(ev->position);
-                var a1 = (KeyModifierFlags)ev->modifiers;
-                _pointerMoved?.Invoke(a0, a1);
+                if (_pointerMoved is { } handler)
+                    handler(Point.From(ev->position), (KeyModifierFlags)ev->modifiers);
                 return true;
             }
             case MimiStructureType.MIMI_TYPE_EVENT_DATA_SURFACE_POINTER_LEFT:
             {
                 var ev = (MimiEventDataSurfacePointerLeft*)e;
-                _pointerLeft?.Invoke();
+                if (_pointerLeft is { } handler)
+                    handler();
                 return true;
             }
             case MimiStructureType.MIMI_TYPE_EVENT_DATA_SURFACE_BUTTON:
             {
                 var ev = (MimiEventDataSurfaceButton*)e;
-                var a0 = (MouseButton)ev->button;
-                var a1 = (int)ev->otherButton;
-                var a2 = (bool)ev->pressed;
-                var a3 = Point.From(ev->position);
-                var a4 = (KeyModifierFlags)ev->modifiers;
-                _button?.Invoke(a0, a1, a2, a3, a4);
+                if (_button is { } handler)
+                    handler(
+                        (MouseButton)ev->button,
+                        (int)ev->otherButton,
+                        (bool)ev->pressed,
+                        Point.From(ev->position),
+                        (KeyModifierFlags)ev->modifiers
+                    );
                 return true;
             }
             case MimiStructureType.MIMI_TYPE_EVENT_DATA_SURFACE_SCROLL:
             {
                 var ev = (MimiEventDataSurfaceScroll*)e;
-                var a0 = (ScrollUnit)ev->unit;
-                var a1 = Point.From(ev->delta);
-                var a2 = (KeyModifierFlags)ev->modifiers;
-                _scroll?.Invoke(a0, a1, a2);
+                if (_scroll is { } handler)
+                    handler(
+                        (ScrollUnit)ev->unit,
+                        Point.From(ev->delta),
+                        (KeyModifierFlags)ev->modifiers
+                    );
                 return true;
             }
             case MimiStructureType.MIMI_TYPE_EVENT_DATA_SURFACE_MOTION:
             {
                 var ev = (MimiEventDataSurfaceMotion*)e;
-                var a0 = Point.From(ev->delta);
-                _motion?.Invoke(a0);
+                if (_motion is { } handler)
+                    handler(Point.From(ev->delta));
                 return true;
             }
             case MimiStructureType.MIMI_TYPE_EVENT_DATA_SURFACE_RAW_MOTION:
             {
                 var ev = (MimiEventDataSurfaceRawMotion*)e;
-                var a0 = Point.From(ev->delta);
-                _rawMotion?.Invoke(a0);
+                if (_rawMotion is { } handler)
+                    handler(Point.From(ev->delta));
                 return true;
             }
             case MimiStructureType.MIMI_TYPE_EVENT_DATA_POINTER_LOCK_ENDED:
             {
                 var ev = (MimiEventDataPointerLockEnded*)e;
-                _pointerLockEnded?.Invoke();
+                if (_pointerLockEnded is { } handler)
+                    handler();
                 return true;
             }
             case MimiStructureType.MIMI_TYPE_EVENT_DATA_KEYBOARD_GRAB_ENDED:
             {
                 var ev = (MimiEventDataKeyboardGrabEnded*)e;
-                _keyboardGrabEnded?.Invoke();
+                if (_keyboardGrabEnded is { } handler)
+                    handler();
                 return true;
             }
             default:
@@ -7092,7 +7217,7 @@ public unsafe partial class Window : Node, IEnumerable<Node>
         get => GetText(MimiTextProperty.MIMI_TEXT_PROPERTY_TITLE);
         set
         {
-            if (GetText(MimiTextProperty.MIMI_TEXT_PROPERTY_TITLE) == (value ?? ""))
+            if (Listened && GetText(MimiTextProperty.MIMI_TEXT_PROPERTY_TITLE) == (value ?? ""))
                 return;
             SetText(MimiTextProperty.MIMI_TEXT_PROPERTY_TITLE, value);
             Changed(nameof(Title));
@@ -7117,7 +7242,8 @@ public unsafe partial class Window : Node, IEnumerable<Node>
         set
         {
             if (
-                OwnBool(MimiBoolProperty.MIMI_BOOL_PROPERTY_FULL_SCREEN, out var current)
+                Listened
+                && OwnBool(MimiBoolProperty.MIMI_BOOL_PROPERTY_FULL_SCREEN, out var current)
                 && EqualityComparer<bool>.Default.Equals(current, value)
             )
                 return;
@@ -7144,7 +7270,8 @@ public unsafe partial class Window : Node, IEnumerable<Node>
         set
         {
             if (
-                OwnBool(MimiBoolProperty.MIMI_BOOL_PROPERTY_MAXIMIZED, out var current)
+                Listened
+                && OwnBool(MimiBoolProperty.MIMI_BOOL_PROPERTY_MAXIMIZED, out var current)
                 && EqualityComparer<bool>.Default.Equals(current, value)
             )
                 return;
@@ -7171,7 +7298,8 @@ public unsafe partial class Window : Node, IEnumerable<Node>
         set
         {
             if (
-                OwnBool(MimiBoolProperty.MIMI_BOOL_PROPERTY_RESIZABLE, out var current)
+                Listened
+                && OwnBool(MimiBoolProperty.MIMI_BOOL_PROPERTY_RESIZABLE, out var current)
                 && EqualityComparer<bool>.Default.Equals(current, value)
             )
                 return;
@@ -7198,7 +7326,8 @@ public unsafe partial class Window : Node, IEnumerable<Node>
         set
         {
             if (
-                OwnEnum(MimiEnumProperty.MIMI_ENUM_PROPERTY_PLACEMENT, out var current)
+                Listened
+                && OwnEnum(MimiEnumProperty.MIMI_ENUM_PROPERTY_PLACEMENT, out var current)
                 && EqualityComparer<Placement>.Default.Equals((Placement)current, value)
             )
                 return;
@@ -7281,39 +7410,38 @@ public unsafe partial class Window : Node, IEnumerable<Node>
             case MimiStructureType.MIMI_TYPE_EVENT_DATA_WINDOW_RESIZED:
             {
                 var ev = (MimiEventDataWindowResized*)e;
-                var a0 = Size.From(ev->size);
-                _resized?.Invoke(a0);
+                if (_resized is { } handler)
+                    handler(Size.From(ev->size));
                 return true;
             }
             case MimiStructureType.MIMI_TYPE_EVENT_DATA_WINDOW_ACTIVE_CHANGED:
             {
                 var ev = (MimiEventDataWindowActiveChanged*)e;
-                var a0 = (bool)ev->active;
-                _activeChanged?.Invoke(a0);
+                if (_activeChanged is { } handler)
+                    handler((bool)ev->active);
                 return true;
             }
             case MimiStructureType.MIMI_TYPE_EVENT_DATA_WINDOW_FULL_SCREEN_CHANGED:
             {
                 var ev = (MimiEventDataWindowFullScreenChanged*)e;
-                var a0 = (bool)ev->fullScreen;
                 Changed(nameof(IsFullScreen));
-                _fullScreenChanged?.Invoke(a0);
+                if (_fullScreenChanged is { } handler)
+                    handler((bool)ev->fullScreen);
                 return true;
             }
             case MimiStructureType.MIMI_TYPE_EVENT_DATA_WINDOW_MAXIMIZED_CHANGED:
             {
                 var ev = (MimiEventDataWindowMaximizedChanged*)e;
-                var a0 = (bool)ev->maximized;
                 Changed(nameof(IsMaximized));
-                _maximizedChanged?.Invoke(a0);
+                if (_maximizedChanged is { } handler)
+                    handler((bool)ev->maximized);
                 return true;
             }
             case MimiStructureType.MIMI_TYPE_EVENT_DATA_WINDOW_FRAME_CHANGED:
             {
                 var ev = (MimiEventDataWindowFrameChanged*)e;
-                var a0 = Rect.From(ev->frame);
-                var a1 = (bool)ev->hasPosition;
-                _frameChanged?.Invoke(a0, a1);
+                if (_frameChanged is { } handler)
+                    handler(Rect.From(ev->frame), (bool)ev->hasPosition);
                 return true;
             }
             default:
@@ -7365,7 +7493,8 @@ public unsafe partial class ScrollView : Node, IEnumerable<Node>
         set
         {
             if (
-                OwnBool(MimiBoolProperty.MIMI_BOOL_PROPERTY_SCROLL_BARS, out var current)
+                Listened
+                && OwnBool(MimiBoolProperty.MIMI_BOOL_PROPERTY_SCROLL_BARS, out var current)
                 && EqualityComparer<bool>.Default.Equals(current, value)
             )
                 return;
@@ -7392,7 +7521,8 @@ public unsafe partial class ScrollView : Node, IEnumerable<Node>
         set
         {
             if (
-                OwnEnum(MimiEnumProperty.MIMI_ENUM_PROPERTY_SCROLL_AXES, out var current)
+                Listened
+                && OwnEnum(MimiEnumProperty.MIMI_ENUM_PROPERTY_SCROLL_AXES, out var current)
                 && EqualityComparer<ScrollAxes>.Default.Equals((ScrollAxes)current, value)
             )
                 return;
@@ -7439,15 +7569,15 @@ public unsafe partial class ScrollView : Node, IEnumerable<Node>
             case MimiStructureType.MIMI_TYPE_EVENT_DATA_FOCUS_CHANGED:
             {
                 var ev = (MimiEventDataFocusChanged*)e;
-                var a0 = (bool)ev->focused;
-                _focusChanged?.Invoke(a0);
+                if (_focusChanged is { } handler)
+                    handler((bool)ev->focused);
                 return true;
             }
             case MimiStructureType.MIMI_TYPE_EVENT_DATA_SCROLLED:
             {
                 var ev = (MimiEventDataScrolled*)e;
-                var a0 = Point.From(ev->offset);
-                _scrolled?.Invoke(a0);
+                if (_scrolled is { } handler)
+                    handler(Point.From(ev->offset));
                 return true;
             }
             default:
@@ -7506,7 +7636,8 @@ public unsafe partial class ListView : Node
         set
         {
             if (
-                OwnEnum(MimiEnumProperty.MIMI_ENUM_PROPERTY_SELECTION_MODE, out var current)
+                Listened
+                && OwnEnum(MimiEnumProperty.MIMI_ENUM_PROPERTY_SELECTION_MODE, out var current)
                 && EqualityComparer<SelectionMode>.Default.Equals((SelectionMode)current, value)
             )
                 return;
@@ -7533,7 +7664,8 @@ public unsafe partial class ListView : Node
         set
         {
             if (
-                OwnEnum(MimiEnumProperty.MIMI_ENUM_PROPERTY_LIST_STYLE, out var current)
+                Listened
+                && OwnEnum(MimiEnumProperty.MIMI_ENUM_PROPERTY_LIST_STYLE, out var current)
                 && EqualityComparer<ListStyle>.Default.Equals((ListStyle)current, value)
             )
                 return;
@@ -7580,15 +7712,15 @@ public unsafe partial class ListView : Node
             case MimiStructureType.MIMI_TYPE_EVENT_DATA_FOCUS_CHANGED:
             {
                 var ev = (MimiEventDataFocusChanged*)e;
-                var a0 = (bool)ev->focused;
-                _focusChanged?.Invoke(a0);
+                if (_focusChanged is { } handler)
+                    handler((bool)ev->focused);
                 return true;
             }
             case MimiStructureType.MIMI_TYPE_EVENT_DATA_SCROLLED:
             {
                 var ev = (MimiEventDataScrolled*)e;
-                var a0 = Point.From(ev->offset);
-                _scrolled?.Invoke(a0);
+                if (_scrolled is { } handler)
+                    handler(Point.From(ev->offset));
                 return true;
             }
             default:
@@ -7641,7 +7773,8 @@ public unsafe partial class TableView : Node
         set
         {
             if (
-                OwnEnum(MimiEnumProperty.MIMI_ENUM_PROPERTY_SELECTION_MODE, out var current)
+                Listened
+                && OwnEnum(MimiEnumProperty.MIMI_ENUM_PROPERTY_SELECTION_MODE, out var current)
                 && EqualityComparer<SelectionMode>.Default.Equals((SelectionMode)current, value)
             )
                 return;
@@ -7668,7 +7801,8 @@ public unsafe partial class TableView : Node
         set
         {
             if (
-                OwnEnum(MimiEnumProperty.MIMI_ENUM_PROPERTY_LIST_STYLE, out var current)
+                Listened
+                && OwnEnum(MimiEnumProperty.MIMI_ENUM_PROPERTY_LIST_STYLE, out var current)
                 && EqualityComparer<ListStyle>.Default.Equals((ListStyle)current, value)
             )
                 return;
@@ -7715,15 +7849,15 @@ public unsafe partial class TableView : Node
             case MimiStructureType.MIMI_TYPE_EVENT_DATA_FOCUS_CHANGED:
             {
                 var ev = (MimiEventDataFocusChanged*)e;
-                var a0 = (bool)ev->focused;
-                _focusChanged?.Invoke(a0);
+                if (_focusChanged is { } handler)
+                    handler((bool)ev->focused);
                 return true;
             }
             case MimiStructureType.MIMI_TYPE_EVENT_DATA_SCROLLED:
             {
                 var ev = (MimiEventDataScrolled*)e;
-                var a0 = Point.From(ev->offset);
-                _scrolled?.Invoke(a0);
+                if (_scrolled is { } handler)
+                    handler(Point.From(ev->offset));
                 return true;
             }
             default:
@@ -7776,7 +7910,8 @@ public unsafe partial class TreeView : Node
         set
         {
             if (
-                OwnEnum(MimiEnumProperty.MIMI_ENUM_PROPERTY_SELECTION_MODE, out var current)
+                Listened
+                && OwnEnum(MimiEnumProperty.MIMI_ENUM_PROPERTY_SELECTION_MODE, out var current)
                 && EqualityComparer<SelectionMode>.Default.Equals((SelectionMode)current, value)
             )
                 return;
@@ -7803,7 +7938,8 @@ public unsafe partial class TreeView : Node
         set
         {
             if (
-                OwnEnum(MimiEnumProperty.MIMI_ENUM_PROPERTY_LIST_STYLE, out var current)
+                Listened
+                && OwnEnum(MimiEnumProperty.MIMI_ENUM_PROPERTY_LIST_STYLE, out var current)
                 && EqualityComparer<ListStyle>.Default.Equals((ListStyle)current, value)
             )
                 return;
@@ -7850,15 +7986,15 @@ public unsafe partial class TreeView : Node
             case MimiStructureType.MIMI_TYPE_EVENT_DATA_FOCUS_CHANGED:
             {
                 var ev = (MimiEventDataFocusChanged*)e;
-                var a0 = (bool)ev->focused;
-                _focusChanged?.Invoke(a0);
+                if (_focusChanged is { } handler)
+                    handler((bool)ev->focused);
                 return true;
             }
             case MimiStructureType.MIMI_TYPE_EVENT_DATA_SCROLLED:
             {
                 var ev = (MimiEventDataScrolled*)e;
-                var a0 = Point.From(ev->offset);
-                _scrolled?.Invoke(a0);
+                if (_scrolled is { } handler)
+                    handler(Point.From(ev->offset));
                 return true;
             }
             default:
@@ -7941,24 +8077,22 @@ public unsafe partial class DrawnView : Node
             case MimiStructureType.MIMI_TYPE_EVENT_DATA_DRAWN_POINTER:
             {
                 var ev = (MimiEventDataDrawnPointer*)e;
-                var a0 = (PointerKind)ev->kind;
-                var a1 = Point.From(ev->position);
-                _pointer?.Invoke(a0, a1);
+                if (_pointer is { } handler)
+                    handler((PointerKind)ev->kind, Point.From(ev->position));
                 return true;
             }
             case MimiStructureType.MIMI_TYPE_EVENT_DATA_DRAWN_ACTION:
             {
                 var ev = (MimiEventDataDrawnAction*)e;
-                var a0 = (DrawnAction)ev->action;
-                var a1 = Utf8.Read(ev->value);
-                _accessibilityAction?.Invoke(a0, a1);
+                if (_accessibilityAction is { } handler)
+                    handler((DrawnAction)ev->action, Utf8.Read(ev->value));
                 return true;
             }
             case MimiStructureType.MIMI_TYPE_EVENT_DATA_FOCUS_CHANGED:
             {
                 var ev = (MimiEventDataFocusChanged*)e;
-                var a0 = (bool)ev->focused;
-                _focusChanged?.Invoke(a0);
+                if (_focusChanged is { } handler)
+                    handler((bool)ev->focused);
                 return true;
             }
             default:

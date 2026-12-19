@@ -18,7 +18,7 @@ public abstract unsafe partial class Node
         get => (LayoutDirection)GetLayoutInfo().direction;
         set
         {
-            var info = GetLayoutInfo();
+            var info = new MimiLayoutInfo();
             info.direction = (MimiLayoutDirection)value;
             SetLayout(info, MimiLayoutFlags.MIMI_LAYOUT_DIRECTION_BIT);
             Changed(nameof(Direction));
@@ -33,7 +33,7 @@ public abstract unsafe partial class Node
         get => GetLayoutInfo().wrap;
         set
         {
-            var info = GetLayoutInfo();
+            var info = new MimiLayoutInfo();
             info.wrap = value;
             SetLayout(info, MimiLayoutFlags.MIMI_LAYOUT_WRAP_BIT);
             Changed(nameof(Wrap));
@@ -50,7 +50,7 @@ public abstract unsafe partial class Node
         get => Length.From(GetLayoutInfo().gap);
         set
         {
-            var info = GetLayoutInfo();
+            var info = new MimiLayoutInfo();
             info.gap = value.ToNative();
             SetLayout(info, MimiLayoutFlags.MIMI_LAYOUT_GAP_BIT);
             Changed(nameof(Gap));
@@ -65,7 +65,7 @@ public abstract unsafe partial class Node
         get => Length.From(GetLayoutInfo().rowGap);
         set
         {
-            var info = GetLayoutInfo();
+            var info = new MimiLayoutInfo();
             info.rowGap = value.ToNative();
             SetLayout(info, MimiLayoutFlags.MIMI_LAYOUT_ROW_GAP_BIT);
             Changed(nameof(RowGap));
@@ -80,7 +80,7 @@ public abstract unsafe partial class Node
         get => Length.From(GetLayoutInfo().columnGap);
         set
         {
-            var info = GetLayoutInfo();
+            var info = new MimiLayoutInfo();
             info.columnGap = value.ToNative();
             SetLayout(info, MimiLayoutFlags.MIMI_LAYOUT_COLUMN_GAP_BIT);
             Changed(nameof(ColumnGap));
@@ -95,7 +95,7 @@ public abstract unsafe partial class Node
         get => Edges.From(GetLayoutInfo().padding);
         set
         {
-            var info = GetLayoutInfo();
+            var info = new MimiLayoutInfo();
             info.padding = value.ToNative();
             SetLayout(info, MimiLayoutFlags.MIMI_LAYOUT_PADDING_BIT);
             Changed(nameof(Padding));
@@ -110,7 +110,7 @@ public abstract unsafe partial class Node
         get => Edges.From(GetLayoutInfo().margin);
         set
         {
-            var info = GetLayoutInfo();
+            var info = new MimiLayoutInfo();
             info.margin = value.ToNative();
             SetLayout(info, MimiLayoutFlags.MIMI_LAYOUT_MARGIN_BIT);
             Changed(nameof(Margin));
@@ -125,7 +125,7 @@ public abstract unsafe partial class Node
         get => Length.From(GetLayoutInfo().width);
         set
         {
-            var info = GetLayoutInfo();
+            var info = new MimiLayoutInfo();
             info.width = value.ToNative();
             SetLayout(info, MimiLayoutFlags.MIMI_LAYOUT_WIDTH_BIT);
             Changed(nameof(Width));
@@ -140,7 +140,7 @@ public abstract unsafe partial class Node
         get => Length.From(GetLayoutInfo().height);
         set
         {
-            var info = GetLayoutInfo();
+            var info = new MimiLayoutInfo();
             info.height = value.ToNative();
             SetLayout(info, MimiLayoutFlags.MIMI_LAYOUT_HEIGHT_BIT);
             Changed(nameof(Height));
@@ -155,7 +155,7 @@ public abstract unsafe partial class Node
         get => Length.From(GetLayoutInfo().minWidth);
         set
         {
-            var info = GetLayoutInfo();
+            var info = new MimiLayoutInfo();
             info.minWidth = value.ToNative();
             SetLayout(info, MimiLayoutFlags.MIMI_LAYOUT_MIN_WIDTH_BIT);
             Changed(nameof(MinWidth));
@@ -170,7 +170,7 @@ public abstract unsafe partial class Node
         get => Length.From(GetLayoutInfo().minHeight);
         set
         {
-            var info = GetLayoutInfo();
+            var info = new MimiLayoutInfo();
             info.minHeight = value.ToNative();
             SetLayout(info, MimiLayoutFlags.MIMI_LAYOUT_MIN_HEIGHT_BIT);
             Changed(nameof(MinHeight));
@@ -185,7 +185,7 @@ public abstract unsafe partial class Node
         get => Length.From(GetLayoutInfo().maxWidth);
         set
         {
-            var info = GetLayoutInfo();
+            var info = new MimiLayoutInfo();
             info.maxWidth = value.ToNative();
             SetLayout(info, MimiLayoutFlags.MIMI_LAYOUT_MAX_WIDTH_BIT);
             Changed(nameof(MaxWidth));
@@ -200,7 +200,7 @@ public abstract unsafe partial class Node
         get => Length.From(GetLayoutInfo().maxHeight);
         set
         {
-            var info = GetLayoutInfo();
+            var info = new MimiLayoutInfo();
             info.maxHeight = value.ToNative();
             SetLayout(info, MimiLayoutFlags.MIMI_LAYOUT_MAX_HEIGHT_BIT);
             Changed(nameof(MaxHeight));
@@ -215,7 +215,7 @@ public abstract unsafe partial class Node
         get => Length.From(GetLayoutInfo().basis);
         set
         {
-            var info = GetLayoutInfo();
+            var info = new MimiLayoutInfo();
             info.basis = value.ToNative();
             SetLayout(info, MimiLayoutFlags.MIMI_LAYOUT_BASIS_BIT);
             Changed(nameof(Basis));
@@ -232,7 +232,7 @@ public abstract unsafe partial class Node
         get => GetLayoutInfo().grow;
         set
         {
-            var info = GetLayoutInfo();
+            var info = new MimiLayoutInfo();
             info.grow = value;
             SetLayout(info, MimiLayoutFlags.MIMI_LAYOUT_GROW_BIT);
             Changed(nameof(Grow));
@@ -249,7 +249,7 @@ public abstract unsafe partial class Node
         get => GetLayoutInfo().shrink;
         set
         {
-            var info = GetLayoutInfo();
+            var info = new MimiLayoutInfo();
             info.shrink = value;
             SetLayout(info, MimiLayoutFlags.MIMI_LAYOUT_SHRINK_BIT);
             Changed(nameof(Shrink));
@@ -264,7 +264,7 @@ public abstract unsafe partial class Node
         get => (Align)GetLayoutInfo().alignItems;
         set
         {
-            var info = GetLayoutInfo();
+            var info = new MimiLayoutInfo();
             info.alignItems = (MimiAlign)value;
             SetLayout(info, MimiLayoutFlags.MIMI_LAYOUT_ALIGN_ITEMS_BIT);
             Changed(nameof(AlignItems));
@@ -279,7 +279,7 @@ public abstract unsafe partial class Node
         get => (Align)GetLayoutInfo().alignSelf;
         set
         {
-            var info = GetLayoutInfo();
+            var info = new MimiLayoutInfo();
             info.alignSelf = (MimiAlign)value;
             SetLayout(info, MimiLayoutFlags.MIMI_LAYOUT_ALIGN_SELF_BIT);
             Changed(nameof(AlignSelf));
@@ -294,7 +294,7 @@ public abstract unsafe partial class Node
         get => (Justify)GetLayoutInfo().justifyContent;
         set
         {
-            var info = GetLayoutInfo();
+            var info = new MimiLayoutInfo();
             info.justifyContent = (MimiJustify)value;
             SetLayout(info, MimiLayoutFlags.MIMI_LAYOUT_JUSTIFY_CONTENT_BIT);
             Changed(nameof(JustifyContent));
@@ -375,7 +375,7 @@ public abstract unsafe partial class Node
         get => GetLayoutInfo().hidden;
         set
         {
-            var info = GetLayoutInfo();
+            var info = new MimiLayoutInfo();
             info.hidden = value;
             SetLayout(info, MimiLayoutFlags.MIMI_LAYOUT_HIDDEN_BIT);
             Changed(nameof(IsHidden));
@@ -392,7 +392,7 @@ public abstract unsafe partial class Node
         get => (GridPlacement)GetLayoutInfo().gridRow;
         set
         {
-            var info = GetLayoutInfo();
+            var info = new MimiLayoutInfo();
             info.gridRow = (MimiGridPlacement)value;
             SetLayout(info, MimiLayoutFlags.MIMI_LAYOUT_GRID_ROW_BIT);
             Changed(nameof(GridRow));
@@ -409,7 +409,7 @@ public abstract unsafe partial class Node
         get => (GridPlacement)GetLayoutInfo().gridColumn;
         set
         {
-            var info = GetLayoutInfo();
+            var info = new MimiLayoutInfo();
             info.gridColumn = (MimiGridPlacement)value;
             SetLayout(info, MimiLayoutFlags.MIMI_LAYOUT_GRID_COLUMN_BIT);
             Changed(nameof(GridColumn));
@@ -426,7 +426,7 @@ public abstract unsafe partial class Node
         get => GetLayoutInfo().aspectRatio;
         set
         {
-            var info = GetLayoutInfo();
+            var info = new MimiLayoutInfo();
             info.aspectRatio = value;
             SetLayout(info, MimiLayoutFlags.MIMI_LAYOUT_ASPECT_RATIO_BIT);
             Changed(nameof(AspectRatio));
@@ -443,7 +443,7 @@ public abstract unsafe partial class Node
         get => (Align)GetLayoutInfo().justifySelf;
         set
         {
-            var info = GetLayoutInfo();
+            var info = new MimiLayoutInfo();
             info.justifySelf = (MimiAlign)value;
             SetLayout(info, MimiLayoutFlags.MIMI_LAYOUT_JUSTIFY_SELF_BIT);
             Changed(nameof(JustifySelf));
@@ -460,7 +460,7 @@ public abstract unsafe partial class Node
         get => (Display)GetLayoutInfo().display;
         set
         {
-            var info = GetLayoutInfo();
+            var info = new MimiLayoutInfo();
             info.display = (MimiDisplay)value;
             SetLayout(info, MimiLayoutFlags.MIMI_LAYOUT_DISPLAY_BIT);
             Changed(nameof(Display));
@@ -477,7 +477,7 @@ public abstract unsafe partial class Node
         get => (Justify)GetLayoutInfo().alignContent;
         set
         {
-            var info = GetLayoutInfo();
+            var info = new MimiLayoutInfo();
             info.alignContent = (MimiJustify)value;
             SetLayout(info, MimiLayoutFlags.MIMI_LAYOUT_ALIGN_CONTENT_BIT);
             Changed(nameof(AlignContent));

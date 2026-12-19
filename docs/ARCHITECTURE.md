@@ -133,10 +133,13 @@ Application.Run("com.example.Counter", "Counter", () =>
   file that imports both writes `using Container = Mitsuamia.Container;`.
 - **Properties read the library,** through the getter each setter has
   (`gets=`): what the node holds as the platform shows it, the user's
-  changes included, so C# keeps no copy to drift. A set is skipped only
-  for a value the node has of its own already; one it shows by default
-  (the registry's, or the platform's own) is sent. The layout's members
-  read the node's layout (`mimiGetLayout`) and set theirs alone. A
+  changes included, so C# keeps no copy to drift. The library skips a
+  value equal to the node's own; a setter reads the value it replaces
+  only when something listens to `PropertyChanged`, to say whether it
+  changed. Short strings are read on the stack, long ones in a pooled
+  buffer. The layout's members
+  read the node's layout (`mimiGetLayout`) and set theirs alone, without
+  reading it first unless their bit applies others too (position's). A
   destroyed node can't be read: read what's needed before (a window's
   `Closing`). Every node raises `PropertyChanged`, for its own sets, for
   the user's changes an event reports (`reports=`) and for an

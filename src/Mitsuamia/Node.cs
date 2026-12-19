@@ -1,3 +1,4 @@
+using System.Buffers;
 using System.ComponentModel;
 using System.Runtime.CompilerServices;
 using Mitsuamia.Interop;
@@ -310,19 +311,99 @@ public abstract unsafe partial class Node : INotifyPropertyChanged
     // The scalar ones also say whether the node has a value of its own; without
     // one it shows the property's default.
 
-    private protected string GetText(MimiTextProperty property) =>
-        TwoCall(
-            (capacity, count, buffer) =>
-                Mimi.mimiGetTextProperty(Handle, property, capacity, count, buffer),
-            path: false
-        );
+    private protected string GetText(MimiTextProperty property) => ReadText(property, path: false);
 
-    private protected string GetPath(MimiTextProperty property) =>
-        TwoCall(
-            (capacity, count, buffer) =>
-                Mimi.mimiGetTextProperty(Handle, property, capacity, count, buffer),
-            path: true
+    private protected string GetPath(MimiTextProperty property) => ReadText(property, path: true);
+
+    /// <summary>Whether anything listens to its changes: a setter reads the value it
+    /// replaces only to say whether it changed, which the library already knows
+    /// for itself (an equal value it skips).</summary>
+    private protected bool Listened => PropertyChanged is not null;
+
+    // Strings by the two-call idiom: the size, then the bytes, NUL included; one
+    // that changed between the calls (too small a buffer) is asked for again. A
+    // short one is read on the stack.
+    private const int StackString = 256;
+
+    private string ReadText(MimiTextProperty property, bool path)
+    {
+        var small = stackalloc byte[StackString];
+        while (true)
+        {
+            uint count;
+            Check(Mimi.mimiGetTextProperty(Handle, property, 0, &count, null));
+            if (count == 0)
+                return "";
+            var rented = count > StackString ? ArrayPool<byte>.Shared.Rent((int)count) : null;
+            try
+            {
+                fixed (byte* pooled = rented)
+                {
+                    var buffer = rented is null ? small : pooled;
+                    var result = Mimi.mimiGetTextProperty(Handle, property, count, &count, buffer);
+                    if (result == MimiResult.MIMI_ERROR_SIZE_INSUFFICIENT)
+                        continue;
+                    Check(result);
+                    return path ? Utf8.ReadPath(buffer) : Utf8.Read(buffer);
+                }
+            }
+            finally
+            {
+                if (rented is not null)
+                    ArrayPool<byte>.Shared.Return(rented);
+            }
+        }
+    }
+
+    /// <summary>How many strings a strings property has.</summary>
+    private uint StringCount(MimiStringsProperty property)
+    {
+        uint count,
+            length;
+        Check(
+            Mimi.mimiGetStringsProperty(Handle, property, uint.MaxValue, &count, 0, &length, null)
         );
+        return count;
+    }
+
+    private string ReadString(MimiStringsProperty property, uint index)
+    {
+        var small = stackalloc byte[StackString];
+        while (true)
+        {
+            uint values,
+                count;
+            Check(Mimi.mimiGetStringsProperty(Handle, property, index, &values, 0, &count, null));
+            if (count == 0)
+                return "";
+            var rented = count > StackString ? ArrayPool<byte>.Shared.Rent((int)count) : null;
+            try
+            {
+                fixed (byte* pooled = rented)
+                {
+                    var buffer = rented is null ? small : pooled;
+                    var result = Mimi.mimiGetStringsProperty(
+                        Handle,
+                        property,
+                        index,
+                        &values,
+                        count,
+                        &count,
+                        buffer
+                    );
+                    if (result == MimiResult.MIMI_ERROR_SIZE_INSUFFICIENT)
+                        continue;
+                    Check(result);
+                    return Utf8.Read(buffer);
+                }
+            }
+            finally
+            {
+                if (rented is not null)
+                    ArrayPool<byte>.Shared.Return(rented);
+            }
+        }
+    }
 
     private protected bool OwnBool(MimiBoolProperty property, out bool value)
     {
@@ -401,59 +482,23 @@ public abstract unsafe partial class Node : INotifyPropertyChanged
 
     private protected IReadOnlyList<string> GetStrings(MimiStringsProperty property)
     {
-        uint count;
-        uint length;
-        Check(
-            Mimi.mimiGetStringsProperty(Handle, property, uint.MaxValue, &count, 0, &length, null)
-        );
-        var values = new string[count];
-        for (uint i = 0; i < count; i++)
-        {
-            var index = i;
-            values[i] = TwoCall(
-                (capacity, written, buffer) =>
-                {
-                    uint n;
-                    return Mimi.mimiGetStringsProperty(
-                        Handle,
-                        property,
-                        index,
-                        &n,
-                        capacity,
-                        written,
-                        buffer
-                    );
-                },
-                path: false
-            );
-        }
+        var values = new string[StringCount(property)];
+        for (uint i = 0; i < values.Length; i++)
+            values[i] = ReadString(property, i);
         return values;
     }
 
-    private protected delegate MimiResult TwoCallRead(uint capacity, uint* count, byte* buffer);
-
-    /// <summary>A string by the two-call idiom: its size, then its bytes, NUL
-    /// included, read as text or as a path. A buffer that turns out too small (it
-    /// changed between the calls) is asked for again.</summary>
-    private protected static string TwoCall(TwoCallRead read, bool path)
+    /// <summary>Whether a strings property holds these: its count first, then each
+    /// string until one differs.</summary>
+    private protected bool StringsEqual(MimiStringsProperty property, IReadOnlyList<string>? value)
     {
-        while (true)
-        {
-            uint count;
-            MitsuamiException.Check(read(0, &count, null), "two-call size");
-            if (count == 0)
-                return "";
-            var buffer = new byte[count];
-            uint written;
-            fixed (byte* b = buffer)
-            {
-                var result = read(count, &written, b);
-                if (result == MimiResult.MIMI_ERROR_SIZE_INSUFFICIENT)
-                    continue;
-                MitsuamiException.Check(result, "two-call read");
-                return path ? Utf8.ReadPath(b) : Utf8.Read(b);
-            }
-        }
+        value ??= [];
+        if (StringCount(property) != value.Count)
+            return false;
+        for (var i = 0; i < value.Count; i++)
+            if (ReadString(property, (uint)i) != value[i])
+                return false;
+        return true;
     }
 
     // The layout, as the library holds it: the generated layout properties read
@@ -524,8 +569,20 @@ public abstract unsafe partial class Node : INotifyPropertyChanged
         return true;
     }
 
-    private protected void Changed(string? name) =>
-        PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(name));
+    private protected void Changed(string? name)
+    {
+        if (PropertyChanged is { } handler)
+            handler(
+                this,
+                ChangedArgs.GetOrAdd(name ?? "", static n => new PropertyChangedEventArgs(n))
+            );
+    }
+
+    // One per property name, for every node: they say only which property changed.
+    private static readonly System.Collections.Concurrent.ConcurrentDictionary<
+        string,
+        PropertyChangedEventArgs
+    > ChangedArgs = new();
 
     // ── Events ──────────────────────────────────────────────────────────────
 

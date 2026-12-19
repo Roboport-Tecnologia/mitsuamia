@@ -197,6 +197,37 @@ static partial class Tests
             Expect.True(Application.Time > start, "time went on");
         });
 
+        yield return ("long texts and option lists read back whole", () =>
+        {
+            var long_ = new string('x', 1000) + "ção";
+            var text = new TextBlock(long_);
+            var select = new Select { Options = ["one", new string('y', 300), "three"] };
+            window.Content = new Column(text, select);
+            Expect.Equal(long_, text.Text);
+            Expect.Equal(3, select.Options.Count);
+            Expect.Equal(300, select.Options[1].Length);
+            // The same options again, with a listener: nothing changed, nothing said.
+            var said = 0;
+            select.PropertyChanged += (_, e) => said += e.PropertyName == "Options" ? 1 : 0;
+            select.Options = ["one", new string('y', 300), "three"];
+            Expect.Equal(0, said);
+            select.Options = ["one"];
+            Expect.Equal(1, said);
+            return Task.CompletedTask;
+        });
+
+        yield return ("layout members set alone keep each other", () =>
+        {
+            var column = new Column { Gap = Spacing.Md };
+            window.Content = column;
+            column.Padding = 12;
+            column.Grow = 2;
+            Expect.Equal(Spacing.Md, (Spacing)(int)column.Gap.Value);
+            Expect.Equal(new Edges(12), column.Padding);
+            Expect.Equal(2f, column.Grow);
+            return Task.CompletedTask;
+        });
+
         yield return ("a row or a column can run the other way", () =>
         {
             var row = new Row(new TextBlock("first"), new TextBlock("last"))
