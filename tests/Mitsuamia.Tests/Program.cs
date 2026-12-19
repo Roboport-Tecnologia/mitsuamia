@@ -519,6 +519,32 @@ static partial class Tests
             Expect.Equal(0f, scroll.ScrollOffset.Y);
             scroll.ScrollTo(new Point(0, 0));
             Expect.Equal([text], scroll.ToArray());
+            // Its content is its child: what's in it is in the window, and goes with it.
+            Expect.Equal<Window?>(window, text.Window);
+            scroll.Destroy();
+            Expect.True(text.IsDestroyed, "the content's node is destroyed with it");
+            return Task.CompletedTask;
+        });
+
+        yield return ("children keep the library's order: content, toolbar items, sidebar", () =>
+        {
+            var other = new Window("Order", new(200, 100));
+            var sidebar = new Sidebar();
+            other.Add(sidebar);
+            var first = new ToolbarItem();
+            var last = new ToolbarItem();
+            other.Add(first);
+            other.Add(last);
+            other.Content = new TextBlock("content");
+            var between = new ToolbarItem();
+            // Before last, among the toolbar items, not before the sidebar.
+            other.Insert(other.Children.ToList().IndexOf(last), between);
+            Expect.Equal(
+                "TextBlock,ToolbarItem,ToolbarItem,ToolbarItem,Sidebar",
+                string.Join(",", other.Children.Select(c => c.GetType().Name))
+            );
+            Expect.Equal<Node>(between, other.Children[2]);
+            other.Close();
             return Task.CompletedTask;
         });
 
@@ -976,6 +1002,44 @@ static partial class Tests
             Expect.Equal<(int, SortOrder)?>((0, SortOrder.Descending), table.Sort);
             table.ClearSort();
             Expect.Equal<(int, SortOrder)?>(null, table.Sort);
+            return Task.CompletedTask;
+        });
+
+        yield return ("an item under two folders is a row in each", async () =>
+        {
+            var built = new List<string>();
+            var tree = new TreeView<string>(
+                s =>
+                {
+                    built.Add(s);
+                    return new TextBlock(s);
+                },
+                s => s is "a" or "b" ? ["README"] : null
+            )
+            {
+                Roots = ["a", "b"],
+                Height = 200,
+            };
+            window.Content = tree;
+            // Each folder's README its own row: opening b doesn't take a's.
+            tree.Expand(["a", "b"]);
+            await Until(() => built.Count(s => s == "README") >= 2, "both READMEs built");
+            tree.Refresh("b");
+            tree.Refresh("a");
+            Expect.Equal("a,b", string.Join(",", tree.ExpandedItems.Order()));
+        });
+
+        yield return ("a selection loses the rows taken away", () =>
+        {
+            var items = new System.Collections.ObjectModel.ObservableCollection<string>(["x", "y"]);
+            var list = new ListView<string>(s => new TextBlock(s)) { Items = items, Height = 100 };
+            window.Content = list;
+            list.SelectedItem = "y";
+            var said = new List<string?>();
+            list.PropertyChanged += (_, e) => said.Add(e.PropertyName);
+            items.Remove("y");
+            Expect.Equal(0, list.SelectedItems.Count);
+            Expect.True(said.Contains(nameof(list.SelectedItem)), "it said so");
             return Task.CompletedTask;
         });
 

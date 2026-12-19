@@ -104,6 +104,7 @@ internal sealed class Shell
     // window fill it, and scroll once they need more.
     private readonly Container _content;
     private ScrollView? _shown;
+    private int _showing;
 
     public Shell()
     {
@@ -156,8 +157,13 @@ internal sealed class Shell
             return;
         _shown?.Destroy();
         _shown = null;
+        // Only the last page chosen is built: two choices in one turn would build
+        // both, and the first would never go.
+        var showing = ++_showing;
         Application.Post(() =>
         {
+            if (showing != _showing)
+                return;
             var body = new Column();
             var shown = new ScrollView(body) { Grow = 1 };
             shown.SizeChanged += size => body.MinHeight = size.Height;

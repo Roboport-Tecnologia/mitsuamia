@@ -79,9 +79,7 @@ public abstract unsafe partial class Node : INotifyPropertyChanged
         }
         var handle = child.Handle;
         Check(Mimi.mimiAppendChildren(Handle, 1, &handle));
-        child.Parent?._children.Remove(child);
-        _children.Add(child);
-        child.Parent = this;
+        Place(child, null);
     }
 
     private protected void InsertChild(int index, Node child)
@@ -93,24 +91,45 @@ public abstract unsafe partial class Node : INotifyPropertyChanged
             return;
         }
         Check(Mimi.mimiInsertChild(Handle, child.Handle, (uint)index));
-        child.Parent?._children.Remove(child);
-        _children.Insert(Math.Min(index, _children.Count), child);
-        child.Parent = this;
+        Place(child, index);
     }
 
     /// <summary>A child the library put in it: an extension's call made it there, or
     /// moved it there (<c>parent=</c>, <c>reparents=</c>).</summary>
-    internal void Took(Node child)
+    internal void Took(Node child) => Place(child, null);
+
+    /// <summary>Where the library puts a child among its siblings: content first,
+    /// then toolbar items and popovers, then a sidebar, each kind in its band, an
+    /// index clamped into the band (mitsuami-ffi's <c>place</c>).</summary>
+    private void Place(Node child, int? index)
     {
         child.Parent?._children.Remove(child);
-        _children.Add(child);
+        var rank = Rank(child);
+        var first = 0;
+        while (first < _children.Count && Rank(_children[first]) < rank)
+            first++;
+        var last = _children.Count;
+        while (last > first && Rank(_children[last - 1]) > rank)
+            last--;
+        _children.Insert(index is { } i ? Math.Clamp(i, first, last) : last, child);
         child.Parent = this;
     }
 
+    private static int Rank(Node node) =>
+        node switch
+        {
+            ToolbarItem or Popover => 1,
+            Sidebar => 2,
+            _ => 0,
+        };
+
     private protected void ClearChildren()
     {
-        foreach (var child in ChildHost._children.ToArray())
-            child.Destroy();
+        // From the last: each one leaves the list as it goes.
+        var children = ChildHost._children;
+        for (var i = children.Count - 1; i >= 0; i--)
+            if (i < children.Count)
+                children[i].Destroy();
     }
 
     private protected void DetachCore()

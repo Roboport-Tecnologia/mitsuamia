@@ -44,6 +44,19 @@ internal sealed class RowKeys<T>(IEqualityComparer<T>? comparer)
     /// <summary>How many rows the item has keys for.</summary>
     public int Count(T item) => _keys.TryGetValue(item, out var keys) ? keys.Count : 0;
 
+    /// <summary>The keys the item has, one per row.</summary>
+    public IReadOnlyList<ulong> KeysOf(T item) => _keys.TryGetValue(item, out var keys) ? keys : [];
+
+    /// <summary>Whether two items are the same row's.</summary>
+    public bool Same(T a, T b) => (comparer ?? EqualityComparer<T>.Default).Equals(a, b);
+
+    /// <summary>Gives a key the item's newest object.</summary>
+    public void Update(ulong key, T item)
+    {
+        if (_items.ContainsKey(key))
+            _items[key] = item;
+    }
+
     public bool TryGetItem(ulong key, out T item) => _items.TryGetValue(key, out item!);
 
     /// <summary>The items that still have rows, each as its newest object: a selection
@@ -151,6 +164,33 @@ internal static unsafe class RowViews
             );
     }
 
+    /// <summary>The selection with only the items that still have rows, each as its
+    /// newest object: the platform drops a removed row from its selection without
+    /// saying so. False when it's the same.</summary>
+    public static bool Prune<T>(ref IReadOnlyList<T> selected, RowKeys<T> keys)
+        where T : notnull
+    {
+        if (selected.Count == 0)
+            return false;
+        var current = keys.Current(selected);
+        if (current.Count == selected.Count && current.SequenceEqual(selected))
+            return false;
+        selected = current;
+        return true;
+    }
+
+    /// <summary>Whether a selection set is the one there already.</summary>
+    public static bool SameSelection<T>(IReadOnlyList<T> a, IReadOnlyList<T> b, RowKeys<T> keys)
+        where T : notnull
+    {
+        if (a.Count != b.Count)
+            return false;
+        for (var i = 0; i < a.Count; i++)
+            if (!keys.Same(a[i], b[i]))
+                return false;
+        return true;
+    }
+
     public static void SetSelection(MimiNode view, ReadOnlySpan<ulong> keys)
     {
         fixed (ulong* k = keys)
@@ -192,12 +232,17 @@ internal sealed unsafe class RowList<T>(Node view, IEqualityComparer<T>? compare
 
     public RowKeys<T> Keys { get; } = new(comparer);
 
+    /// <summary>Its rows changed (set, added, removed): the view's selection may
+    /// have lost some.</summary>
+    public Action? RowsChanged { get; set; }
+
     public IReadOnlyList<T> Items
     {
         get => _items;
         set
         {
-            RowViews.Watch(_items, value, OnChanged);
+            // A destroyed view listens to nothing.
+            RowViews.Watch(_items, view.IsDestroyed ? [] : value, OnChanged);
             _items = value;
             Sync();
         }
@@ -216,6 +261,8 @@ internal sealed unsafe class RowList<T>(Node view, IEqualityComparer<T>? compare
         // would be wrong.
         else if (Volatile.Read(ref _syncPending) == 1 || !Apply(e))
             Sync();
+        else
+            RowsChanged?.Invoke();
     }
 
     /// <summary>Applies one change on its own; false when it has to be all of them.</summary>
@@ -263,6 +310,15 @@ internal sealed unsafe class RowList<T>(Node view, IEqualityComparer<T>? compare
                     Keys.Forget(key);
                 return true;
             }
+            // The same item, a new object (a commit refreshed): its row stays, and
+            // its key gives the new one. Built rows aren't built again either way.
+            case NotifyCollectionChangedAction.Replace
+                when e.OldItems is [T before]
+                    && e.NewItems is [T after]
+                    && Keys.Same(before, after)
+                    && Keys.Count(before) == 1:
+                Keys.KeyAt(after, 0);
+                return true;
             default:
                 return false;
         }
@@ -303,6 +359,7 @@ internal sealed unsafe class RowList<T>(Node view, IEqualityComparer<T>? compare
         _shown.Clear();
         _shown.UnionWith(keys);
         Keys.Keep(_shown);
+        RowsChanged?.Invoke();
     }
 
     public void Dispose() => RowViews.Watch<T>(_items, [], OnChanged);
@@ -319,7 +376,18 @@ public sealed unsafe class ListView<T> : ListView, RowViews.IRowView
 {
     private readonly Func<T, Node> _template;
     private RowList<T>? _rowList;
-    private RowList<T> Rows => _rowList ??= new(this, ItemComparer);
+    private RowList<T> Rows => _rowList ??= new(this, ItemComparer) { RowsChanged = OnRowsChanged };
+
+    private void OnRowsChanged()
+    {
+        if (!RowViews.Prune(ref _selected, _keys))
+            return;
+        Changed(nameof(SelectedItems));
+        Changed(nameof(SelectedItem));
+    }
+
+    private ulong KeyOf(T item) => _keys.Key(item);
+
     private RowKeys<T> _keys => Rows.Keys;
 
     /// <summary>Which items are the same row; the items' own equality without one.
@@ -362,11 +430,7 @@ public sealed unsafe class ListView<T> : ListView, RowViews.IRowView
     public IReadOnlyList<T> Items
     {
         get => Rows.Items;
-        set
-        {
-            Rows.Items = value;
-            _selected = _keys.Current(_selected);
-        }
+        set => Rows.Items = value;
     }
 
     /// <summary>The items selected: by the user, or set here.</summary>
@@ -375,7 +439,11 @@ public sealed unsafe class ListView<T> : ListView, RowViews.IRowView
         get => _selected;
         set
         {
-            RowViews.SetSelection(Handle, value.Select(_keys.Key).ToArray());
+            // The one there already: a two-way binding's echo, which would collapse a
+            // selection of several to its first.
+            if (RowViews.SameSelection(_selected, value, _keys))
+                return;
+            RowViews.SetSelection(Handle, value.Select(KeyOf).ToArray());
             _selected = value;
             Changed(nameof(SelectedItems));
             Changed(nameof(SelectedItem));
@@ -387,7 +455,13 @@ public sealed unsafe class ListView<T> : ListView, RowViews.IRowView
     public T? SelectedItem
     {
         get => _selected.Count > 0 ? _selected[0] : default;
-        set => SelectedItems = value is null ? [] : [value];
+        // Already the first of several selected: the selection stays.
+        set
+        {
+            if (value is not null && _selected.Count > 0 && _keys.Same(_selected[0], value))
+                return;
+            SelectedItems = value is null ? [] : [value];
+        }
     }
 
     /// <summary>The user changed the selection.</summary>
@@ -402,7 +476,7 @@ public sealed unsafe class ListView<T> : ListView, RowViews.IRowView
     public event Action<IReadOnlyList<T>, RowDrop, T?>? ItemsMoved;
 
     /// <summary>Scrolls until the item shows.</summary>
-    public void ScrollTo(T item) => Check(Mimi.mimiScrollToRow(Handle, _keys.Key(item)));
+    public void ScrollTo(T item) => Check(Mimi.mimiScrollToRow(Handle, KeyOf(item)));
 
     /// <summary>What dragging items out of the app carries: the file each stands for.</summary>
     public void SetDragFiles(IEnumerable<(T Item, string Path)> files) =>
@@ -469,7 +543,18 @@ public sealed unsafe class TableView<T> : TableView, RowViews.IRowView
 {
     private readonly IReadOnlyList<TableColumn<T>> _columns;
     private RowList<T>? _rowList;
-    private RowList<T> Rows => _rowList ??= new(this, ItemComparer);
+    private RowList<T> Rows => _rowList ??= new(this, ItemComparer) { RowsChanged = OnRowsChanged };
+
+    private void OnRowsChanged()
+    {
+        if (!RowViews.Prune(ref _selected, _keys))
+            return;
+        Changed(nameof(SelectedItems));
+        Changed(nameof(SelectedItem));
+    }
+
+    private ulong KeyOf(T item) => _keys.Key(item);
+
     private RowKeys<T> _keys => Rows.Keys;
 
     /// <summary>Which items are the same row; the items' own equality without one.
@@ -524,11 +609,7 @@ public sealed unsafe class TableView<T> : TableView, RowViews.IRowView
     public IReadOnlyList<T> Items
     {
         get => Rows.Items;
-        set
-        {
-            Rows.Items = value;
-            _selected = _keys.Current(_selected);
-        }
+        set => Rows.Items = value;
     }
 
     public IReadOnlyList<T> SelectedItems
@@ -536,7 +617,11 @@ public sealed unsafe class TableView<T> : TableView, RowViews.IRowView
         get => _selected;
         set
         {
-            RowViews.SetSelection(Handle, value.Select(_keys.Key).ToArray());
+            // The one there already: a two-way binding's echo, which would collapse a
+            // selection of several to its first.
+            if (RowViews.SameSelection(_selected, value, _keys))
+                return;
+            RowViews.SetSelection(Handle, value.Select(KeyOf).ToArray());
             _selected = value;
             Changed(nameof(SelectedItems));
             Changed(nameof(SelectedItem));
@@ -547,7 +632,13 @@ public sealed unsafe class TableView<T> : TableView, RowViews.IRowView
     public T? SelectedItem
     {
         get => _selected.Count > 0 ? _selected[0] : default;
-        set => SelectedItems = value is null ? [] : [value];
+        // Already the first of several selected: the selection stays.
+        set
+        {
+            if (value is not null && _selected.Count > 0 && _keys.Same(_selected[0], value))
+                return;
+            SelectedItems = value is null ? [] : [value];
+        }
     }
 
     public event Action<IReadOnlyList<T>>? SelectionChanged;
@@ -586,7 +677,7 @@ public sealed unsafe class TableView<T> : TableView, RowViews.IRowView
             Check(Mimi.mimiSetTableColumnTitle(Handle, (uint)column, t));
     }
 
-    public void ScrollTo(T item) => Check(Mimi.mimiScrollToRow(Handle, _keys.Key(item)));
+    public void ScrollTo(T item) => Check(Mimi.mimiScrollToRow(Handle, KeyOf(item)));
 
     /// <summary>What dragging items out of the app carries: the file each stands for.</summary>
     public void SetDragFiles(IEnumerable<(T Item, string Path)> files) =>
@@ -645,8 +736,15 @@ public sealed unsafe class TreeView<T> : TreeView, RowViews.IRowView
     private IReadOnlyList<T> _roots = [];
 
     // The tree as the platform has it, to forget the items no longer in it.
+    // Each row's key is its own: an item under two folders (a README in each) is
+    // two rows, and a key never moves from one parent to another, as the
+    // platform would move its row.
     private ulong[] _rootKeys = [];
     private readonly Dictionary<ulong, ulong[]> _childKeys = [];
+    private readonly Dictionary<ulong, ulong> _parentOf = [];
+
+    /// <summary>No parent: the roots'.</summary>
+    private const ulong Top = 0;
 
     // The rows open, by the user or by Expand.
     private readonly HashSet<ulong> _expanded = [];
@@ -697,7 +795,7 @@ public sealed unsafe class TreeView<T> : TreeView, RowViews.IRowView
             _roots = value;
             var wasRead = new HashSet<ulong>(_read);
             _read.Clear();
-            var items = Items(value);
+            var items = Place(Top, value);
             fixed (MimiTreeItem* i = items)
                 Check(Mimi.mimiSetTreeRoots(Handle, (uint)items.Length, i));
             _rootKeys = Array.ConvertAll(items, item => item.key);
@@ -713,7 +811,6 @@ public sealed unsafe class TreeView<T> : TreeView, RowViews.IRowView
                     again.Enqueue(child);
             }
             Prune();
-            _selected = _keys.Current(_selected);
         }
     }
 
@@ -732,42 +829,60 @@ public sealed unsafe class TreeView<T> : TreeView, RowViews.IRowView
             _childKeys.Remove(key);
             _read.Remove(key);
         }
+        foreach (var key in _parentOf.Keys.Where(k => !reachable.Contains(k)).ToArray())
+            _parentOf.Remove(key);
         _expanded.IntersectWith(reachable);
         _keys.Keep(reachable);
+        SelectionLeft();
+    }
+
+    /// <summary>The selection loses the rows that went: the platform doesn't say.</summary>
+    private void SelectionLeft()
+    {
+        if (!RowViews.Prune(ref _selected, _keys))
+            return;
+        Changed(nameof(SelectedItems));
+        Changed(nameof(SelectedItem));
     }
 
     /// <summary>Reads an item's children again, as when it changed.</summary>
     public void Refresh(T item)
     {
-        var key = _keys.Key(item);
-        if (_children(item) is not { } children)
-            return;
-        var old = _childKeys.GetValueOrDefault(key) ?? [];
-        SetChildren(key, children);
-        // The children that went, and what was under them, unless it moved here.
-        var stays = _childKeys[key].ToHashSet();
-        var gone = new Stack<ulong>(old.Where(k => !stays.Contains(k)));
-        while (gone.TryPop(out var k))
+        // Each row the item has: an item under two folders is two.
+        foreach (var key in Placed(item).ToArray())
         {
-            if (_childKeys.Remove(k, out var under))
-                foreach (var child in under.Where(c => !stays.Contains(c)))
-                    gone.Push(child);
-            _read.Remove(k);
-            _expanded.Remove(k);
-            _keys.Forget(k);
+            if (!_keys.TryGetItem(key, out var newest) || _children(newest) is not { } children)
+                continue;
+            var old = _childKeys.GetValueOrDefault(key) ?? [];
+            SetChildren(key, children);
+            // The children that went, and what was under them: no key of theirs
+            // is anywhere else.
+            var stays = _childKeys[key].ToHashSet();
+            var gone = new Stack<ulong>(old.Where(k => !stays.Contains(k)));
+            while (gone.TryPop(out var k))
+            {
+                if (_childKeys.Remove(k, out var under))
+                    foreach (var child in under)
+                        gone.Push(child);
+                _parentOf.Remove(k);
+                _read.Remove(k);
+                _expanded.Remove(k);
+                _keys.Forget(k);
+            }
         }
+        SelectionLeft();
     }
 
     /// <summary>Says an item's children are being read (a folder on a network share):
     /// after half a second the platform shows its spinner there. Set it back once
     /// <see cref="Refresh"/> has them.</summary>
     public void SetLoading(T item, bool loading) =>
-        Check(Mimi.mimiSetTreeRowLoading(Handle, _keys.Key(item), loading));
+        Check(Mimi.mimiSetTreeRowLoading(Handle, KeyOf(item), loading));
 
     /// <summary>Opens these items, closing the others.</summary>
     public void Expand(IEnumerable<T> items)
     {
-        var keys = items.Select(_keys.Key).ToArray();
+        var keys = items.Select(KeyOf).ToArray();
         foreach (var key in keys)
             EnsureRead(key);
         fixed (ulong* k = keys)
@@ -790,7 +905,11 @@ public sealed unsafe class TreeView<T> : TreeView, RowViews.IRowView
         get => _selected;
         set
         {
-            RowViews.SetSelection(Handle, value.Select(_keys.Key).ToArray());
+            // The one there already: a two-way binding's echo, which would collapse a
+            // selection of several to its first.
+            if (RowViews.SameSelection(_selected, value, _keys))
+                return;
+            RowViews.SetSelection(Handle, value.Select(KeyOf).ToArray());
             _selected = value;
             Changed(nameof(SelectedItems));
             Changed(nameof(SelectedItem));
@@ -801,7 +920,13 @@ public sealed unsafe class TreeView<T> : TreeView, RowViews.IRowView
     public T? SelectedItem
     {
         get => _selected.Count > 0 ? _selected[0] : default;
-        set => SelectedItems = value is null ? [] : [value];
+        // Already the first of several selected: the selection stays.
+        set
+        {
+            if (value is not null && _selected.Count > 0 && _keys.Same(_selected[0], value))
+                return;
+            SelectedItems = value is null ? [] : [value];
+        }
     }
 
     public event Action<IReadOnlyList<T>>? SelectionChanged;
@@ -814,20 +939,62 @@ public sealed unsafe class TreeView<T> : TreeView, RowViews.IRowView
     /// <summary>The user dragged items and dropped them onto, before or after another.</summary>
     public event Action<IReadOnlyList<T>, RowDrop, T?>? ItemsMoved;
 
-    public void ScrollTo(T item) => Check(Mimi.mimiScrollToRow(Handle, _keys.Key(item)));
+    public void ScrollTo(T item) => Check(Mimi.mimiScrollToRow(Handle, KeyOf(item)));
 
     /// <summary>What dragging items out of the app carries: the file each stands for.</summary>
     public void SetDragFiles(IEnumerable<(T Item, string Path)> files) =>
         RowViews.SetFiles(Handle, _keys, files);
 
-    private MimiTreeItem[] Items(IEnumerable<T> items) =>
-        items
-            .Select(item => new MimiTreeItem
-            {
-                key = _keys.Key(item),
-                flags = _children(item) is null ? 0 : MimiTreeItemFlags.MIMI_TREE_ITEM_OPENS_BIT,
-            })
-            .ToArray();
+    /// <summary>
+    /// The rows for a parent's items. Its rows that stay keep their keys: an item
+    /// equal to one it had, the first such not taken yet, gets that one's key. A
+    /// new one gets a key no other row has.
+    /// </summary>
+    private MimiTreeItem[] Place(ulong parent, IEnumerable<T> items)
+    {
+        var had = new List<ulong>(
+            parent == Top ? _rootKeys : _childKeys.GetValueOrDefault(parent) ?? []
+        );
+        var taken = new HashSet<ulong>();
+        var result = new List<MimiTreeItem>();
+        foreach (var item in items)
+        {
+            ulong key = 0;
+            for (var i = 0; i < had.Count; i++)
+                if (_keys.TryGetItem(had[i], out var was) && _keys.Same(was, item))
+                {
+                    key = had[i];
+                    had.RemoveAt(i);
+                    _keys.Update(key, item);
+                    break;
+                }
+            if (key == 0)
+                for (var occurrence = 0; ; occurrence++)
+                {
+                    key = _keys.KeyAt(item, occurrence);
+                    if (!_parentOf.ContainsKey(key) && !taken.Contains(key))
+                        break;
+                }
+            taken.Add(key);
+            _parentOf[key] = parent;
+            result.Add(
+                new MimiTreeItem
+                {
+                    key = key,
+                    flags = _children(item) is null
+                        ? 0
+                        : MimiTreeItemFlags.MIMI_TREE_ITEM_OPENS_BIT,
+                }
+            );
+        }
+        return [.. result];
+    }
+
+    /// <summary>The keys of the rows an item has in the tree now.</summary>
+    private IEnumerable<ulong> Placed(T item) => _keys.KeysOf(item).Where(_parentOf.ContainsKey);
+
+    /// <summary>The item's row: its first in the tree, or its first key.</summary>
+    private ulong KeyOf(T item) => Placed(item).DefaultIfEmpty(_keys.Key(item)).First();
 
     private void EnsureRead(ulong key)
     {
@@ -839,7 +1006,7 @@ public sealed unsafe class TreeView<T> : TreeView, RowViews.IRowView
 
     private void SetChildren(ulong key, IEnumerable<T> children)
     {
-        var items = Items(children);
+        var items = Place(key, children);
         fixed (MimiTreeItem* i = items)
             Check(Mimi.mimiSetTreeChildren(Handle, key, (uint)items.Length, i));
         _childKeys[key] = Array.ConvertAll(items, item => item.key);

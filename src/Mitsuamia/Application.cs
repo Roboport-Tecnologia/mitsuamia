@@ -405,11 +405,21 @@ public static unsafe class Application
         get
         {
             VerifyAccess();
-            uint count;
-            Check(Mimi.mimiGetLanguage(Instance, 0, &count, null));
-            var buffer = stackalloc byte[(int)count];
-            Check(Mimi.mimiGetLanguage(Instance, count, &count, buffer));
-            return Utf8.Read(buffer);
+            // Asked again if the language changed between the two calls.
+            while (true)
+            {
+                uint count;
+                Check(Mimi.mimiGetLanguage(Instance, 0, &count, null));
+                var buffer = new byte[Math.Max(count, 1)];
+                fixed (byte* b = buffer)
+                {
+                    var result = Mimi.mimiGetLanguage(Instance, count, &count, b);
+                    if (result == MimiResult.MIMI_ERROR_SIZE_INSUFFICIENT)
+                        continue;
+                    Check(result);
+                    return Utf8.Read(b);
+                }
+            }
         }
         set
         {

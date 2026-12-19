@@ -47,10 +47,18 @@ public partial class Group
 /// <summary>A view that scrolls what's added to it.</summary>
 public unsafe partial class ScrollView
 {
-    private readonly Container _content = null!;
+    // Null for a scroll view adopted from the raw layer, whose content the C API
+    // doesn't give.
+    private readonly Container? _content;
 
     public ScrollView(ScrollAxes axes = ScrollAxes.Vertical)
-        : this(Create(axes, out var content)) => _content = new Container(content);
+        : this(Create(axes, out var content))
+    {
+        _content = new Container(content);
+        // Its child, as the library has it: what's in it is in the scroll view's
+        // window, and goes with it.
+        Took(_content);
+    }
 
     /// <summary>A scroll view with what it scrolls.</summary>
     public ScrollView(params ReadOnlySpan<Node> children)
@@ -68,9 +76,13 @@ public unsafe partial class ScrollView
     }
 
     /// <summary>The container that scrolls: lay out what's in it here.</summary>
-    public Container Content => _content;
+    public Container Content =>
+        _content
+        ?? throw new InvalidOperationException(
+            "A scroll view adopted from the raw layer has no Content here: add to its content's node."
+        );
 
-    private protected override Node ChildHost => _content;
+    private protected override Node ChildHost => Content;
 
     /// <summary>Scrolls to an offset; <see cref="ScrollOffset"/> says where it is.</summary>
     public void ScrollTo(Point offset) => Check(Mimi.mimiScrollTo(Handle, offset.ToNative()));
