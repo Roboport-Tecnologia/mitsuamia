@@ -132,6 +132,7 @@ public unsafe partial class Sidebar
             using var arena = new Arena();
             // One table for every item's menu: their items' ids differ.
             var actions = new Dictionary<uint, Action>();
+            var titles = new Dictionary<string, uint>();
             var sections = arena.Array<MimiSidebarSection>(value.Count);
             for (var i = 0; i < value.Count; i++)
             {
@@ -141,7 +142,7 @@ public unsafe partial class Sidebar
                     var item = value[i].Items[j];
                     uint menuCount = 0;
                     var menu = item.Menu is { Count: > 0 } m
-                        ? Menus.Items(m, arena, actions, out menuCount)
+                        ? Menus.Items(m, arena, actions, out menuCount, titles, item.Title + "\0")
                         : null;
                     items[j] = new MimiSidebarItem
                     {
@@ -161,7 +162,7 @@ public unsafe partial class Sidebar
             }
             Check(Mimi.mimiSetSidebarSections(Handle, (uint)value.Count, sections));
             // Chosen items come as MIMI_MENU_TARGET_SIDEBAR_ITEM.
-            SetMenuActions(MimiMenuTarget.MIMI_MENU_TARGET_SIDEBAR_ITEM, actions);
+            SetMenuActions(MimiMenuTarget.MIMI_MENU_TARGET_SIDEBAR_ITEM, actions, titles);
             _sections = value;
         }
     }

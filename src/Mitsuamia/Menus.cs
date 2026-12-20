@@ -53,12 +53,13 @@ internal static unsafe class Menus
     public static Dictionary<uint, Action> Set(
         IReadOnlyList<MenuEntry> menu,
         Func<uint, nint, MimiResult> set,
-        string function
+        string function,
+        Dictionary<string, uint>? titles = null
     )
     {
         var actions = new Dictionary<uint, Action>();
         using var arena = new Arena();
-        var items = Items(menu, arena, actions, out var count);
+        var items = Items(menu, arena, actions, out var count, titles);
         MitsuamiException.Check(set(count, (nint)items), function);
         return actions;
     }
@@ -66,11 +67,16 @@ internal static unsafe class Menus
     /// <summary>A menu in the C API's flat form, in <paramref name="arena"/>: its items'
     /// ids follow those <paramref name="actions"/> has, so menus that share an event
     /// (a sidebar's items') tell their items apart.</summary>
+    /// <para/>
+    /// <paramref name="titles"/>, if given, gets each item's id by its title, the first
+    /// of a title, after <paramref name="prefix"/>: what a test chooses it by.
     public static MimiMenuItem* Items(
         IReadOnlyList<MenuEntry> menu,
         Arena arena,
         Dictionary<uint, Action> actions,
-        out uint count
+        out uint count,
+        Dictionary<string, uint>? titles = null,
+        string prefix = ""
     )
     {
         var flat = new List<MenuEntry?>();
@@ -96,6 +102,8 @@ internal static unsafe class Menus
                 actions[items[i].id] = action;
             else if (flat[i] is MenuItem)
                 actions[items[i].id] = static () => { };
+            if (flat[i] is MenuItem titled)
+                titles?.TryAdd(prefix + titled.Title, items[i].id);
         }
         count = (uint)flat.Count;
         return items;
@@ -163,6 +171,26 @@ internal static unsafe class Menus
 public abstract unsafe partial class Node
 {
     private Dictionary<MimiMenuTarget, Dictionary<uint, Action>>? _menuActions;
+    private Dictionary<MimiMenuTarget, Dictionary<string, uint>>? _menuTitles;
+
+    /// <summary>A menu item's id by its title (a sidebar item's: the item's title, a
+    /// NUL, its own): what the testing extension chooses it by. A menu built as it
+    /// opens is asked of its builder: it's built again as the choice opens it, its
+    /// items numbered the same way.</summary>
+    internal uint? MenuItemId(MimiMenuTarget target, string key)
+    {
+        if (_menuBuilders?.GetValueOrDefault(target) is { } build)
+        {
+            var titles = new Dictionary<string, uint>();
+            using var arena = new Arena();
+            Menus.Items(build(), arena, [], out _, titles);
+            return titles.TryGetValue(key, out var built) ? built : null;
+        }
+        return _menuTitles?.GetValueOrDefault(target)?.TryGetValue(key, out var id) == true
+            ? id
+            : null;
+    }
+
     private Dictionary<MimiMenuTarget, Func<IReadOnlyList<MenuEntry>>>? _menuBuilders;
 
     /// <summary>Its context menu, shown on the platform's own gestures (right-click,
@@ -193,20 +221,30 @@ public abstract unsafe partial class Node
     }
 
     /// <summary>What a menu the node's own call set (a sidebar's items') does.</summary>
-    private protected void SetMenuActions(MimiMenuTarget target, Dictionary<uint, Action> actions)
+    private protected void SetMenuActions(
+        MimiMenuTarget target,
+        Dictionary<uint, Action> actions,
+        Dictionary<string, uint> titles
+    )
     {
         _menuActions ??= [];
         _menuActions[target] = actions;
+        _menuTitles ??= [];
+        _menuTitles[target] = titles;
     }
 
     private protected void SetMenu(MimiMenuTarget target, IReadOnlyList<MenuEntry> menu)
     {
+        var titles = new Dictionary<string, uint>();
         _menuActions ??= [];
         _menuActions[target] = Menus.Set(
             menu,
             (count, items) => Mimi.mimiSetMenu(Handle, target, count, (MimiMenuItem*)items),
-            "mimiSetMenu"
+            "mimiSetMenu",
+            titles
         );
+        _menuTitles ??= [];
+        _menuTitles[target] = titles;
     }
 
     private protected void SetMenuBuilder(

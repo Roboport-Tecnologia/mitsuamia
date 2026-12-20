@@ -18,7 +18,8 @@ Application.Run(
     {
         Id = "br.com.roboport.mitsuamia.Tests",
         Name = "Tests",
-        Extensions = ["MIMI_ROP_extras"],
+        // The testing extension drives the app as its user does (Interactions.cs).
+        Extensions = ["MIMI_ROP_extras", "MIMI_ROP_testing"],
         // Before the loop: what an extension takes only then (WinUI's menu bar place).
         Created = instance => Tests.CreatedBeforeReady = !instance.IsNull && !Tests.Ready,
     },
@@ -26,7 +27,7 @@ Application.Run(
     {
         Tests.Ready = true;
         var window = new Window("Tests", new(400, 300));
-        foreach (var (name, test) in Tests.All(window))
+        foreach (var (name, test) in Tests.All(window).Concat(Interactions.All(window)))
         {
             try
             {

@@ -235,6 +235,16 @@ Application.Run("com.example.Counter", "Counter", () =>
   number or a moment outside any message as the user's region writes
   them, by the platform's formatter. An extension's own catalogs
   (`mimiSetExtensionLocales`) are its plug-in's, in the raw layer.
+- **Testing as the user does.** `Mitsuamia.Testing`'s `Driver` drives an
+  app through libmitsuami's `MIMI_ROP_testing`: it finds nodes as a
+  screen reader's search does (`window.ByRole(A11yRole.Button,
+  "Save")`, `ByText`, `ByLabel`, `ByTestId`), acts on them through the
+  platform's accessibility and input (`Activate`, `Enter`, `SelectRow`,
+  `ExpandRow`, `ChooseMenuItem("Rename")`, `PressKey`, `Type`), and reads
+  back what a screen reader would (`AccessibleState`). Menu items are
+  chosen by title: the layer keeps each menu's ids by title, and asks a
+  builder for a menu built as it opens. Its members are extensions in a
+  namespace of their own, so an app sees them only where it asks.
 - **Sidebar items' menus** come with the sections (`SidebarItem.Menu`),
   one table of actions for all of them: their items' ids differ.
 - **Drawn views:** `new DrawnView(size, (canvas, size) => ...)` draws with

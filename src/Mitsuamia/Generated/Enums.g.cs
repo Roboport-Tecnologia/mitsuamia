@@ -1645,61 +1645,61 @@ public enum A11yActionROP
     /// <summary>
     /// Press, click or toggle: the control's own action.
     /// </summary>
-    ActivateRop = 1000011401,
-    FocusRop = 1000011402,
+    Activate = 1000011401,
+    Focus = 1000011402,
 
     /// <summary>
     /// Replace a field's text, choose an option or a tab by its text, move a slider or a number to a number, or set a colour (<c>#rrggbb</c>): <c>value</c>. A radio group's options, a sidebar's items and document tabs aren't nodes: a query by role and text (<c>MIMI_A11Y_ROLE_RADIO_BUTTON</c>, <c>…_LIST_ITEM</c>, <c>…_TAB</c>) finds their group, sidebar or strip, which this chooses one on by its text, as the Rust test kit's <c>click</c> does.
     /// </summary>
-    SetValueRop = 1000011403,
+    SetValue = 1000011403,
 
     /// <summary>
     /// Step a slider or a number input up or down.
     /// </summary>
-    IncrementRop = 1000011404,
-    DecrementRop = 1000011405,
-    ScrollIntoViewRop = 1000011406,
+    Increment = 1000011404,
+    Decrement = 1000011405,
+    ScrollIntoView = 1000011406,
 
     /// <summary>
     /// Open or close a tree's row.
     /// </summary>
-    ExpandRop = 1000011407,
-    CollapseRop = 1000011408,
+    Expand = 1000011407,
+    Collapse = 1000011408,
 
     /// <summary>
     /// Select a list's or table's row.
     /// </summary>
-    SelectRop = 1000011409,
+    Select = 1000011409,
 
     /// <summary>
     /// Press the header of a table's column <c>index</c>.
     /// </summary>
-    PressHeaderRop = 1000011410,
+    PressHeader = 1000011410,
 
     /// <summary>
     /// Close document tab <c>index</c>.
     /// </summary>
-    CloseTabRop = 1000011411,
+    CloseTab = 1000011411,
 
     /// <summary>
     /// Choose the item with id <c>index</c> of the node's context menu, without the menu opening. On a sidebar, its own (<c>MIMI_MENU_TARGET_CONTEXT_MENU</c>): Kirigami's sidebar shows none, as KDE's mostly don't, and refuses it (<c>FEATURE_UNSUPPORTED</c>), as a platform ignores a property it has no place for. A menu built as it opens (<c>MIMI_BOOL_PROPERTY_BUILDS_CONTEXT_MENU</c>, and <c>…_BUTTON_MENU</c> for <c>MENU_ITEM_ROP</c>) is built first, as the user's opening builds it: the app hears <c>MENU_OPENING</c> during the call.
     /// </summary>
-    ContextMenuItemRop = 1000011412,
+    ContextMenuItem = 1000011412,
 
     /// <summary>
     /// Choose the item with id <c>index</c> of a menu button's or split button's menu (<c>MIMI_MENU_TARGET_BUTTON_MENU</c>), without the menu opening.
     /// </summary>
-    MenuItemRop = 1000011413,
+    MenuItem = 1000011413,
 
     /// <summary>
     /// Choose a search field's suggestion <c>index</c>.
     /// </summary>
-    ChooseSuggestionRop = 1000011414,
+    ChooseSuggestion = 1000011414,
 
     /// <summary>
     /// Choose the item with id <c>index</c> in one of a sidebar's items' menus (<c>MIMI_MENU_TARGET_SIDEBAR_ITEM</c>; ids are unique across its items), on the sidebar, without the menu opening. Version 3.
     /// </summary>
-    SidebarItemMenuItemRop = 1000011415,
+    SidebarItemMenuItem = 1000011415,
 }
 
 /// <summary>
@@ -1710,22 +1710,22 @@ public enum NodeQueryKindROP
     /// <summary>
     /// A role (<c>role</c>), and, unless <c>text</c> is NULL, the exact name.
     /// </summary>
-    RoleRop = 1000011421,
+    Role = 1000011421,
 
     /// <summary>
     /// Visible text (<c>text</c>): a text, a heading, or a control's caption.
     /// </summary>
-    TextRop = 1000011422,
+    Text = 1000011422,
 
     /// <summary>
     /// The name assistive technology reads (<c>text</c>), of anything but a text: for form fields.
     /// </summary>
-    LabelRop = 1000011423,
+    Label = 1000011423,
 
     /// <summary>
     /// The last resort: a test id the app set (<c>text</c>).
     /// </summary>
-    TestIdRop = 1000011424,
+    TestId = 1000011424,
 }
 
 /// <summary>
@@ -1736,17 +1736,17 @@ public enum A11yTextROP
     /// <summary>
     /// Its name: a button's label, a field's accessible label, a text's text.
     /// </summary>
-    NameRop = 1000011431,
+    Name = 1000011431,
 
     /// <summary>
     /// Its description: a tooltip, a field's error.
     /// </summary>
-    DescriptionRop = 1000011432,
+    Description = 1000011432,
 
     /// <summary>
     /// Its value: a field's text, a slider's number, a choice's option.
     /// </summary>
-    ValueRop = 1000011433,
+    Value = 1000011433,
 }
 
 /// <summary>
@@ -1757,17 +1757,17 @@ public enum FileDragROP
     /// <summary>
     /// They come over the node.
     /// </summary>
-    EnterRop = 1000011441,
+    Enter = 1000011441,
 
     /// <summary>
     /// They leave it without being dropped.
     /// </summary>
-    LeaveRop = 1000011442,
+    Leave = 1000011442,
 
     /// <summary>
     /// They're dropped on it, having come over it first, as a real drop.
     /// </summary>
-    DropRop = 1000011443,
+    Drop = 1000011443,
 }
 
 [Flags]
@@ -1778,56 +1778,56 @@ public enum A11yStateFlagsROP : ulong
     /// <summary>
     /// It's in what assistive technology reads: shown, not hidden. Without it, the rest is empty.
     /// </summary>
-    ShownBitRop = 0x1,
-    EnabledBitRop = 0x2,
+    Shown = 0x1,
+    Enabled = 0x2,
 
     /// <summary>
     /// It has the keyboard focus, as the platform says.
     /// </summary>
-    FocusedBitRop = 0x4,
+    Focused = 0x4,
 
     /// <summary>
     /// It checks (a checkbox, a switch, a toggle button): <c>CHECKED</c> says how.
     /// </summary>
-    CheckableBitRop = 0x8,
-    CheckedBitRop = 0x10,
+    Checkable = 0x8,
+    Checked = 0x10,
 
     /// <summary>
     /// A checkbox in the mixed state, whatever <c>CHECKED</c> says.
     /// </summary>
-    MixedBitRop = 0x20,
+    Mixed = 0x20,
 
     /// <summary>
     /// A row, which <c>SELECTED</c> says is selected or not.
     /// </summary>
-    SelectableBitRop = 0x40,
-    SelectedBitRop = 0x80,
+    Selectable = 0x40,
+    Selected = 0x80,
 
     /// <summary>
     /// A tree's item that opens, which <c>EXPANDED</c> says is open or not.
     /// </summary>
-    ExpandableBitRop = 0x100,
-    ExpandedBitRop = 0x200,
+    Expandable = 0x100,
+    Expanded = 0x200,
 
     /// <summary>
     /// A text field shown but not editable.
     /// </summary>
-    ReadOnlyBitRop = 0x400,
+    ReadOnly = 0x400,
 
     /// <summary>
     /// A text field that hides its text, which isn't its value.
     /// </summary>
-    PasswordBitRop = 0x800,
+    Password = 0x800,
 
     /// <summary>
     /// A text field with an error, which is its description.
     /// </summary>
-    InvalidBitRop = 0x1000,
+    Invalid = 0x1000,
 
     /// <summary>
     /// A tree's item whose children are being read.
     /// </summary>
-    BusyBitRop = 0x2000,
+    Busy = 0x2000,
 }
 
 /// <summary>
@@ -1838,22 +1838,22 @@ public enum MenuBarPlaceROP
     /// <summary>
     /// A bar under the title bar, Windows' default.
     /// </summary>
-    BelowTitleBarRop = 1000003401,
+    BelowTitleBar = 1000003401,
 
     /// <summary>
     /// A bar in the title bar, after the title.
     /// </summary>
-    InTitleBarRop = 1000003402,
+    InTitleBar = 1000003402,
 
     /// <summary>
     /// A bar in the title bar, before the title.
     /// </summary>
-    InTitleBarStartRop = 1000003403,
+    InTitleBarStart = 1000003403,
 
     /// <summary>
     /// A button at the title bar's start that opens the menus, as Visual Studio's compact menu, leaving the title bar room for document tabs.
     /// </summary>
-    ButtonInTitleBarRop = 1000003404,
+    ButtonInTitleBar = 1000003404,
 }
 
 /// <summary>
@@ -1864,14 +1864,14 @@ public enum ToolbarPlaceROP
     /// <summary>
     /// On its own row under the title bar, after the menu bar: the default.
     /// </summary>
-    BelowTitleBarRop = 1000003411,
+    BelowTitleBar = 1000003411,
 
     /// <summary>
     /// In the title bar, between the title and the caption buttons, as File Explorer's: after the title, in the middle, or at the end.
     /// </summary>
-    InTitleBarStartRop = 1000003412,
-    InTitleBarCenterRop = 1000003413,
-    InTitleBarEndRop = 1000003414,
+    InTitleBarStart = 1000003412,
+    InTitleBarCenter = 1000003413,
+    InTitleBarEnd = 1000003414,
 }
 
 /// <summary>
@@ -1882,12 +1882,12 @@ public enum WindowPlacementROP
     /// <summary>
     /// Where Windows puts a new window, cascading them: the default.
     /// </summary>
-    SystemRop = 1000003421,
+    System = 1000003421,
 
     /// <summary>
     /// Centred on the display's work area, as AppKit opens windows.
     /// </summary>
-    CentredRop = 1000003422,
+    Centred = 1000003422,
 }
 
 /// <summary>
@@ -1898,12 +1898,12 @@ public enum FullScreenMenuBarROP
     /// <summary>
     /// Hidden with the title bar: the default.
     /// </summary>
-    HiddenRop = 1000003431,
+    Hidden = 1000003431,
 
     /// <summary>
     /// Shown over the content while the pointer is at the screen's top edge, as macOS shows its menu bar in full screen.
     /// </summary>
-    AtTopEdgeRop = 1000003432,
+    AtTopEdge = 1000003432,
 }
 
 /// <summary>

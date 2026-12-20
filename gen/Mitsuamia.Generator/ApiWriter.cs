@@ -328,10 +328,7 @@ internal sealed partial class ApiWriter(Registry registry)
             }
             foreach (var v in e.Values)
             {
-                var bare = v.Name[prefix.Length..];
-                if (e.Bitmask && bare.EndsWith("_BIT", StringComparison.Ordinal))
-                    bare = bare[..^4];
-                var name = Names.Pascal(bare);
+                var name = ValueName(e, v.Name, prefix);
                 if (char.IsDigit(name[0]))
                     name = "D" + name;
                 w.Doc(v.Comment);
@@ -342,14 +339,33 @@ internal sealed partial class ApiWriter(Registry registry)
         return w.ToString();
     }
 
+    /// <summary>An enum value's name without its enum's prefix, and, for an
+    /// extension's, without its vendor tag (<c>MIMI_A11Y_STATE_SHOWN_BIT_ROP</c> is
+    /// <c>Shown</c>): the enum's own name carries the tag.</summary>
+    private string ValueName(EnumType e, string value, string prefix)
+    {
+        var bare = value[prefix.Length..];
+        // An extension's enum ends with its vendor tag (A11yStateFlagBitsROP), as
+        // its values do (_ROP).
+        foreach (var tag in registry.Extensions.Select(x => x.Name.Split('_')[1]).Distinct())
+            if (
+                e.Name.EndsWith(tag, StringComparison.Ordinal)
+                && bare.EndsWith("_" + tag, StringComparison.Ordinal)
+            )
+            {
+                bare = bare[..^(tag.Length + 1)];
+                break;
+            }
+        if (e.Bitmask && bare.EndsWith("_BIT", StringComparison.Ordinal))
+            bare = bare[..^4];
+        return Names.Pascal(bare);
+    }
+
     /// <summary>The C# name an enum value has in <see cref="Enums"/>.</summary>
     private string EnumValue(string enumName, string value)
     {
         var e = registry.Enums[enumName];
-        var bare = value[Names.Prefix(e).Length..];
-        if (e.Bitmask && bare.EndsWith("_BIT", StringComparison.Ordinal))
-            bare = bare[..^4];
-        var name = Names.Pascal(bare);
+        var name = ValueName(e, value, Names.Prefix(e));
         return char.IsDigit(name[0]) ? "D" + name : name;
     }
 

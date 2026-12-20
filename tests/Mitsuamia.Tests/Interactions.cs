@@ -1,0 +1,268 @@
+// The app driven as its user drives it, through the platform's accessibility and
+// input (MIMI_ROP_testing, through Mitsuamia.Testing's Driver): what a click, a
+// key or a choice sends, and what the layer makes of it. Each action's events
+// come during its call.
+
+using System.ComponentModel;
+using Mitsuamia;
+using Mitsuamia.Testing;
+
+static class Interactions
+{
+    public static IEnumerable<(string, Func<Task>)> All(Window window)
+    {
+        yield return ("a click runs a button's handler and its command", () =>
+        {
+            var clicks = 0;
+            var ran = 0;
+            var button = new Button("Save") { Command = new RelayCommand(() => ran++) };
+            button.Clicked += () => clicks++;
+            window.Content = button;
+            window.ByRole(A11yRole.Button, "Save").One().Activate();
+            Expect.Equal(1, clicks);
+            Expect.Equal(1, ran);
+            return Task.CompletedTask;
+        });
+
+        yield return ("a command that can't execute disables its button for the user", () =>
+        {
+            var command = new Command { Can = false };
+            window.Content = new Button("Save") { Command = command };
+            var state = window.ByRole(A11yRole.Button, "Save").One().AccessibleState();
+            Expect.False(state.IsEnabled, "it reads as disabled");
+            command.Can = true;
+            Expect.True(
+                window.ByRole(A11yRole.Button, "Save").One().AccessibleState().IsEnabled,
+                "and enabled again"
+            );
+            return Task.CompletedTask;
+        });
+
+        yield return ("text the user enters reaches the field and its binding", () =>
+        {
+            var vm = new ViewModel { Name = "" };
+            var field = new TextInput { AccessibleName = "Name" };
+            field.Bind(TextInput.TextProperty, vm, () => vm.Name, v => vm.Name = v);
+            var typed = new List<string>();
+            field.TextChanged += typed.Add;
+            window.Content = field;
+            var node = window.ByLabel("Name").One();
+            node.Enter("Ada");
+            Expect.Equal("Ada", field.Text);
+            Expect.Equal("Ada", vm.Name);
+            Expect.Equal("Ada", typed[^1]);
+            node.Type(" L");
+            Expect.Equal("Ada L", vm.Name);
+            return Task.CompletedTask;
+        });
+
+        yield return ("a checkbox the user ticks says so, and its binding follows", () =>
+        {
+            var box = new CheckBox("Remember me");
+            var toggled = new List<bool>();
+            box.Toggled += toggled.Add;
+            var said = new List<string?>();
+            box.PropertyChanged += (_, e) => said.Add(e.PropertyName);
+            window.Content = box;
+            var node = window.ByRole(A11yRole.Checkbox, "Remember me").One();
+            node.Activate();
+            Expect.True(box.IsChecked, "checked");
+            Expect.True(node.AccessibleState().IsChecked, "and read so");
+            Expect.Equal([true], toggled.ToArray());
+            Expect.True(said.Contains(nameof(box.IsChecked)), "IsChecked said it changed");
+            node.Activate();
+            Expect.False(box.IsChecked, "unchecked again");
+            return Task.CompletedTask;
+        });
+
+        yield return ("an option the user chooses is the select's", () =>
+        {
+            var select = new Select
+            {
+                AccessibleName = "Colour",
+                Options = ["Red", "Green", "Blue"],
+            };
+            var chosen = new List<int>();
+            select.SelectionChanged += chosen.Add;
+            window.Content = select;
+            window.ByLabel("Colour").One().Enter("Blue");
+            Expect.Equal(2, select.SelectedIndex);
+            Expect.Equal([2], chosen.ToArray());
+            return Task.CompletedTask;
+        });
+
+        yield return ("a slider and a number input step as the user steps them", () =>
+        {
+            var slider = new Slider { AccessibleName = "Volume" };
+            slider.SetRange(0, 10, 1);
+            slider.Value = 5;
+            var number = new NumberInput { AccessibleName = "Copies" };
+            number.SetRange(1, 3, 1);
+            number.Value = 3;
+            var values = new List<double>();
+            slider.NumberChanged += values.Add;
+            window.Content = new Column(slider, number);
+            window.ByLabel("Volume").One().StepUp();
+            Expect.Equal(6.0, slider.Value);
+            Expect.Equal([6.0], values.ToArray());
+            // Past its range it stops: it doesn't wrap unless told.
+            number.WrapsAround = false;
+            window.ByLabel("Copies").One().StepUp();
+            Expect.Equal(3.0, number.Value);
+            return Task.CompletedTask;
+        });
+
+        yield return ("a row the user selects is the list's selection", async () =>
+        {
+            var list = new ListView<string>(s => new TextBlock(s))
+            {
+                Items = ["first", "second", "third"],
+                Height = 150,
+            };
+            var selections = new List<string>();
+            list.SelectionChanged += s => selections.Add(string.Join(",", s));
+            window.Content = list;
+            // Rows are built as the platform shows them.
+            await Shown(window, A11yRole.ListItem, "second");
+            window.ByRole(A11yRole.ListItem, "second").One().SelectRow();
+            Expect.Equal("second", list.SelectedItem);
+            Expect.Equal(["second"], selections.ToArray());
+        });
+
+        yield return ("a tree's row the user opens shows its children", async () =>
+        {
+            var tree = new TreeView<string>(
+                s => new TextBlock(s),
+                s => s == "src" ? ["main.cs", "util.cs"] : null
+            )
+            {
+                Roots = ["src", "README"],
+                Height = 150,
+            };
+            var opened = new List<(string, bool)>();
+            tree.ExpandedChanged += (item, open) => opened.Add((item, open));
+            window.Content = tree;
+            await Shown(window, A11yRole.TreeItem, "src");
+            window.ByRole(A11yRole.TreeItem, "src").One().ExpandRow();
+            Expect.Equal([("src", true)], opened.ToArray());
+            Expect.Equal(["src"], tree.ExpandedItems.ToArray());
+            await Shown(window, A11yRole.TreeItem, "main.cs");
+            window.ByRole(A11yRole.TreeItem, "src").One().CollapseRow();
+            Expect.Equal(0, tree.ExpandedItems.Count);
+        });
+
+        yield return ("a column header the user presses asks the app to sort", () =>
+        {
+            var table = new TableView<string>(
+                new TableColumn<string>("Name", s => new TextBlock(s))
+                {
+                    Flags = TableColumnFlags.Sortable,
+                }
+            )
+            {
+                Items = ["b", "a"],
+                Height = 120,
+            };
+            var sorts = new List<(int, SortOrder)>();
+            table.SortChanged += (column, order) => sorts.Add((column, order));
+            window.Content = table;
+            table.PressHeader(0);
+            Expect.Equal(1, sorts.Count);
+            Expect.Equal(0, sorts[0].Item1);
+            return Task.CompletedTask;
+        });
+
+        yield return ("menu items the user chooses run their actions", () =>
+        {
+            var chosen = new List<string>();
+            var button = new MenuButton
+            {
+                Label = "More",
+                Menu =
+                [
+                    new MenuItem("Rename", () => chosen.Add("rename")),
+                    new Submenu("Share", [new MenuItem("By link", () => chosen.Add("link"))]),
+                ],
+            };
+            var label = new TextBlock("A file")
+            {
+                ContextMenu = [new MenuItem("Delete", () => chosen.Add("delete"))],
+            };
+            window.Content = new Column(button, label);
+            button.ChooseMenuItem("Rename");
+            button.ChooseMenuItem("By link");
+            label.ChooseContextMenuItem("Delete");
+            Expect.Equal("rename,link,delete", string.Join(",", chosen));
+            return Task.CompletedTask;
+        });
+
+        yield return ("a menu built as it opens is chosen from as built", () =>
+        {
+            var recent = new List<string> { "a.txt" };
+            var opened = "";
+            var button = new MenuButton
+            {
+                Label = "Recent",
+                MenuBuilder = () =>
+                    [.. recent.Select(file => (MenuEntry)new MenuItem(file, () => opened = file))],
+            };
+            window.Content = button;
+            // What it holds when the user opens it, not when it was set.
+            recent.Insert(0, "b.txt");
+            button.ChooseMenuItem("a.txt");
+            Expect.Equal("a.txt", opened);
+            return Task.CompletedTask;
+        });
+
+        yield return ("a key the user presses reaches the node's keys", () =>
+        {
+            var pressed = new List<string>();
+            var field = new TextInput { AccessibleName = "Search", Keys = ["Escape", "Primary+K"] };
+            field.KeyPressed += key => pressed.Add(key.ToString());
+            window.Content = new Column(new Button("Other"), field);
+            var node = window.ByLabel("Search").One();
+            node.FocusAsUser();
+            node.PressKey("Escape");
+            Expect.Equal(["Escape"], pressed.ToArray());
+            return Task.CompletedTask;
+        });
+
+        yield return ("a window the user closes can be kept open", async () =>
+        {
+            var other = new Window("Unsaved", new(200, 100));
+            var asked = 0;
+            other.Closing += e =>
+            {
+                asked++;
+                e.Cancel = true;
+            };
+            other.RequestClose();
+            for (var i = 0; i < 100 && asked == 0; i++)
+                await Task.Delay(10);
+            Expect.Equal(1, asked);
+            Expect.False(other.IsDestroyed, "kept open");
+            other.Close();
+        });
+    }
+
+    /// <summary>Waits for a node the platform builds as it shows it (a row).</summary>
+    static async Task Shown(Window window, A11yRole role, string name)
+    {
+        for (var i = 0; i < 200 && window.ByRole(role, name).Count == 0; i++)
+            await Task.Delay(10);
+    }
+
+    /// <summary>A command whose Execute runs an action: as an MVVM toolkit's.</summary>
+    sealed class RelayCommand(Action run) : System.Windows.Input.ICommand
+    {
+        public event EventHandler? CanExecuteChanged
+        {
+            add { }
+            remove { }
+        }
+
+        public bool CanExecute(object? parameter) => true;
+
+        public void Execute(object? parameter) => run();
+    }
+}
