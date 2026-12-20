@@ -71,3 +71,10 @@ LANG=C.UTF-8 LC_ALL= LANGUAGE= \
     GDK_BACKEND=broadway BROADWAY_DISPLAY="$display" SHOWCASE_FOLDER="$root" \
     dotnet samples/Showcase.Tests/bin/Debug/net10.0/Showcase.Tests.dll 2>"$work/log" ||
     { grep -v -e Gtk-WARNING -e Gdk-WARNING "$work/log" >&2; exit 1; }
+# The menu bar's shortcuts, on the platform's menus: the scripted ones take no
+# keys.
+echo "showcase: shortcuts on the platform's menus"
+LANG=C.UTF-8 LC_ALL= LANGUAGE= SHOWCASE_MENUS=platform \
+    GDK_BACKEND=broadway BROADWAY_DISPLAY="$display" SHOWCASE_FOLDER="$root" \
+    dotnet samples/Showcase.Tests/bin/Debug/net10.0/Showcase.Tests.dll 2>"$work/log" ||
+    { grep -v -e Gtk-WARNING -e Gdk-WARNING "$work/log" >&2; exit 1; }

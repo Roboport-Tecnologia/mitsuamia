@@ -138,13 +138,37 @@ internal static partial class Flows
             p.Label("Subject").Enter("Crash");
             send.Activate();
             p.Says("Sent “Crash”");
-            // Build log: Start adds a line a quarter second, Stop stops it, Clear
-            // empties it. "Save…" opens the platform's save dialog: left out.
+            // Build log: Start adds a line a quarter second, Stop stops it.
             p.Button("Start").Activate();
             await p.Shows("2 lines");
             p.Button("Stop").Activate();
-            p.Button("Clear").Activate();
-            p.Says("0 lines");
+            // Save… asks where, as the platform's save dialog does: a cancel saves
+            // nothing, a path in the flow's own folder gets the log.
+            var folder = Directory.CreateTempSubdirectory("showcase log ").FullName;
+            try
+            {
+                p.Button("Save…").Activate();
+                var cancelled = await Driver.NextRequestAsync(ScriptedRequestKindROP.SaveFile);
+                Expect.Equal("build.log", cancelled.DefaultName);
+                Expect.Equal("Log files", cancelled.Filters[0].Name);
+                cancelled.Save(null);
+                var log = Path.Combine(folder, "build.log");
+                p.Button("Save…").Activate();
+                (await Driver.NextRequestAsync(ScriptedRequestKindROP.SaveFile)).Save(log);
+                await Page.Until(() => File.Exists(log), "the log to be written");
+                // Clear empties it; the caption keeps where it was saved.
+                await Page.Until(
+                    () => p.Button("Clear").AccessibleState().IsEnabled,
+                    "Clear to be enabled"
+                );
+                p.Button("Clear").Activate();
+                await p.Shows($"0 lines. Saved to {log}");
+                Expect.True(File.ReadAllText(log).Length > 0, "the log holds its lines");
+            }
+            finally
+            {
+                Directory.Delete(folder, recursive: true);
+            }
             // Try it: the caption counts what the area holds.
             p.Label("Playground").Enter("one two\nthree");
             p.Says("2 lines, 3 words, 13 characters");
@@ -153,6 +177,7 @@ internal static partial class Flows
                 p.Role(A11yRole.Switch, "Read-only").AccessibleState().IsChecked,
                 "Read-only is on"
             );
+            Expect.Equal(0, Driver.WaitingRequests);
         }),
         // The page's texts are the app's language's: the session's is English.
         new("Languages", "Language", async p =>
@@ -165,11 +190,17 @@ internal static partial class Flows
             // Plurals by German's rules.
             p.Says("1 Datei");
             p.Says("11 Dateien");
-            // Back to the user's languages, as the page found it. Its Save
-            // opens an alert, which the Driver can't dismiss: left out.
+            // Save says so in an alert, in the app's language.
+            p.Button("Speichern").Activate();
+            var alert = await Driver.NextRequestAsync(ScriptedRequestKindROP.Alert);
+            // Fluent isolates the number in its text, as it does every placeable.
+            Expect.Equal("\u20683\u2069 Dateien gespeichert.", alert.Title);
+            alert.Choose(0);
+            // Back to the user's languages, as the page found it.
             language.Enter("System");
             await p.Shows("Language");
             p.Says("Remember me");
+            Expect.Equal(0, Driver.WaitingRequests);
         }),
     ];
 }

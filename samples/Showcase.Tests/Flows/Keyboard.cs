@@ -47,31 +47,33 @@ internal static partial class Flows
             folders.FocusAsUser();
             folders.PressKey("Enter");
             await p.Shows("Home › Documents");
-            // The Go menu's shortcuts.
-            folders.PressKey("Alt+Left");
+            // The Go and File menus, chosen as a click does: the scripted menus
+            // take no keys, so their shortcuts' flow runs on the platform's menus
+            // (ShortcutFlows).
+            Driver.ChooseMenuBarItem("Back");
             await p.Shows("Home");
-            folders.PressKey("Alt+Right");
+            Driver.ChooseMenuBarItem("Forward");
             await p.Shows("Home › Documents");
-            folders.PressKey("Alt+Up");
+            Driver.ChooseMenuBarItem("Enclosing Folder");
             await p.Shows("Music");
-            // Going up cleared Forward: its item is disabled, and nothing takes
-            // the key.
+            // Going up cleared Forward: its item is disabled, and can't be chosen.
+            Expect.False(Driver.MenuBarItem("Forward").IsEnabled, "Forward is enabled");
             try
             {
-                folders.PressKey("Alt+Right");
-                throw new ExpectationException("Forward took its key after going up");
+                Driver.ChooseMenuBarItem("Forward");
+                throw new ExpectationException("Forward was chosen while disabled");
             }
-            catch (MitsuamiException e) when (e.Result == Result.ErrorFeatureUnsupported) { }
-            // The File menu's: Rename and Move to Trash take the selection.
+            catch (MitsuamiException e) when (e.Result == Result.ErrorCallOrderInvalid) { }
+            // Rename and Move to Trash take the selection.
+            Expect.False(Driver.MenuBarItem("Rename…").IsEnabled, "Rename… with nothing selected");
             p.Role(A11yRole.ListItem, "Music").SelectRow();
-            folders.FocusAsUser();
-            folders.PressKey("F2");
-            p.Says("Rename Music.");
-            folders.PressKey("Delete");
-            p.Says("Moved to the Trash.");
+            Driver.ChooseMenuBarItem("Rename…");
+            await p.Shows("Rename Music.");
+            Driver.ChooseMenuBarItem("Move to Trash");
+            await p.Shows("Moved to the Trash.");
             await Page.Until(() => !p.Has("Music"), "Music to go");
         }),
-        new("Focus", "Quarterly report.pdf", p =>
+        new("Focus", "Quarterly report.pdf", async p =>
         {
             // Save with a field empty focuses it, as a failed Save does.
             var name = p.Label("Name");
@@ -102,9 +104,16 @@ internal static partial class Flows
             p.Button("Select All").Activate();
             file.Type("x");
             Expect.Equal("x", file.AccessibleValueRead());
-            // Left out, Rename…'s dialog: the Driver finds nodes in a window it's
-            // given, and nothing gives the test the window the page opens.
-            return Task.CompletedTask;
+            // Rename… opens a dialog, its field focused with the name selected.
+            p.Button("Rename…").Activate();
+            var dialog = await OpenedWindow("Rename");
+            var draft = dialog.ByLabel("New name").One();
+            Expect.True(draft.AccessibleState().IsFocused, "the name is focused as it opens");
+            draft.Type("Annual report");
+            Expect.Equal("Annual report.pdf", draft.AccessibleValueRead());
+            dialog.ByRole(A11yRole.Button, "Rename").One().Activate();
+            await Closed(dialog);
+            p.Says("Annual report.pdf");
         }),
     ];
 }

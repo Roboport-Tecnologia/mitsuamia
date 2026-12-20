@@ -92,4 +92,30 @@ internal static class Expect
         if (!EqualityComparer<T>.Default.Equals(expected, actual))
             throw new ExpectationException($"{what}: expected {expected}, got {actual}");
     }
+
+    public static void Equal<T>(
+        IReadOnlyList<T> expected,
+        IReadOnlyList<T> actual,
+        [CallerArgumentExpression(nameof(actual))] string? what = null
+    )
+    {
+        if (!expected.SequenceEqual(actual))
+            throw new ExpectationException(
+                $"{what}: expected [{string.Join(", ", expected)}], got [{string.Join(", ", actual)}]"
+            );
+    }
+
+    public static T Throws<T>(Action action)
+        where T : Exception
+    {
+        try
+        {
+            action();
+        }
+        catch (T e)
+        {
+            return e;
+        }
+        throw new ExpectationException($"expected {typeof(T).Name}");
+    }
 }
