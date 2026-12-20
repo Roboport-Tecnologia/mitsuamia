@@ -136,6 +136,21 @@ public abstract unsafe partial class Node : INotifyPropertyChanged
         Check(Mimi.mimiInsertChild(Handle, child.Handle, (uint)index));
     }
 
+    private protected void SetChildrenCore(ReadOnlySpan<Node> children)
+    {
+        var host = ChildHost;
+        if (host != this)
+        {
+            host.SetChildrenCore(children);
+            return;
+        }
+        var handles = new MimiNode[children.Length];
+        for (var i = 0; i < handles.Length; i++)
+            handles[i] = children[i].Handle;
+        fixed (MimiNode* h = handles)
+            Check(Mimi.mimiSetChildren(Handle, (uint)handles.Length, h));
+    }
+
     private protected void ClearChildren()
     {
         // From the last: the library takes each out without moving the others.

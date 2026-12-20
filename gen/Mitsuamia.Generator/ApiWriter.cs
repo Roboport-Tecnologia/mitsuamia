@@ -840,6 +840,14 @@ internal sealed partial class ApiWriter(Registry registry)
     /// </summary>
     private static readonly Dictionary<string, string[]> FeatureMembers = new()
     {
+        ["mimiSetChildren"] =
+        [
+            "/// <summary>Makes these its children, in order, in one call: each from wherever",
+            "/// it was, and those it had and doesn't get again kept alive in no tree, to",
+            "/// be added somewhere or destroyed. A view's rows reordered, its items",
+            "/// filtered.</summary>",
+            "public void SetChildren(params ReadOnlySpan<Node> children) => SetChildrenCore(children);",
+        ],
         ["mimiAppendChildren"] =
         [
             "/// <summary>Adds a node last in this one, from wherever it was.</summary>",

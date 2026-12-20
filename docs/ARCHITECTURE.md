@@ -158,7 +158,9 @@ Application.Run("com.example.Counter", "Counter", () =>
   NODE_DESTROYED reaches this layer.
 - **The tree owns nodes.** A node lives, its handlers too, until it's
   destroyed: by `Destroy()`, with its parent, or with the app.
-  `Detach()` takes it out of its parent alive, to be added elsewhere.
+  `Detach()` takes it out of its parent alive, to be added elsewhere;
+  `SetChildren(...)` sets a parent's whole list in one call, those left
+  out kept alive as `Detach()` keeps them.
   A `Fragment` holds nodes laid out as its parent's own, to add, move or
   take away a group at once. Nodes are
   found by handle in a table that holds them until `NODE_DESTROYED`: the C

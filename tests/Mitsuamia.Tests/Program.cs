@@ -116,6 +116,22 @@ static partial class Tests
             return Task.CompletedTask;
         });
 
+        yield return ("a container's children are set in one call", () =>
+        {
+            var (a, b, c) = (new TextBlock("a"), new TextBlock("b"), new TextBlock("c"));
+            var column = new Column(a, b, c);
+            window.Content = column;
+            column.SetChildren(c, a);
+            Expect.Equal<Node>(c, column.Children[0]);
+            Expect.Equal<Node>(a, column.Children[1]);
+            // Left out: in no tree, alive.
+            Expect.Equal<Node?>(null, b.Parent);
+            Expect.False(b.IsDestroyed, "b lives on");
+            column.Add(b);
+            Expect.Equal(3, column.Children.Count);
+            return Task.CompletedTask;
+        });
+
         yield return ("destroying a parent destroys its subtree", () =>
         {
             var inner = new TextBlock("inner");

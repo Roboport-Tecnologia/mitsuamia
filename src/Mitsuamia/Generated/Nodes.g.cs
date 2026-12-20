@@ -671,6 +671,13 @@ public unsafe partial class Container : Node, IEnumerable<Node>
         }
     }
 
+    // mimiSetChildren
+    /// <summary>Makes these its children, in order, in one call: each from wherever
+    /// it was, and those it had and doesn't get again kept alive in no tree, to
+    /// be added somewhere or destroyed. A view's rows reordered, its items
+    /// filtered.</summary>
+    public void SetChildren(params ReadOnlySpan<Node> children) => SetChildrenCore(children);
+
     // mimiAppendChildren
     /// <summary>Adds a node last in this one, from wherever it was.</summary>
     public void Add(Node child) => AddChild(child);
@@ -5573,6 +5580,13 @@ public unsafe partial class Group : Node, IEnumerable<Node>
         }
     }
 
+    // mimiSetChildren
+    /// <summary>Makes these its children, in order, in one call: each from wherever
+    /// it was, and those it had and doesn't get again kept alive in no tree, to
+    /// be added somewhere or destroyed. A view's rows reordered, its items
+    /// filtered.</summary>
+    public void SetChildren(params ReadOnlySpan<Node> children) => SetChildrenCore(children);
+
     // mimiAppendChildren
     /// <summary>Adds a node last in this one, from wherever it was.</summary>
     public void Add(Node child) => AddChild(child);
@@ -5763,6 +5777,13 @@ public unsafe partial class SplitView : Node, IEnumerable<Node>
                 return base.DispatchKind(e);
         }
     }
+
+    // mimiSetChildren
+    /// <summary>Makes these its children, in order, in one call: each from wherever
+    /// it was, and those it had and doesn't get again kept alive in no tree, to
+    /// be added somewhere or destroyed. A view's rows reordered, its items
+    /// filtered.</summary>
+    public void SetChildren(params ReadOnlySpan<Node> children) => SetChildrenCore(children);
 
     // mimiAppendChildren
     /// <summary>Adds a node last in this one, from wherever it was.</summary>
@@ -5965,6 +5986,13 @@ public unsafe partial class TabView : Node, IEnumerable<Node>
                 return base.DispatchKind(e);
         }
     }
+
+    // mimiSetChildren
+    /// <summary>Makes these its children, in order, in one call: each from wherever
+    /// it was, and those it had and doesn't get again kept alive in no tree, to
+    /// be added somewhere or destroyed. A view's rows reordered, its items
+    /// filtered.</summary>
+    public void SetChildren(params ReadOnlySpan<Node> children) => SetChildrenCore(children);
 
     // mimiAppendChildren
     /// <summary>Adds a node last in this one, from wherever it was.</summary>
@@ -6381,6 +6409,13 @@ public unsafe partial class Popover : Node, IEnumerable<Node>
         }
     }
 
+    // mimiSetChildren
+    /// <summary>Makes these its children, in order, in one call: each from wherever
+    /// it was, and those it had and doesn't get again kept alive in no tree, to
+    /// be added somewhere or destroyed. A view's rows reordered, its items
+    /// filtered.</summary>
+    public void SetChildren(params ReadOnlySpan<Node> children) => SetChildrenCore(children);
+
     // mimiAppendChildren
     /// <summary>Adds a node last in this one, from wherever it was.</summary>
     public void Add(Node child) => AddChild(child);
@@ -6453,6 +6488,13 @@ public unsafe partial class ToolbarItem : Node, IEnumerable<Node>
                 return base.DispatchKind(e);
         }
     }
+
+    // mimiSetChildren
+    /// <summary>Makes these its children, in order, in one call: each from wherever
+    /// it was, and those it had and doesn't get again kept alive in no tree, to
+    /// be added somewhere or destroyed. A view's rows reordered, its items
+    /// filtered.</summary>
+    public void SetChildren(params ReadOnlySpan<Node> children) => SetChildrenCore(children);
 
     // mimiAppendChildren
     /// <summary>Adds a node last in this one, from wherever it was.</summary>
@@ -7449,6 +7491,13 @@ public unsafe partial class Window : Node, IEnumerable<Node>
         }
     }
 
+    // mimiSetChildren
+    /// <summary>Makes these its children, in order, in one call: each from wherever
+    /// it was, and those it had and doesn't get again kept alive in no tree, to
+    /// be added somewhere or destroyed. A view's rows reordered, its items
+    /// filtered.</summary>
+    public void SetChildren(params ReadOnlySpan<Node> children) => SetChildrenCore(children);
+
     // mimiAppendChildren
     /// <summary>Adds a node last in this one, from wherever it was.</summary>
     public void Add(Node child) => AddChild(child);
@@ -7584,6 +7633,13 @@ public unsafe partial class ScrollView : Node, IEnumerable<Node>
                 return base.DispatchKind(e);
         }
     }
+
+    // mimiSetChildren
+    /// <summary>Makes these its children, in order, in one call: each from wherever
+    /// it was, and those it had and doesn't get again kept alive in no tree, to
+    /// be added somewhere or destroyed. A view's rows reordered, its items
+    /// filtered.</summary>
+    public void SetChildren(params ReadOnlySpan<Node> children) => SetChildrenCore(children);
 
     // mimiAppendChildren
     /// <summary>Adds a node last in this one, from wherever it was.</summary>
@@ -8131,6 +8187,13 @@ public unsafe partial class Fragment : Node, IEnumerable<Node>
                 return base.DispatchKind(e);
         }
     }
+
+    // mimiSetChildren
+    /// <summary>Makes these its children, in order, in one call: each from wherever
+    /// it was, and those it had and doesn't get again kept alive in no tree, to
+    /// be added somewhere or destroyed. A view's rows reordered, its items
+    /// filtered.</summary>
+    public void SetChildren(params ReadOnlySpan<Node> children) => SetChildrenCore(children);
 
     // mimiAppendChildren
     /// <summary>Adds a node last in this one, from wherever it was.</summary>

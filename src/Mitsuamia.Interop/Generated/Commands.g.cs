@@ -923,6 +923,21 @@ public static unsafe partial class Mimi
     );
 
     /// <summary>
+    /// Gives <c>parent</c> exactly <c>children</c>, in order, each among the nodes of its sort, as <c>mimiAppendChildren</c> places them. Those it had that aren't among them are taken out and kept, in no tree, as <c>mimiDetachNode</c> keeps them, until they're put somewhere again or destroyed; a child in another tree moves. If any can't go there, or one leaving is a row's or cell's own container, nothing changes. One call for what would take a move or a detach per child, as Rust's <c>Ui::set_children</c>: a parent is emptied with no children (<c>childCount</c> 0), and its children reordered in place.
+    /// <para/>
+    /// <c>children</c> points to <c>childCount</c> nodes.
+    /// <para/>
+    /// Fails with <c>MIMI_ERROR_VALIDATION_FAILURE</c>, <c>MIMI_ERROR_HANDLE_INVALID</c>, <c>MIMI_ERROR_WRONG_THREAD</c>, <c>MIMI_ERROR_CALL_ORDER_INVALID</c>, <c>MIMI_ERROR_RUNTIME_FAILURE</c>.
+    /// </summary>
+    [LibraryImport(LibraryName, EntryPoint = "mimiSetChildren")]
+    [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]
+    public static partial MimiResult mimiSetChildren(
+        MimiNode parent,
+        uint childCount,
+        MimiNode* children
+    );
+
+    /// <summary>
     /// Puts <c>child</c> in <c>parent</c> at <c>index</c>, clamped to where nodes of its sort go (see <c>mimiAppendChildren</c>), moving it from where it was.
     /// <para/>
     /// Fails with <c>MIMI_ERROR_VALIDATION_FAILURE</c>, <c>MIMI_ERROR_HANDLE_INVALID</c>, <c>MIMI_ERROR_WRONG_THREAD</c>, <c>MIMI_ERROR_CALL_ORDER_INVALID</c>, <c>MIMI_ERROR_RUNTIME_FAILURE</c>.
