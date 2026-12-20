@@ -13,7 +13,7 @@ public abstract unsafe partial class Node
     /// its other properties are set and again whenever they change, so what it sets
     /// wins: keep it idempotent. The object is borrowed for the call: an
     /// <c>NSView*</c> (AppKit), a <c>GtkWidget*</c> (GTK), a <c>QObject*</c> (Qt) or an
-    /// <c>IInspectable*</c> (WinUI). Null takes it away. False when the library runs on
+    /// <c>IInspectable*</c> (WinUI) or an <c>HWND</c> (Win32). Null takes it away. False when the library runs on
     /// another toolkit (<see cref="Application.Toolkit"/>), or the app didn't enable its
     /// <c>MIMI_ROP_*_native</c> extension (<c>ApplicationOptions.Extensions</c>):
     /// nothing is set then.
@@ -31,7 +31,7 @@ public abstract unsafe partial class Node
             Toolkit.Gtk => Mimi.mimiSetGtkTweakROP(Handle, callback, user),
             Toolkit.Qt => Mimi.mimiSetQtTweakROP(Handle, callback, user),
             Toolkit.WinUI => Mimi.mimiSetWinUiTweakROP(Handle, callback, user),
-            // No native extension (Win32's): nothing to tweak through.
+            Toolkit.Win32 => Mimi.mimiSetWin32TweakROP(Handle, callback, user),
             _ => MimiResult.MIMI_ERROR_FUNCTION_UNSUPPORTED,
         };
         // Not this library's, or (one built for two toolkits) not the one running.

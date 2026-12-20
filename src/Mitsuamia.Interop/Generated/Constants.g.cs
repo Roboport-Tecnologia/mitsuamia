@@ -1249,6 +1249,11 @@ public static partial class Mimi
     /// <summary>MIMI_ROP_wayland_surface's name, NUL-terminated UTF-8.</summary>
     public static ReadOnlySpan<byte> MIMI_ROP_WAYLAND_SURFACE_EXTENSION_NAME =>
         "MIMI_ROP_wayland_surface"u8;
+    public const uint MIMI_ROP_win32_native_SPEC_VERSION = 1;
+
+    /// <summary>MIMI_ROP_win32_native's name, NUL-terminated UTF-8.</summary>
+    public static ReadOnlySpan<byte> MIMI_ROP_WIN32_NATIVE_EXTENSION_NAME =>
+        "MIMI_ROP_win32_native"u8;
     public const uint MIMI_ROP_win32_surface_SPEC_VERSION = 1;
 
     /// <summary>MIMI_ROP_win32_surface's name, NUL-terminated UTF-8.</summary>

@@ -457,7 +457,7 @@ public static unsafe partial class Mimi
     public static partial ulong mimiGetApiVersion();
 
     /// <summary>
-    /// The toolkit the app runs on: the one this library was built for, or of the two it was built with, the one chosen as the app starts. Any thread may ask, with or without an instance. Each platform's extension (<c>MIMI_ROP_appkit_native</c>, <c>…_winui_native</c>, <c>…_gtk_native</c>, <c>…_qt_native</c>) is its toolkit's, and refuses its calls on another.
+    /// The toolkit the app runs on: the one this library was built for, or of the two it was built with, the one chosen as the app starts. Any thread may ask, with or without an instance. Each platform's extension (<c>MIMI_ROP_appkit_native</c>, <c>…_winui_native</c>, <c>…_win32_native</c>, <c>…_gtk_native</c>, <c>…_qt_native</c>) is its toolkit's, and refuses its calls on another.
     /// <para/>
     /// Any thread may call it.
     /// </summary>

@@ -1038,10 +1038,10 @@ static partial class Tests
         {
             // The tests run on GTK (Broadway).
             Expect.Equal(Toolkit.Gtk, Application.Toolkit);
-            // Another toolkit's tweak, or Win32's, which has none, is set nowhere.
+            // Another toolkit's tweak is set nowhere: its extension isn't this library's.
             var label = new TextBlock("tweaked");
             window.Content = label;
-            Expect.False(label.SetNativeTweak(Toolkit.Win32, _ => { }), "no Win32 tweak");
+            Expect.False(label.SetNativeTweak(Toolkit.Win32, _ => { }), "no Win32 here");
             Expect.False(label.SetNativeTweak(Toolkit.AppKit, _ => { }), "no AppKit here");
             return Task.CompletedTask;
         });

@@ -63,7 +63,7 @@ public enum MimiToolkit
     MIMI_TOOLKIT_QT = 4,
 
     /// <summary>
-    /// The classic Win32 controls, on Windows: a build with mitsuami's <c>win32</c> feature, or <c>win32-fallback</c> where the Windows App Runtime can't join the process. Win32 has no native extension of its own yet.
+    /// The classic Win32 controls, on Windows: a build with mitsuami's <c>win32</c> feature, or <c>win32-fallback</c> where the Windows App Runtime can't join the process. Its native extension is <c>MIMI_ROP_win32_native</c>.
     /// </summary>
     MIMI_TOOLKIT_WIN32 = 5,
 }

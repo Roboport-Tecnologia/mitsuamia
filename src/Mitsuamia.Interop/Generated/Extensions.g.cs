@@ -778,6 +778,30 @@ public static unsafe partial class Mimi
     }
 
     private static delegate* unmanaged[Cdecl]<
+        MimiNode,
+        delegate* unmanaged[Cdecl]<MimiNode, void*, void*, void>,
+        void*,
+        MimiResult> _mimiSetWin32TweakROP;
+
+    /// <summary>
+    /// Runs <c>pfnTweak</c> on a node's window after its other properties are set, and again whenever they change, so what it sets wins: keep it idempotent. A later call replaces it; NULL takes it away. Not for drawn widgets and native views, which have none of mitsuami's widgets.
+    /// <para/>
+    /// Fails with <c>MIMI_ERROR_VALIDATION_FAILURE</c>, <c>MIMI_ERROR_HANDLE_INVALID</c>, <c>MIMI_ERROR_WRONG_THREAD</c>, <c>MIMI_ERROR_CALL_ORDER_INVALID</c>, <c>MIMI_ERROR_RUNTIME_FAILURE</c>, <c>MIMI_ERROR_FUNCTION_UNSUPPORTED</c>.
+    /// </summary>
+    /// <remarks>From <c>MIMI_ROP_win32_native</c>: <c>MIMI_ERROR_FUNCTION_UNSUPPORTED</c> until <see cref="LoadInstanceFunctions"/> finds it.</remarks>
+    public static MimiResult mimiSetWin32TweakROP(
+        MimiNode node,
+        delegate* unmanaged[Cdecl]<MimiNode, void*, void*, void> pfnTweak,
+        void* userData
+    )
+    {
+        var function = _mimiSetWin32TweakROP;
+        return function is null
+            ? MimiResult.MIMI_ERROR_FUNCTION_UNSUPPORTED
+            : function(node, pfnTweak, userData);
+    }
+
+    private static delegate* unmanaged[Cdecl]<
         MimiSurface,
         MimiWin32SurfaceROP*,
         MimiResult> _mimiGetWin32SurfaceROP;
@@ -1297,6 +1321,16 @@ public static unsafe partial class Mimi
                     ? (delegate* unmanaged[Cdecl]<
                         MimiSurface,
                         MimiWaylandSurfaceROP*,
+                        MimiResult>)function
+                    : null;
+        fixed (byte* name = "mimiSetWin32TweakROP"u8)
+            _mimiSetWin32TweakROP =
+                !instance.IsNull
+                && mimiGetInstanceProcAddr(instance, name, &function) == MimiResult.MIMI_SUCCESS
+                    ? (delegate* unmanaged[Cdecl]<
+                        MimiNode,
+                        delegate* unmanaged[Cdecl]<MimiNode, void*, void*, void>,
+                        void*,
                         MimiResult>)function
                     : null;
         fixed (byte* name = "mimiGetWin32SurfaceROP"u8)
