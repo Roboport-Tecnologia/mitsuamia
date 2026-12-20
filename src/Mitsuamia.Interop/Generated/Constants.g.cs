@@ -58,6 +58,7 @@ public static partial class Mimi
     public const MimiToolkit MIMI_TOOLKIT_WINUI = MimiToolkit.MIMI_TOOLKIT_WINUI;
     public const MimiToolkit MIMI_TOOLKIT_GTK = MimiToolkit.MIMI_TOOLKIT_GTK;
     public const MimiToolkit MIMI_TOOLKIT_QT = MimiToolkit.MIMI_TOOLKIT_QT;
+    public const MimiToolkit MIMI_TOOLKIT_WIN32 = MimiToolkit.MIMI_TOOLKIT_WIN32;
     public const MimiTranslationArgType MIMI_TRANSLATION_ARG_TYPE_STRING =
         MimiTranslationArgType.MIMI_TRANSLATION_ARG_TYPE_STRING;
     public const MimiTranslationArgType MIMI_TRANSLATION_ARG_TYPE_NUMBER =

@@ -31,9 +31,15 @@ public abstract unsafe partial class Node
             Toolkit.Gtk => Mimi.mimiSetGtkTweakROP(Handle, callback, user),
             Toolkit.Qt => Mimi.mimiSetQtTweakROP(Handle, callback, user),
             Toolkit.WinUI => Mimi.mimiSetWinUiTweakROP(Handle, callback, user),
-            _ => throw new ArgumentOutOfRangeException(nameof(toolkit)),
+            // No native extension (Win32's): nothing to tweak through.
+            _ => MimiResult.MIMI_ERROR_FUNCTION_UNSUPPORTED,
         };
-        if (result == MimiResult.MIMI_ERROR_FUNCTION_UNSUPPORTED)
+        // Not this library's, or (one built for two toolkits) not the one running.
+        if (
+            result
+            is MimiResult.MIMI_ERROR_FUNCTION_UNSUPPORTED
+                or MimiResult.MIMI_ERROR_FEATURE_UNSUPPORTED
+        )
         {
             if (handle.IsAllocated)
                 handle.Free();

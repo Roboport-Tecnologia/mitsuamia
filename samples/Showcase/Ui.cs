@@ -72,7 +72,8 @@ internal static unsafe class Ui
         {
             Toolkit.AppKit => macos,
             Toolkit.Qt => kde,
-            Toolkit.WinUI => windows,
+            // Win32's controls take Segoe glyphs as WinUI's do.
+            Toolkit.WinUI or Toolkit.Win32 => windows,
             _ => gtk,
         };
 

@@ -38,7 +38,7 @@ public enum PathVerb
 }
 
 /// <summary>
-/// The toolkit a library shows its UI with, fixed as it was built: what an app picks the platform's own strings by, such as icons' names (an SF Symbol, a symbolic theme icon, a Breeze icon, a Segoe Fluent Icons glyph). Rust apps choose at compile time (<c>platform!</c>'s <c>macos</c>, <c>windows</c>, <c>gtk</c> and <c>kde</c> arms).
+/// The toolkit a library shows its UI with: what an app picks the platform's own strings by, such as icons' names (an SF Symbol, a symbolic theme icon, a Breeze icon, a Segoe Fluent Icons glyph). Fixed as the library was built, or, for a library built with both of a platform's toolkits (mitsuami's <c>gtk-kde</c>, <c>win32-fallback</c>), chosen as the app starts, as Rust's <c>toolkit()</c> says and <c>platform!</c>'s toolkit arms follow.
 /// </summary>
 public enum Toolkit
 {
@@ -58,9 +58,14 @@ public enum Toolkit
     Gtk = 3,
 
     /// <summary>
-    /// Qt Quick and Kirigami, on Linux: a build with mitsuami's <c>kde</c> feature.
+    /// Qt Quick and Kirigami, on Linux: a build with mitsuami's <c>kde</c> feature, or <c>gtk-kde</c> in a KDE Plasma session.
     /// </summary>
     Qt = 4,
+
+    /// <summary>
+    /// The classic Win32 controls, on Windows: a build with mitsuami's <c>win32</c> feature, or <c>win32-fallback</c> where the Windows App Runtime can't join the process. Win32 has no native extension of its own yet.
+    /// </summary>
+    Win32 = 5,
 }
 
 /// <summary>
