@@ -129,6 +129,27 @@ static class Interactions
             Expect.Equal(["second"], selections.ToArray());
         });
 
+        yield return ("rows the user adds to the selection join it", async () =>
+        {
+            var list = new ListView<string>(s => new TextBlock(s))
+            {
+                Items = ["a", "b", "c"],
+                SelectionMode = SelectionMode.Multiple,
+                Height = 150,
+            };
+            window.Content = list;
+            await Shown(window, A11yRole.ListItem, "c");
+            window.ByRole(A11yRole.ListItem, "a").One().SelectRow();
+            window.ByRole(A11yRole.ListItem, "c").One().AddRowToSelection();
+            Expect.Equal(["a", "c"], list.SelectedItems.Order().ToArray());
+            // One at a time where that's all the list takes.
+            list.SelectionMode = SelectionMode.Single;
+            var refused = Expect.Throws<MitsuamiException>(() =>
+                window.ByRole(A11yRole.ListItem, "b").One().AddRowToSelection()
+            );
+            Expect.Equal(Result.ErrorFeatureUnsupported, refused.Result);
+        });
+
         yield return ("rows the user drags are the list's to move", async () =>
         {
             var list = new ListView<int>(
@@ -266,6 +287,192 @@ static class Interactions
             Expect.False(other.IsDestroyed, "kept open");
             other.Close();
         });
+    }
+
+    /// <summary>What the app asks of the platform (Driver.UseScriptedServices, in
+    /// Program.cs): answered as the user or the platform would.</summary>
+    public static IEnumerable<(string, Func<Task>)> Scripted(Window window)
+    {
+        yield return ("the app's windows are found, its own dialogs too", () =>
+        {
+            var about = new Window("About Tests", new(200, 100));
+            try
+            {
+                Expect.True(Driver.Windows().Contains(window), "the tests' window is listed");
+                Expect.Equal(about, Driver.WindowsTitled("About Tests").One());
+                about.Content = new Button("Close");
+                Expect.Equal(1, about.ByRole(A11yRole.Button, "Close").Count);
+            }
+            finally
+            {
+                about.Close();
+            }
+            return Task.CompletedTask;
+        });
+
+        yield return ("an alert is answered with the button the user chooses", async () =>
+        {
+            var answer = window.AlertAsync(
+                "Delete it?",
+                "It can't be undone.",
+                AlertStyle.Warning,
+                ["Cancel", new AlertButton("Delete", IsDestructive: true)]
+            );
+            var alert = await Driver.NextRequestAsync(ScriptedRequestKindROP.Alert);
+            Expect.Equal("Delete it?", alert.Title);
+            Expect.Equal("It can't be undone.", alert.Message);
+            Expect.Equal(["Cancel", "Delete"], alert.Buttons.ToArray());
+            Expect.Equal(1, alert.DestructiveButton);
+            Expect.Equal(window, alert.Window);
+            alert.Choose("Delete");
+            Expect.Equal(1, await answer);
+        });
+
+        yield return ("file dialogs are answered with paths, or cancelled", async () =>
+        {
+            var opened = Dialogs.OpenFilesAsync(
+                "Add",
+                [new FileFilter("Images", "png", "jpg")],
+                startFolder: "/tmp"
+            );
+            var open = await Driver.NextRequestAsync(ScriptedRequestKindROP.OpenFile);
+            Expect.True(open.Flags.HasFlag(ScriptedRequestFlagsROP.Multiple), "it takes several");
+            Expect.Equal("Images", open.Filters.Single().Name);
+            Expect.Equal(["png", "jpg"], open.Filters.Single().Extensions.ToArray());
+            Expect.Equal("/tmp", open.StartFolder);
+            open.Open("/tmp/a.png", "/tmp/b.png");
+            Expect.Equal(["/tmp/a.png", "/tmp/b.png"], (await opened).ToArray());
+
+            var saved = Dialogs.SaveFileAsync(name: "notes.txt");
+            var save = await Driver.NextRequestAsync(ScriptedRequestKindROP.SaveFile);
+            Expect.Equal("notes.txt", save.DefaultName);
+            save.Save(null);
+            Expect.Equal(null, await saved);
+        });
+
+        yield return ("trash and launch wait for the platform's answer, and do nothing", async () =>
+        {
+            var trashed = Launcher.MoveToTrashAsync(["/nowhere/a", "/nowhere/b"]);
+            var trash = await Driver.NextRequestAsync(ScriptedRequestKindROP.Trash);
+            Expect.Equal(["/nowhere/a", "/nowhere/b"], trash.Paths.ToArray());
+            trash.Answer();
+            await trashed;
+
+            var launched = Launcher.OpenAsync(new Uri("https://example.com/a b"));
+            var launch = await Driver.NextRequestAsync(ScriptedRequestKindROP.Launch);
+            Expect.True(
+                launch.Url?.StartsWith("https://example.com/", StringComparison.Ordinal) == true,
+                "the URL"
+            );
+            launch.Answer(RequestOutcome.Failed, "no browser");
+            // A launch that failed is an IOException, with the platform's message.
+            await Expect.ThrowsAsync<IOException>(() => launched);
+            Expect.Equal(0, Driver.WaitingRequests);
+        });
+
+        yield return ("the scripted clipboard is what the app copies and pastes", async () =>
+        {
+            Driver.ClipboardText = "from another app";
+            Expect.Equal("from another app", await Clipboard.GetTextAsync());
+            await Clipboard.SetTextAsync("copied");
+            Expect.Equal("copied", Driver.ClipboardText);
+        });
+
+        yield return ("a notification shows, and the user clicks it", async () =>
+        {
+            var clicked = new List<string>();
+            void Clicked(string id) => clicked.Add(id);
+            Application.NotificationActivated += Clicked;
+            try
+            {
+                await Notifications.ShowAsync("build", "Build done", "No errors.");
+                Expect.Equal(
+                    new ScriptedNotification("build", "Build done", "No errors."),
+                    Driver.Notifications().Single()
+                );
+                Driver.ClickNotification("build");
+                for (var i = 0; i < 100 && clicked.Count == 0; i++)
+                    await Task.Delay(10);
+                Expect.Equal(["build"], clicked.ToArray());
+                Expect.Equal(0, Driver.Notifications().Count);
+            }
+            finally
+            {
+                Application.NotificationActivated -= Clicked;
+            }
+        });
+
+        yield return ("the menu bar's items are chosen by title, and read as set", async () =>
+        {
+            var ran = 0;
+            Application.MenuBar =
+            [
+                new Submenu(
+                    "File",
+                    [
+                        new MenuItem("Open", () => ran++),
+                        new MenuItem("Close") { IsEnabled = false },
+                        new MenuItem("Autosave") { IsChecked = true },
+                    ]
+                ),
+            ];
+            try
+            {
+                Driver.ChooseMenuBarItem("Open");
+                // The app hears it a turn later, as the platform's menus send it.
+                for (var i = 0; i < 100 && ran == 0; i++)
+                    await Task.Delay(10);
+                Expect.Equal(1, ran);
+                var autosave = Driver.MenuBarItem("Autosave");
+                Expect.True(autosave.IsCheckable && autosave.IsChecked, "Autosave is checked");
+                Expect.False(Driver.MenuBarItem("Close").IsEnabled, "Close is enabled");
+                var refused = Expect.Throws<MitsuamiException>(() =>
+                    Driver.ChooseMenuBarItem("Close")
+                );
+                Expect.Equal(Result.ErrorCallOrderInvalid, refused.Result);
+                // A window's own menu bar beside the app's: their items' ids differ,
+                // so the extension, which takes only an id, finds the window's.
+                var started = 0;
+                window.MenuBar = [new Submenu("Machine", [new MenuItem("Start", () => started++)])];
+                Driver.ChooseMenuBarItem("Start");
+                for (var i = 0; i < 100 && started == 0; i++)
+                    await Task.Delay(10);
+                Expect.Equal(1, started);
+                Expect.Equal(1, ran);
+            }
+            finally
+            {
+                Application.MenuBar = [];
+                window.MenuBar = [];
+            }
+        });
+
+        yield return (
+            "the tray's icon shows, its menu is chosen from, and its host goes",
+            async () =>
+            {
+                var shown = 0;
+                Tray.Set(
+                    new TrayIcon("Tests", [new MenuItem("Show", () => shown++)]) { ToolTip = "tip" }
+                );
+                try
+                {
+                    Expect.Equal(new ScriptedTray(true, "Tests", "tip"), Driver.Tray());
+                    Driver.ChooseTrayItem("Show");
+                    for (var i = 0; i < 100 && shown == 0; i++)
+                        await Task.Delay(10);
+                    Expect.Equal(1, shown);
+                    Driver.SetTrayHost(false);
+                    Expect.False(Tray.IsShown, "the icon shows without a host");
+                    Driver.SetTrayHost(true);
+                }
+                finally
+                {
+                    Tray.Set(null);
+                }
+                Expect.False(Driver.Tray().IsShown, "the icon is gone");
+            }
+        );
     }
 
     /// <summary>Waits for a node the platform builds as it shows it (a row).</summary>

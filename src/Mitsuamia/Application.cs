@@ -448,13 +448,14 @@ public static unsafe class Application
         set
         {
             VerifyAccess();
-            var actions = Menus.Set(
+            var titles = new Dictionary<string, uint>();
+            var actions = Menus.SetBar(
                 value,
                 (count, items) =>
                     Mimi.mimiSetMenuBar(Instance, default, count, (MimiMenuItem*)items),
-                "mimiSetMenuBar"
+                titles
             );
-            Menus.SetGlobal(null, MimiMenuTarget.MIMI_MENU_TARGET_MENU_BAR, actions);
+            Menus.SetGlobal(null, MimiMenuTarget.MIMI_MENU_TARGET_MENU_BAR, actions, titles);
             _menuBar = value;
         }
     }

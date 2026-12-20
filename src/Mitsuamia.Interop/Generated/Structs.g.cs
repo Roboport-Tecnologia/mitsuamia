@@ -3346,6 +3346,150 @@ public unsafe partial struct MimiA11yStateROP
 }
 
 /// <summary>
+/// What a scripted request asks, as the app asked it. Its texts and arrays live until the request is answered or the instance ends.
+/// </summary>
+[StructLayout(LayoutKind.Sequential)]
+public unsafe partial struct MimiScriptedRequestInfoROP
+{
+    /// <summary>A MimiScriptedRequestInfoROP, its <c>type</c> filled in.</summary>
+    public MimiScriptedRequestInfoROP()
+    {
+        type = MimiStructureType.MIMI_TYPE_SCRIPTED_REQUEST_INFO_ROP;
+    }
+
+    public MimiStructureType type;
+    public void* next;
+    public MimiScriptedRequestKindROP kind;
+    public MimiScriptedRequestFlagsROP flags;
+
+    /// <summary>
+    /// The window it shows on; <c>MIMI_NULL_HANDLE</c>: none named.
+    /// </summary>
+    public MimiNode window;
+
+    /// <summary>
+    /// An alert's or a dialog's title; NULL: none.
+    /// </summary>
+    public byte* title;
+
+    /// <summary>
+    /// An alert's message; NULL: none.
+    /// </summary>
+    public byte* message;
+
+    /// <summary>
+    /// An alert's style.
+    /// </summary>
+    public MimiAlertStyle style;
+    public uint buttonCount;
+
+    /// <summary>
+    /// An alert's buttons, as it shows them (its default one when it gave none), first the default.
+    /// </summary>
+    public byte** buttons;
+
+    /// <summary>
+    /// An alert's destructive button's index; -1: none.
+    /// </summary>
+    public int destructiveButton;
+    public uint filterCount;
+
+    /// <summary>
+    /// A dialog's filters.
+    /// </summary>
+    public MimiFileFilter* filters;
+
+    /// <summary>
+    /// A save dialog's suggested name; NULL: none.
+    /// </summary>
+    public byte* defaultName;
+
+    /// <summary>
+    /// The folder a dialog opens in; NULL: the platform's choice.
+    /// </summary>
+    public byte* startFolder;
+    public uint pathCount;
+
+    /// <summary>
+    /// A trash's items, or the one path a launch opens.
+    /// </summary>
+    public byte** paths;
+
+    /// <summary>
+    /// The URL a launch opens; NULL: it opens a path.
+    /// </summary>
+    public byte* url;
+}
+
+/// <summary>
+/// A menu bar's or the tray's item, as the scripted services hold it. Its title lives until the next <c>mimiGetScriptedMenuItemROP</c>.
+/// </summary>
+[StructLayout(LayoutKind.Sequential)]
+public unsafe partial struct MimiScriptedMenuItemROP
+{
+    /// <summary>A MimiScriptedMenuItemROP, its <c>type</c> filled in.</summary>
+    public MimiScriptedMenuItemROP()
+    {
+        type = MimiStructureType.MIMI_TYPE_SCRIPTED_MENU_ITEM_ROP;
+    }
+
+    public MimiStructureType type;
+    public void* next;
+    public MimiScriptedMenuItemFlagsROP flags;
+    public byte* title;
+}
+
+/// <summary>
+/// A notification showing. Its texts live until the next <c>mimiEnumerateScriptedNotificationsROP</c>.
+/// </summary>
+[StructLayout(LayoutKind.Sequential)]
+public unsafe partial struct MimiScriptedNotificationROP
+{
+    /// <summary>A MimiScriptedNotificationROP, its <c>type</c> filled in.</summary>
+    public MimiScriptedNotificationROP()
+    {
+        type = MimiStructureType.MIMI_TYPE_SCRIPTED_NOTIFICATION_ROP;
+    }
+
+    public MimiStructureType type;
+    public void* next;
+
+    /// <summary>
+    /// What names it: the app's, or the one the core gave it.
+    /// </summary>
+    public byte* id;
+    public byte* title;
+
+    /// <summary>
+    /// NULL: none.
+    /// </summary>
+    public byte* body;
+}
+
+/// <summary>
+/// The tray icon the app shows, as the scripted services hold it. Its texts live until the next <c>mimiGetScriptedTrayROP</c>; NULL with none.
+/// </summary>
+[StructLayout(LayoutKind.Sequential)]
+public unsafe partial struct MimiScriptedTrayROP
+{
+    /// <summary>A MimiScriptedTrayROP, its <c>type</c> filled in.</summary>
+    public MimiScriptedTrayROP()
+    {
+        type = MimiStructureType.MIMI_TYPE_SCRIPTED_TRAY_ROP;
+    }
+
+    public MimiStructureType type;
+    public void* next;
+    public MimiScriptedTrayFlagsROP flags;
+    public byte* title;
+
+    /// <summary>
+    /// Empty: none.
+    /// </summary>
+    public byte* tooltip;
+}
+
+/// <summary>
 /// A surface's Wayland handles: valid while the <c>MimiSurface</c> is acquired.
 /// </summary>
 [StructLayout(LayoutKind.Sequential)]

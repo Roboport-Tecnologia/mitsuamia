@@ -239,9 +239,11 @@ internal static class Names
     }
 
     /// <summary><c>MimiRowsCreateFlagBits</c>: <c>MIMI_ROWS_CREATE_</c>, its words but
-    /// the bitmask's own.</summary>
+    /// the bitmask's own. An extension's type ends with its vendor tag
+    /// (<c>MimiScriptedTrayFlagBitsROP</c>), which its values put last: it goes first.</summary>
     private static string TypePrefix(string type)
     {
+        type = System.Text.RegularExpressions.Regex.Replace(type, "[A-Z]{2,}$", "");
         var words = System
             .Text.RegularExpressions.Regex.Matches(type, "[A-Z][a-z0-9]*")
             .Select(m => m.Value.ToUpperInvariant())

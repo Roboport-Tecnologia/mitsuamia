@@ -1719,6 +1719,11 @@ public enum A11yActionROP
     /// Choose the item with id <c>index</c> in one of a sidebar's items' menus (<c>MIMI_MENU_TARGET_SIDEBAR_ITEM</c>; ids are unique across its items), on the sidebar, without the menu opening. Version 3.
     /// </summary>
     SidebarItemMenuItem = 1000011415,
+
+    /// <summary>
+    /// Add a list's, table's or tree's row to the selection, keeping the rows selected, as assistive technology does and a Ctrl or Cmd click does (<c>SELECT_ROP</c> replaces it). Only in a multiple-selection list: <c>FEATURE_UNSUPPORTED</c> in the others. Version 4.
+    /// </summary>
+    AddToSelection = 1000011416,
 }
 
 /// <summary>
@@ -1789,6 +1794,37 @@ public enum FileDragROP
     Drop = 1000011443,
 }
 
+/// <summary>
+/// What a scripted request asks for.
+/// </summary>
+public enum ScriptedRequestKindROP
+{
+    /// <summary>
+    /// An alert (<c>mimiShowAlert</c>): answered with the button chosen.
+    /// </summary>
+    Alert = 1000011451,
+
+    /// <summary>
+    /// An open dialog: answered with the paths chosen, or none.
+    /// </summary>
+    OpenFile = 1000011452,
+
+    /// <summary>
+    /// A save dialog: answered with the path chosen, or none.
+    /// </summary>
+    SaveFile = 1000011453,
+
+    /// <summary>
+    /// Items to move to the trash. Nothing has been moved: the test does what it wants the platform to have done, then answers.
+    /// </summary>
+    Trash = 1000011454,
+
+    /// <summary>
+    /// A file, folder or URL to open in another app.
+    /// </summary>
+    Launch = 1000011455,
+}
+
 [Flags]
 public enum A11yStateFlagsROP : ulong
 {
@@ -1847,6 +1883,51 @@ public enum A11yStateFlagsROP : ulong
     /// A tree's item whose children are being read.
     /// </summary>
     Busy = 0x2000,
+}
+
+[Flags]
+public enum ScriptedRequestFlagsROP : ulong
+{
+    None = 0,
+
+    /// <summary>
+    /// An open dialog that takes several items.
+    /// </summary>
+    Multiple = 0x1,
+
+    /// <summary>
+    /// An open dialog that chooses folders, not files.
+    /// </summary>
+    Directories = 0x2,
+}
+
+[Flags]
+public enum ScriptedMenuItemFlagsROP : ulong
+{
+    None = 0,
+    Enabled = 0x1,
+
+    /// <summary>
+    /// It shows a check mark, alone or as one of a group of radio items: <c>CHECKED</c> says if it's checked.
+    /// </summary>
+    Checkable = 0x2,
+    Checked = 0x4,
+
+    /// <summary>
+    /// One of a group of radio items.
+    /// </summary>
+    Radio = 0x8,
+}
+
+[Flags]
+public enum ScriptedTrayFlagsROP : ulong
+{
+    None = 0,
+
+    /// <summary>
+    /// The app shows a tray icon.
+    /// </summary>
+    Shown = 0x1,
 }
 
 /// <summary>

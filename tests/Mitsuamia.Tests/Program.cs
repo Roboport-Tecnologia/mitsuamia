@@ -22,14 +22,24 @@ Application.Run(
         Extensions = ["MIMI_ROP_extras", "MIMI_ROP_testing"],
         // GTK, which the tests run on (Broadway): the library chooses among these.
         Toolkits = ToolkitFlags.Gtk,
-        // Before the loop: what an extension takes only then (WinUI's menu bar place).
-        Created = instance => Tests.CreatedBeforeReady = !instance.IsNull && !Tests.Ready,
+        // Before the loop: what an extension takes only then (WinUI's menu bar place,
+        // the testing extension's scripted services: no real dialog, menu bar or tray).
+        Created = instance =>
+        {
+            Tests.CreatedBeforeReady = !instance.IsNull && !Tests.Ready;
+            Mitsuamia.Testing.Driver.UseScriptedServices();
+        },
     },
     async () =>
     {
         Tests.Ready = true;
         var window = new Window("Tests", new(400, 300));
-        foreach (var (name, test) in Tests.All(window).Concat(Interactions.All(window)))
+        foreach (
+            var (name, test) in Tests
+                .All(window)
+                .Concat(Interactions.All(window))
+                .Concat(Interactions.Scripted(window))
+        )
         {
             try
             {

@@ -243,20 +243,31 @@ Application.Run("com.example.Counter", "Counter", () =>
   "Save")`, `ByText`, `ByLabel`, `ByTestId`), acts on them through the
   platform's accessibility and input (`Activate`, `Enter`, `SelectRow`,
   `ExpandRow`, `ChooseMenuItem("Rename")`, `PressKey`, `Type`,
-  `list.MoveRows(items, drop, target)`), and reads back what a screen
-  reader would (`AccessibleState`). Menu items are chosen by title: the
-  layer keeps each menu's ids by title, and asks a builder for a menu
-  built as it opens. Rows are moved by item, as the view's `ItemsMoved`
-  gives them. Its members are extensions in a namespace of their own, so
-  an app sees them only where it asks.
-  - Driving every showcase page (`samples/Showcase.Tests`, 2026-12-20)
-    found what a test can't reach yet, asked of mitsuami-agent: a window
-    the app opened and keeps to itself (no call lists an app's windows);
-    an alert's or file dialog's answer; the menu bar's items (only their
-    shortcuts); a selection of several rows (`SelectRow` replaces it).
-    Rows refuse `FocusAsUser` and `DoubleClick` on GTK: `Activate`
-    activates one. A key nothing takes, and a press on a column that
-    doesn't sort, fail with `ErrorFeatureUnsupported`.
+  `AddRowToSelection`, `list.MoveRows(items, drop, target)`), and reads
+  back what a screen reader would (`AccessibleState`). Menu items are
+  chosen by title: the layer keeps each menu's ids by title, and asks a
+  builder for a menu built as it opens. Rows are moved by item, as the
+  view's `ItemsMoved` gives them. Its members are extensions in a
+  namespace of their own, so an app sees them only where it asks.
+  - The app's other windows: `Driver.Windows()`, `WindowsTitled("About")`,
+    its own dialogs included.
+  - The platform's services are the testing extension's scripted ones,
+    given in `ApplicationOptions.Created` (`Driver.UseScriptedServices()`):
+    an alert, a file dialog, the trash or a launch waits as a request the
+    test takes (`TakeRequest`, `NextRequestAsync`) and answers as the user
+    or the platform would (`Choose("Delete")`, `Open(paths)`, `Save(path)`,
+    `Answer(outcome)`); the clipboard, notifications, the menu bar and the
+    tray are faked (`ClipboardText`, `Notifications()`,
+    `ChooseMenuBarItem("Open")`, `Tray()`). The menu bar's and tray's items
+    are chosen by title as other menus' are, the app's bar looked in before
+    the windows' own, as the extension looks; the app hears them a turn
+    later.
+  - What a test can't do, as mitsuami-agent ruled (2026-12-20): focus or
+    double-click a row (`FocusAsUser` the list, `Activate` the row; a
+    platform's rows aren't focusable controls), or press a column that
+    doesn't sort (`ErrorFeatureUnsupported`, as for a key nothing takes).
+    A search field's whole value searches at once; typed text waits for
+    the pause.
 - **Sidebar items' menus** come with the sections (`SidebarItem.Menu`),
   one table of actions for all of them: their items' ids differ.
 - **Drawn views:** `new DrawnView(size, (canvas, size) => ...)` draws with

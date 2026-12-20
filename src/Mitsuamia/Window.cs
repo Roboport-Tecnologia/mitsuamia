@@ -163,13 +163,14 @@ public unsafe partial class Window
         get => _menuBar;
         set
         {
-            var actions = Menus.Set(
+            var titles = new Dictionary<string, uint>();
+            var actions = Menus.SetBar(
                 value,
                 (count, items) =>
                     Mimi.mimiSetMenuBar(Application.Instance, Handle, count, (MimiMenuItem*)items),
-                "mimiSetMenuBar"
+                titles
             );
-            Menus.SetGlobal(this, MimiMenuTarget.MIMI_MENU_TARGET_MENU_BAR, actions);
+            Menus.SetGlobal(this, MimiMenuTarget.MIMI_MENU_TARGET_MENU_BAR, actions, titles);
             _menuBar = value;
         }
     }

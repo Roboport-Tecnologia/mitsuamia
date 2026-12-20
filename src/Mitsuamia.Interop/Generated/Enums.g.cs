@@ -1791,6 +1791,10 @@ public enum MimiStructureType
     MIMI_TYPE_QT_VIEW_CREATE_INFO_ROP = 1000004001,
     MIMI_TYPE_NODE_QUERY_ROP = 1000011001,
     MIMI_TYPE_A11Y_STATE_ROP = 1000011002,
+    MIMI_TYPE_SCRIPTED_REQUEST_INFO_ROP = 1000011003,
+    MIMI_TYPE_SCRIPTED_NOTIFICATION_ROP = 1000011004,
+    MIMI_TYPE_SCRIPTED_MENU_ITEM_ROP = 1000011005,
+    MIMI_TYPE_SCRIPTED_TRAY_ROP = 1000011006,
     MIMI_TYPE_WAYLAND_SURFACE_ROP = 1000005001,
     MIMI_TYPE_WIN32_SURFACE_ROP = 1000009001,
     MIMI_TYPE_WIN_UI_VIEW_CREATE_INFO_ROP = 1000003001,
@@ -2405,6 +2409,11 @@ public enum MimiA11yActionROP
     /// Choose the item with id <c>index</c> in one of a sidebar's items' menus (<c>MIMI_MENU_TARGET_SIDEBAR_ITEM</c>; ids are unique across its items), on the sidebar, without the menu opening. Version 3.
     /// </summary>
     MIMI_A11Y_ACTION_SIDEBAR_ITEM_MENU_ITEM_ROP = 1000011415,
+
+    /// <summary>
+    /// Add a list's, table's or tree's row to the selection, keeping the rows selected, as assistive technology does and a Ctrl or Cmd click does (<c>SELECT_ROP</c> replaces it). Only in a multiple-selection list: <c>FEATURE_UNSUPPORTED</c> in the others. Version 4.
+    /// </summary>
+    MIMI_A11Y_ACTION_ADD_TO_SELECTION_ROP = 1000011416,
 }
 
 /// <summary>
@@ -2475,6 +2484,37 @@ public enum MimiFileDragROP
     MIMI_FILE_DRAG_DROP_ROP = 1000011443,
 }
 
+/// <summary>
+/// What a scripted request asks for.
+/// </summary>
+public enum MimiScriptedRequestKindROP
+{
+    /// <summary>
+    /// An alert (<c>mimiShowAlert</c>): answered with the button chosen.
+    /// </summary>
+    MIMI_SCRIPTED_REQUEST_KIND_ALERT_ROP = 1000011451,
+
+    /// <summary>
+    /// An open dialog: answered with the paths chosen, or none.
+    /// </summary>
+    MIMI_SCRIPTED_REQUEST_KIND_OPEN_FILE_ROP = 1000011452,
+
+    /// <summary>
+    /// A save dialog: answered with the path chosen, or none.
+    /// </summary>
+    MIMI_SCRIPTED_REQUEST_KIND_SAVE_FILE_ROP = 1000011453,
+
+    /// <summary>
+    /// Items to move to the trash. Nothing has been moved: the test does what it wants the platform to have done, then answers.
+    /// </summary>
+    MIMI_SCRIPTED_REQUEST_KIND_TRASH_ROP = 1000011454,
+
+    /// <summary>
+    /// A file, folder or URL to open in another app.
+    /// </summary>
+    MIMI_SCRIPTED_REQUEST_KIND_LAUNCH_ROP = 1000011455,
+}
+
 [Flags]
 public enum MimiA11yStateFlagsROP : ulong
 {
@@ -2533,6 +2573,51 @@ public enum MimiA11yStateFlagsROP : ulong
     /// A tree's item whose children are being read.
     /// </summary>
     MIMI_A11Y_STATE_BUSY_BIT_ROP = 0x2000,
+}
+
+[Flags]
+public enum MimiScriptedRequestFlagsROP : ulong
+{
+    None = 0,
+
+    /// <summary>
+    /// An open dialog that takes several items.
+    /// </summary>
+    MIMI_SCRIPTED_REQUEST_MULTIPLE_BIT_ROP = 0x1,
+
+    /// <summary>
+    /// An open dialog that chooses folders, not files.
+    /// </summary>
+    MIMI_SCRIPTED_REQUEST_DIRECTORIES_BIT_ROP = 0x2,
+}
+
+[Flags]
+public enum MimiScriptedMenuItemFlagsROP : ulong
+{
+    None = 0,
+    MIMI_SCRIPTED_MENU_ITEM_ENABLED_BIT_ROP = 0x1,
+
+    /// <summary>
+    /// It shows a check mark, alone or as one of a group of radio items: <c>CHECKED</c> says if it's checked.
+    /// </summary>
+    MIMI_SCRIPTED_MENU_ITEM_CHECKABLE_BIT_ROP = 0x2,
+    MIMI_SCRIPTED_MENU_ITEM_CHECKED_BIT_ROP = 0x4,
+
+    /// <summary>
+    /// One of a group of radio items.
+    /// </summary>
+    MIMI_SCRIPTED_MENU_ITEM_RADIO_BIT_ROP = 0x8,
+}
+
+[Flags]
+public enum MimiScriptedTrayFlagsROP : ulong
+{
+    None = 0,
+
+    /// <summary>
+    /// The app shows a tray icon.
+    /// </summary>
+    MIMI_SCRIPTED_TRAY_SHOWN_BIT_ROP = 0x1,
 }
 
 /// <summary>

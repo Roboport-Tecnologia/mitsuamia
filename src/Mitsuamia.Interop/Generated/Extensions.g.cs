@@ -732,7 +732,7 @@ public static unsafe partial class Mimi
         MimiResult> _mimiMoveRowsROP;
 
     /// <summary>
-    /// Drags rows of a list, table or tree that moves them (<c>MimiRowMoveFlags</c>) within it and drops them onto a row, before one, or at the end (<c>targetRow</c> ignored), through its own drop handling: the app hears <c>MIMI_TYPE_EVENT_DATA_ROWS_MOVED</c> where the platform takes the drop. Nothing starts a real drag.
+    /// Drags rows of a list or tree that moves them (<c>MimiRowMoveFlags</c>; tables don't move rows) within it and drops them onto a row, before one, or at the end (<c>targetRow</c> ignored), through its own drop handling: the app hears <c>MIMI_TYPE_EVENT_DATA_ROWS_MOVED</c> where the platform takes the drop. Nothing starts a real drag.
     /// <para/>
     /// <c>rows</c> holds <c>rowCount</c> keys.
     /// <para/>
@@ -751,6 +751,436 @@ public static unsafe partial class Mimi
         return function is null
             ? MimiResult.MIMI_ERROR_FUNCTION_UNSUPPORTED
             : function(node, rowCount, rows, drop, targetRow);
+    }
+
+    private static delegate* unmanaged[Cdecl]<
+        MimiInstance,
+        uint,
+        uint*,
+        MimiNode*,
+        MimiResult> _mimiEnumerateWindowsROP;
+
+    /// <summary>
+    /// Every open window, oldest first, by the two-call idiom: the app's own, and those it opened itself (a dialog, an About window). The Rust test kit's <c>window_titled</c> finds one among them by its title (<c>mimiGetA11yTextROP</c>'s name).
+    /// <para/>
+    /// <c>windowCountOutput</c> is valid for a write; <c>windows</c> holds <c>windowCapacityInput</c> handles.
+    /// <para/>
+    /// Fails with <c>MIMI_ERROR_HANDLE_INVALID</c>, <c>MIMI_ERROR_WRONG_THREAD</c>, <c>MIMI_ERROR_CALL_ORDER_INVALID</c>, <c>MIMI_ERROR_FUNCTION_UNSUPPORTED</c>, <c>MIMI_ERROR_SIZE_INSUFFICIENT</c>.
+    /// </summary>
+    /// <remarks>From <c>MIMI_ROP_testing</c>: <c>MIMI_ERROR_FUNCTION_UNSUPPORTED</c> until <see cref="LoadInstanceFunctions"/> finds it.</remarks>
+    public static MimiResult mimiEnumerateWindowsROP(
+        MimiInstance instance,
+        uint windowCapacityInput,
+        uint* windowCountOutput,
+        MimiNode* windows
+    )
+    {
+        var function = _mimiEnumerateWindowsROP;
+        return function is null
+            ? MimiResult.MIMI_ERROR_FUNCTION_UNSUPPORTED
+            : function(instance, windowCapacityInput, windowCountOutput, windows);
+    }
+
+    private static delegate* unmanaged[Cdecl]<MimiInstance, MimiResult> _mimiUseScriptedServicesROP;
+
+    /// <summary>
+    /// Gives the instance the Rust test kit's scripted platform services from its start: no real dialog, clipboard, notification, trash, launch, app menu or tray. What the app asks of them waits for the test's answer (<c>mimiTakeScriptedRequestROP</c>), as every Rust test's do. Call it before <c>INSTANCE_READY</c> (before <c>mimiRunInstance</c>, or an embedded instance's first turn): the app's first calls already reach them.
+    /// <para/>
+    /// Fails with <c>MIMI_ERROR_HANDLE_INVALID</c>, <c>MIMI_ERROR_WRONG_THREAD</c>, <c>MIMI_ERROR_CALL_ORDER_INVALID</c>, <c>MIMI_ERROR_FUNCTION_UNSUPPORTED</c>.
+    /// </summary>
+    /// <remarks>From <c>MIMI_ROP_testing</c>: <c>MIMI_ERROR_FUNCTION_UNSUPPORTED</c> until <see cref="LoadInstanceFunctions"/> finds it.</remarks>
+    public static MimiResult mimiUseScriptedServicesROP(MimiInstance instance)
+    {
+        var function = _mimiUseScriptedServicesROP;
+        return function is null ? MimiResult.MIMI_ERROR_FUNCTION_UNSUPPORTED : function(instance);
+    }
+
+    private static delegate* unmanaged[Cdecl]<
+        MimiInstance,
+        uint*,
+        MimiResult> _mimiGetScriptedRequestCountROP;
+
+    /// <summary>
+    /// How many requests wait to be taken, of any kind.
+    /// <para/>
+    /// <c>count</c> is valid for a write.
+    /// <para/>
+    /// Fails with <c>MIMI_ERROR_HANDLE_INVALID</c>, <c>MIMI_ERROR_WRONG_THREAD</c>, <c>MIMI_ERROR_CALL_ORDER_INVALID</c>, <c>MIMI_ERROR_FUNCTION_UNSUPPORTED</c>.
+    /// </summary>
+    /// <remarks>From <c>MIMI_ROP_testing</c>: <c>MIMI_ERROR_FUNCTION_UNSUPPORTED</c> until <see cref="LoadInstanceFunctions"/> finds it.</remarks>
+    public static MimiResult mimiGetScriptedRequestCountROP(MimiInstance instance, uint* count)
+    {
+        var function = _mimiGetScriptedRequestCountROP;
+        return function is null
+            ? MimiResult.MIMI_ERROR_FUNCTION_UNSUPPORTED
+            : function(instance, count);
+    }
+
+    private static delegate* unmanaged[Cdecl]<
+        MimiInstance,
+        MimiScriptedRequestKindROP,
+        ulong*,
+        MimiResult> _mimiTakeScriptedRequestROP;
+
+    /// <summary>
+    /// Takes the oldest request of <c>kind</c> still waiting: <c>*request</c> is it, or 0 when none is. It waits for the test's answer (<c>mimiAnswerAlertROP</c> and the others); one never answered is cancelled as the instance ends.
+    /// <para/>
+    /// <c>request</c> is valid for a write.
+    /// <para/>
+    /// Fails with <c>MIMI_ERROR_HANDLE_INVALID</c>, <c>MIMI_ERROR_WRONG_THREAD</c>, <c>MIMI_ERROR_CALL_ORDER_INVALID</c>, <c>MIMI_ERROR_FUNCTION_UNSUPPORTED</c>.
+    /// </summary>
+    /// <remarks>From <c>MIMI_ROP_testing</c>: <c>MIMI_ERROR_FUNCTION_UNSUPPORTED</c> until <see cref="LoadInstanceFunctions"/> finds it.</remarks>
+    public static MimiResult mimiTakeScriptedRequestROP(
+        MimiInstance instance,
+        MimiScriptedRequestKindROP kind,
+        ulong* request
+    )
+    {
+        var function = _mimiTakeScriptedRequestROP;
+        return function is null
+            ? MimiResult.MIMI_ERROR_FUNCTION_UNSUPPORTED
+            : function(instance, kind, request);
+    }
+
+    private static delegate* unmanaged[Cdecl]<
+        MimiInstance,
+        ulong,
+        MimiScriptedRequestInfoROP*,
+        MimiResult> _mimiGetScriptedRequestInfoROP;
+
+    /// <summary>
+    /// What a request the test took asks, as the app asked it.
+    /// <para/>
+    /// <c>info</c> points to a <c>MimiScriptedRequestInfoROP</c>, valid for a write.
+    /// <para/>
+    /// Fails with <c>MIMI_ERROR_HANDLE_INVALID</c>, <c>MIMI_ERROR_WRONG_THREAD</c>, <c>MIMI_ERROR_CALL_ORDER_INVALID</c>, <c>MIMI_ERROR_FUNCTION_UNSUPPORTED</c>.
+    /// </summary>
+    /// <remarks>From <c>MIMI_ROP_testing</c>: <c>MIMI_ERROR_FUNCTION_UNSUPPORTED</c> until <see cref="LoadInstanceFunctions"/> finds it.</remarks>
+    public static MimiResult mimiGetScriptedRequestInfoROP(
+        MimiInstance instance,
+        ulong request,
+        MimiScriptedRequestInfoROP* info
+    )
+    {
+        var function = _mimiGetScriptedRequestInfoROP;
+        return function is null
+            ? MimiResult.MIMI_ERROR_FUNCTION_UNSUPPORTED
+            : function(instance, request, info);
+    }
+
+    private static delegate* unmanaged[Cdecl]<
+        MimiInstance,
+        ulong,
+        uint,
+        MimiResult> _mimiAnswerAlertROP;
+
+    /// <summary>
+    /// Answers an alert as the user would: <c>button</c> is the index of the one chosen, among those <c>mimiGetScriptedRequestInfoROP</c> gives.
+    /// <para/>
+    /// Fails with <c>MIMI_ERROR_HANDLE_INVALID</c>, <c>MIMI_ERROR_WRONG_THREAD</c>, <c>MIMI_ERROR_CALL_ORDER_INVALID</c>, <c>MIMI_ERROR_FUNCTION_UNSUPPORTED</c>, <c>MIMI_ERROR_VALIDATION_FAILURE</c>.
+    /// </summary>
+    /// <remarks>From <c>MIMI_ROP_testing</c>: <c>MIMI_ERROR_FUNCTION_UNSUPPORTED</c> until <see cref="LoadInstanceFunctions"/> finds it.</remarks>
+    public static MimiResult mimiAnswerAlertROP(MimiInstance instance, ulong request, uint button)
+    {
+        var function = _mimiAnswerAlertROP;
+        return function is null
+            ? MimiResult.MIMI_ERROR_FUNCTION_UNSUPPORTED
+            : function(instance, request, button);
+    }
+
+    private static delegate* unmanaged[Cdecl]<
+        MimiInstance,
+        ulong,
+        uint,
+        byte**,
+        MimiResult> _mimiAnswerOpenFileROP;
+
+    /// <summary>
+    /// Answers an open dialog as the user would: with the <c>pathCount</c> items chosen, or cancelled with none. More than one only where it takes several.
+    /// <para/>
+    /// <c>paths</c> holds <c>pathCount</c> NUL-terminated paths, in the platform's own encoding.
+    /// <para/>
+    /// Fails with <c>MIMI_ERROR_HANDLE_INVALID</c>, <c>MIMI_ERROR_WRONG_THREAD</c>, <c>MIMI_ERROR_CALL_ORDER_INVALID</c>, <c>MIMI_ERROR_FUNCTION_UNSUPPORTED</c>, <c>MIMI_ERROR_VALIDATION_FAILURE</c>.
+    /// </summary>
+    /// <remarks>From <c>MIMI_ROP_testing</c>: <c>MIMI_ERROR_FUNCTION_UNSUPPORTED</c> until <see cref="LoadInstanceFunctions"/> finds it.</remarks>
+    public static MimiResult mimiAnswerOpenFileROP(
+        MimiInstance instance,
+        ulong request,
+        uint pathCount,
+        byte** paths
+    )
+    {
+        var function = _mimiAnswerOpenFileROP;
+        return function is null
+            ? MimiResult.MIMI_ERROR_FUNCTION_UNSUPPORTED
+            : function(instance, request, pathCount, paths);
+    }
+
+    private static delegate* unmanaged[Cdecl]<
+        MimiInstance,
+        ulong,
+        byte*,
+        MimiResult> _mimiAnswerSaveFileROP;
+
+    /// <summary>
+    /// Answers a save dialog as the user would: with the path chosen, or cancelled with NULL.
+    /// <para/>
+    /// <c>path</c> is NULL or a NUL-terminated path, in the platform's own encoding.
+    /// <para/>
+    /// Fails with <c>MIMI_ERROR_HANDLE_INVALID</c>, <c>MIMI_ERROR_WRONG_THREAD</c>, <c>MIMI_ERROR_CALL_ORDER_INVALID</c>, <c>MIMI_ERROR_FUNCTION_UNSUPPORTED</c>, <c>MIMI_ERROR_VALIDATION_FAILURE</c>.
+    /// </summary>
+    /// <remarks>From <c>MIMI_ROP_testing</c>: <c>MIMI_ERROR_FUNCTION_UNSUPPORTED</c> until <see cref="LoadInstanceFunctions"/> finds it.</remarks>
+    public static MimiResult mimiAnswerSaveFileROP(MimiInstance instance, ulong request, byte* path)
+    {
+        var function = _mimiAnswerSaveFileROP;
+        return function is null
+            ? MimiResult.MIMI_ERROR_FUNCTION_UNSUPPORTED
+            : function(instance, request, path);
+    }
+
+    private static delegate* unmanaged[Cdecl]<
+        MimiInstance,
+        ulong,
+        MimiRequestOutcome,
+        byte*,
+        MimiResult> _mimiAnswerScriptedRequestROP;
+
+    /// <summary>
+    /// Answers a trash or a launch as the platform would: done (<c>MIMI_REQUEST_OUTCOME_COMPLETED</c>), the user said no, unavailable, or failed with <c>message</c> saying why.
+    /// <para/>
+    /// <c>message</c> is NULL or a NUL-terminated string.
+    /// <para/>
+    /// Fails with <c>MIMI_ERROR_HANDLE_INVALID</c>, <c>MIMI_ERROR_WRONG_THREAD</c>, <c>MIMI_ERROR_CALL_ORDER_INVALID</c>, <c>MIMI_ERROR_FUNCTION_UNSUPPORTED</c>, <c>MIMI_ERROR_VALIDATION_FAILURE</c>.
+    /// </summary>
+    /// <remarks>From <c>MIMI_ROP_testing</c>: <c>MIMI_ERROR_FUNCTION_UNSUPPORTED</c> until <see cref="LoadInstanceFunctions"/> finds it.</remarks>
+    public static MimiResult mimiAnswerScriptedRequestROP(
+        MimiInstance instance,
+        ulong request,
+        MimiRequestOutcome outcome,
+        byte* message
+    )
+    {
+        var function = _mimiAnswerScriptedRequestROP;
+        return function is null
+            ? MimiResult.MIMI_ERROR_FUNCTION_UNSUPPORTED
+            : function(instance, request, outcome, message);
+    }
+
+    private static delegate* unmanaged[Cdecl]<
+        MimiInstance,
+        MimiBool32*,
+        uint,
+        uint*,
+        byte*,
+        MimiResult> _mimiGetScriptedClipboardTextROP;
+
+    /// <summary>
+    /// The scripted clipboard's text, by the two-call idiom: <c>*hasText</c> says whether it holds any.
+    /// <para/>
+    /// <c>hasText</c> and <c>textCountOutput</c> are valid for a write; <c>text</c> holds <c>textCapacityInput</c> bytes.
+    /// <para/>
+    /// Fails with <c>MIMI_ERROR_HANDLE_INVALID</c>, <c>MIMI_ERROR_WRONG_THREAD</c>, <c>MIMI_ERROR_CALL_ORDER_INVALID</c>, <c>MIMI_ERROR_FUNCTION_UNSUPPORTED</c>, <c>MIMI_ERROR_SIZE_INSUFFICIENT</c>.
+    /// </summary>
+    /// <remarks>From <c>MIMI_ROP_testing</c>: <c>MIMI_ERROR_FUNCTION_UNSUPPORTED</c> until <see cref="LoadInstanceFunctions"/> finds it.</remarks>
+    public static MimiResult mimiGetScriptedClipboardTextROP(
+        MimiInstance instance,
+        MimiBool32* hasText,
+        uint textCapacityInput,
+        uint* textCountOutput,
+        byte* text
+    )
+    {
+        var function = _mimiGetScriptedClipboardTextROP;
+        return function is null
+            ? MimiResult.MIMI_ERROR_FUNCTION_UNSUPPORTED
+            : function(instance, hasText, textCapacityInput, textCountOutput, text);
+    }
+
+    private static delegate* unmanaged[Cdecl]<
+        MimiInstance,
+        byte*,
+        MimiResult> _mimiSetScriptedClipboardTextROP;
+
+    /// <summary>
+    /// Puts text on the scripted clipboard, as another app copying it would.
+    /// <para/>
+    /// <c>text</c> is a NUL-terminated string.
+    /// <para/>
+    /// Fails with <c>MIMI_ERROR_HANDLE_INVALID</c>, <c>MIMI_ERROR_WRONG_THREAD</c>, <c>MIMI_ERROR_CALL_ORDER_INVALID</c>, <c>MIMI_ERROR_FUNCTION_UNSUPPORTED</c>.
+    /// </summary>
+    /// <remarks>From <c>MIMI_ROP_testing</c>: <c>MIMI_ERROR_FUNCTION_UNSUPPORTED</c> until <see cref="LoadInstanceFunctions"/> finds it.</remarks>
+    public static MimiResult mimiSetScriptedClipboardTextROP(MimiInstance instance, byte* text)
+    {
+        var function = _mimiSetScriptedClipboardTextROP;
+        return function is null
+            ? MimiResult.MIMI_ERROR_FUNCTION_UNSUPPORTED
+            : function(instance, text);
+    }
+
+    private static delegate* unmanaged[Cdecl]<
+        MimiInstance,
+        uint,
+        uint*,
+        MimiScriptedNotificationROP*,
+        MimiResult> _mimiEnumerateScriptedNotificationsROP;
+
+    /// <summary>
+    /// The notifications showing, oldest first, by the two-call idiom: those withdrawn or clicked are gone, and one replaced by another with its id is where it was, with the new text.
+    /// <para/>
+    /// <c>notificationCountOutput</c> is valid for a write; <c>notifications</c> holds <c>notificationCapacityInput</c> structures.
+    /// <para/>
+    /// Fails with <c>MIMI_ERROR_HANDLE_INVALID</c>, <c>MIMI_ERROR_WRONG_THREAD</c>, <c>MIMI_ERROR_CALL_ORDER_INVALID</c>, <c>MIMI_ERROR_FUNCTION_UNSUPPORTED</c>, <c>MIMI_ERROR_SIZE_INSUFFICIENT</c>.
+    /// </summary>
+    /// <remarks>From <c>MIMI_ROP_testing</c>: <c>MIMI_ERROR_FUNCTION_UNSUPPORTED</c> until <see cref="LoadInstanceFunctions"/> finds it.</remarks>
+    public static MimiResult mimiEnumerateScriptedNotificationsROP(
+        MimiInstance instance,
+        uint notificationCapacityInput,
+        uint* notificationCountOutput,
+        MimiScriptedNotificationROP* notifications
+    )
+    {
+        var function = _mimiEnumerateScriptedNotificationsROP;
+        return function is null
+            ? MimiResult.MIMI_ERROR_FUNCTION_UNSUPPORTED
+            : function(instance, notificationCapacityInput, notificationCountOutput, notifications);
+    }
+
+    private static delegate* unmanaged[Cdecl]<
+        MimiInstance,
+        byte*,
+        MimiResult> _mimiClickScriptedNotificationROP;
+
+    /// <summary>
+    /// Clicks the notification with this id, as the user would: it goes from those showing and the app hears it. <c>FEATURE_UNSUPPORTED</c> if none shows with it.
+    /// <para/>
+    /// <c>id</c> is a NUL-terminated string.
+    /// <para/>
+    /// Fails with <c>MIMI_ERROR_HANDLE_INVALID</c>, <c>MIMI_ERROR_WRONG_THREAD</c>, <c>MIMI_ERROR_CALL_ORDER_INVALID</c>, <c>MIMI_ERROR_FUNCTION_UNSUPPORTED</c>.
+    /// </summary>
+    /// <remarks>From <c>MIMI_ROP_testing</c>: <c>MIMI_ERROR_FUNCTION_UNSUPPORTED</c> until <see cref="LoadInstanceFunctions"/> finds it.</remarks>
+    public static MimiResult mimiClickScriptedNotificationROP(MimiInstance instance, byte* id)
+    {
+        var function = _mimiClickScriptedNotificationROP;
+        return function is null
+            ? MimiResult.MIMI_ERROR_FUNCTION_UNSUPPORTED
+            : function(instance, id);
+    }
+
+    private static delegate* unmanaged[Cdecl]<
+        MimiInstance,
+        MimiRequestOutcome,
+        MimiResult> _mimiSetScriptedNotificationOutcomeROP;
+
+    /// <summary>
+    /// What showing a notification answers from now on: shown (<c>MIMI_REQUEST_OUTCOME_COMPLETED</c>, at first), the user turned the app's notifications off (<c>…_CANCELLED</c>), or there's nothing to show them (<c>…_UNAVAILABLE</c>).
+    /// <para/>
+    /// Fails with <c>MIMI_ERROR_HANDLE_INVALID</c>, <c>MIMI_ERROR_WRONG_THREAD</c>, <c>MIMI_ERROR_CALL_ORDER_INVALID</c>, <c>MIMI_ERROR_FUNCTION_UNSUPPORTED</c>, <c>MIMI_ERROR_VALIDATION_FAILURE</c>.
+    /// </summary>
+    /// <remarks>From <c>MIMI_ROP_testing</c>: <c>MIMI_ERROR_FUNCTION_UNSUPPORTED</c> until <see cref="LoadInstanceFunctions"/> finds it.</remarks>
+    public static MimiResult mimiSetScriptedNotificationOutcomeROP(
+        MimiInstance instance,
+        MimiRequestOutcome outcome
+    )
+    {
+        var function = _mimiSetScriptedNotificationOutcomeROP;
+        return function is null
+            ? MimiResult.MIMI_ERROR_FUNCTION_UNSUPPORTED
+            : function(instance, outcome);
+    }
+
+    private static delegate* unmanaged[Cdecl]<
+        MimiInstance,
+        MimiMenuTarget,
+        uint,
+        MimiResult> _mimiChooseMenuItemROP;
+
+    /// <summary>
+    /// Chooses the menu bar's (<c>MIMI_MENU_TARGET_MENU_BAR</c>: the app's, or a window's own) or the tray's (<c>…_TRAY</c>) item with the app's id <c>item</c>, as a click or its shortcut would: the app hears it. Its other menus' items have <c>MIMI_A11Y_ACTION_CONTEXT_MENU_ITEM_ROP</c> and the others. <c>FEATURE_UNSUPPORTED</c> without such an item; <c>CALL_ORDER_INVALID</c> while it's disabled.
+    /// <para/>
+    /// Fails with <c>MIMI_ERROR_HANDLE_INVALID</c>, <c>MIMI_ERROR_WRONG_THREAD</c>, <c>MIMI_ERROR_CALL_ORDER_INVALID</c>, <c>MIMI_ERROR_FUNCTION_UNSUPPORTED</c>, <c>MIMI_ERROR_VALIDATION_FAILURE</c>.
+    /// </summary>
+    /// <remarks>From <c>MIMI_ROP_testing</c>: <c>MIMI_ERROR_FUNCTION_UNSUPPORTED</c> until <see cref="LoadInstanceFunctions"/> finds it.</remarks>
+    public static MimiResult mimiChooseMenuItemROP(
+        MimiInstance instance,
+        MimiMenuTarget target,
+        uint item
+    )
+    {
+        var function = _mimiChooseMenuItemROP;
+        return function is null
+            ? MimiResult.MIMI_ERROR_FUNCTION_UNSUPPORTED
+            : function(instance, target, item);
+    }
+
+    private static delegate* unmanaged[Cdecl]<
+        MimiInstance,
+        MimiMenuTarget,
+        uint,
+        MimiScriptedMenuItemROP*,
+        MimiResult> _mimiGetScriptedMenuItemROP;
+
+    /// <summary>
+    /// The menu bar's or the tray's item with the app's id <c>item</c>, as the app set it. <c>FEATURE_UNSUPPORTED</c> without such an item.
+    /// <para/>
+    /// <c>state</c> points to a <c>MimiScriptedMenuItemROP</c>, valid for a write.
+    /// <para/>
+    /// Fails with <c>MIMI_ERROR_HANDLE_INVALID</c>, <c>MIMI_ERROR_WRONG_THREAD</c>, <c>MIMI_ERROR_CALL_ORDER_INVALID</c>, <c>MIMI_ERROR_FUNCTION_UNSUPPORTED</c>, <c>MIMI_ERROR_VALIDATION_FAILURE</c>.
+    /// </summary>
+    /// <remarks>From <c>MIMI_ROP_testing</c>: <c>MIMI_ERROR_FUNCTION_UNSUPPORTED</c> until <see cref="LoadInstanceFunctions"/> finds it.</remarks>
+    public static MimiResult mimiGetScriptedMenuItemROP(
+        MimiInstance instance,
+        MimiMenuTarget target,
+        uint item,
+        MimiScriptedMenuItemROP* state
+    )
+    {
+        var function = _mimiGetScriptedMenuItemROP;
+        return function is null
+            ? MimiResult.MIMI_ERROR_FUNCTION_UNSUPPORTED
+            : function(instance, target, item, state);
+    }
+
+    private static delegate* unmanaged[Cdecl]<
+        MimiInstance,
+        MimiScriptedTrayROP*,
+        MimiResult> _mimiGetScriptedTrayROP;
+
+    /// <summary>
+    /// The tray icon the app shows: <c>MIMI_SCRIPTED_TRAY_SHOWN_BIT_ROP</c> with one, and its title and tooltip.
+    /// <para/>
+    /// <c>tray</c> points to a <c>MimiScriptedTrayROP</c>, valid for a write.
+    /// <para/>
+    /// Fails with <c>MIMI_ERROR_HANDLE_INVALID</c>, <c>MIMI_ERROR_WRONG_THREAD</c>, <c>MIMI_ERROR_CALL_ORDER_INVALID</c>, <c>MIMI_ERROR_FUNCTION_UNSUPPORTED</c>.
+    /// </summary>
+    /// <remarks>From <c>MIMI_ROP_testing</c>: <c>MIMI_ERROR_FUNCTION_UNSUPPORTED</c> until <see cref="LoadInstanceFunctions"/> finds it.</remarks>
+    public static MimiResult mimiGetScriptedTrayROP(
+        MimiInstance instance,
+        MimiScriptedTrayROP* tray
+    )
+    {
+        var function = _mimiGetScriptedTrayROP;
+        return function is null
+            ? MimiResult.MIMI_ERROR_FUNCTION_UNSUPPORTED
+            : function(instance, tray);
+    }
+
+    private static delegate* unmanaged[Cdecl]<
+        MimiInstance,
+        MimiBool32,
+        MimiResult> _mimiSetScriptedTrayHostROP;
+
+    /// <summary>
+    /// The tray's host goes away (<c>MIMI_FALSE</c>, as when a Linux panel quits) or comes back: the app hears whether its icon shows.
+    /// <para/>
+    /// Fails with <c>MIMI_ERROR_HANDLE_INVALID</c>, <c>MIMI_ERROR_WRONG_THREAD</c>, <c>MIMI_ERROR_CALL_ORDER_INVALID</c>, <c>MIMI_ERROR_FUNCTION_UNSUPPORTED</c>.
+    /// </summary>
+    /// <remarks>From <c>MIMI_ROP_testing</c>: <c>MIMI_ERROR_FUNCTION_UNSUPPORTED</c> until <see cref="LoadInstanceFunctions"/> finds it.</remarks>
+    public static MimiResult mimiSetScriptedTrayHostROP(MimiInstance instance, MimiBool32 running)
+    {
+        var function = _mimiSetScriptedTrayHostROP;
+        return function is null
+            ? MimiResult.MIMI_ERROR_FUNCTION_UNSUPPORTED
+            : function(instance, running);
     }
 
     private static delegate* unmanaged[Cdecl]<
@@ -1313,6 +1743,163 @@ public static unsafe partial class Mimi
                         MimiRowDrop,
                         ulong,
                         MimiResult>)function
+                    : null;
+        fixed (byte* name = "mimiEnumerateWindowsROP"u8)
+            _mimiEnumerateWindowsROP =
+                !instance.IsNull
+                && mimiGetInstanceProcAddr(instance, name, &function) == MimiResult.MIMI_SUCCESS
+                    ? (delegate* unmanaged[Cdecl]<
+                        MimiInstance,
+                        uint,
+                        uint*,
+                        MimiNode*,
+                        MimiResult>)function
+                    : null;
+        fixed (byte* name = "mimiUseScriptedServicesROP"u8)
+            _mimiUseScriptedServicesROP =
+                !instance.IsNull
+                && mimiGetInstanceProcAddr(instance, name, &function) == MimiResult.MIMI_SUCCESS
+                    ? (delegate* unmanaged[Cdecl]<MimiInstance, MimiResult>)function
+                    : null;
+        fixed (byte* name = "mimiGetScriptedRequestCountROP"u8)
+            _mimiGetScriptedRequestCountROP =
+                !instance.IsNull
+                && mimiGetInstanceProcAddr(instance, name, &function) == MimiResult.MIMI_SUCCESS
+                    ? (delegate* unmanaged[Cdecl]<MimiInstance, uint*, MimiResult>)function
+                    : null;
+        fixed (byte* name = "mimiTakeScriptedRequestROP"u8)
+            _mimiTakeScriptedRequestROP =
+                !instance.IsNull
+                && mimiGetInstanceProcAddr(instance, name, &function) == MimiResult.MIMI_SUCCESS
+                    ? (delegate* unmanaged[Cdecl]<
+                        MimiInstance,
+                        MimiScriptedRequestKindROP,
+                        ulong*,
+                        MimiResult>)function
+                    : null;
+        fixed (byte* name = "mimiGetScriptedRequestInfoROP"u8)
+            _mimiGetScriptedRequestInfoROP =
+                !instance.IsNull
+                && mimiGetInstanceProcAddr(instance, name, &function) == MimiResult.MIMI_SUCCESS
+                    ? (delegate* unmanaged[Cdecl]<
+                        MimiInstance,
+                        ulong,
+                        MimiScriptedRequestInfoROP*,
+                        MimiResult>)function
+                    : null;
+        fixed (byte* name = "mimiAnswerAlertROP"u8)
+            _mimiAnswerAlertROP =
+                !instance.IsNull
+                && mimiGetInstanceProcAddr(instance, name, &function) == MimiResult.MIMI_SUCCESS
+                    ? (delegate* unmanaged[Cdecl]<MimiInstance, ulong, uint, MimiResult>)function
+                    : null;
+        fixed (byte* name = "mimiAnswerOpenFileROP"u8)
+            _mimiAnswerOpenFileROP =
+                !instance.IsNull
+                && mimiGetInstanceProcAddr(instance, name, &function) == MimiResult.MIMI_SUCCESS
+                    ? (delegate* unmanaged[Cdecl]<
+                        MimiInstance,
+                        ulong,
+                        uint,
+                        byte**,
+                        MimiResult>)function
+                    : null;
+        fixed (byte* name = "mimiAnswerSaveFileROP"u8)
+            _mimiAnswerSaveFileROP =
+                !instance.IsNull
+                && mimiGetInstanceProcAddr(instance, name, &function) == MimiResult.MIMI_SUCCESS
+                    ? (delegate* unmanaged[Cdecl]<MimiInstance, ulong, byte*, MimiResult>)function
+                    : null;
+        fixed (byte* name = "mimiAnswerScriptedRequestROP"u8)
+            _mimiAnswerScriptedRequestROP =
+                !instance.IsNull
+                && mimiGetInstanceProcAddr(instance, name, &function) == MimiResult.MIMI_SUCCESS
+                    ? (delegate* unmanaged[Cdecl]<
+                        MimiInstance,
+                        ulong,
+                        MimiRequestOutcome,
+                        byte*,
+                        MimiResult>)function
+                    : null;
+        fixed (byte* name = "mimiGetScriptedClipboardTextROP"u8)
+            _mimiGetScriptedClipboardTextROP =
+                !instance.IsNull
+                && mimiGetInstanceProcAddr(instance, name, &function) == MimiResult.MIMI_SUCCESS
+                    ? (delegate* unmanaged[Cdecl]<
+                        MimiInstance,
+                        MimiBool32*,
+                        uint,
+                        uint*,
+                        byte*,
+                        MimiResult>)function
+                    : null;
+        fixed (byte* name = "mimiSetScriptedClipboardTextROP"u8)
+            _mimiSetScriptedClipboardTextROP =
+                !instance.IsNull
+                && mimiGetInstanceProcAddr(instance, name, &function) == MimiResult.MIMI_SUCCESS
+                    ? (delegate* unmanaged[Cdecl]<MimiInstance, byte*, MimiResult>)function
+                    : null;
+        fixed (byte* name = "mimiEnumerateScriptedNotificationsROP"u8)
+            _mimiEnumerateScriptedNotificationsROP =
+                !instance.IsNull
+                && mimiGetInstanceProcAddr(instance, name, &function) == MimiResult.MIMI_SUCCESS
+                    ? (delegate* unmanaged[Cdecl]<
+                        MimiInstance,
+                        uint,
+                        uint*,
+                        MimiScriptedNotificationROP*,
+                        MimiResult>)function
+                    : null;
+        fixed (byte* name = "mimiClickScriptedNotificationROP"u8)
+            _mimiClickScriptedNotificationROP =
+                !instance.IsNull
+                && mimiGetInstanceProcAddr(instance, name, &function) == MimiResult.MIMI_SUCCESS
+                    ? (delegate* unmanaged[Cdecl]<MimiInstance, byte*, MimiResult>)function
+                    : null;
+        fixed (byte* name = "mimiSetScriptedNotificationOutcomeROP"u8)
+            _mimiSetScriptedNotificationOutcomeROP =
+                !instance.IsNull
+                && mimiGetInstanceProcAddr(instance, name, &function) == MimiResult.MIMI_SUCCESS
+                    ? (delegate* unmanaged[Cdecl]<
+                        MimiInstance,
+                        MimiRequestOutcome,
+                        MimiResult>)function
+                    : null;
+        fixed (byte* name = "mimiChooseMenuItemROP"u8)
+            _mimiChooseMenuItemROP =
+                !instance.IsNull
+                && mimiGetInstanceProcAddr(instance, name, &function) == MimiResult.MIMI_SUCCESS
+                    ? (delegate* unmanaged[Cdecl]<
+                        MimiInstance,
+                        MimiMenuTarget,
+                        uint,
+                        MimiResult>)function
+                    : null;
+        fixed (byte* name = "mimiGetScriptedMenuItemROP"u8)
+            _mimiGetScriptedMenuItemROP =
+                !instance.IsNull
+                && mimiGetInstanceProcAddr(instance, name, &function) == MimiResult.MIMI_SUCCESS
+                    ? (delegate* unmanaged[Cdecl]<
+                        MimiInstance,
+                        MimiMenuTarget,
+                        uint,
+                        MimiScriptedMenuItemROP*,
+                        MimiResult>)function
+                    : null;
+        fixed (byte* name = "mimiGetScriptedTrayROP"u8)
+            _mimiGetScriptedTrayROP =
+                !instance.IsNull
+                && mimiGetInstanceProcAddr(instance, name, &function) == MimiResult.MIMI_SUCCESS
+                    ? (delegate* unmanaged[Cdecl]<
+                        MimiInstance,
+                        MimiScriptedTrayROP*,
+                        MimiResult>)function
+                    : null;
+        fixed (byte* name = "mimiSetScriptedTrayHostROP"u8)
+            _mimiSetScriptedTrayHostROP =
+                !instance.IsNull
+                && mimiGetInstanceProcAddr(instance, name, &function) == MimiResult.MIMI_SUCCESS
+                    ? (delegate* unmanaged[Cdecl]<MimiInstance, MimiBool32, MimiResult>)function
                     : null;
         fixed (byte* name = "mimiGetWaylandSurfaceROP"u8)
             _mimiGetWaylandSurfaceROP =

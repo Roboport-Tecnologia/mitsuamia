@@ -48,19 +48,43 @@ internal static unsafe class Menus
         Dictionary<uint, Action>
     > Global = [];
 
+    /// <summary>Their items' ids by title, what a test chooses them by.</summary>
+    private static readonly Dictionary<
+        (ulong Window, MimiMenuTarget Target),
+        Dictionary<string, uint>
+    > GlobalTitles = [];
+
     /// <summary>Sets a menu with <paramref name="set"/>, given its items, and gives the
     /// actions by id.</summary>
     public static Dictionary<uint, Action> Set(
         IReadOnlyList<MenuEntry> menu,
         Func<uint, nint, MimiResult> set,
         string function,
-        Dictionary<string, uint>? titles = null
+        Dictionary<string, uint>? titles = null,
+        uint firstId = 1
     )
     {
         var actions = new Dictionary<uint, Action>();
         using var arena = new Arena();
-        var items = Items(menu, arena, actions, out var count, titles);
+        var items = Items(menu, arena, actions, out var count, titles, firstId: firstId);
         MitsuamiException.Check(set(count, (nint)items), function);
+        return actions;
+    }
+
+    /// <summary>The next menu bar's first id.</summary>
+    private static uint _nextBarId = 1;
+
+    /// <summary>A menu bar, the app's or a window's: its items' ids follow every menu
+    /// bar's set before, so no two bars share one. The testing extension chooses a
+    /// menu bar's item by its id alone.</summary>
+    public static Dictionary<uint, Action> SetBar(
+        IReadOnlyList<MenuEntry> menu,
+        Func<uint, nint, MimiResult> set,
+        Dictionary<string, uint> titles
+    )
+    {
+        var actions = Set(menu, set, "mimiSetMenuBar", titles, _nextBarId);
+        _nextBarId += (uint)actions.Count;
         return actions;
     }
 
@@ -76,7 +100,8 @@ internal static unsafe class Menus
         Dictionary<uint, Action> actions,
         out uint count,
         Dictionary<string, uint>? titles = null,
-        string prefix = ""
+        string prefix = "",
+        uint firstId = 1
     )
     {
         var flat = new List<MenuEntry?>();
@@ -86,7 +111,7 @@ internal static unsafe class Menus
         {
             items[i] = flat[i] switch
             {
-                MenuItem item => Item(item, (uint)actions.Count + 1, arena),
+                MenuItem item => Item(item, firstId + (uint)actions.Count, arena),
                 MenuSeparator => new MimiMenuItem
                 {
                     kind = MimiMenuItemKind.MIMI_MENU_ITEM_KIND_SEPARATOR,
@@ -147,14 +172,32 @@ internal static unsafe class Menus
     public static void SetGlobal(
         Window? window,
         MimiMenuTarget target,
-        Dictionary<uint, Action> actions
-    ) => Global[(window?.Handle.Value ?? 0, target)] = actions;
+        Dictionary<uint, Action> actions,
+        Dictionary<string, uint> titles
+    )
+    {
+        Global[(window?.Handle.Value ?? 0, target)] = actions;
+        GlobalTitles[(window?.Handle.Value ?? 0, target)] = titles;
+    }
+
+    /// <summary>The id of the menu bar's or the tray's item with a title. The menu
+    /// bars are looked in as the testing extension looks: the app's first, then the
+    /// windows' own, by handle.</summary>
+    public static uint? GlobalItemId(MimiMenuTarget target, string title) =>
+        GlobalTitles
+            .Where(k => k.Key.Target == target)
+            .OrderBy(k => k.Key.Window)
+            .Select(k => k.Value.TryGetValue(title, out var id) ? id : (uint?)null)
+            .FirstOrDefault(id => id is not null);
 
     /// <summary>A window went: its menu bar's actions go with it.</summary>
     public static void Forget(Window window)
     {
         foreach (var target in Global.Keys.Where(k => k.Window == window.Handle.Value).ToArray())
+        {
             Global.Remove(target);
+            GlobalTitles.Remove(target);
+        }
     }
 
     /// <summary>An item chosen from a menu no node has: the menu bar or the tray's.</summary>
@@ -312,6 +355,7 @@ public static unsafe partial class Tray
             MitsuamiException.Check(Mimi.mimiRemoveTray(Application.Instance), "mimiRemoveTray");
             return;
         }
+        var titles = new Dictionary<string, uint>();
         var actions = Menus.Set(
             icon.Menu,
             (count, items) =>
@@ -333,9 +377,10 @@ public static unsafe partial class Tray
                 };
                 return Mimi.mimiSetTray(Application.Instance, &info);
             },
-            "mimiSetTray"
+            "mimiSetTray",
+            titles
         );
-        Menus.SetGlobal(null, MimiMenuTarget.MIMI_MENU_TARGET_TRAY, actions);
+        Menus.SetGlobal(null, MimiMenuTarget.MIMI_MENU_TARGET_TRAY, actions, titles);
     }
 
     /// <summary>A copy of the bytes for the call; none: null.</summary>

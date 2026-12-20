@@ -976,6 +976,14 @@ public static partial class Mimi
         MimiStructureType.MIMI_TYPE_NODE_QUERY_ROP;
     public const MimiStructureType MIMI_TYPE_A11Y_STATE_ROP =
         MimiStructureType.MIMI_TYPE_A11Y_STATE_ROP;
+    public const MimiStructureType MIMI_TYPE_SCRIPTED_REQUEST_INFO_ROP =
+        MimiStructureType.MIMI_TYPE_SCRIPTED_REQUEST_INFO_ROP;
+    public const MimiStructureType MIMI_TYPE_SCRIPTED_NOTIFICATION_ROP =
+        MimiStructureType.MIMI_TYPE_SCRIPTED_NOTIFICATION_ROP;
+    public const MimiStructureType MIMI_TYPE_SCRIPTED_MENU_ITEM_ROP =
+        MimiStructureType.MIMI_TYPE_SCRIPTED_MENU_ITEM_ROP;
+    public const MimiStructureType MIMI_TYPE_SCRIPTED_TRAY_ROP =
+        MimiStructureType.MIMI_TYPE_SCRIPTED_TRAY_ROP;
     public const MimiStructureType MIMI_TYPE_WAYLAND_SURFACE_ROP =
         MimiStructureType.MIMI_TYPE_WAYLAND_SURFACE_ROP;
     public const MimiStructureType MIMI_TYPE_WIN32_SURFACE_ROP =
@@ -1156,6 +1164,8 @@ public static partial class Mimi
         MimiA11yActionROP.MIMI_A11Y_ACTION_CHOOSE_SUGGESTION_ROP;
     public const MimiA11yActionROP MIMI_A11Y_ACTION_SIDEBAR_ITEM_MENU_ITEM_ROP =
         MimiA11yActionROP.MIMI_A11Y_ACTION_SIDEBAR_ITEM_MENU_ITEM_ROP;
+    public const MimiA11yActionROP MIMI_A11Y_ACTION_ADD_TO_SELECTION_ROP =
+        MimiA11yActionROP.MIMI_A11Y_ACTION_ADD_TO_SELECTION_ROP;
     public const MimiNodeQueryKindROP MIMI_NODE_QUERY_KIND_ROLE_ROP =
         MimiNodeQueryKindROP.MIMI_NODE_QUERY_KIND_ROLE_ROP;
     public const MimiNodeQueryKindROP MIMI_NODE_QUERY_KIND_TEXT_ROP =
@@ -1174,6 +1184,16 @@ public static partial class Mimi
     public const MimiFileDragROP MIMI_FILE_DRAG_LEAVE_ROP =
         MimiFileDragROP.MIMI_FILE_DRAG_LEAVE_ROP;
     public const MimiFileDragROP MIMI_FILE_DRAG_DROP_ROP = MimiFileDragROP.MIMI_FILE_DRAG_DROP_ROP;
+    public const MimiScriptedRequestKindROP MIMI_SCRIPTED_REQUEST_KIND_ALERT_ROP =
+        MimiScriptedRequestKindROP.MIMI_SCRIPTED_REQUEST_KIND_ALERT_ROP;
+    public const MimiScriptedRequestKindROP MIMI_SCRIPTED_REQUEST_KIND_OPEN_FILE_ROP =
+        MimiScriptedRequestKindROP.MIMI_SCRIPTED_REQUEST_KIND_OPEN_FILE_ROP;
+    public const MimiScriptedRequestKindROP MIMI_SCRIPTED_REQUEST_KIND_SAVE_FILE_ROP =
+        MimiScriptedRequestKindROP.MIMI_SCRIPTED_REQUEST_KIND_SAVE_FILE_ROP;
+    public const MimiScriptedRequestKindROP MIMI_SCRIPTED_REQUEST_KIND_TRASH_ROP =
+        MimiScriptedRequestKindROP.MIMI_SCRIPTED_REQUEST_KIND_TRASH_ROP;
+    public const MimiScriptedRequestKindROP MIMI_SCRIPTED_REQUEST_KIND_LAUNCH_ROP =
+        MimiScriptedRequestKindROP.MIMI_SCRIPTED_REQUEST_KIND_LAUNCH_ROP;
     public const MimiA11yStateFlagsROP MIMI_A11Y_STATE_SHOWN_BIT_ROP =
         MimiA11yStateFlagsROP.MIMI_A11Y_STATE_SHOWN_BIT_ROP;
     public const MimiA11yStateFlagsROP MIMI_A11Y_STATE_ENABLED_BIT_ROP =
@@ -1202,6 +1222,20 @@ public static partial class Mimi
         MimiA11yStateFlagsROP.MIMI_A11Y_STATE_INVALID_BIT_ROP;
     public const MimiA11yStateFlagsROP MIMI_A11Y_STATE_BUSY_BIT_ROP =
         MimiA11yStateFlagsROP.MIMI_A11Y_STATE_BUSY_BIT_ROP;
+    public const MimiScriptedRequestFlagsROP MIMI_SCRIPTED_REQUEST_MULTIPLE_BIT_ROP =
+        MimiScriptedRequestFlagsROP.MIMI_SCRIPTED_REQUEST_MULTIPLE_BIT_ROP;
+    public const MimiScriptedRequestFlagsROP MIMI_SCRIPTED_REQUEST_DIRECTORIES_BIT_ROP =
+        MimiScriptedRequestFlagsROP.MIMI_SCRIPTED_REQUEST_DIRECTORIES_BIT_ROP;
+    public const MimiScriptedMenuItemFlagsROP MIMI_SCRIPTED_MENU_ITEM_ENABLED_BIT_ROP =
+        MimiScriptedMenuItemFlagsROP.MIMI_SCRIPTED_MENU_ITEM_ENABLED_BIT_ROP;
+    public const MimiScriptedMenuItemFlagsROP MIMI_SCRIPTED_MENU_ITEM_CHECKABLE_BIT_ROP =
+        MimiScriptedMenuItemFlagsROP.MIMI_SCRIPTED_MENU_ITEM_CHECKABLE_BIT_ROP;
+    public const MimiScriptedMenuItemFlagsROP MIMI_SCRIPTED_MENU_ITEM_CHECKED_BIT_ROP =
+        MimiScriptedMenuItemFlagsROP.MIMI_SCRIPTED_MENU_ITEM_CHECKED_BIT_ROP;
+    public const MimiScriptedMenuItemFlagsROP MIMI_SCRIPTED_MENU_ITEM_RADIO_BIT_ROP =
+        MimiScriptedMenuItemFlagsROP.MIMI_SCRIPTED_MENU_ITEM_RADIO_BIT_ROP;
+    public const MimiScriptedTrayFlagsROP MIMI_SCRIPTED_TRAY_SHOWN_BIT_ROP =
+        MimiScriptedTrayFlagsROP.MIMI_SCRIPTED_TRAY_SHOWN_BIT_ROP;
     public const MimiMenuBarPlaceROP MIMI_MENU_BAR_PLACE_BELOW_TITLE_BAR_ROP =
         MimiMenuBarPlaceROP.MIMI_MENU_BAR_PLACE_BELOW_TITLE_BAR_ROP;
     public const MimiMenuBarPlaceROP MIMI_MENU_BAR_PLACE_IN_TITLE_BAR_ROP =
@@ -1248,7 +1282,7 @@ public static partial class Mimi
 
     /// <summary>MIMI_ROP_qt_native's name, NUL-terminated UTF-8.</summary>
     public static ReadOnlySpan<byte> MIMI_ROP_QT_NATIVE_EXTENSION_NAME => "MIMI_ROP_qt_native"u8;
-    public const uint MIMI_ROP_testing_SPEC_VERSION = 3;
+    public const uint MIMI_ROP_testing_SPEC_VERSION = 4;
 
     /// <summary>MIMI_ROP_testing's name, NUL-terminated UTF-8.</summary>
     public static ReadOnlySpan<byte> MIMI_ROP_TESTING_EXTENSION_NAME => "MIMI_ROP_testing"u8;
