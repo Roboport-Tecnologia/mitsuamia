@@ -63,3 +63,11 @@ for page in Toolbar Menus Shortcuts Languages; do
           grep -v -e Gtk-WARNING -e Gdk-WARNING "$work/log" >&2; exit 1; }
 done
 echo "showcase: quits cleanly"
+
+# The showcase driven as its user drives it: each page's flow
+# (samples/Showcase.Tests), in English, which Languages' flow starts from.
+echo "showcase: every page driven"
+LANG=C.UTF-8 LC_ALL= LANGUAGE= \
+    GDK_BACKEND=broadway BROADWAY_DISPLAY="$display" SHOWCASE_FOLDER="$root" \
+    dotnet samples/Showcase.Tests/bin/Debug/net10.0/Showcase.Tests.dll 2>"$work/log" ||
+    { grep -v -e Gtk-WARNING -e Gdk-WARNING "$work/log" >&2; exit 1; }

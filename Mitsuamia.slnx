@@ -6,6 +6,7 @@
     <Project Path="samples/Clone/Clone.csproj" />
     <Project Path="samples/Counter.Raw/Counter.Raw.csproj" />
     <Project Path="samples/Counter/Counter.csproj" />
+    <Project Path="samples/Showcase.Tests/Showcase.Tests.csproj" />
     <Project Path="samples/Showcase/Showcase.csproj" />
   </Folder>
   <Folder Name="/src/">

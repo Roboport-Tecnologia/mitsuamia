@@ -129,6 +129,29 @@ static class Interactions
             Expect.Equal(["second"], selections.ToArray());
         });
 
+        yield return ("rows the user drags are the list's to move", async () =>
+        {
+            var list = new ListView<int>(
+                n => new TextBlock($"row {n}"),
+                RowMoveFlags.BetweenRows | RowMoveFlags.OntoRows
+            )
+            {
+                Items = [1, 2, 3],
+                Height = 150,
+            };
+            var moves = new List<string>();
+            list.ItemsMoved += (items, drop, target) =>
+                moves.Add($"{string.Join("+", items)} {drop} {target}");
+            window.Content = list;
+            await Shown(window, A11yRole.ListItem, "row 3");
+            list.MoveRows([3], RowDrop.BeforeRow, 1);
+            // At the end there's no target: an int's default, 0, isn't read as one.
+            list.MoveRows([1, 2], RowDrop.AtEnd);
+            Expect.Equal(["3 BeforeRow 1", "1+2 AtEnd 0"], moves.ToArray());
+            // Nothing moved on its own: the app moves them in Items.
+            Expect.Equal([1, 2, 3], list.Items.ToArray());
+        });
+
         yield return ("a tree's row the user opens shows its children", async () =>
         {
             var tree = new TreeView<string>(

@@ -64,3 +64,24 @@ samples/Showcase/capture.sh <folder> [title]   # every page (or one) to NN.png
 - `capture.sh <folder> <title>` shows the page on a private display and
   fails if it throws. Look at the PNG beside the C port's of the same page.
   Captures are cut at the window's height.
+
+## Driving it
+
+`samples/Showcase.Tests` uses each page as its user does, as an app's own
+tests would: it opens the page from the sidebar, works its controls through
+`Mitsuamia.Testing`'s Driver, and checks what the page says back, read as a
+screen reader reads it. `tests/run.sh` runs it.
+
+```sh
+SHOWCASE_FLOW=Table,Tree dotnet samples/Showcase.Tests/bin/Debug/net10.0/Showcase.Tests.dll
+```
+
+- A page's flow is in `Flows/<Section>.cs`, the sidebar's section, in its
+  order. Its heading, the page's first, says the page is shown.
+- Only what's safe to do on any desktop: no file dialog, no other app, no
+  file of the user's. A step left out says why.
+- No fixed waits: a page's answer that comes later (a timer, a row the
+  platform builds as it shows it) is waited for with `Shows` or `Until`.
+- A flow that finds something the page or the layer gets wrong doesn't work
+  around it: the gap goes in `docs/ARCHITECTURE.md`'s list, as a page's
+  does.

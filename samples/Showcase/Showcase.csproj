@@ -11,6 +11,11 @@
     <NoWarn>$(NoWarn);CA1859</NoWarn>
   </PropertyGroup>
 
+  <!-- Its tests drive its Shell and pages as the user does. -->
+  <ItemGroup>
+    <InternalsVisibleTo Include="Showcase.Tests" />
+  </ItemGroup>
+
   <ItemGroup>
     <ProjectReference Include="../../src/Mitsuamia/Mitsuamia.csproj" />
   </ItemGroup>

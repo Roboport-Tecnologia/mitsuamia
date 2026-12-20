@@ -242,11 +242,21 @@ Application.Run("com.example.Counter", "Counter", () =>
   screen reader's search does (`window.ByRole(A11yRole.Button,
   "Save")`, `ByText`, `ByLabel`, `ByTestId`), acts on them through the
   platform's accessibility and input (`Activate`, `Enter`, `SelectRow`,
-  `ExpandRow`, `ChooseMenuItem("Rename")`, `PressKey`, `Type`), and reads
-  back what a screen reader would (`AccessibleState`). Menu items are
-  chosen by title: the layer keeps each menu's ids by title, and asks a
-  builder for a menu built as it opens. Its members are extensions in a
-  namespace of their own, so an app sees them only where it asks.
+  `ExpandRow`, `ChooseMenuItem("Rename")`, `PressKey`, `Type`,
+  `list.MoveRows(items, drop, target)`), and reads back what a screen
+  reader would (`AccessibleState`). Menu items are chosen by title: the
+  layer keeps each menu's ids by title, and asks a builder for a menu
+  built as it opens. Rows are moved by item, as the view's `ItemsMoved`
+  gives them. Its members are extensions in a namespace of their own, so
+  an app sees them only where it asks.
+  - Driving every showcase page (`samples/Showcase.Tests`, 2026-12-20)
+    found what a test can't reach yet, asked of mitsuami-agent: a window
+    the app opened and keeps to itself (no call lists an app's windows);
+    an alert's or file dialog's answer; the menu bar's items (only their
+    shortcuts); a selection of several rows (`SelectRow` replaces it).
+    Rows refuse `FocusAsUser` and `DoubleClick` on GTK: `Activate`
+    activates one. A key nothing takes, and a press on a column that
+    doesn't sort, fail with `ErrorFeatureUnsupported`.
 - **Sidebar items' menus** come with the sections (`SidebarItem.Menu`),
   one table of actions for all of them: their items' ids differ.
 - **Drawn views:** `new DrawnView(size, (canvas, size) => ...)` draws with

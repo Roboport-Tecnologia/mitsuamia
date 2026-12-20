@@ -325,6 +325,49 @@ public static unsafe class Driver
         );
     }
 
+    /// <summary>Drags a list's items and drops them onto an item, before one, or at
+    /// the end (where the target isn't read), through the list's own drop handling:
+    /// it hears <c>ItemsMoved</c> where the platform takes the drop.</summary>
+    public static void MoveRows<T>(
+        this ListView<T> list,
+        IReadOnlyList<T> items,
+        RowDrop drop,
+        T? target = default
+    )
+        where T : notnull =>
+        MoveRows(list, items.Select(list.KeyOf), drop, Target(drop, target, list.KeyOf));
+
+    /// <summary>Drags a tree's items and drops them, as a list's: onto a folder,
+    /// before a row, or at the end of the top rows.</summary>
+    public static void MoveRows<T>(
+        this TreeView<T> tree,
+        IReadOnlyList<T> items,
+        RowDrop drop,
+        T? target = default
+    )
+        where T : notnull =>
+        MoveRows(tree, items.Select(tree.KeyOf), drop, Target(drop, target, tree.KeyOf));
+
+    /// <summary>The target's key: at the end there's none, so an item of a value type
+    /// (whose default is an item too) can drop there.</summary>
+    private static ulong Target<T>(RowDrop drop, T? target, Func<T, ulong> keyOf)
+        where T : notnull =>
+        drop == RowDrop.AtEnd ? 0
+        : target is null
+            ? throw new ArgumentNullException(nameof(target), $"{drop} needs a target row.")
+        : keyOf(target);
+
+    private static void MoveRows(Node view, IEnumerable<ulong> keys, RowDrop drop, ulong target)
+    {
+        Application.VerifyAccess();
+        var rows = keys.ToArray();
+        fixed (ulong* r = rows)
+            Check(
+                Mimi.mimiMoveRowsROP(view.Handle, (uint)rows.Length, r, (MimiRowDrop)drop, target),
+                "mimiMoveRowsROP"
+            );
+    }
+
     /// <summary>Asks a window to close, as its close button does: it hears
     /// <c>Closing</c>, and decides.</summary>
     public static void RequestClose(this Window window)

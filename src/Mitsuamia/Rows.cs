@@ -386,7 +386,7 @@ public sealed unsafe class ListView<T> : ListView, RowViews.IRowView
         Changed(nameof(SelectedItem));
     }
 
-    private ulong KeyOf(T item) => _keys.Key(item);
+    internal ulong KeyOf(T item) => _keys.Key(item);
 
     private RowKeys<T> _keys => Rows.Keys;
 
@@ -994,7 +994,7 @@ public sealed unsafe class TreeView<T> : TreeView, RowViews.IRowView
     private IEnumerable<ulong> Placed(T item) => _keys.KeysOf(item).Where(_parentOf.ContainsKey);
 
     /// <summary>The item's row: its first in the tree, or its first key.</summary>
-    private ulong KeyOf(T item) => Placed(item).DefaultIfEmpty(_keys.Key(item)).First();
+    internal ulong KeyOf(T item) => Placed(item).DefaultIfEmpty(_keys.Key(item)).First();
 
     private void EnsureRead(ulong key)
     {
