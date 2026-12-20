@@ -20,6 +20,8 @@ Application.Run(
         Name = "Tests",
         // The testing extension drives the app as its user does (Interactions.cs).
         Extensions = ["MIMI_ROP_extras", "MIMI_ROP_testing"],
+        // GTK, which the tests run on (Broadway): the library chooses among these.
+        Toolkits = ToolkitFlags.Gtk,
         // Before the loop: what an extension takes only then (WinUI's menu bar place).
         Created = instance => Tests.CreatedBeforeReady = !instance.IsNull && !Tests.Ready,
     },
@@ -70,6 +72,27 @@ if (!again)
 {
     failures++;
     Console.WriteLine("FAIL  the second app wasn't ready");
+}
+
+// An app that allows only a toolkit this library doesn't have can't start.
+try
+{
+    Application.Run(
+        new ApplicationOptions
+        {
+            Id = "br.com.roboport.mitsuamia.Tests3",
+            Name = "Tests",
+            Toolkits = ToolkitFlags.Qt,
+        },
+        () => Application.Exit()
+    );
+    failures++;
+    Console.WriteLine("FAIL  an app allowing only Qt started on GTK");
+}
+catch (MitsuamiException e) when (e.Result == Result.ErrorFeatureUnsupported)
+{
+    passed++;
+    Console.WriteLine("ok    an app allowing only a toolkit the library lacks doesn't start");
 }
 
 Console.WriteLine($"{passed} passed, {failures} failed");

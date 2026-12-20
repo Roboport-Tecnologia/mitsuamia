@@ -223,8 +223,10 @@ Application.Run("com.example.Counter", "Counter", () =>
   made with a callback (a platform's native view) are made through
   `Mitsuamia.Interop` and adopted (`new ForeignNode(handle)`).
 - **The platform underneath.** `Application.Toolkit` is the toolkit the
-  library was built for (`mimiGetToolkit`), for what differs by toolkit,
-  as an icon's name. `Node.SetNativeTweak(toolkit, view => ...)` runs on
+  app runs on (`mimiGetToolkit`), which a library built for several
+  chooses as it starts, among those `ApplicationOptions.Toolkits` allows
+  (none: any; starting fails if none can run): for what differs by
+  toolkit, as an icon's name. `Node.SetNativeTweak(toolkit, view => ...)` runs on
   the node's own `NSView*`, `GtkWidget*`, `QObject*` or WinUI element
   after its properties, through the native extension the app enabled.
   `Application.Metrics` has the platform's scale, text sizes and

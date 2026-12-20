@@ -22,6 +22,12 @@ public sealed record ApplicationOptions
 
     public InstanceCreateFlags Flags { get; init; }
 
+    /// <summary>The toolkits the app may run on, where the library has more than one
+    /// (GTK or Kirigami, WinUI or Win32): it chooses among these, and starting fails if
+    /// none can run here. None: any. <c>WinUI</c> alone on a library with Win32 too is
+    /// "WinUI or fail". A platform's only toolkit must be among them.</summary>
+    public ToolkitFlags Toolkits { get; init; }
+
     /// <summary>Extensions to enable (<c>MIMI_ROP_extras</c>…): starting fails if the
     /// library lacks one. <see cref="Application.Extensions"/> lists what it has.</summary>
     public IReadOnlyList<string> Extensions { get; init; } = [];
@@ -173,9 +179,14 @@ public static unsafe class Application
             ),
             pfnUserCallback = &OnMessage,
         };
-        var info = new MimiInstanceCreateInfo
+        var toolkits = new MimiToolkitSelectionInfo
         {
             next = &messenger,
+            allowedToolkits = (MimiToolkitFlags)options.Toolkits,
+        };
+        var info = new MimiInstanceCreateInfo
+        {
+            next = &toolkits,
             flags = (MimiInstanceCreateFlags)options.Flags,
             applicationInfo = new MimiApplicationInfo
             {

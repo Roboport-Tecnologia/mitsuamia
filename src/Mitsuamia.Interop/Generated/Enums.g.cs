@@ -1690,6 +1690,7 @@ public enum MimiStructureType
     MIMI_TYPE_EXTENSION_REGISTRATION_INFO = 5,
     MIMI_TYPE_REQUEST_CREATE_INFO = 6,
     MIMI_TYPE_EXTENSION_LOAD_INFO = 7,
+    MIMI_TYPE_TOOLKIT_SELECTION_INFO = 8,
     MIMI_TYPE_NODE_CREATE_INFO = 10,
     MIMI_TYPE_WINDOW_CREATE_INFO = 11,
     MIMI_TYPE_SCROLL_VIEW_CREATE_INFO = 12,
@@ -1917,6 +1918,20 @@ public enum MimiDebugMessageSeverityFlags : ulong
     /// A call failed.
     /// </summary>
     MIMI_DEBUG_MESSAGE_SEVERITY_ERROR_BIT = 0x1000,
+}
+
+/// <summary>
+/// Toolkits, as flags: which an app may run on.
+/// </summary>
+[Flags]
+public enum MimiToolkitFlags : ulong
+{
+    None = 0,
+    MIMI_TOOLKIT_APPKIT_BIT = 0x1,
+    MIMI_TOOLKIT_WINUI_BIT = 0x2,
+    MIMI_TOOLKIT_GTK_BIT = 0x4,
+    MIMI_TOOLKIT_QT_BIT = 0x8,
+    MIMI_TOOLKIT_WIN32_BIT = 0x10,
 }
 
 /// <summary>

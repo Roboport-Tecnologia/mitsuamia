@@ -1235,6 +1235,20 @@ public enum DebugMessageSeverityFlags : ulong
 }
 
 /// <summary>
+/// Toolkits, as flags: which an app may run on.
+/// </summary>
+[Flags]
+public enum ToolkitFlags : ulong
+{
+    None = 0,
+    AppKit = 0x1,
+    WinUI = 0x2,
+    Gtk = 0x4,
+    Qt = 0x8,
+    Win32 = 0x10,
+}
+
+/// <summary>
 /// Which of <c>MimiNumberFormat</c>'s fields are given: those left out are the default, as Fluent's <c>NUMBER()</c> options left out are. Other bits are refused, so a field added later is never read by mistake.
 /// </summary>
 [Flags]

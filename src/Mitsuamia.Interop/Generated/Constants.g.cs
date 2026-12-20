@@ -782,6 +782,8 @@ public static partial class Mimi
         MimiStructureType.MIMI_TYPE_REQUEST_CREATE_INFO;
     public const MimiStructureType MIMI_TYPE_EXTENSION_LOAD_INFO =
         MimiStructureType.MIMI_TYPE_EXTENSION_LOAD_INFO;
+    public const MimiStructureType MIMI_TYPE_TOOLKIT_SELECTION_INFO =
+        MimiStructureType.MIMI_TYPE_TOOLKIT_SELECTION_INFO;
     public const MimiStructureType MIMI_TYPE_NODE_CREATE_INFO =
         MimiStructureType.MIMI_TYPE_NODE_CREATE_INFO;
     public const MimiStructureType MIMI_TYPE_WINDOW_CREATE_INFO =
@@ -1018,6 +1020,12 @@ public static partial class Mimi
         MimiDebugMessageSeverityFlags.MIMI_DEBUG_MESSAGE_SEVERITY_WARNING_BIT;
     public const MimiDebugMessageSeverityFlags MIMI_DEBUG_MESSAGE_SEVERITY_ERROR_BIT =
         MimiDebugMessageSeverityFlags.MIMI_DEBUG_MESSAGE_SEVERITY_ERROR_BIT;
+    public const MimiToolkitFlags MIMI_TOOLKIT_APPKIT_BIT =
+        MimiToolkitFlags.MIMI_TOOLKIT_APPKIT_BIT;
+    public const MimiToolkitFlags MIMI_TOOLKIT_WINUI_BIT = MimiToolkitFlags.MIMI_TOOLKIT_WINUI_BIT;
+    public const MimiToolkitFlags MIMI_TOOLKIT_GTK_BIT = MimiToolkitFlags.MIMI_TOOLKIT_GTK_BIT;
+    public const MimiToolkitFlags MIMI_TOOLKIT_QT_BIT = MimiToolkitFlags.MIMI_TOOLKIT_QT_BIT;
+    public const MimiToolkitFlags MIMI_TOOLKIT_WIN32_BIT = MimiToolkitFlags.MIMI_TOOLKIT_WIN32_BIT;
     public const MimiNumberFormatFlags MIMI_NUMBER_FORMAT_STYLE_BIT =
         MimiNumberFormatFlags.MIMI_NUMBER_FORMAT_STYLE_BIT;
     public const MimiNumberFormatFlags MIMI_NUMBER_FORMAT_USE_GROUPING_BIT =

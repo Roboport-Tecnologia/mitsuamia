@@ -457,7 +457,7 @@ public static unsafe partial class Mimi
     public static partial ulong mimiGetApiVersion();
 
     /// <summary>
-    /// The toolkit the app runs on: the one this library was built for, or of the two it was built with, the one chosen as the app starts. Any thread may ask, with or without an instance. Each platform's extension (<c>MIMI_ROP_appkit_native</c>, <c>…_winui_native</c>, <c>…_win32_native</c>, <c>…_gtk_native</c>, <c>…_qt_native</c>) is its toolkit's, and refuses its calls on another.
+    /// The toolkit the app runs on: the one this library was built for, or of the two it was built with, the one chosen as the instance is made (<c>MimiToolkitSelectionInfo</c>); before that, the one that would be with every toolkit allowed. Any thread may ask, with or without an instance. Each platform's extension (<c>MIMI_ROP_appkit_native</c>, <c>…_winui_native</c>, <c>…_win32_native</c>, <c>…_gtk_native</c>, <c>…_qt_native</c>) is its toolkit's, and refuses its calls on another.
     /// <para/>
     /// Any thread may call it.
     /// </summary>
@@ -496,11 +496,11 @@ public static unsafe partial class Mimi
     );
 
     /// <summary>
-    /// Makes the instance: checks the app's API version and the extensions it enables, and keeps how it runs. It doesn't start the platform: <c>mimiRunInstance</c> does. One instance at a time; the thread that makes it is the one every other call is made on (the main thread, as macOS requires). <c>MIMI_ERROR_INITIALIZATION_FAILED</c>: the library lists two extensions with one name or number.
+    /// Makes the instance: checks the app's API version and the extensions it enables, and keeps how it runs. It doesn't start the platform: <c>mimiRunInstance</c> does. One instance at a time; the thread that makes it is the one every other call is made on (the main thread, as macOS requires). <c>MIMI_ERROR_INITIALIZATION_FAILED</c>: the library lists two extensions with one name or number. It settles the toolkit the app runs on, among those a chained <c>MimiToolkitSelectionInfo</c> allows: <c>MIMI_ERROR_FEATURE_UNSUPPORTED</c> where none of them can run (only WinUI allowed, and no Windows App Runtime) or the library has none of them, and where the platform's loop can't be a host's (embedded on WinUI).
     /// <para/>
     /// <c>createInfo</c> points to a valid <c>MimiInstanceCreateInfo</c>; <c>instance</c> is valid for a write.
     /// <para/>
-    /// Any thread may call it. Fails with <c>MIMI_ERROR_VALIDATION_FAILURE</c>, <c>MIMI_ERROR_API_VERSION_UNSUPPORTED</c>, <c>MIMI_ERROR_EXTENSION_NOT_PRESENT</c>, <c>MIMI_ERROR_LIMIT_REACHED</c>, <c>MIMI_ERROR_INITIALIZATION_FAILED</c>, <c>MIMI_ERROR_RUNTIME_FAILURE</c>.
+    /// Any thread may call it. Fails with <c>MIMI_ERROR_VALIDATION_FAILURE</c>, <c>MIMI_ERROR_API_VERSION_UNSUPPORTED</c>, <c>MIMI_ERROR_EXTENSION_NOT_PRESENT</c>, <c>MIMI_ERROR_LIMIT_REACHED</c>, <c>MIMI_ERROR_FEATURE_UNSUPPORTED</c>, <c>MIMI_ERROR_INITIALIZATION_FAILED</c>, <c>MIMI_ERROR_RUNTIME_FAILURE</c>.
     /// </summary>
     [LibraryImport(LibraryName, EntryPoint = "mimiCreateInstance")]
     [UnmanagedCallConv(CallConvs = [typeof(CallConvCdecl)])]

@@ -1393,6 +1393,25 @@ public unsafe partial struct MimiDebugMessengerCreateInfo
 }
 
 /// <summary>
+/// The toolkits the app may run on, chained on <c>MimiInstanceCreateInfo</c>: for a library built with both of a platform's (<c>gtk-kde</c>, <c>win32-fallback</c>) whose app doesn't work well on one. The toolkit is chosen among them as the instance is made, and <c>MITSUAMI_BACKEND</c> naming another is ignored, with a warning. A platform's only toolkit, macOS's or a build's, must be among them too: list every platform's the app ships on. Without it, or with none set, any.
+/// <para/>
+/// Chained on a <see cref="MimiInstanceCreateInfo"/>'s <c>next</c>.
+/// </summary>
+[StructLayout(LayoutKind.Sequential)]
+public unsafe partial struct MimiToolkitSelectionInfo
+{
+    /// <summary>A MimiToolkitSelectionInfo, its <c>type</c> filled in.</summary>
+    public MimiToolkitSelectionInfo()
+    {
+        type = MimiStructureType.MIMI_TYPE_TOOLKIT_SELECTION_INFO;
+    }
+
+    public MimiStructureType type;
+    public void* next;
+    public MimiToolkitFlags allowedToolkits;
+}
+
+/// <summary>
 /// An extension this library has.
 /// </summary>
 [StructLayout(LayoutKind.Sequential)]
