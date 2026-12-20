@@ -1214,7 +1214,7 @@ public unsafe partial struct MimiEventDataReopened
     public uint argumentCount;
 
     /// <summary>
-    /// In the platform's own encoding, as paths are, not necessarily UTF-8: a file's name in an argument needn't be (on Unix their bytes, on Windows WTF-8).
+    /// In the platform's own encoding, as paths are, not necessarily UTF-8: a file's name in an argument needn't be (on Unix their bytes, on Windows WTF-8). Text, not paths: a binding gives them as its language gives a program's own arguments, as they are.
     /// </summary>
     public byte** arguments;
     public uint fileCount;

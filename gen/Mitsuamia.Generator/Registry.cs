@@ -30,7 +30,10 @@ internal sealed record Field(
     /// <summary>For a node output: the one kind it always is.</summary>
     public string? Kind { get; init; }
 
-    /// <summary>A path, in the platform's own encoding rather than UTF-8.</summary>
+    /// <summary>In the platform's own encoding rather than UTF-8: a path
+    /// (<c>path="true"</c>) or a text that isn't one (<c>encoding="platform"</c>), as
+    /// a reopen's arguments. Both are strings here, converted the same way, and
+    /// neither is normalised.</summary>
     public bool Path { get; init; }
 
     /// <summary>For a create call's node output: the output it's made a child of.</summary>
@@ -520,7 +523,9 @@ internal sealed partial class Registry
         {
             Kinds = Split(e?.Attribute("kinds")?.Value),
             Kind = e?.Attribute("kind")?.Value,
-            Path = e?.Attribute("path")?.Value == "true",
+            Path =
+                e?.Attribute("path")?.Value == "true"
+                || e?.Attribute("encoding")?.Value == "platform",
             Parent = e?.Attribute("parent")?.Value,
             Reparents = e?.Attribute("reparents")?.Value,
             Mirrors = e?.Attribute("mirrors")?.Value,

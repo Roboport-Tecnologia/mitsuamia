@@ -217,7 +217,7 @@ internal sealed partial class ApiWriter(Registry registry)
                         enablers.GetValueOrDefault(v.Name)
                     )
                     {
-                        Path = v.Attr("path") == "true",
+                        Path = v.Attr("path") == "true" || v.Attr("encoding") == "platform",
                     }
                 );
             }

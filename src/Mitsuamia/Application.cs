@@ -558,8 +558,8 @@ public static unsafe class Application
             {
                 var r = (MimiEventDataReopened*)e;
                 Reopened?.Invoke(
-                    // In the platform's encoding, as paths are: an argument a name
-                    // can't hold in UTF-8 survives.
+                    // In the platform's encoding (encoding="platform"), as paths are,
+                    // and as they came: an argument UTF-8 can't hold survives.
                     Utf8.ReadPaths(r->arguments, r->argumentCount),
                     Utf8.ReadPaths(r->files, r->fileCount),
                     r->workingDirectory is null ? null : Utf8.ReadPath(r->workingDirectory)
