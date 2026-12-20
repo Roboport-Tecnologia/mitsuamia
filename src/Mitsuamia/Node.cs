@@ -138,8 +138,10 @@ public abstract unsafe partial class Node : INotifyPropertyChanged
 
     private protected void ClearChildren()
     {
-        foreach (var child in ChildHost.Children)
-            child.Destroy();
+        // From the last: the library takes each out without moving the others.
+        var children = ChildHost.Children;
+        for (var i = children.Count - 1; i >= 0; i--)
+            children[i].Destroy();
     }
 
     private protected void DetachCore() => Check(Mimi.mimiDetachNode(Handle));
