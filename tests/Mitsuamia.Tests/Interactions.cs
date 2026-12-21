@@ -192,6 +192,38 @@ static class Interactions
             Expect.Equal(1, window.ByRole(A11yRole.Row, "file 000").Count);
         });
 
+        yield return ("Return on a sidebar's chosen item activates it", () =>
+        {
+            var sidebar = new Sidebar
+            {
+                Sections =
+                [
+                    new SidebarSection(
+                        "Places",
+                        [new SidebarItem("Home"), new SidebarItem("Music")]
+                    ),
+                ],
+            };
+            var activated = new List<int>();
+            sidebar.ItemActivated += activated.Add;
+            window.Add(sidebar);
+            try
+            {
+                window.Content = new TextBlock("page");
+                // Its items aren't nodes: the query finds the sidebar.
+                var node = window.ByRole(A11yRole.ListItem, "Music").One();
+                node.Enter("Music");
+                node.FocusAsUser();
+                node.PressKey("Enter");
+                Expect.Equal([1], activated.ToArray());
+            }
+            finally
+            {
+                sidebar.Destroy();
+            }
+            return Task.CompletedTask;
+        });
+
         yield return ("rows the user adds to the selection join it", async () =>
         {
             var list = new ListView<string>(s => new TextBlock(s))
