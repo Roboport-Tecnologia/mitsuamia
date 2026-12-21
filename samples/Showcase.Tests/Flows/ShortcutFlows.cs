@@ -40,10 +40,22 @@ internal static partial class Flows
             await p.Shows("Home › Documents");
             folders.PressKey("Alt+Up");
             await p.Shows("Music");
-            // Going up cleared Forward: its item is disabled, and nothing takes
-            // the key.
-            var refused = Expect.Throws<MitsuamiException>(() => folders.PressKey("Alt+Right"));
-            Expect.Equal(Result.ErrorFeatureUnsupported, refused.Result);
+            // Going up cleared Forward: its item is disabled, so the key runs
+            // nothing. On GTK nothing takes it either. On Kirigami Qt's scroll view
+            // takes every arrow key, whatever the modifiers, with nothing to
+            // scroll: the press is taken, and nothing changes (Qt's way, kept by
+            // the user's choice).
+            if (Application.Toolkit == Toolkit.Qt)
+            {
+                folders.PressKey("Alt+Right");
+                p.Says("Music");
+                Expect.False(p.Has("Home › Documents"), "Forward went forward");
+            }
+            else
+            {
+                var refused = Expect.Throws<MitsuamiException>(() => folders.PressKey("Alt+Right"));
+                Expect.Equal(Result.ErrorFeatureUnsupported, refused.Result);
+            }
             // The File menu's: Rename and Move to Trash take the selection (the
             // page's trash is pretend: it only hides the folder).
             p.Role(A11yRole.ListItem, "Music").SelectRow();

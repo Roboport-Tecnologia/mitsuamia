@@ -94,13 +94,11 @@ on_toolkit() {
 )
 (
     # Asked of mitsuami-agent (2026-12-21), waiting: offscreen, a table's
-    # scroll to a row right after a sort is lost (the Table page's flow), and
-    # a shortcut whose item is disabled is taken instead of refused (the
-    # Shortcuts page's).
+    # scroll to a row right after a sort is lost (the Table page's flow).
     export MITSUAMI_BACKEND=kirigami QT_QPA_PLATFORM=offscreen SHOWCASE_SKIP=Table
     on_toolkit
     echo "showcase: shortcuts on the platform's menus"
-    LANG=C.UTF-8 LC_ALL= LANGUAGE= SHOWCASE_MENUS=platform SHOWCASE_SKIP=Shortcuts \
+    LANG=C.UTF-8 LC_ALL= LANGUAGE= SHOWCASE_MENUS=platform SHOWCASE_SKIP= \
         SHOWCASE_FOLDER="$root" \
         quiet dotnet samples/Showcase.Tests/bin/Debug/net10.0/Showcase.Tests.dll
 )
