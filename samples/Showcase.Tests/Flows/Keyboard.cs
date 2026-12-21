@@ -108,7 +108,9 @@ internal static partial class Flows
             p.Button("Rename…").Activate();
             var dialog = await OpenedWindow("Rename");
             var draft = dialog.ByLabel("New name").One();
-            Expect.True(draft.AccessibleState().IsFocused, "the name is focused as it opens");
+            // The dialog takes the focus as the platform activates it, which can be
+            // a turn after it opens (Kirigami).
+            await Page.Until(() => draft.AccessibleState().IsFocused, "the name to be focused");
             draft.Type("Annual report");
             Expect.Equal("Annual report.pdf", draft.AccessibleValueRead());
             dialog.ByRole(A11yRole.Button, "Rename").One().Activate();

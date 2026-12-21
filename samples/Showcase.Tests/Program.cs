@@ -6,6 +6,7 @@
 // answers, as the user or the platform would, so nothing leaves the app.
 //
 //   SHOWCASE_FLOW=<title>[,<title>…]   those pages' flows alone
+//   SHOWCASE_SKIP=<title>[,<title>…]   all flows but those
 //   SHOWCASE_MENUS=platform            the shortcuts' flows, on the platform's
 //                                      menus, which take keys the scripted
 //                                      ones don't
@@ -19,6 +20,9 @@ using Showcase;
 using Showcase.Tests;
 
 var only = (Environment.GetEnvironmentVariable("SHOWCASE_FLOW") ?? "")
+    .Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)
+    .ToHashSet();
+var skip = (Environment.GetEnvironmentVariable("SHOWCASE_SKIP") ?? "")
     .Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)
     .ToHashSet();
 var platformMenus = Environment.GetEnvironmentVariable("SHOWCASE_MENUS") == "platform";
@@ -38,8 +42,12 @@ Application.Run(options, async () =>
     var shell = new Shell();
     foreach (var flow in platformMenus ? Flows.OnPlatformMenus : Flows.All)
     {
-        if (only.Count > 0 && !only.Contains(flow.Page))
+        if (only.Count > 0 && !only.Contains(flow.Page) || skip.Contains(flow.Page))
+        {
+            if (skip.Contains(flow.Page))
+                Console.WriteLine($"skip  {flow.Page}");
             continue;
+        }
         try
         {
             var page = await Page.Open(shell, flow.Page, flow.Heading);

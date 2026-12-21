@@ -167,6 +167,9 @@ internal static partial class Flows
             p.Button("Close all").Activate();
             p.Says(Says(0, "docs", "docs/new 1.txt"));
             p.Button("Open all").Activate();
+            // Its deepest rows are past the tree's bottom: Kirigami builds them only
+            // once scrolled to.
+            p.Window.ByRole(A11yRole.Tree)[^1].ScrollBy(0, 1000);
             await Built(p, A11yRole.TreeItem, "button.rs");
             // Dragging rows is left out: MoveRows takes the tree's items, and
             // they're of the page's own type.

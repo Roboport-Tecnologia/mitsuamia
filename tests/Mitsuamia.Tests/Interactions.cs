@@ -129,6 +129,63 @@ static class Interactions
             Expect.Equal(["second"], selections.ToArray());
         });
 
+        yield return ("a list and a table scroll to a row the app names", async () =>
+        {
+            var items = Enumerable.Range(0, 200).Select(n => $"row {n}").ToArray();
+            var list = new ListView<string>(s => new TextBlock(s)) { Items = items, Height = 120 };
+            var table = new TableView<string>(
+                new TableColumn<string>("Name", s => new TextBlock(s))
+            )
+            {
+                Items = [.. items.Select(s => s.Replace("row", "cell", StringComparison.Ordinal))],
+                Height = 120,
+            };
+            window.Content = new Column(list, table);
+            await Shown(window, A11yRole.ListItem, "row 0");
+            await Shown(window, A11yRole.Row, "cell 0");
+            list.ScrollTo("row 199");
+            table.ScrollTo("cell 199");
+            await Shown(window, A11yRole.ListItem, "row 199");
+            await Shown(window, A11yRole.Row, "cell 199");
+            Expect.Equal(1, window.ByRole(A11yRole.ListItem, "row 199").Count);
+            Expect.Equal(1, window.ByRole(A11yRole.Row, "cell 199").Count);
+            // Items set again (sorted the other way), then scrolled to in the same
+            // turn: the scroll is to the new rows.
+            list.Items = [.. items.Reverse()];
+            list.ScrollTo("row 0");
+            table.Items = [.. table.Items.Reverse()];
+            table.ScrollTo("cell 0");
+            await Shown(window, A11yRole.ListItem, "row 0");
+            await Shown(window, A11yRole.Row, "cell 0");
+            Expect.Equal(1, window.ByRole(A11yRole.ListItem, "row 0").Count);
+            Expect.Equal(1, window.ByRole(A11yRole.Row, "cell 0").Count);
+        });
+
+        yield return ("a table scrolls to a row right after the user sorts it", async () =>
+        {
+            var cells = Enumerable.Range(0, 200).Select(n => $"file {n:D3}").ToList();
+            var table = new TableView<string>(
+                new TableColumn<string>("Name", s => new TextBlock(s))
+                {
+                    Flags = TableColumnFlags.Sortable,
+                }
+            )
+            {
+                Items = cells,
+                Height = 120,
+            };
+            table.SetSort(0, SortOrder.Ascending);
+            table.SortChanged += (_, order) =>
+                table.Items =
+                    order == SortOrder.Ascending ? cells : [.. cells.AsEnumerable().Reverse()];
+            window.Content = table;
+            await Shown(window, A11yRole.Row, "file 000");
+            table.PressHeader(0);
+            table.ScrollTo("file 000");
+            await Shown(window, A11yRole.Row, "file 000");
+            Expect.Equal(1, window.ByRole(A11yRole.Row, "file 000").Count);
+        });
+
         yield return ("rows the user adds to the selection join it", async () =>
         {
             var list = new ListView<string>(s => new TextBlock(s))

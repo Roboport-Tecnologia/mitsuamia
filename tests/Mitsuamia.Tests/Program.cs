@@ -20,8 +20,9 @@ Application.Run(
         Name = "Tests",
         // The testing extension drives the app as its user does (Interactions.cs).
         Extensions = ["MIMI_ROP_extras", "MIMI_ROP_testing"],
-        // GTK, which the tests run on (Broadway): the library chooses among these.
-        Toolkits = ToolkitFlags.Gtk,
+        // Linux's: GTK (on Broadway) or Kirigami (offscreen), as tests/run.sh asks
+        // (MITSUAMI_BACKEND). The library chooses among these.
+        Toolkits = ToolkitFlags.Gtk | ToolkitFlags.Qt,
         // Before the loop: what an extension takes only then (WinUI's menu bar place,
         // the testing extension's scripted services: no real dialog, menu bar or tray).
         Created = instance =>
@@ -92,12 +93,13 @@ try
         {
             Id = "br.com.roboport.mitsuamia.Tests3",
             Name = "Tests",
-            Toolkits = ToolkitFlags.Qt,
+            // macOS's: no Linux library has it.
+            Toolkits = ToolkitFlags.AppKit,
         },
         () => Application.Exit()
     );
     failures++;
-    Console.WriteLine("FAIL  an app allowing only Qt started on GTK");
+    Console.WriteLine("FAIL  an app allowing only AppKit started");
 }
 catch (MitsuamiException e) when (e.Result == Result.ErrorFeatureUnsupported)
 {
@@ -1069,8 +1071,13 @@ static partial class Tests
 
         yield return ("the toolkit is the library's", () =>
         {
-            // The tests run on GTK (Broadway).
-            Expect.Equal(Toolkit.Gtk, Application.Toolkit);
+            // The one tests/run.sh asked for.
+            Expect.Equal(
+                Environment.GetEnvironmentVariable("MITSUAMI_BACKEND") == "kirigami"
+                    ? Toolkit.Qt
+                    : Toolkit.Gtk,
+                Application.Toolkit
+            );
             // Another toolkit's tweak is set nowhere: its extension isn't this library's.
             var label = new TextBlock("tweaked");
             window.Content = label;
