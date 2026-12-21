@@ -180,6 +180,12 @@ static class Interactions
                     order == SortOrder.Ascending ? cells : [.. cells.AsEnumerable().Reverse()];
             window.Content = table;
             await Shown(window, A11yRole.Row, "file 000");
+            // The row the user selected removed first, as an app's Delete does.
+            table.SelectionMode = SelectionMode.Multiple;
+            window.ByRole(A11yRole.Row, "file 001").One().SelectRow();
+            cells.Remove("file 001");
+            table.SelectedItems = [];
+            table.Items = [.. cells];
             table.PressHeader(0);
             table.ScrollTo("file 000");
             await Shown(window, A11yRole.Row, "file 000");
