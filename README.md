@@ -43,6 +43,12 @@ make -C ../libmitsuami
 MITSUAMI_LIBRARY=../libmitsuami/build/lib/libmitsuami.so dotnet run --project samples/Counter
 ```
 
+On Linux its default library runs on GTK or, in a KDE session with
+Kirigami installed, on Kirigami, and building it needs Qt 6's and
+Kirigami's development files; `make TOOLKIT=gtk` builds the GTK-only one.
+`MITSUAMI_BACKEND=gtk` makes the default start on GTK, as `tests/run.sh`
+does.
+
 `make` stages extras' widgets beside the library too, as a plug-in
 (`build/lib/mitsuami/extensions`), which is where libmitsuami looks for
 them: Cargo's own `target` folder doesn't have that folder. An app that

@@ -20,6 +20,10 @@ dotnet tool restore >/dev/null
 dotnet csharpier check .
 dotnet build Mitsuamia.slnx -warnaserror -nologo -v quiet
 
+# Everything runs on GTK, on Broadway: a library with Kirigami too would start
+# on it in a KDE session.
+export MITSUAMI_BACKEND=gtk
+
 # Broadway serves its display over HTTP, without a password: on a socket in
 # a folder only this user enters, not on a TCP port any local user could
 # open and drive the app from. A display another run holds makes the
