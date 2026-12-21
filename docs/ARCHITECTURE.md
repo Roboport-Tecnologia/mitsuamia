@@ -266,6 +266,10 @@ Application.Run("com.example.Counter", "Counter", () =>
     double-click a row (`FocusAsUser` the list, `Activate` the row; a
     platform's rows aren't focusable controls), or press a column that
     doesn't sort (`ErrorFeatureUnsupported`, as for a key nothing takes).
+    A node the user can't see refuses every action and key, as a disabled
+    one does (`ErrorCallOrderInvalid`): hidden, on a tab not chosen, or in
+    a sidebar folded away. One hidden from assistive technology alone is
+    still reached, as the user still clicks it.
     A search field's whole value searches at once; typed text waits for
     the pause.
 - **Sidebar items' menus** come with the sections (`SidebarItem.Menu`),

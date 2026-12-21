@@ -192,6 +192,38 @@ static class Interactions
             Expect.Equal(1, window.ByRole(A11yRole.Row, "file 000").Count);
         });
 
+        yield return ("a node on a tab not chosen is out of the user's reach", async () =>
+        {
+            var pressed = 0;
+            var away = new Button("On another tab");
+            away.Clicked += () => pressed++;
+            var tabs = new TabView { TabTitles = ["First", "Second"], Height = 120 };
+            tabs.Add(new Column(new TextBlock("first page")), new Column(away));
+            tabs.SelectedIndex = 0;
+            window.Content = tabs;
+            await After.Turn(() => { });
+            Expect.False(away.AccessibleState().IsShown, "the button reads as shown");
+            // Refused as a disabled node is: by its state, and the app hears nothing.
+            foreach (
+                var act in new Action[]
+                {
+                    away.Activate,
+                    away.FocusAsUser,
+                    () => away.PressKey("Enter"),
+                }
+            )
+            {
+                var refused = Expect.Throws<MitsuamiException>(act);
+                Expect.Equal(Result.ErrorCallOrderInvalid, refused.Result);
+            }
+            Expect.Equal(0, pressed);
+            // Its tab chosen, the user reaches it.
+            tabs.SelectedIndex = 1;
+            await After.Turn(() => { });
+            away.Activate();
+            Expect.Equal(1, pressed);
+        });
+
         yield return ("Return on a sidebar's chosen item activates it", () =>
         {
             var sidebar = new Sidebar
