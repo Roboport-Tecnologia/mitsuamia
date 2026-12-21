@@ -487,7 +487,7 @@ public static unsafe partial class Mimi
         MimiResult> _mimiPerformA11yActionROP;
 
     /// <summary>
-    /// Acts on a node as assistive technology does, through the platform's own accessibility (its click, its value set, its row selected), so the app hears what the user's doing it would send. <c>index</c> and <c>value</c> are the action's, where it takes one (see <c>MimiA11yActionROP</c>); else 0 and NULL. Its events come during the call.
+    /// Acts on a node as assistive technology does, through the platform's own accessibility (its click, its value set, its row selected), so the app hears what the user's doing it would send. <c>index</c> and <c>value</c> are the action's, where it takes one (see <c>MimiA11yActionROP</c>); else 0 and NULL. Its events come during the call. One the node refuses because the platform doesn't show it (a sidebar it folds away in a narrow window) is <c>CALL_ORDER_INVALID</c>, as for a disabled node.
     /// <para/>
     /// <c>value</c> is null or a NUL-terminated string.
     /// <para/>
@@ -605,7 +605,7 @@ public static unsafe partial class Mimi
     private static delegate* unmanaged[Cdecl]<MimiNode, MimiShortcut*, MimiResult> _mimiPressKeyROP;
 
     /// <summary>
-    /// Presses a key and releases it on a node, with the modifiers <c>key</c> holds, as the keyboard does: focused on the node, where it takes focus, else on the window's focus. Shortcuts take it first (the nodes' keys, <c>mimiSetKeys</c>, and the menus'), then the focused control; a key nothing takes is <c>FEATURE_UNSUPPORTED</c>. A text field takes its editing keys (Ctrl+A), and passes the others on, as a user's do.
+    /// Presses a key and releases it on a node, with the modifiers <c>key</c> holds, as the keyboard does: focused on the node, where it takes focus, else on the window's focus. Shortcuts take it first (the nodes' keys, <c>mimiSetKeys</c>, and the menus'), then the focused control; a key nothing takes is <c>FEATURE_UNSUPPORTED</c>, or <c>CALL_ORDER_INVALID</c> where the platform doesn't show the node (a sidebar it folds away in a narrow window), as for a disabled one. A text field takes its editing keys (Ctrl+A), and passes the others on, as a user's do.
     /// <para/>
     /// <c>key</c> points to a <c>MimiShortcut</c>.
     /// <para/>
