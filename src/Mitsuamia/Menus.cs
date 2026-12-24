@@ -90,10 +90,9 @@ internal static unsafe class Menus
 
     /// <summary>A menu in the C API's flat form, in <paramref name="arena"/>: its items'
     /// ids follow those <paramref name="actions"/> has, so menus that share an event
-    /// (a sidebar's items') tell their items apart.</summary>
-    /// <para/>
-    /// <paramref name="titles"/>, if given, gets each item's id by its title, the first
-    /// of a title, after <paramref name="prefix"/>: what a test chooses it by.
+    /// (a sidebar's items') tell their items apart. <paramref name="titles"/>, if
+    /// given, gets each item's id by its title, the first of a title, after
+    /// <paramref name="prefix"/>: what a test chooses it by.</summary>
     public static MimiMenuItem* Items(
         IReadOnlyList<MenuEntry> menu,
         Arena arena,
@@ -198,6 +197,14 @@ internal static unsafe class Menus
             Global.Remove(target);
             GlobalTitles.Remove(target);
         }
+    }
+
+    /// <summary>The app ended: its menu bar and tray went with it, and the next run
+    /// starts with none.</summary>
+    public static void ForgetAll()
+    {
+        Global.Clear();
+        GlobalTitles.Clear();
     }
 
     /// <summary>An item chosen from a menu no node has: the menu bar or the tray's.</summary>

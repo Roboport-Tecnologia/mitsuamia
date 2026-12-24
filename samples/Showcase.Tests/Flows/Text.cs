@@ -177,7 +177,6 @@ internal static partial class Flows
                 p.Role(A11yRole.Switch, "Read-only").AccessibleState().IsChecked,
                 "Read-only is on"
             );
-            Expect.Equal(0, Driver.WaitingRequests);
         }),
         // The page's texts are the app's language's: the session's is English.
         new("Languages", "Language", async p =>
@@ -200,7 +199,6 @@ internal static partial class Flows
             language.Enter("System");
             await p.Shows("Language");
             p.Says("Remember me");
-            Expect.Equal(0, Driver.WaitingRequests);
         }),
     ];
 }

@@ -170,6 +170,9 @@ internal static partial class Flows
             p.Role(A11yRole.RadioButton, "Green").Enter("Green");
             p.Says("Chosen: Green");
             p.Button("Clear").Activate();
+            // Another group's option says "None chosen" too: this caption's old text
+            // going is what tells.
+            Expect.False(p.Has("Chosen: Green"), "Green is still chosen");
             p.Says("None chosen");
             p.Label("Options").Enter("Cat, Dog");
             p.Role(A11yRole.RadioButton, "Dog").Enter("Dog");

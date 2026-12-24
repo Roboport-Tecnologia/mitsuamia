@@ -499,6 +499,8 @@ static class Interactions
 
         yield return ("the scripted clipboard is what the app copies and pastes", async () =>
         {
+            // Null isn't a text another app copies: it would read back as an empty one.
+            Expect.Throws<ArgumentNullException>(() => Driver.ClipboardText = null!);
             Driver.ClipboardText = "from another app";
             Expect.Equal("from another app", await Clipboard.GetTextAsync());
             await Clipboard.SetTextAsync("copied");
@@ -602,11 +604,16 @@ static class Interactions
         );
     }
 
-    /// <summary>Waits for a node the platform builds as it shows it (a row).</summary>
+    /// <summary>Waits for a node the platform builds as it shows it (a row), and
+    /// fails if it never does.</summary>
     static async Task Shown(Window window, A11yRole role, string name)
     {
-        for (var i = 0; i < 200 && window.ByRole(role, name).Count == 0; i++)
+        for (var i = 0; window.ByRole(role, name).Count == 0; i++)
+        {
+            if (i >= 200)
+                throw new ExpectationException($"\"{name}\" never showed");
             await Task.Delay(10);
+        }
     }
 
     /// <summary>A command whose Execute runs an action: as an MVVM toolkit's.</summary>

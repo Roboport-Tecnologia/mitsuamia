@@ -225,6 +225,9 @@ public static unsafe class Application
         finally
         {
             Node.ForgetAll();
+            // After the nodes: their Destroyed handlers can still set the menu bar.
+            Menus.ForgetAll();
+            _menuBar = [];
             Mimi.mimiDestroyInstance(instance);
             // Its extensions' functions go with it.
             Mimi.LoadInstanceFunctions(default);

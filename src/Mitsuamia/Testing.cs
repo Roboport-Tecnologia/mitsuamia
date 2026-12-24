@@ -464,8 +464,10 @@ public static unsafe partial class Driver
         return new ScriptedRequest(request, &info);
     }
 
-    /// <summary>The scripted clipboard's text: null when it holds none. Setting it is
-    /// another app copying it.</summary>
+    /// <summary>The scripted clipboard's text: null when it holds none, as at the
+    /// start. Setting it is another app copying it, which can't be null: the C API
+    /// has no call that empties the clipboard, and reads null as an empty text.</summary>
+    [System.Diagnostics.CodeAnalysis.DisallowNull]
     public static string? ClipboardText
     {
         get
@@ -507,6 +509,7 @@ public static unsafe partial class Driver
         set
         {
             Application.VerifyAccess();
+            ArgumentNullException.ThrowIfNull(value);
             fixed (byte* t = Utf8.Bytes(value))
                 Check(
                     Mimi.mimiSetScriptedClipboardTextROP(Application.Instance, t),

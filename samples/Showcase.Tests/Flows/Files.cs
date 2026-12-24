@@ -40,7 +40,6 @@ internal static partial class Flows
             {
                 Directory.Delete(folder, recursive: true);
             }
-            Expect.Equal(0, Driver.WaitingRequests);
         }), new("Trash", "Move to Trash", async p =>
         {
             await p.Shows("Notes.txt");
@@ -80,7 +79,6 @@ internal static partial class Flows
             await p.Shows("Draft.md");
             p.Button("Refresh").Activate();
             p.Says("Old photos");
-            Expect.Equal(0, Driver.WaitingRequests);
         }), new("Open in another app", "Text file", async p =>
         {
             // Each Open asks the platform to open its thing; the answers are the
@@ -115,7 +113,6 @@ internal static partial class Flows
             address.Enter("not an address");
             p.Button("Open Link").Activate();
             await p.Shows("not an address couldn't be opened: it isn't an address");
-            Expect.Equal(0, Driver.WaitingRequests);
         }), new("Dragging files out", "List", async p =>
         {
             // Dragging out goes to another app: left out. Copy Paths is the other
@@ -162,6 +159,5 @@ internal static partial class Flows
             {
                 Directory.Delete(folder, recursive: true);
             }
-            Expect.Equal(0, Driver.WaitingRequests);
         })];
 }

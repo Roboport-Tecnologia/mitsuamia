@@ -27,6 +27,10 @@ var skip = (Environment.GetEnvironmentVariable("SHOWCASE_SKIP") ?? "")
     .ToHashSet();
 var platformMenus = Environment.GetEnvironmentVariable("SHOWCASE_MENUS") == "platform";
 var (passed, failed) = (0, 0);
+
+// Whether every flow ran: an app that ends midway (its window closed, an Exit)
+// leaves the rest unrun, which isn't a pass.
+var finished = false;
 var options = new ApplicationOptions
 {
     Id = "br.com.roboport.mitsuami.CsShowcase.Tests",
@@ -48,20 +52,57 @@ Application.Run(options, async () =>
                 Console.WriteLine($"skip  {flow.Page}");
             continue;
         }
+        string? failure = null;
         try
         {
             var page = await Page.Open(shell, flow.Page, flow.Heading);
             await flow.Run(page);
-            passed++;
-            Console.WriteLine($"ok    {flow.Page}");
         }
         catch (Exception e)
         {
+            failure = e.ToString();
+        }
+        // A request nobody answered or a window left open is something the flow
+        // didn't expect. Both go either way: the next flow mustn't find them.
+        var left = TakeLeft(shell);
+        if (left.Count > 0)
+            failure ??= $"it left behind {string.Join(", ", left)}";
+        if (failure is null)
+        {
+            passed++;
+            Console.WriteLine($"ok    {flow.Page}");
+        }
+        else
+        {
             failed++;
-            Console.WriteLine($"FAIL  {flow.Page}: {e}");
+            Console.WriteLine($"FAIL  {flow.Page}: {failure}");
         }
     }
+    finished = true;
     Application.Exit();
 });
+if (!finished)
+{
+    failed++;
+    Console.WriteLine("FAIL  the app ended before every flow ran");
+}
 Console.WriteLine($"{passed} pages passed, {failed} failed");
 return failed == 0 && passed > 0 ? 0 : 1;
+
+// What a flow left: the requests waiting, taken, and the windows but the
+// showcase's, closed.
+List<string> TakeLeft(Shell shell)
+{
+    var left = new List<string>();
+    // The platform's own services hold no requests.
+    if (!platformMenus)
+        foreach (var kind in Enum.GetValues<ScriptedRequestKindROP>())
+            while (Driver.TakeRequest(kind) is { } request)
+                left.Add(request.ToString());
+    foreach (var window in Driver.Windows().Where(w => w != shell.Window))
+    {
+        left.Add($"the window \"{window.AccessibleNameRead()}\"");
+        window.Close();
+    }
+    return left;
+}

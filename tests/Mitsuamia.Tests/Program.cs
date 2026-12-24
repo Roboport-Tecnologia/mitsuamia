@@ -13,6 +13,10 @@ using Container = Mitsuamia.Container;
 var failures = 0;
 var passed = 0;
 
+// Whether every check ran: an app that ends midway (its last window closed, an
+// Exit) leaves the rest unrun, which isn't a pass.
+var finished = false;
+
 Application.Run(
     new ApplicationOptions
     {
@@ -54,9 +58,17 @@ Application.Run(
                 Console.WriteLine($"FAIL  {name}: {e}");
             }
         }
+        // The next run starts without it.
+        Application.MenuBar = [new Submenu("First run", [new MenuItem("Its item")])];
+        finished = true;
         Application.Exit();
     }
 );
+if (!finished)
+{
+    failures++;
+    Console.WriteLine("FAIL  the app ended before every check ran");
+}
 
 // A run ends its app with it, so a second runs in the same process.
 var again = false;
@@ -68,6 +80,7 @@ try
         {
             Content = new DrawnView(new(20, 20), (canvas, size) => { }) { AccessibleName = "d" },
         };
+        Expect.Equal(0, Application.MenuBar.Count);
         again = true;
         Application.Exit();
     });

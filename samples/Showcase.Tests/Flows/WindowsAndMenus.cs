@@ -66,7 +66,6 @@ internal static partial class Flows
             Expect.Equal("Quit the launcher?", quit.Title);
             quit.Choose("Cancel");
             p.Says("Stopped.");
-            Expect.Equal(0, Driver.WaitingRequests);
         }), new("Context menu", "Machines", async p =>
         {
             // A machine's row, the one its menu is on: in the first list.
@@ -143,6 +142,10 @@ internal static partial class Flows
             // Close and Reopen: it comes back a tenth of a second later.
             p.Button("Rename…").Activate();
             p.Button("Close and Reopen").Activate();
+            await Page.Until(
+                () => status.AccessibleNameRead() == "The branch is feature/renamed.",
+                "Rename to close first"
+            );
             await p.Shows("Rename open: Escape cancels.");
             // Escape drops what was typed.
             name = p.Label("Name");
@@ -234,7 +237,6 @@ internal static partial class Flows
             Expect.Equal(1, about.ByText("Windows opened while the app runs.").Count);
             about.RequestClose();
             await Closed(about);
-            Expect.Equal(0, Driver.WaitingRequests);
         })];
 
     /// <summary>The one window with a title, once the app has opened it.</summary>

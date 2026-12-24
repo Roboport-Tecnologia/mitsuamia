@@ -43,16 +43,23 @@ done
 [ -n "$broadway" ] || { echo "gtk4-broadwayd didn't start on :90 to :98" >&2; exit 1; }
 
 # Runs an app, its stderr kept to show if it fails, but for GTK's and Qt's
-# warnings.
+# warnings. A GLib critical fails it too, though the app went on: it's a call
+# that broke GTK's rules. So does an app that hangs.
 quiet() {
-    "$@" 2>"$work/log" ||
-        { grep -v -e Gtk-WARNING -e Gdk-WARNING -e '^qt\.' "$work/log" >&2; return 1; }
+    status=0
+    timeout 300 "$@" 2>"$work/log" || status=$?
+    if [ "$status" -eq 0 ] && ! grep -q -e '-CRITICAL' "$work/log"; then
+        return 0
+    fi
+    [ "$status" -ne 124 ] || echo "ended: it ran for over 5 minutes" >&2
+    grep -v -e Gtk-WARNING -e Gdk-WARNING -e '^qt\.' "$work/log" >&2 || true
+    return 1
 }
 
 # Everything, on the toolkit MITSUAMI_BACKEND names.
 on_toolkit() {
     echo "== $MITSUAMI_BACKEND"
-    dotnet tests/Mitsuamia.Tests/bin/Debug/net10.0/Mitsuamia.Tests.dll
+    quiet dotnet tests/Mitsuamia.Tests/bin/Debug/net10.0/Mitsuamia.Tests.dll
 
     # The showcase: every page is built, captured and left. A page that
     # throws ends it, and this fails. The pictures go;
