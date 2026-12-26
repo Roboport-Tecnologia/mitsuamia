@@ -36,7 +36,7 @@ runtime="$work/runtime"
 mkdir -m 700 "$runtime"
 XDG_RUNTIME_DIR="$runtime" gtk4-broadwayd --unixsocket "$work/http" :5 >/dev/null 2>&1 &
 broadway=$!
-trap 'kill $broadway 2>/dev/null; rm -rf "$work"' EXIT
+trap 'kill $broadway 2>/dev/null || true; rm -rf "$work"' EXIT
 # Display :5's socket is broadway6.socket.
 for _ in 1 2 3 4 5 6 7 8 9 10; do
     [ -S "$runtime/broadway6.socket" ] && break
