@@ -1,14 +1,13 @@
 // Group, as mitsuami's examples/group.rs: a machine's settings in groups, as
-// each platform groups settings: a box with its heading inside on macOS and
-// KDE, a card under a heading on GNOME and Windows.
+// each platform groups settings: a card under a heading on macOS, GNOME and
+// Windows, a box with its heading inside on KDE.
 // - "Show headings" takes the headings away: the boxes stay, and their content
 //   moves up into the room the heading had;
-// - the CD drive's group has padding of the app's, on top of the platform's
-//   margins;
 // - a raw platform setting on the last group: GTK's activatable class,
-//   AppKit's title at the bottom, Qt Quick's flat, WinUI's square corners.
+//   AppKit's title at the bottom, Qt Quick's hidden background, WinUI's square corners.
 
 using Mitsuamia;
+using Mitsuamia.Interop;
 
 namespace Showcase;
 
@@ -28,10 +27,7 @@ internal static class GroupPage
                 },
                 new Button("Eject")
             )
-        )
-        {
-            Padding = Spacing.Sm,
-        };
+        );
 
         var memory = new NumberInput { Label = "Memory" };
         memory.SetRange(16, 512, 16);
@@ -54,12 +50,11 @@ internal static class GroupPage
                     Toolkit.AppKit,
                     // NSAtBottom.
                     box => ObjC.SendPointer(box, "setTitlePosition:", 5)
-                ) => "AppKit: titlePosition puts the heading at the bottom of the box.",
+                ) => "AppKit: titlePosition puts the heading under the card.",
             Toolkit.Gtk when Ui.GtkAddClass(option, "activatable") =>
                 "GTK: the activatable class highlights the card under the pointer.",
-            Toolkit.Qt
-                when option.SetNativeTweak(Toolkit.Qt, box => Ui.QtBool(box, "flat", true)) =>
-                "Qt Quick: flat draws the group box without its frame.",
+            Toolkit.Qt when option.SetNativeTweak(Toolkit.Qt, HideFrame) =>
+                "Qt Quick: hiding its background draws the group box without its frame.",
             Toolkit.WinUI
                 when option.SetNativeTweak(Toolkit.WinUI, card =>
                     Ui.WinUiProperty(card, "CornerRadius", "0")
@@ -85,5 +80,19 @@ internal static class GroupPage
         var page = Ui.Page(show, cd, machine, option);
         page.Gap = Spacing.Lg;
         return page;
+    }
+
+    /// <summary>A GroupBox's frame is its background: it has no flat of its own, as a
+    /// button has.</summary>
+    private static unsafe void HideFrame(nint box)
+    {
+        void* background = null;
+        fixed (byte* property = Utf8.Bytes("background"))
+            MitsuamiException.ThrowIfFailed(
+                Mimi.mimiGetQtObjectPropertyROP((void*)box, property, &background),
+                "mimiGetQtObjectPropertyROP"
+            );
+        if (background != null)
+            Ui.QtBool((nint)background, "visible", false);
     }
 }
