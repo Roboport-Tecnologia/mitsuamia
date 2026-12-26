@@ -27,20 +27,22 @@ dotnet build Mitsuamia.slnx -warnaserror -nologo -v quiet
 
 # Broadway serves its display over HTTP, without a password: on a socket in
 # a folder only this user enters, not on a TCP port any local user could
-# open and drive the app from. A display another run holds makes the
-# daemon quit, so the next one is tried.
+# open and drive the app from. The display's own socket is in the runtime
+# folder, where a second daemon on one display takes the first's place and
+# both go on: a folder of this run's own keeps other runs' displays, on this
+# number too, apart from it.
 work="$(mktemp -d)"
-broadway=
+runtime="$work/runtime"
+mkdir -m 700 "$runtime"
+XDG_RUNTIME_DIR="$runtime" gtk4-broadwayd --unixsocket "$work/http" :5 >/dev/null 2>&1 &
+broadway=$!
 trap 'kill $broadway 2>/dev/null; rm -rf "$work"' EXIT
-for n in 0 1 2 3 4 5 6 7 8; do
-    display=:$((90 + ($$ + n) % 9))
-    gtk4-broadwayd --unixsocket "$work/broadway-$n.http" "$display" >/dev/null 2>&1 &
-    broadway=$!
-    sleep 1
-    kill -0 "$broadway" 2>/dev/null && break
-    broadway=
+# Display :5's socket is broadway6.socket.
+for _ in 1 2 3 4 5 6 7 8 9 10; do
+    [ -S "$runtime/broadway6.socket" ] && break
+    sleep 0.5
 done
-[ -n "$broadway" ] || { echo "gtk4-broadwayd didn't start on :90 to :98" >&2; exit 1; }
+[ -S "$runtime/broadway6.socket" ] || { echo "gtk4-broadwayd didn't start" >&2; exit 1; }
 
 # Runs an app, its stderr kept to show if it fails, but for GTK's and Qt's
 # warnings. A GLib critical fails it too, though the app went on: it's a call
@@ -91,7 +93,8 @@ on_toolkit() {
 }
 
 (
-    export MITSUAMI_BACKEND=gtk GDK_BACKEND=broadway BROADWAY_DISPLAY="$display"
+    export MITSUAMI_BACKEND=gtk GDK_BACKEND=broadway BROADWAY_DISPLAY=:5
+    export XDG_RUNTIME_DIR="$runtime"
     on_toolkit
     # The menu bar's shortcuts, on the platform's menus: the scripted ones
     # take no keys.
