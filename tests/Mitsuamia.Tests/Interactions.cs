@@ -24,6 +24,37 @@ static class Interactions
             return Task.CompletedTask;
         });
 
+        yield return ("a click on a box that hears clicks runs its handler and its command", () =>
+        {
+            var clicks = 0;
+            var ran = 0;
+            var box = new Column(new TextBlock("a card"))
+            {
+                Command = new RelayCommand(() => ran++),
+            };
+            box.Clicked += () => clicks++;
+            var group = new Group("Machine");
+            var grouped = 0;
+            group.Clicked += () => grouped++;
+            var plain = new Column(new TextBlock("no handler"));
+            window.Content = new Column(box, group, plain);
+            box.Click();
+            Expect.Equal(1, clicks);
+            Expect.Equal(1, ran);
+            group.Click();
+            Expect.Equal(1, grouped);
+            Expect.Equal(1, clicks);
+            // Without a handler it doesn't hear clicks, and a button is Activate's.
+            foreach (var node in new Node[] { plain, new Button("Save") })
+            {
+                if (node.Parent is null)
+                    plain.Add(node);
+                var refused = Expect.Throws<MitsuamiException>(node.Click);
+                Expect.Equal(Result.ErrorFeatureUnsupported, refused.Result);
+            }
+            return Task.CompletedTask;
+        });
+
         yield return ("a command that can't execute disables its button for the user", () =>
         {
             var command = new Command { Can = false };

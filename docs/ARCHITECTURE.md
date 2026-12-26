@@ -243,7 +243,8 @@ Application.Run("com.example.Counter", "Counter", () =>
   "Save")`, `ByText`, `ByLabel`, `ByTestId`), acts on them through the
   platform's accessibility and input (`Activate`, `Enter`, `SelectRow`,
   `ExpandRow`, `ChooseMenuItem("Rename")`, `PressKey`, `Type`,
-  `AddRowToSelection`, `list.MoveRows(items, drop, target)`), and reads
+  `AddRowToSelection`, `list.MoveRows(items, drop, target)`, `Click` for a
+  box that hears clicks, which isn't a control to `Activate`), and reads
   back what a screen reader would (`AccessibleState`). Menu items are
   chosen by title: the layer keeps each menu's ids by title, and asks a
   builder for a menu built as it opens. Rows are moved by item, as the

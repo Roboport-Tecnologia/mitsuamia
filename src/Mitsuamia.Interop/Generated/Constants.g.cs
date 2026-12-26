@@ -1282,7 +1282,7 @@ public static partial class Mimi
 
     /// <summary>MIMI_ROP_qt_native's name, NUL-terminated UTF-8.</summary>
     public static ReadOnlySpan<byte> MIMI_ROP_QT_NATIVE_EXTENSION_NAME => "MIMI_ROP_qt_native"u8;
-    public const uint MIMI_ROP_testing_SPEC_VERSION = 4;
+    public const uint MIMI_ROP_testing_SPEC_VERSION = 5;
 
     /// <summary>MIMI_ROP_testing's name, NUL-terminated UTF-8.</summary>
     public static ReadOnlySpan<byte> MIMI_ROP_TESTING_EXTENSION_NAME => "MIMI_ROP_testing"u8;

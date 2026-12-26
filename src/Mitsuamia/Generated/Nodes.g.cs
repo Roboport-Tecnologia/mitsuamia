@@ -180,18 +180,6 @@ public abstract unsafe partial class Node
         _isReportsSize = on;
     }
 
-    /// <summary>Whether <c>MIMI_BOOL_PROPERTY_BUILDS_CONTEXT_MENU</c> is set: while its event, <c>MenuOpening</c>, has handlers.</summary>
-    private bool _isBuildsContextMenu;
-
-    private void EnableIsBuildsContextMenu(bool on)
-    {
-        if (_isBuildsContextMenu == on)
-            return;
-        if (!IsDestroyed)
-            SetBool(MimiBoolProperty.MIMI_BOOL_PROPERTY_BUILDS_CONTEXT_MENU, on);
-        _isBuildsContextMenu = on;
-    }
-
     /// <summary>
     /// A <c>MimiTextAlign</c>.
     /// <para/>

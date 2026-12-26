@@ -298,6 +298,15 @@ public static unsafe partial class Driver
         Check(Mimi.mimiClickAtROP(drawn.Handle, point.X, point.Y), "mimiClickAtROP");
     }
 
+    /// <summary>Clicks a container or group that hears clicks (its <c>Clicked</c> has a
+    /// handler, or it has a <c>Command</c>), as the mouse does: a box isn't a control
+    /// that <see cref="Activate"/> presses.</summary>
+    public static void Click(this Node box)
+    {
+        Application.VerifyAccess();
+        Check(Mimi.mimiClickROP(box.Handle), "mimiClickROP");
+    }
+
     /// <summary>Double-clicks a node that reports double clicks.</summary>
     public static void DoubleClick(this Node node)
     {

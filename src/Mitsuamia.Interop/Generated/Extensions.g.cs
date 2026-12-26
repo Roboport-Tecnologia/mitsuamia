@@ -681,6 +681,20 @@ public static unsafe partial class Mimi
         return function is null ? MimiResult.MIMI_ERROR_FUNCTION_UNSUPPORTED : function(node, x, y);
     }
 
+    private static delegate* unmanaged[Cdecl]<MimiNode, MimiResult> _mimiClickROP;
+
+    /// <summary>
+    /// Clicks a box that hears clicks (<c>MIMI_BOOL_PROPERTY_CLICKABLE</c>), through the platform's own handling, as a mouse does: it isn't a control assistive technology presses. Those take <c>MIMI_A11Y_ACTION_ACTIVATE_ROP</c>, and a drawn node <c>mimiClickAtROP</c>. Version 5.
+    /// <para/>
+    /// Fails with <c>MIMI_ERROR_VALIDATION_FAILURE</c>, <c>MIMI_ERROR_HANDLE_INVALID</c>, <c>MIMI_ERROR_WRONG_THREAD</c>, <c>MIMI_ERROR_CALL_ORDER_INVALID</c>, <c>MIMI_ERROR_RUNTIME_FAILURE</c>, <c>MIMI_ERROR_FUNCTION_UNSUPPORTED</c>, <c>MIMI_ERROR_FEATURE_UNSUPPORTED</c>.
+    /// </summary>
+    /// <remarks>From <c>MIMI_ROP_testing</c>: <c>MIMI_ERROR_FUNCTION_UNSUPPORTED</c> until <see cref="LoadInstanceFunctions"/> finds it.</remarks>
+    public static MimiResult mimiClickROP(MimiNode node)
+    {
+        var function = _mimiClickROP;
+        return function is null ? MimiResult.MIMI_ERROR_FUNCTION_UNSUPPORTED : function(node);
+    }
+
     private static delegate* unmanaged[Cdecl]<MimiNode, MimiResult> _mimiDoubleClickROP;
 
     /// <summary>
@@ -1714,6 +1728,12 @@ public static unsafe partial class Mimi
                 !instance.IsNull
                 && mimiGetInstanceProcAddr(instance, name, &function) == MimiResult.MIMI_SUCCESS
                     ? (delegate* unmanaged[Cdecl]<MimiNode, float, float, MimiResult>)function
+                    : null;
+        fixed (byte* name = "mimiClickROP"u8)
+            _mimiClickROP =
+                !instance.IsNull
+                && mimiGetInstanceProcAddr(instance, name, &function) == MimiResult.MIMI_SUCCESS
+                    ? (delegate* unmanaged[Cdecl]<MimiNode, MimiResult>)function
                     : null;
         fixed (byte* name = "mimiDoubleClickROP"u8)
             _mimiDoubleClickROP =

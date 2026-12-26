@@ -66,15 +66,6 @@ internal sealed partial class ApiWriter(Registry registry)
         ["ENUM.BUTTON_STYLE"] = "Style",
     };
 
-    /// <summary>Properties a binding sets for itself: those that turn an event on,
-    /// set as its first handler comes and cleared as its last goes, and those a
-    /// hand-written API owns.</summary>
-    private static readonly HashSet<string> HiddenProperties =
-    [
-        "MIMI_BOOL_PROPERTY_BUILDS_CONTEXT_MENU",
-        "MIMI_BOOL_PROPERTY_BUILDS_BUTTON_MENU",
-    ];
-
     /// <summary>Events the hand-written classes handle: menus, keys, file drops and
     /// rows, which need more than a handler.</summary>
     private static readonly HashSet<string> HandWrittenEvents =
@@ -201,6 +192,10 @@ internal sealed partial class ApiWriter(Registry registry)
         {
             foreach (var v in registry.Enums[enumName].Values)
             {
+                // One that has a menu built as it opens names the menu in target: the
+                // hand-written builders set it (ContextMenuBuilder, MenuBuilder).
+                if (v.Attr("target") is not null)
+                    continue;
                 var bare = v.Name[$"MIMI_{family}_PROPERTY_".Length..];
                 var name = PropertyNames.GetValueOrDefault($"{family}.{bare}")
                     ?? (family == "BOOL" ? BoolName(bare) : Names.Pascal(bare));
@@ -415,9 +410,7 @@ internal sealed partial class ApiWriter(Registry registry)
         foreach (var kind in _kinds)
         {
             var props = _props
-                .Where(p =>
-                    !p.Kinds.Contains("all") && p.Kinds.Contains(kind.Name) && !Hidden(p, kind)
-                )
+                .Where(p => !p.Kinds.Contains("all") && p.Kinds.Contains(kind.Name))
                 .ToList();
             var events = _events
                 .Where(e =>
@@ -463,8 +456,6 @@ internal sealed partial class ApiWriter(Registry registry)
         }
         return w.ToString();
     }
-
-    private static bool Hidden(Prop p, Kind kind) => HiddenProperties.Contains(p.Value);
 
     /// <summary>Whether a property every kind takes turns the event on.</summary>
     private bool EnabledEverywhere(Event e) =>
