@@ -924,8 +924,9 @@ internal sealed partial class ApiWriter(Registry registry)
         ],
         ["mimiGetVisibleRect"] =
         [
-            "/// <summary>The part of it that shows, in its own points: all of it unless a",
-            "/// scroll view it's in, or its window, cuts it.</summary>",
+            "/// <summary>The part of it that shows, in its window's points: all of it unless",
+            "/// a scroll view it's in, or its window, cuts it. Empty if none of it shows, as",
+            "/// on a tab view's page not chosen.</summary>",
             "public Rect VisibleRect => VisibleRectCore;",
         ],
     };

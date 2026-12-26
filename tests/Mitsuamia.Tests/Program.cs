@@ -543,6 +543,17 @@ static partial class Tests
             await After.Turn(() => Expect.True(container.IsDestroyed, "destroyed"));
         });
 
+        yield return ("a frame is from the parent, and what shows from the window", async () =>
+        {
+            var text = new TextBlock("below");
+            var below = new Column(text);
+            window.Content = new Column(new Column { Height = 40 }, below);
+            await Until(() => text.Frame.Height > 0, "laid out");
+            Expect.True(below.Frame.Y >= 40, $"under the first box ({below.Frame})");
+            Expect.True(text.Frame.Y < 40, $"at its own box's top ({text.Frame})");
+            Expect.True(text.VisibleRect.Y >= 40, $"lower in the window ({text.VisibleRect})");
+        });
+
         yield return ("a path can't hold a NUL", () =>
         {
             Expect.Throws<ArgumentException>(() => Utf8.PathBytes("a.txt\0.exe"));

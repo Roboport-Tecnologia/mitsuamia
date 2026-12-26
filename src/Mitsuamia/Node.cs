@@ -216,7 +216,9 @@ public abstract unsafe partial class Node : INotifyPropertyChanged
     /// <summary>Scrolls the scroll views it's in until it shows.</summary>
     public void ScrollIntoView() => Check(Mimi.mimiScrollIntoView(Handle));
 
-    /// <summary>Where it was laid out, in its window's points.</summary>
+    /// <summary>Where it was laid out, in points from its parent's top left (in a
+    /// scroll view, its content's; in a tab view, its page's), as of the last turn.
+    /// <see cref="VisibleRect"/> says where it shows in its window.</summary>
     public Rect Frame
     {
         get

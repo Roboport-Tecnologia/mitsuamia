@@ -234,6 +234,8 @@ static class Interactions
             window.Content = tabs;
             await After.Turn(() => { });
             Expect.False(away.AccessibleState().IsShown, "the button reads as shown");
+            var none = away.VisibleRect;
+            Expect.True(none.Width == 0 && none.Height == 0, $"none of it shows ({none})");
             // Refused as a disabled node is: by its state, and the app hears nothing.
             foreach (
                 var act in new Action[]
@@ -253,6 +255,7 @@ static class Interactions
             await After.Turn(() => { });
             away.Activate();
             Expect.Equal(1, pressed);
+            Expect.True(away.VisibleRect.Height > 0, $"it shows now ({away.VisibleRect})");
         });
 
         yield return ("Return on a sidebar's chosen item activates it", () =>
