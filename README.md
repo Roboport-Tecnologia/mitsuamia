@@ -49,6 +49,12 @@ Kirigami's development files; `make TOOLKIT=gtk` builds the GTK-only one.
 `MITSUAMI_BACKEND=gtk` makes the default start on GTK, as `tests/run.sh`
 does.
 
+On Windows its default library runs on WinUI, which needs the Windows App
+Runtime and, for an app not packaged as MSIX (as `dotnet run` and `dotnet
+publish` leave it), Windows 11 24H2; a packaged one opens from Windows 10
+1809. Elsewhere the app doesn't start, and says why. The `win32-fallback`
+variant runs on Win32 there: ship that one to open on older versions too.
+
 `make` stages extras' widgets beside the library too, as a plug-in
 (`build/lib/mitsuami/extensions`), which is where libmitsuami looks for
 them: Cargo's own `target` folder doesn't have that folder. An app that
