@@ -260,6 +260,10 @@ static class Interactions
 
         yield return ("Return on a sidebar's chosen item activates it", () =>
         {
+            // Finder's sidebar and WinUI's navigation view don't take Return: a
+            // double click activates an item there.
+            if (Application.Toolkit is Toolkit.AppKit or Toolkit.WinUI or Toolkit.Win32)
+                return Task.CompletedTask;
             var sidebar = new Sidebar
             {
                 Sections =

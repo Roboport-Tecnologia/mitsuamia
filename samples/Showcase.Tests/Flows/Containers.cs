@@ -123,8 +123,12 @@ internal static partial class Flows
                 // (FEATURE_UNSUPPORTED), so that step is left out.
                 // The smallest file comes first; both tables have it.
                 const string first = "File 0.txt 300 bytes Plain Text Today";
-                await Built(p, A11yRole.Row, first);
-                var row = p.Window.ByRole(A11yRole.Row, first)[0];
+                // This table's: WinUI builds its rows again after the sort, a turn
+                // later, and the other table's is there all along.
+                Node? First() =>
+                    p.Window.ByRole(A11yRole.Row, first).FirstOrDefault(r => r.Parent == table);
+                await Page.Until(() => First() is not null, "the smallest file's row");
+                var row = First()!;
                 row.SelectRow();
                 p.Says(Says("Size, Ascending", 1, 200));
                 row.Activate();
@@ -206,7 +210,6 @@ internal static partial class Flows
         new("Tabs", "Next tab", p =>
         {
             var tabs = p.Window.ByRole(A11yRole.Tab)[0];
-            var style = p.Role(A11yRole.ComboBox, "Tabs");
             p.Says("Showing General");
             // A name typed stays while another tab is shown.
             p.Label("Untitled").Enter("Ada");
@@ -224,10 +227,15 @@ internal static partial class Flows
             );
             p.Button("Next tab").Activate();
             p.Says("Showing Advanced");
-            // The other way to show tabs, and back: the page shown stays.
-            style.Enter("Tab bar");
-            p.Says("Showing Advanced");
-            style.Enter("Navigation tabs");
+            // The other way to show tabs, and back: the page shown stays. Only
+            // GNOME and KDE have two ways, so the page asks only there.
+            if (OperatingSystem.IsLinux())
+            {
+                var style = p.Role(A11yRole.ComboBox, "Tabs");
+                style.Enter("Tab bar");
+                p.Says("Showing Advanced");
+                style.Enter("Navigation tabs");
+            }
             p.Role(A11yRole.Switch, "Icons").Activate();
             return Task.CompletedTask;
         }),

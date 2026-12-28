@@ -106,14 +106,17 @@ internal static partial class Flows
             var search = p.Label("Playground");
             search.FocusAsUser();
             search.Type("kiwi");
-            p.Says("Typed \"kiwi\"; no search yet");
-            await p.Shows("Typed \"kiwi\"; searched for \"kiwi\" (1 searches)");
+            // WinUI's box doesn't wait for a pause: it searches at each letter.
+            var searches = Application.Toolkit == Toolkit.WinUI ? 4 : 1;
+            if (searches == 1)
+                p.Says("Typed \"kiwi\"; no search yet");
+            await p.Shows($"Typed \"kiwi\"; searched for \"kiwi\" ({searches} searches)");
             p.Role(A11yRole.Switch, "Search on Return").Activate();
             search.FocusAsUser();
             search.Type("s");
-            p.Says("Typed \"kiwis\"; searched for \"kiwi\" (1 searches)");
+            await p.Shows($"Typed \"kiwis\"; searched for \"kiwi\" ({searches} searches)");
             search.PressKey(new Shortcut(Key.Enter));
-            p.Says("Typed \"kiwis\"; searched for \"kiwis\" (2 searches)");
+            p.Says($"Typed \"kiwis\"; searched for \"kiwis\" ({searches + 1} searches)");
             // A platform option: each field searches once typing pauses, GTK's
             // tweaked one only after a second.
             var plain = p.Label("Plain");
