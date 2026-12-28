@@ -65,12 +65,12 @@ public unsafe partial struct MimiTextAreaCreateInfoROP
     public void* areaUserData;
 
     /// <summary>
-    /// What shows while it's empty.
+    /// What shows while it's empty; NULL: nothing.
     /// </summary>
     public byte* placeholder;
 
     /// <summary>
-    /// Its text to start with.
+    /// Its text to start with; NULL: none.
     /// </summary>
     public byte* value;
 }
@@ -94,6 +94,10 @@ public unsafe partial struct MimiFieldWithErrorCreateInfoROP
     /// Reserved: 0.
     /// </summary>
     public MimiFieldWithErrorCreateFlagsROP flags;
+
+    /// <summary>
+    /// The node the column is appended to as it's made; <c>MIMI_NULL_HANDLE</c>: in no tree yet.
+    /// </summary>
     public MimiNode parent;
 
     /// <summary>
@@ -107,7 +111,7 @@ public unsafe partial struct MimiFieldWithErrorCreateInfoROP
     public MimiNode content;
 
     /// <summary>
-    /// The text field the error marks: <c>content</c> itself, or a node in it.
+    /// The field the error marks, a text input, a password input or a text area: <c>content</c> itself, or a node in it.
     /// </summary>
     public MimiNode field;
 }
@@ -161,7 +165,7 @@ public static unsafe partial class MimiRopExtras
     /// <summary>
     /// Sets a text area's text, which the user then edits: the hint shows while it's empty. <c>column</c> is the one <c>mimiCreateTextAreaROP</c> made.
     /// <para/>
-    /// <c>value</c> is a NUL-terminated string.
+    /// <c>value</c> is null (no text) or a NUL-terminated string.
     /// <para/>
     /// Fails with <c>MIMI_ERROR_VALIDATION_FAILURE</c>, <c>MIMI_ERROR_HANDLE_INVALID</c>, <c>MIMI_ERROR_WRONG_THREAD</c>, <c>MIMI_ERROR_CALL_ORDER_INVALID</c>, <c>MIMI_ERROR_RUNTIME_FAILURE</c>, <c>MIMI_ERROR_FUNCTION_UNSUPPORTED</c>.
     /// </summary>
@@ -182,7 +186,7 @@ public static unsafe partial class MimiRopExtras
     /// <summary>
     /// Sets a text area's placeholder, which the area holds on every toolkit, as its <c>MIMI_TEXT_PROPERTY_PLACEHOLDER</c>, whether its own shows it or the hint over it does.
     /// <para/>
-    /// <c>placeholder</c> is a NUL-terminated string.
+    /// <c>placeholder</c> is null (none) or a NUL-terminated string.
     /// <para/>
     /// Fails with <c>MIMI_ERROR_VALIDATION_FAILURE</c>, <c>MIMI_ERROR_HANDLE_INVALID</c>, <c>MIMI_ERROR_WRONG_THREAD</c>, <c>MIMI_ERROR_CALL_ORDER_INVALID</c>, <c>MIMI_ERROR_RUNTIME_FAILURE</c>, <c>MIMI_ERROR_FUNCTION_UNSUPPORTED</c>.
     /// </summary>

@@ -3175,12 +3175,12 @@ public unsafe partial struct MimiTextAreaCreateInfoROP
     public void* areaUserData;
 
     /// <summary>
-    /// What shows while it's empty.
+    /// What shows while it's empty; NULL: nothing.
     /// </summary>
     public byte* placeholder;
 
     /// <summary>
-    /// Its text to start with.
+    /// Its text to start with; NULL: none.
     /// </summary>
     public byte* value;
 }
@@ -3204,6 +3204,10 @@ public unsafe partial struct MimiFieldWithErrorCreateInfoROP
     /// Reserved: 0.
     /// </summary>
     public MimiFieldWithErrorCreateFlagsROP flags;
+
+    /// <summary>
+    /// The node the column is appended to as it's made; <c>MIMI_NULL_HANDLE</c>: in no tree yet.
+    /// </summary>
     public MimiNode parent;
 
     /// <summary>
@@ -3217,7 +3221,7 @@ public unsafe partial struct MimiFieldWithErrorCreateInfoROP
     public MimiNode content;
 
     /// <summary>
-    /// The text field the error marks: <c>content</c> itself, or a node in it.
+    /// The field the error marks, a text input, a password input or a text area: <c>content</c> itself, or a node in it.
     /// </summary>
     public MimiNode field;
 }

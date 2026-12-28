@@ -68,7 +68,7 @@ namespace Mitsuamia.Extras
         /// <summary>
         /// Sets a text area's text, which the user then edits: the hint shows while it's empty. <c>column</c> is the one <c>mimiCreateTextAreaROP</c> made.
         /// <para/>
-        /// <c>value</c> is a NUL-terminated string.
+        /// <c>value</c> is null (no text) or a NUL-terminated string.
         /// </summary>
         public string Value
         {
@@ -84,7 +84,7 @@ namespace Mitsuamia.Extras
         /// <summary>
         /// Sets a text area's placeholder, which the area holds on every toolkit, as its <c>MIMI_TEXT_PROPERTY_PLACEHOLDER</c>, whether its own shows it or the hint over it does.
         /// <para/>
-        /// <c>placeholder</c> is a NUL-terminated string.
+        /// <c>placeholder</c> is null (none) or a NUL-terminated string.
         /// </summary>
         public string Placeholder
         {
