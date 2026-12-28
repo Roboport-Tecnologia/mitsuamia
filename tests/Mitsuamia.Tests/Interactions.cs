@@ -258,12 +258,8 @@ static class Interactions
             Expect.True(away.VisibleRect.Height > 0, $"it shows now ({away.VisibleRect})");
         });
 
-        yield return ("Return on a sidebar's chosen item activates it", () =>
+        yield return ("a sidebar's item is activated as the platform does", () =>
         {
-            // Finder's sidebar and WinUI's navigation view don't take Return: a
-            // double click activates an item there.
-            if (Application.Toolkit is Toolkit.AppKit or Toolkit.WinUI or Toolkit.Win32)
-                return Task.CompletedTask;
             var sidebar = new Sidebar
             {
                 Sections =
@@ -276,20 +272,32 @@ static class Interactions
             };
             var activated = new List<int>();
             sidebar.ItemActivated += activated.Add;
-            window.Add(sidebar);
+            // Wide enough for WinUI, which folds the sidebar away under 1008.
+            var wide = new Window("Wide", new(1100, 300), flags: WindowCreateFlags.DestroyOnClose);
+            wide.Add(sidebar);
             try
             {
-                window.Content = new TextBlock("page");
+                wide.Content = new TextBlock("page");
                 // Its items aren't nodes: the query finds the sidebar.
-                var node = window.ByRole(A11yRole.ListItem, "Music").One();
+                var node = wide.ByRole(A11yRole.ListItem, "Music").One();
                 node.Enter("Music");
-                node.FocusAsUser();
-                node.PressKey("Enter");
+                // Finder's sidebar and WinUI's navigation view don't take Return: a
+                // double click activates an item there.
+                if (Application.Toolkit is Toolkit.AppKit or Toolkit.WinUI or Toolkit.Win32)
+                {
+                    // What a double click there does.
+                    node.Activate();
+                }
+                else
+                {
+                    node.FocusAsUser();
+                    node.PressKey("Enter");
+                }
                 Expect.Equal([1], activated.ToArray());
             }
             finally
             {
-                sidebar.Destroy();
+                wide.Destroy();
             }
             return Task.CompletedTask;
         });
