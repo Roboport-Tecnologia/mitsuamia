@@ -56,7 +56,7 @@ samples/Showcase/capture.sh <folder> [title]   # every page (or one) to NN.png
   Rust, OpenGL in C), not a test of the layer.
 - Where you work, only that platform's code runs: the others' is written to
   the Rust page's calls and checked by compiling. `tests/run.sh` runs the
-  pages on Linux (GTK and Kirigami) and on macOS.
+  pages on Linux (GTK and Kirigami) and on macOS, `tests/run.ps1` on Windows.
 
 ## Checking
 

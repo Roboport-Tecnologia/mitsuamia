@@ -116,8 +116,11 @@ The first copies the registry and regenerates the `*.g.cs` files. The
 second checks they're fresh and that the code is formatted
 (`dotnet csharpier format .` formats it), builds everything without
 warnings, the .NET analyzers' included, runs the tests, and shows every
-page of the showcase, failing if one throws, all on a private Broadway
-display (`gtk4-broadwayd`), so nothing opens on the desktop.
+page of the showcase and drives it as its user does. On Linux that's on GTK
+and on Kirigami, on private displays (GTK's needs `gtk4-broadwayd`), so
+nothing opens on the desktop. On macOS, and on Windows with `tests/run.ps1`
+instead, the windows do open on the desktop: leave the mouse and keyboard
+alone for the minute it takes.
 
 ## License
 
