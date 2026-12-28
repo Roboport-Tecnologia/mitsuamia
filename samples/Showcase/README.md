@@ -77,6 +77,10 @@ screen reader reads it. `tests/run.sh` runs it.
 SHOWCASE_FLOW=Table,Tree dotnet samples/Showcase.Tests/bin/Debug/net10.0/Showcase.Tests.dll
 ```
 
+On macOS run the program beside the DLL instead (`…/Showcase.Tests`), or
+`dotnet run`: started with the `dotnet` command, an app gets the controls of
+an older macOS.
+
 - A page's flow is in `Flows/<Section>.cs`, the sidebar's section, in its
   order. Its heading, the page's first, says the page is shown.
 - Only what's safe to do on any desktop: no file dialog, no other app, no

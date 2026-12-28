@@ -11,4 +11,7 @@
   <ItemGroup>
     <ProjectReference Include="../../src/Mitsuamia/Mitsuamia.csproj" />
   </ItemGroup>
+
+  <!-- What mitsuamia's package brings in on its own (buildTransitive). -->
+  <Import Project="../../src/Mitsuamia/buildTransitive/Mitsuamia.targets" />
 </Project>

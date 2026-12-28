@@ -51,10 +51,22 @@ quiet() {
     return 1
 }
 
+# Runs a project's app. On macOS its own program, as users start it: AppKit
+# gives an app the current controls by its program's SDK, and the dotnet
+# command's is older (Mitsuamia.targets).
+app() {
+    built="$1/bin/Debug/net10.0/$(basename "$1")"
+    if [ "$(uname -s)" = Darwin ]; then
+        quiet "$built"
+    else
+        quiet dotnet "$built.dll"
+    fi
+}
+
 # Everything, on the toolkit $toolkit: what MITSUAMI_BACKEND names on Linux.
 on_toolkit() {
     echo "== $toolkit"
-    quiet dotnet tests/Mitsuamia.Tests/bin/Debug/net10.0/Mitsuamia.Tests.dll
+    app tests/Mitsuamia.Tests
 
     # The showcase: every page is built, captured and left. A page that
     # throws ends it, and this fails. The pictures go;
@@ -62,7 +74,7 @@ on_toolkit() {
     echo "showcase: every page"
     shots="$work/shots-$toolkit"
     SHOWCASE_CAPTURE="$shots" SHOWCASE_CAPTURE_WAIT=300 SHOWCASE_FOLDER="$root" \
-        quiet dotnet samples/Showcase/bin/Debug/net10.0/Showcase.dll
+        app samples/Showcase
     pages=$(ls "$shots" | wc -l)
     [ "$pages" -eq 48 ] || { echo "showcase: $pages of 48 pages captured" >&2; return 1; }
     echo "showcase: 48 pages"
@@ -72,7 +84,7 @@ on_toolkit() {
     # as the run ends, and the app must end cleanly.
     for page in Toolbar Menus Shortcuts Languages; do
         SHOWCASE_PAGE="$page" SHOWCASE_EXIT_AFTER=1000 SHOWCASE_FOLDER="$root" \
-            quiet dotnet samples/Showcase/bin/Debug/net10.0/Showcase.dll ||
+            app samples/Showcase ||
             { echo "showcase: quitting from $page failed" >&2; return 1; }
     done
     echo "showcase: quits cleanly"
@@ -82,13 +94,13 @@ on_toolkit() {
     # from.
     echo "showcase: every page driven"
     LANG=C.UTF-8 LC_ALL= LANGUAGE= SHOWCASE_FOLDER="$root" \
-        quiet dotnet samples/Showcase.Tests/bin/Debug/net10.0/Showcase.Tests.dll
+        app samples/Showcase.Tests
 
     # The menu bar's shortcuts, on the platform's menus: the scripted ones
     # take no keys.
     echo "showcase: shortcuts on the platform's menus"
     LANG=C.UTF-8 LC_ALL= LANGUAGE= SHOWCASE_MENUS=platform SHOWCASE_FOLDER="$root" \
-        quiet dotnet samples/Showcase.Tests/bin/Debug/net10.0/Showcase.Tests.dll
+        app samples/Showcase.Tests
 }
 
 if [ "$(uname -s)" = Darwin ]; then
