@@ -36,18 +36,40 @@ The first app on it is a proof-of-concept port of
 It's a pre-release: no package is published yet, and the API can change. Its
 tests pass on GTK, Kirigami, AppKit and WinUI.
 
-## Trying it
+## Getting started
 
-It needs the .NET 10 SDK. Build [libmitsuami](https://github.com/Roboport-Tecnologia/libmitsuami) with
-`make` (or install it), point `MITSUAMI_LIBRARY` at the library it stages,
-and run a sample:
+Everything is built from source for now. You need the .NET 10 SDK, and what
+[libmitsuami](https://github.com/Roboport-Tecnologia/libmitsuami) needs to
+build and to run: Rust, a C compiler, and each platform's own parts, which
+its README lists. Clone both side by side, build the library, and run a
+sample with `MITSUAMI_LIBRARY` naming it. On Linux and macOS:
 
 ```sh
-make -C ../libmitsuami
+git clone https://github.com/Roboport-Tecnologia/libmitsuami
+git clone https://github.com/Roboport-Tecnologia/mitsuamia
+make -C libmitsuami
+cd mitsuamia
 MITSUAMI_LIBRARY=../libmitsuami/build/lib/libmitsuami.so dotnet run --project samples/Counter
 ```
 
-The library is `libmitsuami.dylib` on macOS and `mitsuami.dll` on Windows.
+On macOS the library is `libmitsuami.dylib`. On Windows build and install it
+with CMake, as its README says, and name `bin\mitsuami.dll` in the folder it's
+installed to.
+
+An app of yours references the project, and imports the build step that gives
+it the current controls on macOS (a package will bring that in on its own):
+
+```xml
+<ItemGroup>
+  <ProjectReference Include="../mitsuamia/src/Mitsuamia/Mitsuamia.csproj" />
+</ItemGroup>
+<Import Project="../mitsuamia/src/Mitsuamia/buildTransitive/Mitsuamia.targets" />
+```
+
+Without `MITSUAMI_LIBRARY`, it uses the library beside it, or the one
+installed.
+
+### The library on each platform
 
 On Linux its default library runs on GTK or, in a KDE session with
 Kirigami installed, on Kirigami, and building it needs Qt 6's and
@@ -69,12 +91,12 @@ On macOS start an app with `dotnet run`, or by its own program, not with
 `dotnet App.dll`: the `dotnet` command is built with an older SDK, and macOS
 gives what it starts the controls of an older version.
 
-`make` stages extras' widgets beside the library too, as a plug-in
-(`build/lib/mitsuami/extensions`), which is where libmitsuami looks for
-them: Cargo's own `target` folder doesn't have that folder. An app that
-ships libmitsuami ships its `mitsuami/extensions` folder with it.
+[mitsuami-extras](https://github.com/Roboport-Tecnologia/mitsuami-extras)'
+widgets are a plug-in, which the build leaves in `mitsuami/extensions` beside
+the library, where the library looks for it. An app that ships libmitsuami
+ships that folder with it.
 
-The samples:
+### Samples
 
 - `samples/Counter`: the counter above.
 - `samples/Counter.Raw`: the same on Mitsuamia.Interop alone.
