@@ -98,6 +98,9 @@ public static unsafe class Application
     private static Thread? _thread;
     private static ExceptionDispatchInfo? _fatal;
 
+    /// <summary>Whether an app runs on <see cref="WindowsThread"/>, or is about to.</summary>
+    private static bool _onWindowsThread;
+
     [ThreadStatic]
     private static DebugMessage? _lastError;
 
@@ -139,35 +142,29 @@ public static unsafe class Application
         // WinUI needs a single-threaded apartment, and .NET starts Main in a
         // multithreaded one unless it's marked [STAThread], which top-level
         // statements can't be. Windows doesn't need the main thread, so the
-        // loop gets a thread of its own there.
+        // loop gets a thread of its own there, the same for every app the
+        // process runs: XAML starts once a process, on one thread.
         if (
             OperatingSystem.IsWindows()
             && Thread.CurrentThread.GetApartmentState() != ApartmentState.STA
         )
         {
-            ExceptionDispatchInfo? error = null;
-            var thread = new Thread(() =>
+            // Queued behind an app that runs, it would wait for that one's end.
+            if (Interlocked.Exchange(ref _onWindowsThread, true))
+                throw AlreadyRunning();
+            try
             {
-                try
-                {
-                    Run(options, ready);
-                }
-                catch (Exception e)
-                {
-                    error = ExceptionDispatchInfo.Capture(e);
-                }
-            });
-            thread.SetApartmentState(ApartmentState.STA);
-            thread.Start();
-            thread.Join();
-            error?.Throw();
+                WindowsThread.Run(() => Run(options, ready));
+            }
+            finally
+            {
+                Volatile.Write(ref _onWindowsThread, false);
+            }
             return;
         }
 
         if (!Instance.IsNull)
-            throw new InvalidOperationException(
-                "The app is already running: there's one per process."
-            );
+            throw AlreadyRunning();
         _ready = ready;
         _thread = Thread.CurrentThread;
         _fatal = null;
@@ -238,6 +235,9 @@ public static unsafe class Application
         }
         _fatal?.Throw();
     }
+
+    private static InvalidOperationException AlreadyRunning() =>
+        new("The app is already running: there's one per process.");
 
     /// <summary>Ends the app: its windows close and <see cref="Run(ApplicationOptions, Action)"/> returns.</summary>
     public static void Exit()

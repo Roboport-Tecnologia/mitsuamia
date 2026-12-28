@@ -179,7 +179,8 @@ Application.Run("com.example.Counter", "Counter", () =>
   token calls `mimiCancelRequest`; a dialog the user cancels answers null,
   anything else cancelled cancels the task.
 - **Threads.** `Application.Run` takes the main thread (on Windows a
-  single-threaded apartment of its own, as WinUI needs). A
+  single-threaded apartment of its own, as WinUI needs, and the same one
+  for each app a process runs, since XAML starts once a process). A
   `SynchronizationContext` posts through `mimiPostEvent`, so `await`
   resumes on the app's thread; `Application.Post` and `InvokeAsync` get
   there from any other. Handlers' exceptions go to
