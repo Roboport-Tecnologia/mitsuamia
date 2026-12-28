@@ -11,9 +11,11 @@ C# bindings for mitsuami. The repositories it works with:
 - This one: `Mitsuamia.Interop` (the C API one to one), `Mitsuamia` (the
   ergonomic layer, with the MVVM bridge), and later the XAML converter.
 
-The port of SourceGit (`../sourcegit`, branch `mitsuami`, `upstream` is
-sourcegit-scm's) is the stress test that drives all of them.
-`docs/ARCHITECTURE.md` has the design, the survey of SourceGit and the plan.
+`samples/Showcase` finds what the ergonomic layer lacks, and
+`samples/Showcase.Tests` drives every page of it. The port of SourceGit
+(`../sourcegit`, branch `mitsuami`, `upstream` is sourcegit-scm's) is the
+stress test on a real app. `docs/ARCHITECTURE.md` has the design, the survey
+of SourceGit and where the plan stands.
 
 ## Rules
 

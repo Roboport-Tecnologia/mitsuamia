@@ -11,8 +11,9 @@
 //                                      menus, which take keys the scripted
 //                                      ones don't
 //
-// tests/run.sh runs it on a private Broadway display, so nothing opens on the
-// desktop, in English (LANG=C.UTF-8): the Languages page's flow starts from it.
+// tests/run.sh and tests/run.ps1 run it, on Linux without a window on the
+// desktop. The session is in English (LANG=C.UTF-8 on Linux): the Languages
+// page's flow starts from it.
 
 using Mitsuamia;
 using Mitsuamia.Testing;

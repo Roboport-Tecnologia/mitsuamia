@@ -1,6 +1,6 @@
 // mitsuamia's tests: one app (there's one per process, on the main thread)
-// that runs each check in turn, then exits. tests/run.sh runs it on a private
-// Broadway display, so nothing opens on the desktop.
+// that runs each check in turn, then exits. tests/run.sh and tests/run.ps1 run
+// it, on Linux without a window on the desktop.
 
 using System.ComponentModel;
 using System.Runtime.CompilerServices;

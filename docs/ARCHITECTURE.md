@@ -62,8 +62,9 @@ line for line. `samples/Counter.Raw` is mitsuami's `counter.c` on it.
   surface ones, mitsuami-extras' (`MIMI_ROP_extras`) and
   `MIMI_ROP_testing`, which finds nodes by their accessible names, reads
   their accessibility state and text, and acts on them through the
-  platform's input and accessibility. `Mitsuamia` has no class for
-  testing's: it makes no node, so its calls stay these. A fragment names
+  platform's input and accessibility. `Mitsuamia` has a class for each
+  control extras makes; testing's makes none, and is written by hand over
+  these calls (`Mitsuamia.Testing`, §2.2). A fragment names
   its own enums' values in `require` without a value, as references; the
   generator skips them and reads the values with their enum.
 - **An app's extensions.** An extension Mitsuamia.Interop doesn't have
@@ -122,7 +123,7 @@ Application.Run("com.example.Counter", "Counter", () =>
   offsets) is written once in `Node`, and the generator puts its public
   members on the classes of the kinds its call takes (`kinds=` on the
   call's node parameter, `FeatureMembers` in `ApiWriter.cs`): only the
-  eight kinds that hold children have `Add` and collection initialisers,
+  kinds that hold children have `Add` and collection initialisers,
   only `Image` has `SetPixels`. An output that's always one kind
   (`kind=`) has its class: extras' `TextArea.Area` is a `TextArea`.
 - **Names read as C#'s** (`IsEnabled`, `TextBlock`, `Button.Role`), from a
@@ -173,9 +174,11 @@ Application.Run("com.example.Counter", "Counter", () =>
   standard error.
 - **Requests are tasks.** `await window.AlertAsync(...)`,
   `Dialogs.OpenFileAsync`, `Clipboard.GetTextAsync` and `SetTextAsync`, `Launcher.OpenAsync`,
-  `window.CaptureAsync`: each request's `userData` is a
-  `TaskCompletionSource` in a `GCHandle`, and `mimiGetEventRequest` finds
-  it from any answer, so there's no case per answer type. Cancelling the
+  `window.CaptureAsync`: each request's `userData` is a number from a table
+  (`Tokens.cs`), as posts' and timers' are, and `mimiGetEventRequest` finds
+  it from any answer, so there's no case per answer type. A number not in the
+  table is the app's own, from the raw layer, and is left alone, where a
+  pointer would be followed. Cancelling the
   token calls `mimiCancelRequest`; a dialog the user cancels answers null,
   anything else cancelled cancels the task.
 - **Threads.** `Application.Run` takes the main thread (on Windows a
@@ -228,7 +231,7 @@ Application.Run("com.example.Counter", "Counter", () =>
   chooses as it starts, among those `ApplicationOptions.Toolkits` allows
   (none: any; starting fails if none can run): for what differs by
   toolkit, as an icon's name. `Node.SetNativeTweak(toolkit, view => ...)` runs on
-  the node's own `NSView*`, `GtkWidget*`, `QObject*` or WinUI element
+  the node's own `NSView*`, `GtkWidget*`, `QObject*`, WinUI element or `HWND`
   after its properties, through the native extension the app enabled.
   `Application.Metrics` has the platform's scale, text sizes and
   appearance.
@@ -264,7 +267,7 @@ Application.Run("com.example.Counter", "Counter", () =>
     are chosen by title as other menus' are, the app's bar looked in before
     the windows' own, as the extension looks; the app hears them a turn
     later.
-  - What a test can't do, as mitsuami-agent ruled (2026-12-20): focus or
+  - What a test can't do, by design: focus or
     double-click a row (`FocusAsUser` the list, `Activate` the row; a
     platform's rows aren't focusable controls), or press a column that
     doesn't sort (`ErrorFeatureUnsupported`, as for a key nothing takes).
@@ -273,7 +276,9 @@ Application.Run("com.example.Counter", "Counter", () =>
     a sidebar folded away. One hidden from assistive technology alone is
     still reached, as the user still clicks it.
     A search field's whole value searches at once; typed text waits for
-    the pause.
+    the pause, but on WinUI, which searches at each letter.
+  - Keys the scripted menus don't take: a menu bar's shortcuts are tested
+    without the scripted services, on the platform's own menus.
 - **Sidebar items' menus** come with the sections (`SidebarItem.Menu`),
   one table of actions for all of them: their items' ids differ.
 - **Drawn views:** `new DrawnView(size, (canvas, size) => ...)` draws with
@@ -284,7 +289,10 @@ Application.Run("com.example.Counter", "Counter", () =>
   `buildTransitive/Mitsuamia.targets` marks the app host after each build
   and publish as linked against the installed SDK (`vtool`) and signs it
   again ad hoc. NativeAOT links the executable with the installed SDK, so
-  it needs nothing. Checked by eye on macOS 26 (2026-10-21).
+  it needs nothing. Checked by eye on macOS 26 (2026-10-21). An app started
+  as `dotnet App.dll` runs in the `dotnet` command's program, which isn't
+  marked, and gets the older controls: `dotnet run` and the app's own program
+  don't.
 
 ### 2.3 What the registry doesn't say yet
 
@@ -298,11 +306,13 @@ event reports, and the layout's defaults, with `f7d9687` (libmitsuami
 
 ## 3. The XAML converter
 
-A one-shot migration tool, not a runtime loader: it turns Avalonia (later
-WPF) `.axaml` into mitsuamia C# views, and reports what it dropped.
+Not started. A one-shot migration tool, not a runtime loader: it would turn
+Avalonia (later WPF) `.axaml` into mitsuamia C# views, and report what it
+dropped.
 
-- Elements map to widgets (`TextBlock` to `Text`, `StackPanel` to `Column`
-  or `Row`, `Grid` definitions to grid tracks, `DataGrid` to `Table`).
+- Elements map to classes (`TextBlock` to `TextBlock`, `StackPanel` to
+  `Column` or `Row`, `Grid` definitions to grid tracks, `DataGrid` to
+  `TableView`).
 - `{Binding}`s map to the bridge: two-way on editable props, one-way
   elsewhere; `Command` to events; converters and `StringFormat` to TODOs.
 - Styles, themes, templates and brushes are dropped: native controls can't
@@ -354,44 +364,25 @@ releases can still be merged. Surveyed at `cb11d687` (v2026.22):
   window's content to a PNG once it settles, through mitsuami's offscreen
   capture, which needs no screen-recording permission.
 
-### What it needs
+### What it needed
 
-- **In mitsuami** (if every platform has it natively): splits (`Split`:
-  native on three platforms, and on WinUI built as File Explorer's pane
-  edge, so they went into mitsuami, not extras); a tree (branches,
-  the welcome page's groups, changed files), text with inline runs (116
-  `Run`s), popovers (`Popup`, `MenuFlyout`).
-- **In mitsuami-extras:** the commit graph and charts, drawn; the avatar.
-  The first to come through: `TextAreaWithPlaceholder` (2026-10-24), for
-  the commit, tag, stash and rebase messages, whose placeholder Qt's and
-  XAML's text areas show and AppKit's and GTK's don't (extras lays a hint
-  over them). It's now extras' C API extension (`MIMI_ROP_extras`), in
-  libmitsuami, and its class is `Mitsuamia.Extras.TextArea`.
-- **The code view is an embedded bemtvi** (`../nxvim`), for diffs, blame,
-  the merge conflict editor and the commit message, on every platform.
-  `bemtvi-gui` already runs on mitsuami (a `GpuSurface` painted with wgpu);
-  what embedding needs:
-  - a widget, not a window: an editor surface several of which share a
-    window (a side-by-side diff, the conflict editor's three panes), from
-    `mitsuami/codeview` in the port's repository, one C ABI library with
-    mitsuami's and extras', and the features Lua plugins beside it rather
-    than `bemtvi-diff`;
-  - the server in process, one per app, with a session per surface;
-  - diffs through the `bemtvi-diff` plugin, a Meld-style renderer you feed
-    a diff to: 2 or 3 read-only panes in lockstep, tints and intra-line
-    spans as extmarks, hunk navigation, and conflict resolution (ours,
-    theirs, both, picked lines), which covers SourceGit's conflict editor.
-    It diffs whole sides itself (LCS); SourceGit's diff comes from git with
-    its options (whitespace, context lines), and staging lines turns
-    selected lines into a patch for git's hunks. So its spec should also
-    take a diff already made (git's hunks), with the selection reported
-    back. It has one session at a time, and side-by-side only: SourceGit
-    also shows a unified diff;
-  - a modeless mode for people who don't use vim, coming to bemtvi's core,
-    and read-only buffers for diffs and blame;
-  - accessibility, later: a `GpuSurface` shows screen readers nothing.
-    SourceGit's own code views don't either (AvaloniaEdit has no automation
-    peers), so it isn't a step back.
+- **In mitsuami,** where every platform has it natively: splits (on WinUI
+  built as File Explorer's pane edge), a tree (branches, tags, changed
+  files) and popovers. All are there. Text with inline runs (upstream has
+  116 `Run`s) isn't.
+- **In mitsuami-extras:** a text area with a placeholder, for the commit, tag,
+  stash and rebase messages: Qt's and XAML's show one, AppKit's and GTK's
+  don't, so extras lays a hint over them (`Mitsuamia.Extras.TextArea`).
+- **In the port:** what it draws itself, on `DrawnView`: the commit graph and
+  the charts, among others.
+- **The code view is an embedded bemtvi,** for diffs, blame, files, the
+  merge editor and the commit message, on every platform: an extension of
+  mitsuami's C API (`MIMI_BTV_editor`), in the port's own libmitsuami beside
+  the core, as two copies of mitsuami in one process would be two cores. Its
+  raw C# layer comes from `mitsuamia-gen`, and its features are Lua plugins in
+  the port (`mitsuami/codeview`, whose README has the design). A `GpuSurface`
+  shows screen readers nothing; SourceGit's own code views don't either
+  (AvaloniaEdit has no automation peers), so it isn't a step back.
 - **Accessibility gets better for free.** SourceGit sets no
   `AutomationProperties` and none of its 25 drawn controls has an
   automation peer; its 125 or so icon-only buttons likely read as unnamed.
@@ -401,86 +392,34 @@ releases can still be merged. Surveyed at `cb11d687` (v2026.22):
   path data on a 1024 grid), not the platforms' sets. Every platform shows
   an app's vector icon in its icon colour natively: WinUI's `PathIcon` takes
   the same path data, GTK recolours symbolic SVGs, Kirigami's `Icon` an SVG
-  mask, AppKit template images. So it's an addition to mitsuami's `Icon`
-  (an icon the app gives, next to named ones), not an extra.
+  mask, AppKit template images. So mitsuami's `Icon` takes an icon the app
+  gives, next to named ones.
 
-## 5. Plan
+## 5. Where the plan stands
 
-1. **Proof of concept:** the C ABI in mitsuami, the C# layer, the MVVM bridge
-   and the dispatcher, on macOS. SourceGit's `Welcome` page with its real
-   view model.
-   - Done: `samples/Clone`, a form on a CommunityToolkit.Mvvm view model,
-     ran on AppKit and was checked by eye (2026-10-21): typing a URL
-     enables the button through `CanExecute`, and the command's
-     background work reports back on the UI thread. Windows and Linux
-     only type-check, on mitsuami's side.
-2. **The launcher:** welcome page, repository tabs, opening a repository,
-   clone, preferences. Brings the tree, the first popups and the app's icons.
-   - Found on Windows (2026-10-22): `Application.Run` starts WinUI on a
-     thread of its own when `Main`'s is multithreaded (.NET's default),
-     since WinUI needs a single-threaded one. The preferences stay
-     read-only for now (no `Preferences.SetCanModify()`, which upstream's
-     startup calls): the port doesn't risk corrupting a user's file, so
-     its changes last until it quits. The welcome list doesn't animate
-     its rows (`itemAnimations: false`), as upstream's just show.
-3. **The repository view:** history (`Table` and the drawn graph), local
-   changes, committing, branches, the split.
-   - The history (2026-10-22): a `TableView` (the C ABI's `Table`) of the
-     commits, upstream's columns as the repository shows them, rows 26
-     points high. The graph isn't drawn over the list as upstream's is:
-     each row's first cell is a `DrawnWidget` with the row's part of it
-     (upstream's lines and curves, split where they cross the row's edges,
-     and its dots), as native Git clients' tables draw theirs. AppKit's
-     tables put no space between rows, so the lines join; checked by eye
-     on a repository with merges. GTK's and WinUI's cells are padded, so
-     there the graph will need cells that fill their rows: a mitsuami
-     addition, not tried yet. A refresh keeps the rows of commits still
-     there (they're keyed by SHA), and their cells show the new commits.
-     A commit's branches and tags are upstream's labels: the outline, tint
-     and lines are a `DrawnWidget` placed behind the row (`Inset`), the
-     icons and names the platform's `Icon`s and `Text`s, as the canvas
-     draws no text.
-   - Local changes and committing (2026-10-24): the unstaged and staged
-     changes in `ListView`s (list, grid or tree, as upstream's
-     `ChangeCollectionView`, which flattens its tree into rows itself), a
-     row's key holding the change's state so a change that turns from
-     modified to deleted gets its new mark; upstream's menus built as they
-     open, its keys, its stash, discard and ignore popups; the commit
-     message in the platform's text view, without upstream's guide line
-     and suggestions (a native text view has neither), its subject count
-     under it. The diff pane waits for the code view (4). Upstream's
-     notifications float over the page; here they're the platform's
-     alerts, one at a time, as Git clients on each platform show a failed
-     command (the maintainer's choice). Ran on AppKit: staging and
-     committing on a scratch repository, and a pre-commit hook's refusal
-     reaching an alert.
-   - Stashes (2026-10-24): upstream's page, the stashes in a `ListView`
-     (the branch a stash was made on a chip: a `DrawnWidget` pill behind
-     the platform's text) over the selected one's changes, untracked
-     files included; its menus, keys and the apply, drop, clear and
-     branch popups. Upstream hides the branches beside it, and beside the
-     local changes when the user collapses them: mitsuami's split
-     collapses a hidden pane, as the platforms' own splits do. The diff
-     pane waits for the code view (4). Ran on AppKit in captures; not
-     yet tried by hand.
-   - Trees (2026-10-27): upstream's trees (branches, tags, submodules,
-     changes, a commit's files, the groups to move a repository into) are
-     `TreeView`s, mitsuami's `Tree`: the platform draws the disclosures,
-     indents the levels and opens rows with its keys, where the port had
-     flattened them into a `ListView` with a drawn chevron in a button per
-     row, which GTK's padding crowded. A `TreeView` takes the roots and an
-     item's children (null for a leaf, so a list or grid of changes is a
-     tree no row of which opens), keeps the open items both ways
-     (`ExpandedItems`, `ExpandedChanged`), and counts the rows that show
-     as its `ItemCount`, which the sidebar's groups size by. Which folders
-     are open stays the view model's, as upstream's. The welcome page's
-     repositories stay a `ListView`: its rows are dragged into groups,
-     and `Tree` doesn't move rows yet. Ran on GTK (Broadway), opened and
-     closed with the pointer.
-4. **Diffs, blame and conflicts:** the code view, the largest single piece.
-5. **The remaining popups and windows,** the converter making the first pass.
+- **The layers are done** as far as mitsuami's C API goes, and follow it as it
+  changes. `samples/Showcase` has every page of mitsuami's showcase but the GPU
+  surface's, and `samples/Showcase.Tests` drives each. Everything passes on
+  GTK, Kirigami, AppKit and WinUI (2026-12-28). On Win32, mitsuami's fallback
+  for older Windows, what fails is what mitsuami lists as missing there.
+- **SourceGit's port** was rewritten on these layers on 2026-12-13, its code
+  views on bemtvi. Its README says what it has, how to build and test it, and
+  what's been checked on which platform: mostly GTK. It was last checked
+  against mitsuamia of 2026-12-13, so it has yet to follow what changed since.
+- **Not started:** the XAML converter (§3), and publishing the packages.
 
-**The port moves to the new layers.** Everything above in the plan was
-built on the old ABI (`mitsuami_*`) and the hand-written C# layer over it,
-both gone since 2026-12-12. SourceGit's port is rewritten on `Mitsuamia`;
-what it found about the platforms stands.
+What the port found that holds for any app:
+
+- **Rows' cells are padded on GTK and WinUI,** and AppKit's tables put no
+  space between rows. A drawing that joins from row to row (a commit graph)
+  joins only where cells fill their rows.
+- **A canvas draws no text.** A label with an outline is a `DrawnView` behind
+  the platform's own text and icons.
+- **Let the platform draw a tree** (`TreeView`), rather than flatten it into a
+  list with a chevron of your own, which GTK's padding crowds. Which items are
+  open can stay the view model's (`ExpandedItems`, `ExpandedChanged`).
+- **Key rows by what makes them the same** (`KeyComparer.By`): a refresh then
+  keeps their nodes and the selection, and a key that holds an item's state
+  gives a changed item a new row.
+- **A platform's text view has no guide line or suggestions,** and a failed
+  command is the platform's alert, not a notice floating over the page.
