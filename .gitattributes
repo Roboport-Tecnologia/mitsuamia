@@ -1,2 +1,3 @@
-# The generator writes LF, and --check compares exactly.
-*.g.cs text eol=lf
+# LF everywhere, Windows' checkouts too: the formatter's check wants it
+# (.editorconfig), and so does the generator's --check, which compares exactly.
+* text=auto eol=lf

@@ -24,9 +24,9 @@ Application.Run(
         Name = "Tests",
         // The testing extension drives the app as its user does (Interactions.cs).
         Extensions = ["MIMI_ROP_extras", "MIMI_ROP_testing"],
-        // Linux's: GTK (on Broadway) or Kirigami (offscreen), as tests/run.sh asks
-        // (MITSUAMI_BACKEND). The library chooses among these.
-        Toolkits = ToolkitFlags.Gtk | ToolkitFlags.Qt,
+        // The platform's, on Linux GTK (on Broadway) or Kirigami (offscreen), as
+        // tests/run.sh asks (MITSUAMI_BACKEND). The library chooses among these.
+        Toolkits = Platform.Toolkits,
         // Before the loop: what an extension takes only then (WinUI's menu bar place,
         // the testing extension's scripted services: no real dialog, menu bar or tray).
         Created = instance =>
@@ -106,13 +106,12 @@ try
         {
             Id = "br.com.roboport.mitsuamia.Tests3",
             Name = "Tests",
-            // macOS's: no Linux library has it.
-            Toolkits = ToolkitFlags.AppKit,
+            Toolkits = Platform.Foreign,
         },
         () => Application.Exit()
     );
     failures++;
-    Console.WriteLine("FAIL  an app allowing only AppKit started");
+    Console.WriteLine($"FAIL  an app allowing only {Platform.Foreign} started");
 }
 catch (MitsuamiException e) when (e.Result == Result.ErrorFeatureUnsupported)
 {
@@ -1095,18 +1094,13 @@ static partial class Tests
 
         yield return ("the toolkit is the library's", () =>
         {
-            // The one tests/run.sh asked for.
-            Expect.Equal(
-                Environment.GetEnvironmentVariable("MITSUAMI_BACKEND") == "kirigami"
-                    ? Toolkit.Qt
-                    : Toolkit.Gtk,
-                Application.Toolkit
-            );
+            // The one MITSUAMI_BACKEND asks for, as tests/run.sh does.
+            Expect.Equal(Platform.Expected, Application.Toolkit);
             // Another toolkit's tweak is set nowhere: its extension isn't this library's.
             var label = new TextBlock("tweaked");
             window.Content = label;
-            Expect.False(label.SetNativeTweak(Toolkit.Win32, _ => { }), "no Win32 here");
-            Expect.False(label.SetNativeTweak(Toolkit.AppKit, _ => { }), "no AppKit here");
+            foreach (var toolkit in Enum.GetValues<Toolkit>().Where(t => t != Platform.Expected))
+                Expect.False(label.SetNativeTweak(toolkit, _ => { }), $"no {toolkit} here");
             return Task.CompletedTask;
         });
 
@@ -1329,6 +1323,30 @@ sealed class Command : System.Windows.Input.ICommand
     public bool CanExecute(object? parameter) => _can;
 
     public void Execute(object? parameter) { }
+}
+
+/// <summary>What the platform the tests run on has.</summary>
+static class Platform
+{
+    private static readonly string? Backend = Environment.GetEnvironmentVariable(
+        "MITSUAMI_BACKEND"
+    );
+
+    public static ToolkitFlags Toolkits { get; } =
+        OperatingSystem.IsWindows() ? ToolkitFlags.WinUI | ToolkitFlags.Win32
+        : OperatingSystem.IsMacOS() ? ToolkitFlags.AppKit
+        : ToolkitFlags.Gtk | ToolkitFlags.Qt;
+
+    /// <summary>The one the app runs on.</summary>
+    public static Toolkit Expected { get; } =
+        OperatingSystem.IsWindows() ? (Backend == "win32" ? Toolkit.Win32 : Toolkit.WinUI)
+        : OperatingSystem.IsMacOS() ? Toolkit.AppKit
+        : Backend == "kirigami" ? Toolkit.Qt
+        : Toolkit.Gtk;
+
+    /// <summary>One no library for this platform has.</summary>
+    public static ToolkitFlags Foreign { get; } =
+        OperatingSystem.IsMacOS() ? ToolkitFlags.WinUI : ToolkitFlags.AppKit;
 }
 
 static class After
