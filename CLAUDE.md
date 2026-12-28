@@ -25,7 +25,8 @@ sourcegit-scm's) is the stress test that drives all of them.
   writing code that compiles against the Mitsuamia.Interop of the same
   version: the tests' `Generated/MimiRopExtras.g.cs` checks it.
 - After changing either layer, run `tests/run.sh` with `MITSUAMI_LIBRARY`
-  set. It needs `gtk4-broadwayd`.
+  set. On Linux it needs `gtk4-broadwayd`; on macOS its windows open on the
+  desktop.
 - Format with `dotnet csharpier format .` (CSharpier, pinned in
   `dotnet-tools.json`; `dotnet tool restore` installs it). The generator
   formats what it writes with CSharpier.Core: keep its version the tool's. The .NET

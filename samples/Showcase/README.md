@@ -54,8 +54,9 @@ samples/Showcase/capture.sh <folder> [title]   # every page (or one) to NN.png
   idempotent.
 - GPU surface is left out: its scene is a graphics port of its own (wgpu in
   Rust, OpenGL in C), not a test of the layer.
-- Only Linux runs here, on GTK. The other platforms' code is written to the
-  Rust page's calls and checked by compiling only.
+- Where you work, only that platform's code runs: the others' is written to
+  the Rust page's calls and checked by compiling. `tests/run.sh` runs the
+  pages on Linux (GTK and Kirigami) and on macOS.
 
 ## Checking
 
