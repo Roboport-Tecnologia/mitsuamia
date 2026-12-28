@@ -33,36 +33,51 @@ internal static partial class Flows
             folders.FocusAsUser();
             folders.PressKey("Enter");
             await p.Shows("Home › Documents");
-            // The Go menu's shortcuts.
-            folders.PressKey("Alt+Left");
+            // The Go menu's shortcuts: Finder's on macOS, elsewhere those the other
+            // file managers agree on.
+            var macos = Application.Toolkit == Toolkit.AppKit;
+            var back = macos ? Shortcut.Primary('[') : new(Key.Left, ShortcutModifierFlags.Alt);
+            var forward = macos ? Shortcut.Primary(']') : new(Key.Right, ShortcutModifierFlags.Alt);
+            folders.PressKey(back);
             await p.Shows("Home");
-            folders.PressKey("Alt+Right");
+            folders.PressKey(forward);
             await p.Shows("Home › Documents");
-            folders.PressKey("Alt+Up");
+            folders.PressKey(
+                new Shortcut(
+                    Key.Up,
+                    macos ? ShortcutModifierFlags.Primary : ShortcutModifierFlags.Alt
+                )
+            );
             await p.Shows("Music");
             // Going up cleared Forward: its item is disabled, so the key runs
-            // nothing. On GTK nothing takes it either. On Kirigami Qt's scroll view
+            // nothing. On GTK and AppKit nothing takes it either. On Kirigami Qt's scroll view
             // takes every arrow key, whatever the modifiers, with nothing to
             // scroll: the press is taken, and nothing changes (Qt's way, kept by
             // the user's choice).
             if (Application.Toolkit == Toolkit.Qt)
             {
-                folders.PressKey("Alt+Right");
+                folders.PressKey(forward);
                 p.Says("Music");
                 Expect.False(p.Has("Home › Documents"), "Forward went forward");
             }
             else
             {
-                var refused = Expect.Throws<MitsuamiException>(() => folders.PressKey("Alt+Right"));
+                var refused = Expect.Throws<MitsuamiException>(() => folders.PressKey(forward));
                 Expect.Equal(Result.ErrorFeatureUnsupported, refused.Result);
             }
             // The File menu's: Rename and Move to Trash take the selection (the
             // page's trash is pretend: it only hides the folder).
             p.Role(A11yRole.ListItem, "Music").SelectRow();
             folders.FocusAsUser();
-            folders.PressKey("F2");
-            p.Says("Rename Music.");
-            folders.PressKey("Delete");
+            // Finder renames with Return, which the list has: no key in the menu.
+            if (!macos)
+            {
+                folders.PressKey("F2");
+                p.Says("Rename Music.");
+            }
+            folders.PressKey(
+                macos ? new(Key.Backspace, ShortcutModifierFlags.Primary) : new(Key.Delete)
+            );
             p.Says("Moved to the Trash.");
             await Page.Until(() => !p.Has("Music"), "Music to go");
         })];

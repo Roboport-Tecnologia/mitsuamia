@@ -112,7 +112,10 @@ internal static partial class Flows
                 p.Says("Typed \"kiwi\"; no search yet");
             await p.Shows($"Typed \"kiwi\"; searched for \"kiwi\" ({searches} searches)");
             p.Role(A11yRole.Switch, "Search on Return").Activate();
-            search.FocusAsUser();
+            // It has the focus still. On macOS focusing it again selects its text,
+            // which typing would replace.
+            if (Application.Toolkit != Toolkit.AppKit)
+                search.FocusAsUser();
             search.Type("s");
             await p.Shows($"Typed \"kiwis\"; searched for \"kiwi\" ({searches} searches)");
             search.PressKey(new Shortcut(Key.Enter));

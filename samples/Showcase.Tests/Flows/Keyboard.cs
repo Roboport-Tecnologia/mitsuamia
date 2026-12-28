@@ -1,4 +1,5 @@
-// The sidebar's Keyboard. The keys are GTK's (Linux), where the flows run.
+// The sidebar's Keyboard. The keys are the platform's file manager's, as the pages
+// have them: Finder's on macOS, and elsewhere those the others agree on.
 
 using Mitsuamia;
 using Mitsuamia.Testing;
@@ -18,16 +19,29 @@ internal static partial class Flows
             p.Role(A11yRole.ListItem, "Report.pdf").SelectRow();
             p.Button("Rename").Activate();
             p.Says("Rename Report.pdf.");
-            // The list's own key: Delete moves the selection to the Trash.
+            // The list's own key: Delete, or ⌘⌫, moves the selection to the Trash.
+            var macos = Application.Toolkit == Toolkit.AppKit;
             files.FocusAsUser();
-            files.PressKey("Delete");
+            files.PressKey(
+                macos ? new(Key.Backspace, ShortcutModifierFlags.Primary) : new(Key.Delete)
+            );
             p.Says("Moved Report.pdf to the Trash.");
-            // Keys the list doesn't use go up to the column around it.
             p.Role(A11yRole.ListItem, "Notes.txt").SelectRow();
             files.FocusAsUser();
-            files.PressKey("F2");
-            p.Says("Rename Notes.txt.");
-            files.PressKey("F5");
+            if (macos)
+            {
+                // Finder has no keys for these two that a list leaves: it has Space.
+                files.PressKey(new Shortcut(' '));
+                p.Says("Quick Look: Notes.txt.");
+                p.Button("Refresh").Activate();
+            }
+            else
+            {
+                // Keys the list doesn't use go up to the column around it.
+                files.PressKey("F2");
+                p.Says("Rename Notes.txt.");
+                files.PressKey("F5");
+            }
             p.Says("Refreshed.");
             await p.Shows("Report.pdf");
             // The filter keeps the rows that match.

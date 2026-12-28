@@ -1,5 +1,6 @@
 // The sidebar's Containers.
 
+using System.Globalization;
 using Mitsuamia;
 using Mitsuamia.Testing;
 
@@ -72,8 +73,10 @@ internal static partial class Flows
             // As a double-click or Return does.
             p.Role(A11yRole.ListItem, "Row 2").Activate();
             p.Says("0 of 20 selected; last activated: Row 2");
-            // The row added last is far down: it's built once scrolled to.
-            Expect.False(p.Has("Row 21"), "Row 21 is built before it shows");
+            // The row added last is far down: it's built once scrolled to. AppKit
+            // builds rows ahead of those it shows, and in this short list that's all.
+            if (Application.Toolkit != Toolkit.AppKit)
+                Expect.False(p.Has("Row 21"), "Row 21 is built before it shows");
             p.Button("Scroll to last").Activate();
             await Built(p, A11yRole.ListItem, "Row 21");
             var several = p.Role(A11yRole.Switch, "Select several");
@@ -140,7 +143,11 @@ internal static partial class Flows
                 p.Says(Says("Size, Ascending", 1, 200, "File 0.txt"));
                 // By name, the added file is last: built once scrolled to.
                 table.PressHeader(1);
-                const string added = "File 200.txt 3.9 MB Plain Text Today";
+                // Its size is written as the user's region writes numbers.
+                var added = string.Create(
+                    CultureInfo.CurrentCulture,
+                    $"File 200.txt {3.9:F1} MB Plain Text Today"
+                );
                 Expect.False(p.Has(added), "the added file is built before it shows");
                 p.Button("Scroll to last").Activate();
                 await Built(p, A11yRole.Row, added);
